@@ -124,11 +124,19 @@ Current coverage includes:
 - typed event builders
 - blocked telemetry attribute names
 - safe project snapshots using lengths instead of raw names
+- typed shipment event builders for list/detail/create/update/assignment/checkpoint/exception/proof-of-delivery events
+- safe shipment snapshots using shipment ID/reference, status, risk, exception count, and checkpoint counts
 - HTTP adapter behavior
 - collector ingestion into SQLite
+- collector storage and readback for `project.state` and `shipment.state` timeline snapshots
 - collector rejection of unsafe attributes, unknown event names, and arbitrary raw payload fields
 
-Shipment Pulse telemetry coverage will require safe shipment snapshots containing shipment ID/reference, status, exception count, risk level, and route/checkpoint counts without raw contact details, notes, private addresses, or proof-of-delivery media.
+Telemetry package typechecks should also run when snapshot unions or viewer timeline types change:
+
+```bash
+pnpm --filter @starter/telemetry typecheck
+pnpm --filter @starter/telemetry-collector typecheck
+```
 
 ## Web Component Coverage
 

@@ -1,7 +1,7 @@
 # Privacy
 
-Status: Phase 7 telemetry privacy baseline
-Last reviewed: 2026-06-15
+Status: Shipment Pulse checkpoint 5 telemetry privacy baseline
+Last reviewed: 2026-06-17
 
 Privacy guidance is engineering-focused. Telemetry must use typed event builders and explicit redaction rules.
 
@@ -22,5 +22,7 @@ Telemetry redaction rules reject blocked attribute names case-insensitively:
 - `token`
 
 Safe state snapshots are explicitly shaped. Project snapshots use IDs and lengths, such as `projectId`, `nameLength`, and optional `descriptionLength`; they must not include raw project names, descriptions, form payloads, auth tokens, cookies, or unrestricted application state.
+
+Shipment Pulse snapshots are limited to `shipmentId`, `referenceCode`, `status`, `riskLevel`, `exceptionCount`, `checkpointCount`, and `routeCheckpointCount`. Shipment telemetry event attributes are limited to those fields plus `source` and `routeOrScreen`. Do not emit customer contact references, raw addresses, notes, driver free text, recipient signatures, photo payloads, Clerk IDs, cookies, tokens, or unrestricted shipment/detail state.
 
 Production telemetry remains adapter-based and vendor-neutral. Do not import vendor telemetry SDKs directly in app/backend code.

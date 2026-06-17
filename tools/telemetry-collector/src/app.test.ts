@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   createSessionId,
+  createShipmentStateSnapshot,
   createTelemetryEvent,
   createTraceId,
   type SessionId,
@@ -58,6 +59,32 @@ describe("telemetry collector app", () => {
     expect(sessionResponse.status).toBe(200);
     expect(sessionBody["sessionId"]).toBe(envelope.context.sessionId);
     expect(traceSummary["traceId"]).toBe(envelope.context.traceId);
+  });
+
+  it("stores shipment snapshots as shipment timeline state", async () => {
+    const { app } = createTestApp();
+    const envelope = createEnvelope();
+    const shipmentSnapshot = createShipmentStateSnapshot({
+      checkpointCount: 3,
+      exceptionCount: 1,
+      referenceCode: "SP-1003",
+      riskLevel: "high",
+      routeCheckpointCount: 4,
+      shipmentId: "shipment_123",
+      status: "exception",
+    });
+
+    const ingestResponse = await postJson(app, "/v1/telemetry", {
+      ...envelope,
+      snapshots: [shipmentSnapshot],
+    });
+    const traceResponse = await app.request(`/v1/traces/${envelope.context.traceId}`);
+    const traceBody = await readJsonObject(traceResponse);
+    const timeline = requireJsonArray(traceBody, "timeline");
+    const snapshotItem = findTimelineItem(timeline, "snapshot", "shipment.state");
+
+    expect(ingestResponse.status).toBe(202);
+    expect(requireJsonObject(snapshotItem["snapshot"])["shipmentId"]).toBe("shipment_123");
   });
 
   it("appends multiple envelopes for the same trace", async () => {
@@ -210,11 +237,7 @@ function createEnvelopeJson(): JsonObject {
       status: event.status,
       timestampMs: event.timestampMs,
     })),
-    snapshots: envelope.snapshots.map((snapshot) => ({
-      archived: snapshot.archived,
-      nameLength: snapshot.nameLength,
-      projectId: snapshot.projectId,
-    })),
+    snapshots: envelope.snapshots.map((snapshot) => snapshotToJson(snapshot)),
     spans: envelope.spans.map(
       (span): JsonObject => ({
         ...(span.endedAtMs === undefined ? {} : { endedAtMs: span.endedAtMs }),
@@ -226,6 +249,29 @@ function createEnvelopeJson(): JsonObject {
         traceId: span.traceId,
       }),
     ),
+  };
+}
+
+function snapshotToJson(snapshot: TelemetryEnvelope["snapshots"][number]): JsonObject {
+  if ("projectId" in snapshot) {
+    return {
+      ...(snapshot.descriptionLength === undefined
+        ? {}
+        : { descriptionLength: snapshot.descriptionLength }),
+      archived: snapshot.archived,
+      nameLength: snapshot.nameLength,
+      projectId: snapshot.projectId,
+    };
+  }
+
+  return {
+    checkpointCount: snapshot.checkpointCount,
+    exceptionCount: snapshot.exceptionCount,
+    referenceCode: snapshot.referenceCode,
+    riskLevel: snapshot.riskLevel,
+    routeCheckpointCount: snapshot.routeCheckpointCount,
+    shipmentId: snapshot.shipmentId,
+    status: snapshot.status,
   };
 }
 

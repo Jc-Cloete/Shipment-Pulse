@@ -61,6 +61,19 @@ Use fast focused commands while editing:
 
 Run `./scripts/verify` before committing any backend or documentation change.
 
+## Trace-First Shipment Journey
+
+The Shipment Pulse demo journey should be debugged from the local trace viewer before adding ad hoc logs:
+
+1. customer creates or views a shipment
+2. admin assigns a driver
+3. driver completes a checkpoint or reports an exception
+4. admin acknowledges and resolves the exception
+5. driver submits proof of delivery
+6. customer sees delivered state
+
+Telemetry for that journey must use typed shipment builders and `shipment.state` snapshots. The local collector accepts project and shipment snapshots, stores shipment snapshots as `shipment.state`, and must preserve only safe operational fields.
+
 ## Derived Shipment State
 
 Convex model helpers own deterministic operational state. Current derived rules cover:

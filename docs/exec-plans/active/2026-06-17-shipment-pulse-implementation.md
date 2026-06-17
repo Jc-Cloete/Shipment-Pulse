@@ -890,11 +890,14 @@ git commit -m "feat: expose shipment convex api"
 - Modify: `packages/telemetry/src/snapshots.ts`
 - Modify: `packages/telemetry/src/snapshots.test.ts`
 - Modify: `packages/telemetry/src/viewer.ts`
+- Modify: `tools/telemetry-collector/src/app.test.ts`
+- Modify: `tools/telemetry-collector/src/database.ts`
+- Modify: `tools/telemetry-collector/src/validation.ts`
 - Modify: `docs/PRIVACY.md`
 - Modify: `docs/RELIABILITY.md`
 - Modify: `docs/TESTING.md`
 
-- [ ] **Step 1: Write telemetry tests**
+- [x] **Step 1: Write telemetry tests**
 
 Update tests to require the ten shipment events from the spec and safe snapshots.
 
@@ -913,7 +916,7 @@ expect(JSON.stringify(snapshot)).not.toContain("Raw Address");
 expect(JSON.stringify(snapshot)).not.toContain("internal note");
 ```
 
-- [ ] **Step 2: Run the failing telemetry tests**
+- [x] **Step 2: Run the failing telemetry tests**
 
 Run:
 
@@ -923,7 +926,7 @@ mise exec -- pnpm --filter @starter/telemetry test
 
 Expected: tests fail until project event builders and snapshots are replaced or supplemented.
 
-- [ ] **Step 3: Add shipment event builders**
+- [x] **Step 3: Add shipment event builders**
 
 Add named builders:
 
@@ -953,11 +956,13 @@ Allowed attributes:
 
 Do not add customer contact details, raw notes, raw addresses, recipient signature/photo payloads, Clerk IDs, cookies, tokens, or unrestricted state.
 
-- [ ] **Step 4: Update trace viewer types**
+- [x] **Step 4: Update trace viewer types**
 
 Update `packages/telemetry/src/viewer.ts` so safe state snapshots can be rendered as `shipment.state` in addition to any generic event rows.
 
-- [ ] **Step 5: Update docs before committing**
+Checkpoint note: the local collector was also updated so `shipment.state` snapshots validate, store, and read back through the trace timeline instead of being typed but rejected at ingest time.
+
+- [x] **Step 5: Update docs before committing**
 
 Update:
 
@@ -965,7 +970,7 @@ Update:
 - `docs/RELIABILITY.md`: trace-first debugging journey for customer create -> admin assign -> driver exception -> admin resolve -> POD.
 - `docs/TESTING.md`: telemetry package tests and trace viewer acceptance.
 
-- [ ] **Step 6: Verify and commit**
+- [x] **Step 6: Verify and commit**
 
 Run:
 
@@ -1546,6 +1551,7 @@ Use sequential execution for Checkpoints 1-6 because they establish shared contr
 | 2026-06-17 | Checkpoint 2  | Complete | Replaced local/test users with customer, admin, and driver role fixtures.       |
 | 2026-06-17 | Checkpoint 3  | Complete | Added logistics schema tables, shipment model helpers, and derived-state tests. |
 | 2026-06-17 | Checkpoint 4  | Complete | Exposed public shipment APIs, logistics seed data, and web/mobile API wrappers. |
+| 2026-06-17 | Checkpoint 5  | Complete | Added shipment telemetry builders, safe snapshots, and collector trace support. |
 
 ## Risks And Mitigations
 

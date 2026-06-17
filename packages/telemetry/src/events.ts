@@ -20,6 +20,16 @@ export const telemetryEventNames = [
   "project.update.failed",
   "project.update.succeeded",
   "route.viewed",
+  "shipment.checkpoint.completed",
+  "shipment.created",
+  "shipment.detail.viewed",
+  "shipment.driver_assignment.changed",
+  "shipment.exception.acknowledged",
+  "shipment.exception.reported",
+  "shipment.exception.resolved",
+  "shipment.list.viewed",
+  "shipment.proof_of_delivery.submitted",
+  "shipment.updated",
   "ui.error.shown",
 ] as const;
 
@@ -30,7 +40,26 @@ export type TelemetrySource =
   | "project-detail"
   | "project-form"
   | "project-list"
-  | "projects-index";
+  | "projects-index"
+  | "admin-shipment-detail"
+  | "admin-shipments"
+  | "driver-shipment-detail"
+  | "driver-today"
+  | "shipment-detail"
+  | "shipment-form"
+  | "shipments-index";
+
+export type ShipmentTelemetryStatus =
+  | "draft"
+  | "booked"
+  | "assigned"
+  | "in_transit"
+  | "delayed"
+  | "exception"
+  | "delivered"
+  | "archived";
+
+export type ShipmentTelemetryRiskLevel = "none" | "low" | "medium" | "high";
 
 export type TelemetryEventName = (typeof telemetryEventNames)[number];
 
@@ -63,6 +92,26 @@ export function createTelemetryEvent(input: TelemetryEventInput): TelemetryEvent
 type BuilderBase = {
   readonly context: TelemetryContext;
   readonly timestampMs?: number | undefined;
+};
+
+type ShipmentEventInput = BuilderBase & {
+  readonly checkpointCount: number;
+  readonly exceptionCount: number;
+  readonly referenceCode: string;
+  readonly riskLevel: ShipmentTelemetryRiskLevel;
+  readonly routeOrScreen: string;
+  readonly shipmentId: string;
+  readonly source: Extract<
+    TelemetrySource,
+    | "admin-shipment-detail"
+    | "admin-shipments"
+    | "driver-shipment-detail"
+    | "driver-today"
+    | "shipment-detail"
+    | "shipment-form"
+    | "shipments-index"
+  >;
+  readonly status: ShipmentTelemetryStatus;
 };
 
 export function recordRouteViewed(
@@ -165,6 +214,46 @@ export function recordProjectArchived(
   });
 }
 
+export function recordShipmentListViewed(input: ShipmentEventInput): TelemetryEvent {
+  return createShipmentTelemetryEvent("shipment.list.viewed", input);
+}
+
+export function recordShipmentDetailViewed(input: ShipmentEventInput): TelemetryEvent {
+  return createShipmentTelemetryEvent("shipment.detail.viewed", input);
+}
+
+export function recordShipmentCreated(input: ShipmentEventInput): TelemetryEvent {
+  return createShipmentTelemetryEvent("shipment.created", input);
+}
+
+export function recordShipmentUpdated(input: ShipmentEventInput): TelemetryEvent {
+  return createShipmentTelemetryEvent("shipment.updated", input);
+}
+
+export function recordDriverAssignmentChanged(input: ShipmentEventInput): TelemetryEvent {
+  return createShipmentTelemetryEvent("shipment.driver_assignment.changed", input);
+}
+
+export function recordCheckpointCompleted(input: ShipmentEventInput): TelemetryEvent {
+  return createShipmentTelemetryEvent("shipment.checkpoint.completed", input);
+}
+
+export function recordExceptionReported(input: ShipmentEventInput): TelemetryEvent {
+  return createShipmentTelemetryEvent("shipment.exception.reported", input);
+}
+
+export function recordExceptionAcknowledged(input: ShipmentEventInput): TelemetryEvent {
+  return createShipmentTelemetryEvent("shipment.exception.acknowledged", input);
+}
+
+export function recordExceptionResolved(input: ShipmentEventInput): TelemetryEvent {
+  return createShipmentTelemetryEvent("shipment.exception.resolved", input);
+}
+
+export function recordProofOfDeliverySubmitted(input: ShipmentEventInput): TelemetryEvent {
+  return createShipmentTelemetryEvent("shipment.proof_of_delivery.submitted", input);
+}
+
 export function recordMutationFailed(
   input: BuilderBase & {
     readonly code: string;
@@ -193,6 +282,27 @@ export function recordUiErrorShown(
     context: input.context,
     name: "ui.error.shown",
     status: "error",
+    timestampMs: input.timestampMs,
+  });
+}
+
+function createShipmentTelemetryEvent(
+  name: Extract<TelemetryEventName, `shipment.${string}`>,
+  input: ShipmentEventInput,
+): TelemetryEvent {
+  return createTelemetryEvent({
+    attributes: {
+      checkpointCount: input.checkpointCount,
+      exceptionCount: input.exceptionCount,
+      referenceCode: input.referenceCode,
+      riskLevel: input.riskLevel,
+      routeOrScreen: input.routeOrScreen,
+      shipmentId: input.shipmentId,
+      source: input.source,
+      status: input.status,
+    },
+    context: { ...input.context, routeOrScreen: input.routeOrScreen },
+    name,
     timestampMs: input.timestampMs,
   });
 }
