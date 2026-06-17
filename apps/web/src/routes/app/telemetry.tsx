@@ -192,7 +192,13 @@ function WaterfallItem({
           }}
         />
       </div>
-      <pre className={styles["waterfallJson"]}>{JSON.stringify(item, null, 2)}</pre>
+      <pre
+        aria-label={`${item.name} telemetry payload`}
+        className={styles["waterfallJson"]}
+        tabIndex={0}
+      >
+        {JSON.stringify(item, null, 2)}
+      </pre>
     </li>
   );
 }

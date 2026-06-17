@@ -1,7 +1,7 @@
 # Configuration
 
-Status: Phase 8 typed config and env example baseline
-Last reviewed: 2026-06-15
+Status: Shipment Pulse typed config and local bootstrap baseline
+Last reviewed: 2026-06-17
 
 All configuration must be explicitly typed and validated. Raw env access is restricted to env boundary modules.
 
@@ -33,11 +33,13 @@ Real environments require Clerk JWT config:
 
 These values are separate from frontend Clerk publishable keys and server-side Clerk secret keys. Convex uses them only to verify JWTs.
 
+`./scripts/start` owns local Convex bootstrap for development and tests. It selects an existing local deployment when present, initializes an anonymous local deployment when `.env.local` is missing, configures the local auth env values before `convex dev` starts, and seeds deterministic Shipment Pulse data after the local backend responds. The startup/status tooling accepts both older Convex CLI keys (`CONVEX_URL`, `CONVEX_SITE_URL`) and current anonymous-local keys (`EXPO_PUBLIC_CONVEX_URL`, `EXPO_PUBLIC_CONVEX_SITE_URL`).
+
 ## Local Generated State
 
 `./scripts/start` may create or update these ignored files:
 
-- `.env.local`: Convex CLI deployment URL state.
+- `.env.local`: Convex CLI deployment URL state, including local Convex client/site URLs.
 - `.convex/`: Convex local deployment state.
 - `.local/generated/local-services.json`: sanitized local service status.
 - `.local/logs/`: local auth, telemetry collector, Convex dev, web app, and Expo dev-client logs.

@@ -1,10 +1,11 @@
 import { themeModes, type ThemeMode } from "@starter/tokens";
 
-export type WebStorageKey = "themePreference" | "dismissedLocalHints";
+export type WebStorageKey = "themePreference" | "dismissedLocalHints" | "localAuthUserId";
 
 type WebStorageValueByKey = {
   readonly themePreference: ThemeMode;
   readonly dismissedLocalHints: readonly string[];
+  readonly localAuthUserId: string;
 };
 
 export const webStorage = {
@@ -41,6 +42,10 @@ function parseStorageValue<Key extends WebStorageKey>(
     }
 
     if (key === "dismissedLocalHints" && isStringArray(parsedValue)) {
+      return parsedValue as WebStorageValueByKey[Key];
+    }
+
+    if (key === "localAuthUserId" && typeof parsedValue === "string") {
       return parsedValue as WebStorageValueByKey[Key];
     }
   } catch {

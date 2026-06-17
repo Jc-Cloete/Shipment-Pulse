@@ -60,8 +60,12 @@ type LocalServicesState = {
 
 export function runStatus(root: string): CommandResult {
   const state = readLocalServicesState(root);
-  const convexUrl = state.convex?.url ?? readEnvValue(root, "CONVEX_URL");
-  const convexSiteUrl = state.convex?.siteUrl ?? readEnvValue(root, "CONVEX_SITE_URL");
+  const convexUrl =
+    state.convex?.url ??
+    readFirstEnvValue(root, ["CONVEX_URL", "EXPO_PUBLIC_CONVEX_URL", "PUBLIC_CONVEX_URL"]);
+  const convexSiteUrl =
+    state.convex?.siteUrl ??
+    readFirstEnvValue(root, ["CONVEX_SITE_URL", "EXPO_PUBLIC_CONVEX_SITE_URL"]);
   const seedState = state.convex?.seeded === true ? "seeded" : "not recorded";
 
   const checks: CheckResult[] = [
@@ -128,6 +132,18 @@ function readEnvValue(root: string, name: string): string | undefined {
   }
 
   return line.slice(prefix.length);
+}
+
+function readFirstEnvValue(root: string, names: readonly string[]): string | undefined {
+  for (const name of names) {
+    const value = readEnvValue(root, name);
+
+    if (value !== undefined) {
+      return value;
+    }
+  }
+
+  return undefined;
 }
 
 function formatWebStatus(url: string): string {

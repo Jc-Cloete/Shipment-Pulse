@@ -84,7 +84,7 @@ The Checkpoint 12 Playwright journey codifies this path in `apps/web/e2e/shipmen
 - customer sees delivered state, no active risk, and the proof-of-delivery summary
 - trace viewer shows the delivered `shipment.state` snapshot for the same shipment ID
 
-This scenario should be the first local smoke after Convex local/dev deployment is configured because it proves the cross-role workflow and the telemetry evidence chain together.
+This scenario should be the first browser smoke after `./scripts/start --fresh` because it proves the local Convex bootstrap, cross-role workflow, and telemetry evidence chain together.
 
 ## Derived Shipment State
 
@@ -102,6 +102,8 @@ Do not add machine-learning or fake-AI risk scoring in v0. Derived state must st
 ## Local Service Hygiene
 
 Long-running local services started by `./scripts/start` write logs and PIDs under `.local/`. Prefer `./scripts/status` before starting new processes. If a PID is stale, verify the port first and then restart through `./scripts/start`.
+
+`./scripts/start` is responsible for local Convex lifecycle setup. It selects an existing local deployment when possible, initializes an anonymous local deployment when local state is absent, configures `APP_ENV`, `LOCAL_AUTH_ISSUER`, and `LOCAL_AUTH_JWKS_URL` before starting `convex dev`, and reads either `CONVEX_URL`/`CONVEX_SITE_URL` or `EXPO_PUBLIC_CONVEX_URL`/`EXPO_PUBLIC_CONVEX_SITE_URL` from `.env.local`.
 
 When `tmux` is available, the startup script owns exactly these sessions:
 

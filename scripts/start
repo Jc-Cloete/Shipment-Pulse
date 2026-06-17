@@ -148,7 +148,9 @@ run_pnpm() {
 }
 
 run_convex() {
-  CONVEX_AGENT_MODE=anonymous run_pnpm convex "$@"
+  CONVEX_AGENT_MODE=anonymous \
+    CONVEX_LOCAL_BACKEND_STARTUP_TIMEOUT_SECS="${CONVEX_LOCAL_BACKEND_STARTUP_TIMEOUT_SECS:-120}" \
+    run_pnpm convex "$@"
 }
 
 start_pnpm_background() {
@@ -187,7 +189,7 @@ pnpm_command() {
   env_prefix="${service_env_prefix}"
 
   if [[ "${package_command}" == convex* ]]; then
-    env_prefix="${env_prefix:+${env_prefix} }CONVEX_AGENT_MODE=anonymous"
+    env_prefix="${env_prefix:+${env_prefix} }CONVEX_AGENT_MODE=anonymous CONVEX_LOCAL_BACKEND_STARTUP_TIMEOUT_SECS=${CONVEX_LOCAL_BACKEND_STARTUP_TIMEOUT_SECS:-120}"
   fi
 
   if command -v mise >/dev/null 2>&1; then
@@ -285,6 +287,30 @@ read_env_local_value() {
   awk -F= -v name="${name}" '$1 == name { sub(/^[^=]*=/, ""); print; exit }' "${env_file}"
 }
 
+read_convex_client_url() {
+  local url
+  url="$(read_env_local_value CONVEX_URL)"
+
+  if [[ -n "${url}" ]]; then
+    echo "${url}"
+    return 0
+  fi
+
+  read_env_local_value EXPO_PUBLIC_CONVEX_URL
+}
+
+read_convex_site_url() {
+  local url
+  url="$(read_env_local_value CONVEX_SITE_URL)"
+
+  if [[ -n "${url}" ]]; then
+    echo "${url}"
+    return 0
+  fi
+
+  read_env_local_value EXPO_PUBLIC_CONVEX_SITE_URL
+}
+
 listener_pid_for_port() {
   local port="$1"
   lsof -tiTCP:"${port}" -sTCP:LISTEN 2>/dev/null | head -n 1 || true
@@ -292,6 +318,13 @@ listener_pid_for_port() {
 
 ensure_convex_local_deployment() {
   if run_convex deployment select local >/dev/null 2>&1; then
+    return 0
+  fi
+
+  local init_output
+
+  if init_output="$(run_convex init 2>&1)"; then
+    echo "Convex anonymous local deployment initialized"
     return 0
   fi
 
@@ -306,13 +339,14 @@ ensure_convex_local_deployment() {
     return 0
   fi
 
+  echo "${init_output}" >&2
   echo "${create_output}" >&2
   return 1
 }
 
 ensure_convex_dev_loop() {
   local existing_url
-  existing_url="$(read_env_local_value CONVEX_URL)"
+  existing_url="$(read_convex_client_url)"
 
   if [[ -n "${existing_url}" ]] && probe_url "${existing_url}"; then
     listener_pid_for_port "$(port_from_url "${existing_url}")" >"${LOCAL_PID_DIR}/convex-dev.pid"
@@ -337,7 +371,7 @@ ensure_convex_dev_loop() {
 
   for _ in $(seq 1 90); do
     local convex_url
-    convex_url="$(read_env_local_value CONVEX_URL)"
+    convex_url="$(read_convex_client_url)"
 
     if [[ -n "${convex_url}" ]] && probe_url "${convex_url}"; then
       listener_pid_for_port "$(port_from_url "${convex_url}")" >"${LOCAL_PID_DIR}/convex-dev.pid"
@@ -437,7 +471,7 @@ prepare_lan_service_urls() {
   fi
 
   local convex_url
-  convex_url="$(read_env_local_value CONVEX_URL)"
+  convex_url="$(read_convex_client_url)"
 
   if [[ -n "${convex_url}" ]]; then
     CONVEX_LAN_URL="$(url_with_host "${convex_url}" "${LAN_IP_ADDRESS}")"
@@ -718,8 +752,8 @@ write_local_state() {
   local web_pid
   local mobile_pid
 
-  convex_url="$(read_env_local_value CONVEX_URL)"
-  convex_site_url="$(read_env_local_value CONVEX_SITE_URL)"
+  convex_url="$(read_convex_client_url)"
+  convex_site_url="$(read_convex_site_url)"
   local_auth_pid="$(cat "${LOCAL_PID_DIR}/local-auth.pid" 2>/dev/null || true)"
   telemetry_pid="$(cat "${LOCAL_PID_DIR}/telemetry-collector.pid" 2>/dev/null || true)"
   convex_pid="$(cat "${LOCAL_PID_DIR}/convex-dev.pid" 2>/dev/null || true)"
@@ -822,8 +856,8 @@ prepare_lan_mode
 ensure_local_auth
 ensure_telemetry_collector
 ensure_convex_local_deployment
-ensure_convex_dev_loop
 configure_convex_env
+ensure_convex_dev_loop
 seed_convex
 prepare_lan_service_urls
 ensure_web_app

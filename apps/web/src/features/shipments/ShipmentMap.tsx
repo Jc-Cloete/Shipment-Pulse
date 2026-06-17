@@ -41,7 +41,7 @@ export function ShipmentMap({
         viewBox={`0 0 ${String(viewBoxSize)} ${String(viewBoxSize)}`}
       >
         <polyline
-          aria-label="Route line"
+          aria-hidden="true"
           fill="none"
           points={routePoints}
           stroke="currentColor"
@@ -54,7 +54,7 @@ export function ShipmentMap({
           return (
             <g key={`${checkpoint.label}-${String(index)}`}>
               <circle
-                aria-label={`${checkpoint.label} checkpoint`}
+                aria-hidden="true"
                 cx={point.x}
                 cy={point.y}
                 fill={checkpoint.status === "completed" ? "currentColor" : "white"}
@@ -70,7 +70,7 @@ export function ShipmentMap({
         })}
         {activeDriver === undefined ? null : (
           <circle
-            aria-label="Active driver"
+            aria-hidden="true"
             cx={project(activeDriver).x}
             cy={project(activeDriver).y}
             fill="currentColor"
@@ -81,7 +81,7 @@ export function ShipmentMap({
           const point = project(marker);
           return (
             <path
-              aria-label={`Exception: ${marker.label}`}
+              aria-hidden="true"
               d={[
                 "M",
                 String(point.x),

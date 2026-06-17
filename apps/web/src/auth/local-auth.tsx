@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { webConfig, type WebPublicConfig } from "../config/env.js";
+import { webStorage } from "../storage/web-storage.js";
 
 export const localAuthUserIds = ["test-customer", "test-admin", "test-driver"] as const;
 export type LocalAuthUserId = (typeof localAuthUserIds)[number];
@@ -54,7 +55,12 @@ export function localAuthTokenEndpoint(
 }
 
 export function LocalAuthProvider({ children }: { readonly children: ReactNode }): ReactNode {
-  const [selectedUserId, setSelectedUserId] = useState<LocalAuthUserId>("test-customer");
+  const [selectedUserId, setStoredSelectedUserId] =
+    useState<LocalAuthUserId>(initialLocalAuthUserId);
+  const setSelectedUserId = useCallback((userId: LocalAuthUserId) => {
+    setStoredSelectedUserId(userId);
+    webStorage.write("localAuthUserId", userId);
+  }, []);
   const value = useMemo<LocalAuthContextValue>(() => {
     return {
       selectedUser: localAuthUsers[selectedUserId],
@@ -62,9 +68,22 @@ export function LocalAuthProvider({ children }: { readonly children: ReactNode }
       setSelectedUserId,
       users: localAuthUsers,
     };
-  }, [selectedUserId]);
+  }, [selectedUserId, setSelectedUserId]);
 
   return <LocalAuthContext.Provider value={value}>{children}</LocalAuthContext.Provider>;
+}
+
+function initialLocalAuthUserId(): LocalAuthUserId {
+  if (typeof window === "undefined") {
+    return "test-customer";
+  }
+
+  const storedUserId = webStorage.read("localAuthUserId");
+  return isLocalAuthUserId(storedUserId) ? storedUserId : "test-customer";
+}
+
+function isLocalAuthUserId(value: string | null): value is LocalAuthUserId {
+  return localAuthUserIds.includes(value as LocalAuthUserId);
 }
 
 export function useLocalAuth(): LocalAuthContextValue {

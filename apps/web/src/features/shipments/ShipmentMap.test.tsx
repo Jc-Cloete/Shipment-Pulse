@@ -32,9 +32,7 @@ describe("ShipmentMap", () => {
 
     const map = screen.getByTestId("shipments.map");
 
-    expect(within(map).getByLabelText("Route line")).toBeInTheDocument();
-    expect(within(map).getByLabelText("Active driver")).toBeInTheDocument();
-    expect(within(map).getByLabelText("Exception: Vehicle issue")).toBeInTheDocument();
+    expect(within(map).getByRole("img", { name: "Shipment route map" })).toBeInTheDocument();
     expect(screen.getByText("Cape Town Depot")).toBeInTheDocument();
     expect(screen.getByText("Stellenbosch Store")).toBeInTheDocument();
   });

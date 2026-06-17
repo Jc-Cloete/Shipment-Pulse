@@ -70,7 +70,7 @@ Verification modes:
 
 `--fast` is hook-friendly and limited to docs/source/forbidden-file boundaries. `--changed` is the pre-push gate. `--ci` adds bounded runtime dependency audit to the full local gate. `--public-release` adds bounded gitleaks, reachable-history, and current-tree publish-safety scans.
 
-Checkpoint 12 verification state: `./scripts/verify --fast` passes, and the full `./scripts/verify` gate passes through docs, source policy, mobile config, parity, schema summary, telemetry policy, dependency/license policies, secret scan, format, lint, typecheck, unit/component tests, mobile prebuild, and web build. The full gate currently fails only when the web E2E and Lighthouse scripts reach `./scripts/start` and Convex reports that this machine has no configured local/dev deployment for anonymous startup.
+Checkpoint 12 verification state: `./scripts/verify` passes. Local Convex startup bootstraps anonymous local deployment state through `./scripts/start`, configures local auth env before `convex dev`, and supports the current `EXPO_PUBLIC_CONVEX_URL` keys written by the Convex CLI. The full web Playwright suite passes across desktop and mobile Chromium, and Lighthouse passes with `1.0` category assertions through the full gate.
 
 Phase 8 provisioning/lifecycle smokes:
 
@@ -216,9 +216,9 @@ The startup smoke threshold for mobile is five minutes to reach the first stable
 
 Android development builds show Expo dev-client first-run sheets from a clean app state. The Android smoke flow owns those dismissals before asserting application UI so local runs and future CI jobs do not depend on prior emulator state.
 
-Checkpoint 12 expands the Shipment Pulse driver smoke files to open the driver tab, open a seeded shipment, complete a checkpoint, report a safe `traffic_delay` issue, submit proof of delivery for `Casey Receiver`, and assert the updated detail state. They need fresh simulator verification after Convex local/dev deployment is configured and an installed development build is available.
+Checkpoint 12 expands the Shipment Pulse driver smoke files to open the driver tab, open a seeded shipment, complete a checkpoint, report a safe `traffic_delay` issue, submit proof of delivery for `Casey Receiver`, and assert the updated detail state. They need a fresh simulator/emulator run when an installed development build is available.
 
-Current local caveat: `mise exec -- pnpm test:e2e:mobile:ios` reaches the shared startup harness but stops before Maestro launches because Convex cannot create/configure a deployment in anonymous mode on this machine: `Cannot create a deployment in anonymous mode. Run npx convex login and configure a project first.` The Android flow uses the same startup harness and remains pending behind the same local Convex setup requirement.
+Current local caveat: `mise exec -- pnpm test:e2e:mobile:ios` and `mise exec -- pnpm test:e2e:mobile:android` both pass the shared startup harness and then stop at Maestro because this machine has 0 connected devices: `Not enough devices connected (0) to run the requested number of shards (1).` Run them again with a booted simulator/emulator or device that has an installed Expo development build.
 
 ## Web E2E And Accessibility
 
@@ -241,25 +241,25 @@ Current coverage includes:
 
 Checkpoint 8 adds `apps/web/e2e/shipments.spec.ts` for the customer shipment create/detail smoke. It signs in through the deterministic local customer path, opens `/app/shipments`, creates a shipment, follows the detail route, and asserts the route map, customer-visible timeline, ETA, risk, and safe archive/cancel action.
 
-Checkpoint 9 extends `apps/web/e2e/shipments.spec.ts` with an admin operations smoke. It creates a customer shipment, switches to the deterministic admin user, opens `/app/admin/operations`, assigns the created shipment to Maya Driver, opens the seeded exception console, acknowledges and resolves an exception, and checks the queue/action feedback.
+Checkpoint 9 extends `apps/web/e2e/shipments.spec.ts` with an admin operations smoke. It creates a customer shipment, switches to the deterministic admin user, opens `/app/admin/operations`, assigns the created shipment to Maya Driver, reports a per-test driver exception, opens that shipment's admin console, acknowledges and resolves the exception, and checks the queue/action feedback.
 
 Checkpoint 12 adds a full Shipment Pulse journey smoke. It creates a customer shipment, switches to the admin role to assign Maya Driver, uses an authenticated deterministic driver Convex client to complete the next checkpoint and report a `traffic_delay` exception, resolves the exception in the admin console, submits proof of delivery, verifies the customer delivered/POD state, and opens the local trace viewer to assert `shipment.state` evidence for the delivered shipment.
 
 Run the customer smoke with:
 
 ```bash
-mise exec -- pnpm --filter @starter/web e2e -- --grep "customer shipment"
+mise exec -- pnpm --filter @starter/web e2e --grep "customer shipment"
 ```
 
-Current local caveat: these smokes require a configured Convex local/dev deployment. On this machine during Checkpoints 8, 9, and 12, the commands reached `./scripts/start --fresh` but stopped at Convex startup with `Cannot create a deployment in anonymous mode. Run npx convex login and configure a project first.`
+These smokes run through the app-level package script, which calls `./scripts/start --fresh` before Playwright. Use `--grep` directly after the package script name so the argument reaches Playwright rather than becoming a test file filter after an extra `--`.
 
 Shipment Pulse Playwright coverage now targets customer shipment create/detail, admin exception resolution, and the full customer-admin-driver-delivery trace journey. The Checkpoint 12 targeted command was:
 
 ```bash
-mise exec -- pnpm --filter @starter/web e2e -- --grep "full shipment pulse journey"
+mise exec -- pnpm --filter @starter/web e2e --grep "full shipment pulse journey"
 ```
 
-Inside the sandbox, that command failed before startup because `tsx` could not create its IPC pipe under the restricted runtime. Outside the sandbox, it reached the real local prerequisite and stopped at the Convex anonymous-deployment guard described above.
+Current local result: the full web E2E suite passes 6 tests across desktop and mobile Chromium. It covers the customer create/detail smoke, the isolated admin assignment/exception-resolution smoke, and the full customer-admin-driver-delivery trace journey. The full journey creates a shipment, assigns Maya Driver, completes a checkpoint through an authenticated driver client, reports and resolves a safe traffic-delay exception, submits proof of delivery, verifies customer delivered state, and opens the trace viewer to find the delivered `shipment.state` snapshot for the same shipment ID.
 
 ## Web Lighthouse
 
@@ -271,4 +271,4 @@ pnpm --filter @starter/web lighthouse
 
 The app-level script starts local backend services, serves the built web app preview at `http://127.0.0.1:4173`, and writes Lighthouse output under ignored local state. Baseline category assertions require `1.0` for performance, accessibility, best practices, and SEO in deterministic desktop/no-throttling collection mode.
 
-Current local caveat: `mise exec -- pnpm --filter @starter/web lighthouse` reached the shared startup harness but stopped before LHCI collection for the same Convex local deployment setup reason as Playwright and Maestro.
+Current local result: Lighthouse passes through `mise exec -- pnpm --filter @starter/web lighthouse` and through the full `./scripts/verify` gate. Reports are written under ignored `.local/lighthouse`.

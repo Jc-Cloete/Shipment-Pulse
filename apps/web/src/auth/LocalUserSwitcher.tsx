@@ -12,6 +12,7 @@ export function LocalUserSwitcher(): ReactNode {
       <div aria-label="Local test user" role="group">
         {localAuthUserIds.map((userId) => (
           <Button
+            aria-pressed={selectedUserId === userId}
             key={userId}
             onClick={() => {
               setSelectedUserId(userId);
