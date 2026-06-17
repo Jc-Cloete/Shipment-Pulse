@@ -92,30 +92,30 @@ describe("web primitives", () => {
   it("renders accessible state fixtures", () => {
     render(
       <Screen>
-        <EmptyState title="No projects" description="Create the first project." />
-        <ErrorState title="Project failed" description="Retry the request." />
-        <LoadingState title="Loading projects" description="Fetching current data." />
+        <EmptyState title="No shipments" description="Create the first shipment." />
+        <ErrorState title="Shipment failed" description="Retry the request." />
+        <LoadingState title="Loading shipments" description="Fetching current data." />
       </Screen>,
     );
 
-    expect(screen.getByRole("heading", { name: "No projects" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Project failed" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Loading projects" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "No shipments" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Shipment failed" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Loading shipments" })).toBeInTheDocument();
   });
 
   it("passes axe checks for the primitive gallery fixture", async () => {
     const { container } = render(
       <Screen>
-        <Button>Create project</Button>
-        <IconButton icon="archive" label="Archive project" />
+        <Button>Create shipment</Button>
+        <IconButton icon="archive" label="Archive shipment" />
         <TextInput
           helpText="Use a short recognizable name."
-          id="axe-project-name"
-          label="Project name"
+          id="axe-shipment-reference"
+          label="Shipment reference"
           required
         />
         <ThemeControl mode="system" onModeChange={vi.fn()} />
-        <EmptyState title="No projects" description="Create the first project." />
+        <EmptyState title="No shipments" description="Create the first shipment." />
       </Screen>,
     );
 

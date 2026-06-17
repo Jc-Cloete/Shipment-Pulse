@@ -1,6 +1,6 @@
 # Quality
 
-Status: Shipment Pulse checkpoint 10 driver companion
+Status: Shipment Pulse checkpoint 11 route migration
 Last reviewed: 2026-06-17
 
 Quality is enforced through strict TypeScript, linting, tests, boundary checks, docs checks, and verification scripts.
@@ -14,7 +14,7 @@ Quality is enforced through strict TypeScript, linting, tests, boundary checks, 
 ## Phase 4 Web Baseline
 
 - Playwright smokes run against desktop and mobile Chromium viewports.
-- Axe checks currently run on representative public, projects, detail, and profile routes. Shipment Pulse will migrate this to customer shipment, admin operations, admin console, and profile routes.
+- Axe checks run on representative public, customer shipment, admin operations, admin console, and profile routes.
 - Lighthouse category scores for the deterministic local built preview must remain `1.0` for performance, accessibility, best practices, and SEO.
 - Lighthouse and Playwright reports are generated only under ignored local artifact directories.
 - The root web shell must keep Clerk, Convex, and non-public route modules behind lazy route boundaries.
@@ -61,4 +61,4 @@ Quality is enforced through strict TypeScript, linting, tests, boundary checks, 
 ## Current Known Debt
 
 - Precise web byte budgets remain a future specialization. The current enforced starter baseline includes Lighthouse 100, lazy web loading-boundary checks, and forbidden dependency checks.
-- Shipment Pulse customer/admin web routes and driver mobile routes are now live Convex-backed surfaces. The remaining route migration debt is the temporary seed `projects` slice, which is removed in the next checkpoint without weakening route, parity, telemetry, visual component, mobile scorecard, or smoke-flow checks.
+- Shipment Pulse customer/admin web routes and driver mobile routes are live Convex-backed surfaces. Checkpoint 11 removed the previous demo slice and updated route, parity, telemetry, generated schema, visual component, mobile scorecard, and smoke-flow docs to match the logistics product surface.

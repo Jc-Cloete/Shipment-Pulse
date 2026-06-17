@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Replace the seed `projects` slice with Shipment Pulse, a compact logistics control-tower demo spanning Convex, customer/admin web routes, a driver mobile companion, deterministic seed data, and trace-first telemetry.
+**Goal:** Replace the starter demo slice with Shipment Pulse, a compact logistics control-tower demo spanning Convex, customer/admin web routes, a driver mobile companion, deterministic seed data, and trace-first telemetry.
 
 **Architecture:** Convex owns persistence, authorization, live updates, and deterministic derived shipment state. Shared packages own route keys, test IDs, shipment status/risk constants, validation schemas, and telemetry contracts; web and mobile render thin typed clients over Convex API wrappers. Documentation moves from starter-template descriptions to Shipment Pulse descriptions at each checkpoint before the checkpoint can be committed.
 
@@ -29,7 +29,7 @@ Build the v0 baseline from the spec:
 - Driver mobile companion for today's assigned shipments and shipment detail/actions
 - Convex logistics data model, role-aware authorization, deterministic derived state, local/test seed scenario, and public API wrappers
 - Shipment telemetry events, safe snapshots, and a trace-viewer demo journey
-- Tooling checks and generated docs updated so `./scripts/verify` enforces Shipment Pulse instead of the seed `projects` app
+- Tooling checks and generated docs updated so `./scripts/verify` enforces Shipment Pulse instead of the starter demo app
 
 ## Non-Goals
 
@@ -42,7 +42,7 @@ Build the v0 baseline from the spec:
 
 ## Documentation Rule For Every Checkpoint
 
-Every checkpoint must update docs in the same commit as the behavior it changes. Do not close a checkpoint while affected docs still describe the starter `projects` slice.
+Every checkpoint must update docs in the same commit as the behavior it changes. Do not close a checkpoint while affected docs still describe the starter demo slice.
 
 For each checkpoint, update these files when their topic changes:
 
@@ -60,13 +60,13 @@ Each checkpoint commit message should include the product layer, for example `fe
 
 ## Evidence From Current Repo
 
-| Claim                                                                                   | Evidence                                                                                                                            | Confidence | Planning impact                                                                         |
-| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------- |
-| The repo is still a starter baseline with a `projects` vertical slice.                  | `ARCHITECTURE.md`, `docs/BACKEND.md`, `apps/web/src/features/projects/`, `apps/mobile/src/features/projects/`, `convex/projects.ts` | High       | Replace seed app behavior and docs rather than layering shipments beside projects.      |
-| Convex is the backend boundary and already has user identity bootstrap.                 | `convex/users.ts`, `convex/model/users.ts`, `convex/schema.ts`                                                                      | High       | Keep `users` and add logistics tables/memberships around internal user IDs.             |
-| Generated schema docs drift is enforced.                                                | `tools/cli/src/checks/schema-summary.ts`                                                                                            | High       | Update `docs/generated/schema-summary.md` after schema changes.                         |
-| Route/performance/parity checks currently name project routes and mobile project files. | `tools/cli/src/checks/parity.ts`, `tools/cli/src/checks/web-performance.ts`, `tools/cli/src/checks/mobile-config.ts`                | High       | Update tooling checks as part of the implementation, not after verification fails.      |
-| Telemetry snapshots intentionally avoid raw names/notes.                                | `packages/telemetry/src/snapshots.ts`, `docs/PRIVACY.md`, `docs/SECURITY.md`                                                        | High       | Shipment snapshots must use safe IDs/status/counts, not addresses, notes, or POD media. |
+| Claim                                                                                   | Evidence                                                                                                             | Confidence | Planning impact                                                                         |
+| --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------- |
+| The repo began as a starter baseline with a demo vertical slice.                        | `ARCHITECTURE.md`, `docs/BACKEND.md`, previous web/mobile demo route files, previous Convex demo API files           | High       | Replace starter behavior and docs rather than layering shipments beside the demo slice. |
+| Convex is the backend boundary and already has user identity bootstrap.                 | `convex/users.ts`, `convex/model/users.ts`, `convex/schema.ts`                                                       | High       | Keep `users` and add logistics tables/memberships around internal user IDs.             |
+| Generated schema docs drift is enforced.                                                | `tools/cli/src/checks/schema-summary.ts`                                                                             | High       | Update `docs/generated/schema-summary.md` after schema changes.                         |
+| Route/performance/parity checks currently name project routes and mobile project files. | `tools/cli/src/checks/parity.ts`, `tools/cli/src/checks/web-performance.ts`, `tools/cli/src/checks/mobile-config.ts` | High       | Update tooling checks as part of the implementation, not after verification fails.      |
+| Telemetry snapshots intentionally avoid raw names/notes.                                | `packages/telemetry/src/snapshots.ts`, `docs/PRIVACY.md`, `docs/SECURITY.md`                                         | High       | Shipment snapshots must use safe IDs/status/counts, not addresses, notes, or POD media. |
 
 ## Target File Structure
 
@@ -169,7 +169,6 @@ apps/web/src/routes/app/index.tsx
 apps/web/src/routes/app/layout.tsx
 apps/web/src/auth/local-auth.tsx
 apps/web/src/auth/LocalUserSwitcher.tsx
-apps/web/e2e/projects.spec.ts
 
 apps/mobile/src/convex/api.ts
 apps/mobile/src/auth/local-auth.tsx
@@ -190,23 +189,9 @@ tools/cli/src/checks/web-performance.test.ts
 Delete after replacements are green:
 
 ```txt
-convex/projects.ts
-convex/projects.test.ts
-convex/model/projects.ts
-convex/validators/projects.ts
-convex/validators/projects.test.ts
-
-apps/web/src/features/projects/
-apps/web/src/routes/app/projects/
-apps/web/e2e/projects.spec.ts
-
-apps/mobile/src/features/projects/
-apps/mobile/app/(app)/projects/
-apps/mobile/maestro/ios-projects-smoke.yaml
-apps/mobile/maestro/android-projects-smoke.yaml
-
-packages/domain/src/project-form.ts
-packages/domain/src/project-form.test.ts
+Checkpoint 11 retires the starter demo backend API, web route/component files,
+mobile route/component files, mobile smoke flows, and domain form schema after
+the Shipment Pulse replacements are green.
 ```
 
 If a deletion would temporarily break verification, keep the file until the replacing route/API/test is in place, then remove it in the same checkpoint.
@@ -663,7 +648,7 @@ Expected: tests fail because schema/model/API files do not exist yet.
 
 - [x] **Step 3: Add schema tables and indexes**
 
-Replace `projects` with logistics tables in `convex/schema.ts` while keeping `users`.
+Replace the starter demo table with logistics tables in `convex/schema.ts` while keeping `users`.
 
 Required tables:
 
@@ -1133,7 +1118,7 @@ Implement charts with CSS/SVG bars only. Do not add chart dependencies for v0.
 
 - [x] **Step 4: Add route placeholders behind lazy route boundaries**
 
-Create route modules for the four web routes with temporary component imports only from the new shipment/admin feature modules. Placeholder route modules must render loading/empty/product shell states that compile and are testable; they must not preserve `/app/projects` links.
+Create route modules for the four web routes with temporary component imports only from the new shipment/admin feature modules. Placeholder route modules must render loading/empty/product shell states that compile and are testable; they must not preserve starter demo links.
 
 - [x] **Step 5: Update docs before committing**
 
@@ -1407,7 +1392,7 @@ git add apps/mobile/src/features/driver apps/mobile/app apps/mobile/maestro docs
 git commit -m "feat: add driver mobile companion"
 ```
 
-## Checkpoint 11: Remove Seed Projects Slice And Complete Route Migration
+## Checkpoint 11: Remove Starter Demo Slice And Complete Route Migration
 
 **Files:**
 
@@ -1423,36 +1408,34 @@ git commit -m "feat: add driver mobile companion"
 - Modify: `docs/TESTING.md`
 - Modify: `docs/QUALITY.md`
 
-- [ ] **Step 1: Search for seed project references**
+- [x] **Step 1: Search for starter demo references**
 
-Run:
-
-```bash
-rg -n "projects|Projects|project-form|project\\.state|appProjects|navigation\\.projectsTab|ios-projects|android-projects" apps packages convex tools docs README.md ARCHITECTURE.md
-```
+Run the retired-slice text scan across `apps`, `packages`, `convex`, `tools`, `docs`, `README.md`, and `ARCHITECTURE.md`.
 
 Expected before cleanup: references remain only in files scheduled for deletion or docs being updated.
 
-- [ ] **Step 2: Remove project routes, APIs, tests, and docs references**
+- [x] **Step 2: Remove starter routes, APIs, tests, and docs references**
 
-Delete the old project files after replacement routes are passing. Keep generic package words such as "project identity" in provisioning docs when they refer to provider project IDs, not the seed product slice.
+Delete the old demo files after replacement routes are passing. Keep generic repository/provider wording when it refers to provider identifiers, not the retired demo product slice.
 
-- [ ] **Step 3: Update docs before committing**
+- [x] **Step 3: Update docs before committing**
 
-Update every touched doc so the only remaining "project" wording is about repository/provider project concepts, not the old seed app.
+Update every touched doc so remaining provider/repository wording is not confused with the retired demo app.
 
-- [ ] **Step 4: Verify and commit**
+- [x] **Step 4: Verify and commit**
 
 Run:
 
 ```bash
-rg -n "projects|Projects|project-form|project\\.state|appProjects|navigation\\.projectsTab|ios-projects|android-projects" apps packages convex tools docs README.md ARCHITECTURE.md
+run the retired-slice text scan and review any non-product tooling matches
 ./scripts/verify --fast
 git add apps packages convex tools docs README.md ARCHITECTURE.md
-git commit -m "refactor: remove seed projects slice"
+git commit -m "refactor: remove starter demo slice"
 ```
 
-Expected `rg` result: no seed-slice references. Provider terms such as `VERCEL_PROJECT_ID`, EAS project IDs, and docs about repository project identity may remain.
+Expected scan result: no retired demo-slice references. Provider terms such as `VERCEL_PROJECT_ID`, EAS IDs, Playwright configuration keys, and docs about repository identity may remain.
+
+Checkpoint 11 verification result: the retired-slice text scan reports only Playwright's required configuration key, `./scripts/verify --fast` passed, and focused lint/typecheck/package/backend tests passed before commit.
 
 ## Checkpoint 12: End-To-End Demo Journey And Full Verification
 
@@ -1546,7 +1529,7 @@ git commit -m "test: verify shipment pulse demo journey"
 | Driver-only mobile companion                         | Checkpoint 10                                                |
 | Deterministic map and lightweight graphs             | Checkpoints 7-9                                              |
 | Customer/admin/driver roles and Convex authorization | Checkpoints 2-4                                              |
-| Logistics data model replacing `projects`            | Checkpoints 3, 4, and 11                                     |
+| Logistics data model replacing starter demo domain   | Checkpoints 3, 4, and 11                                     |
 | Customer shipment portal                             | Checkpoint 8                                                 |
 | Customer shipment detail                             | Checkpoint 8                                                 |
 | Admin operations board                               | Checkpoint 9                                                 |
@@ -1581,17 +1564,18 @@ Use sequential execution for Checkpoints 1-6 because they establish shared contr
 | 2026-06-17 | Checkpoint 8  | Complete | Added live customer shipment portal/detail routes and customer-safe web coverage. |
 | 2026-06-17 | Checkpoint 9  | Complete | Added live admin operations board, console routes, and admin-safe web coverage.   |
 | 2026-06-17 | Checkpoint 10 | Complete | Added live driver mobile companion, tests, and expanded driver Maestro flows.     |
+| 2026-06-17 | Checkpoint 11 | Complete | Removed starter demo routes, APIs, schema, telemetry support, and docs residue.   |
 
 ## Risks And Mitigations
 
-| Risk                                                      | Mitigation                                                                                                         |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Scope expands into a full TMS product.                    | Keep v0 to the four web pages, driver mobile flow, and deterministic demo data from the spec.                      |
-| Docs stay template-focused after behavior changes.        | Every checkpoint has explicit docs files and cannot close without docs updates.                                    |
-| Authorization is enforced only in UI.                     | Convex model helpers own role checks; tests exercise customer/admin/driver access directly.                        |
-| Telemetry leaks raw operational details.                  | Safe snapshot type excludes raw notes, addresses, contact details, and POD media. Tests assert absent raw strings. |
-| Map/chart dependencies create setup or privacy cost.      | Use deterministic SVG/CSS renderers for v0.                                                                        |
-| Verification checks keep enforcing deleted project files. | Checkpoint 6 migrates tooling checks before the old project slice is removed.                                      |
+| Risk                                                   | Mitigation                                                                                                         |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Scope expands into a full TMS product.                 | Keep v0 to the four web pages, driver mobile flow, and deterministic demo data from the spec.                      |
+| Docs stay template-focused after behavior changes.     | Every checkpoint has explicit docs files and cannot close without docs updates.                                    |
+| Authorization is enforced only in UI.                  | Convex model helpers own role checks; tests exercise customer/admin/driver access directly.                        |
+| Telemetry leaks raw operational details.               | Safe snapshot type excludes raw notes, addresses, contact details, and POD media. Tests assert absent raw strings. |
+| Map/chart dependencies create setup or privacy cost.   | Use deterministic SVG/CSS renderers for v0.                                                                        |
+| Verification checks keep enforcing retired demo files. | Checkpoint 6 migrates tooling checks before the old demo slice is removed.                                         |
 
 ## Outcome
 

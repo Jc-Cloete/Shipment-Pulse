@@ -1,6 +1,6 @@
 # Frontend
 
-Status: Shipment Pulse checkpoint 9 admin operations board
+Status: Shipment Pulse checkpoint 11 route migration
 Last reviewed: 2026-06-17
 
 The web app uses Vite, React, TanStack Router, Clerk, Convex, and in-house UI primitives. The mobile app uses Expo development builds, Expo Router, Clerk Expo, Convex, React Native, and in-house mobile UI primitives.
@@ -82,7 +82,7 @@ Checkpoint 9 replaces the admin route fixtures with live admin operations route 
 - `/app/admin/shipments/$shipmentId` calls `webApi.shipments.adminGet`, renders `AdminShipmentConsole`, shows route map, audit waterfall, risk breakdown, assignment, internal notes, ETA/status controls, and exception acknowledgement/resolution panels.
 - Admin telemetry emits detail viewed, assignment changed, exception acknowledged/resolved, and shipment updated events with safe identifiers/counts/lengths. Internal note text is sent only to Convex mutations, not telemetry attributes.
 
-The driver mobile routes still use placeholder shells until their dedicated checkpoint replaces them with live workflows. The seed `projects` web and mobile slices remain temporarily until the planned cleanup checkpoint removes them.
+The driver mobile routes are live Convex-backed workflows after checkpoint 10. Checkpoint 11 removed the previous demo routes, components, API wrappers, and mobile tab entries, so the active product navigation is customer shipments, admin operations, driver work, profile diagnostics, and local/test tooling.
 
 ## Visual Direction
 

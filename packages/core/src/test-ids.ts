@@ -6,7 +6,6 @@ export const testIds = {
   navigation: {
     driverTab: "navigation.driverTab",
     homeTab: "navigation.homeTab",
-    projectsTab: "navigation.projectsTab",
     shipmentsTab: "navigation.shipmentsTab",
     profileTab: "navigation.profileTab",
   },
@@ -22,15 +21,6 @@ export const testIds = {
     reportIssueButton: "driver.reportIssueButton",
     submitPodButton: "driver.submitPodButton",
     todayList: "driver.todayList",
-  },
-  projects: {
-    createButton: "projects.createButton",
-    nameInput: "projects.nameInput",
-    descriptionInput: "projects.descriptionInput",
-    submitButton: "projects.submitButton",
-    archiveButton: "projects.archiveButton",
-    list: "projects.list",
-    loadMoreButton: "projects.loadMoreButton",
   },
   shipments: {
     createButton: "shipments.createButton",

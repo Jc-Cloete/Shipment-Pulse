@@ -41,15 +41,15 @@ describe("telemetry collector app", () => {
     const traceBody = await readJsonObject(traceResponse);
     const timeline = requireJsonArray(traceBody, "timeline");
     const eventItem = findTimelineItem(timeline, "event", "route.viewed");
-    const spanItem = findTimelineItem(timeline, "span", "projects.load");
-    const snapshotItem = findTimelineItem(timeline, "snapshot", "project.state");
+    const spanItem = findTimelineItem(timeline, "span", "shipments.load");
+    const snapshotItem = findTimelineItem(timeline, "snapshot", "shipment.state");
 
     expect(traceResponse.status).toBe(200);
     expect(traceBody["traceId"]).toBe(envelope.context.traceId);
     expect(eventItem["timestampMs"]).toBe(1_000);
-    expect(requireJsonObject(eventItem["attributes"])["routeOrScreen"]).toBe("/projects");
+    expect(requireJsonObject(eventItem["attributes"])["routeOrScreen"]).toBe("/app/shipments");
     expect(spanItem["durationMs"]).toBe(40);
-    expect(requireJsonObject(snapshotItem["snapshot"])["nameLength"]).toBe(11);
+    expect(requireJsonObject(snapshotItem["snapshot"])["shipmentId"]).toBe("shipment_demo");
 
     const sessionResponse = await app.request(`/v1/sessions/${envelope.context.sessionId}`);
     const sessionBody = await readJsonObject(sessionResponse);
@@ -203,19 +203,29 @@ function createEnvelope(): TelemetryEnvelope {
     errors: [],
     events: [
       createTelemetryEvent({
-        attributes: { routeOrScreen: "/projects" },
+        attributes: { routeOrScreen: "/app/shipments" },
         context,
         name: "route.viewed",
         timestampMs: 1_000,
       }),
     ],
-    snapshots: [{ archived: false, nameLength: 11, projectId: "project_demo" }],
+    snapshots: [
+      createShipmentStateSnapshot({
+        checkpointCount: 2,
+        exceptionCount: 0,
+        referenceCode: "SP-DEMO",
+        riskLevel: "low",
+        routeCheckpointCount: 3,
+        shipmentId: "shipment_demo",
+        status: "assigned",
+      }),
+    ],
     spans: [
       {
         endedAtMs: 1_040,
-        name: "projects.load",
-        routeOrScreen: "/projects",
-        spanId: "span_projects_load",
+        name: "shipments.load",
+        routeOrScreen: "/app/shipments",
+        spanId: "span_shipments_load",
         startedAtMs: 1_000,
         status: "ok",
         traceId,
@@ -253,17 +263,6 @@ function createEnvelopeJson(): JsonObject {
 }
 
 function snapshotToJson(snapshot: TelemetryEnvelope["snapshots"][number]): JsonObject {
-  if ("projectId" in snapshot) {
-    return {
-      ...(snapshot.descriptionLength === undefined
-        ? {}
-        : { descriptionLength: snapshot.descriptionLength }),
-      archived: snapshot.archived,
-      nameLength: snapshot.nameLength,
-      projectId: snapshot.projectId,
-    };
-  }
-
   return {
     checkpointCount: snapshot.checkpointCount,
     exceptionCount: snapshot.exceptionCount,
@@ -280,9 +279,9 @@ function createContext(traceId: TraceId, sessionId: SessionId): TelemetryContext
     appVersion: "0.0.0-test",
     environment: "test",
     gitSha: "test",
-    operationName: "projects.index",
+    operationName: "shipments.index",
     platform: "web",
-    routeOrScreen: "/projects",
+    routeOrScreen: "/app/shipments",
     sessionId,
     startedAtMs: 1_000,
     traceId,

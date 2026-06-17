@@ -1,6 +1,6 @@
 # Testing
 
-Status: Shipment Pulse checkpoint 9 admin operations board
+Status: Shipment Pulse checkpoint 11 route migration
 Last reviewed: 2026-06-17
 
 Testing is layered. The current baseline verifies repository tooling, shared packages, Convex backend behavior, local auth, typed telemetry contracts, the local telemetry collector, generated documentation checks, web component behavior, mobile component behavior, web browser smokes, and Expo prebuild determinism.
@@ -12,11 +12,6 @@ Convex tests use `convex-test` and deterministic identities. Current coverage in
 - signed-out user behavior
 - internal user bootstrap
 - Clerk versus test provider identity mapping
-- project ownership isolation
-- active-only project listing
-- archive-only project removal
-- pagination shape
-- transitional project API compatibility while route migration is in progress
 - customer/admin/driver role access
 - organization-owned customer shipment isolation
 - public customer, admin, and driver shipment API workflows
@@ -28,7 +23,7 @@ Run focused backend tests with:
 
 ```bash
 mise exec -- pnpm vitest run convex
-mise exec -- pnpm vitest run convex/shipments.test.ts convex/model/shipments.test.ts convex/projects.test.ts
+mise exec -- pnpm vitest run convex/shipments.test.ts convex/model/shipments.test.ts
 ```
 
 ## Local Development Smoke
@@ -123,12 +118,11 @@ Current coverage includes:
 - trace/session ID shape
 - typed event builders
 - blocked telemetry attribute names
-- safe project snapshots using lengths instead of raw names
 - typed shipment event builders for list/detail/create/update/assignment/checkpoint/exception/proof-of-delivery events
 - safe shipment snapshots using shipment ID/reference, status, risk, exception count, and checkpoint counts
 - HTTP adapter behavior
 - collector ingestion into SQLite
-- collector storage and readback for `project.state` and `shipment.state` timeline snapshots
+- collector storage and readback for `shipment.state` timeline snapshots
 - collector rejection of unsafe attributes, unknown event names, and arbitrary raw payload fields
 
 Telemetry package typechecks should also run when snapshot unions or viewer timeline types change:
@@ -142,12 +136,10 @@ pnpm --filter @starter/telemetry-collector typecheck
 
 The current web slice includes focused component tests for:
 
-- project form valid, invalid, and pending-submit states
-- project list loading, empty, error, populated, archive pending, and load-more pending states
 - profile diagnostics safe-field rendering
 - local/test user switcher visibility rules
 
-Shipment Pulse web component coverage will add customer portal/detail and admin operations/console states: loading, empty, error, populated, delayed, exception, delivered with proof of delivery, exception resolution, and assignment workflows.
+Shipment Pulse web component coverage includes customer portal/detail and admin operations/console states: loading, empty, error, populated, delayed, exception, delivered with proof of delivery, exception resolution, and assignment workflows.
 
 Checkpoint 8 adds focused customer shipment component tests:
 
@@ -186,8 +178,6 @@ Coverage includes:
 - text input label/error behavior
 - environment badge visibility
 - theme control mode changes
-- project form validation and submit pending state
-- project list loading, empty, error, populated, and archive behavior
 - profile diagnostics safe-field rendering
 
 Checkpoint 10 adds focused driver mobile component tests:
@@ -224,8 +214,6 @@ The startup smoke threshold for mobile is five minutes to reach the first stable
 
 Android development builds show Expo dev-client first-run sheets from a clean app state. The Android smoke flow owns those dismissals before asserting application UI so local runs and future CI jobs do not depend on prior emulator state.
 
-Last local simulator verification for the legacy project smoke flows: 2026-06-14. `./scripts/maestro-mobile ios` passed on iPhone 17 Pro with iOS 26.1, and `./scripts/maestro-mobile android` passed on the `agent-starter-api36` emulator.
-
 Checkpoint 10 expands the Shipment Pulse driver smoke files to open the driver tab, open a seeded shipment, complete a checkpoint, report a safe `traffic_delay` issue, and assert the updated detail state. They need fresh simulator verification after Convex local/dev deployment is configured and an installed development build is available.
 
 ## Web E2E And Accessibility
@@ -244,10 +232,8 @@ Current coverage includes:
 - mobile Chromium
 - public root shell
 - local/test sign-in
-- project create, detail edit, and archive
-- local user B isolation and empty state
 - profile diagnostics visibility
-- axe checks on public, project, detail, and profile routes
+- axe checks on public, customer shipment, admin operations, admin console, and profile routes
 
 Checkpoint 8 adds `apps/web/e2e/shipments.spec.ts` for the customer shipment create/detail smoke. It signs in through the deterministic local customer path, opens `/app/shipments`, creates a shipment, follows the detail route, and asserts the route map, customer-visible timeline, ETA, risk, and safe archive/cancel action.
 
@@ -263,7 +249,7 @@ Current local caveat: this smoke requires a configured Convex local/dev deployme
 
 The same Convex startup caveat applied to the Checkpoint 9 admin smoke after implementation.
 
-Shipment Pulse Playwright coverage will continue replacing the project flow with customer shipment create/detail and admin exception resolution. The final demo journey should cover customer create, admin assign, driver exception, admin resolve, driver proof of delivery, customer delivered state, and local trace viewer evidence.
+Shipment Pulse Playwright coverage now targets customer shipment create/detail and admin exception resolution. The final demo journey should cover customer create, admin assign, driver exception, admin resolve, driver proof of delivery, customer delivered state, and local trace viewer evidence.
 
 ## Web Lighthouse
 

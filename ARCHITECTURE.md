@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Shipment Pulse checkpoint 1 baseline
+Status: Shipment Pulse checkpoint 11 route migration
 Last reviewed: 2026-06-17
 
 ## Purpose
@@ -31,9 +31,9 @@ tools/telemetry-collector local/test SQLite telemetry collector
 
 ## Current Phase
 
-The underlying starter phases 1-8 remain implemented: monorepo control plane, shared TypeScript foundation, Convex backend with deterministic local auth, web and mobile seed vertical slices, parity checks, local operational telemetry tooling, hooks, split CI, Vercel config, public-release safety checks, generated env examples, customization, guided cloud provisioning plans, and safe local lifecycle commands.
+The repository has moved from the starter-template demo into the Shipment Pulse implementation baseline. The retained template infrastructure is the monorepo control plane, strict TypeScript/package boundaries, Convex auth/bootstrap, deterministic local auth, parity checks, local operational telemetry tooling, hooks, split CI, generated env examples, customization, guided provisioning plans, and safe local lifecycle commands.
 
-Shipment Pulse implementation is at checkpoint 1. Shared domain and core contracts now define shipment statuses, priorities, risk levels, exception kinds, route keys, and test IDs. The existing seed `projects` backend and UI still remain until later migration checkpoints replace them with logistics data, customer/admin web routes, and the driver mobile companion.
+Shipment Pulse implementation is at checkpoint 11. The active product surface now owns the Convex logistics schema/API, customer and admin web routes, driver mobile companion, shared shipment contracts, local/test role fixtures, route maps, parity docs, and shipment-only telemetry snapshots. The previous demo slice has been removed from code and docs so the remaining checkpoint can focus on end-to-end journey verification.
 
 Telemetry uses `tools/telemetry-collector` for local SQLite ingestion and hosts the trace viewer inside the web app at `/app/telemetry` for local/test only. A separate trace viewer app remains a possible specialization if the viewer grows beyond the baseline.
 

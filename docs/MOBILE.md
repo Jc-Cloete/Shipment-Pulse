@@ -108,7 +108,7 @@ Customer shipment tracking is intentionally out of scope for mobile v0. Checkpoi
 - The proof-of-delivery form captures a recipient name and signature-on-file confirmation only. v0 does not request camera, location, microphone, or photo-library permissions.
 - Mobile local/test auth defaults to `test-driver`, keeping the driver app focused on field workflows. Customer tracking remains web-only for v0.
 
-The seed mobile `projects` slice remains temporarily until the planned cleanup checkpoint removes it.
+Checkpoint 11 removed the previous demo mobile tab and route files. The mobile app now exposes only the driver companion, profile diagnostics, home screen, and local/test component gallery under the protected app shell.
 
 ## Native Output
 
@@ -132,7 +132,5 @@ pnpm test:e2e:mobile:android
 The scripts start `./scripts/start --lan`, inject the generated Expo dev-client URL, pin Maestro to the requested platform, and disable Maestro CLI analytics for these local runs.
 
 The Android smoke flow clears app state and handles Expo dev-client first-run sheets before entering the app. The iOS smoke flow keeps existing simulator state because it reliably opens the dev-client URL directly in the installed app.
-
-Last local simulator verification for the legacy project flows: 2026-06-14. Both iOS and Android Maestro flows passed against installed Expo development builds.
 
 Shipment Pulse driver smoke files now open the driver tab, open a seeded assigned shipment, complete a checkpoint, report a safe `traffic_delay` issue, and assert the updated detail state. They still require fresh simulator verification against an installed development build after Convex local/dev deployment is configured.

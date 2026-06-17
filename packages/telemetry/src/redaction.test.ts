@@ -12,9 +12,12 @@ describe("telemetry redaction", () => {
   );
 
   it("returns a frozen copy of safe attributes", () => {
-    const attributes = sanitizeTelemetryAttributes({ nameLength: 7, projectId: "project_123" });
+    const attributes = sanitizeTelemetryAttributes({
+      referenceLength: 7,
+      shipmentId: "shipment_123",
+    });
 
-    expect(attributes).toEqual({ nameLength: 7, projectId: "project_123" });
+    expect(attributes).toEqual({ referenceLength: 7, shipmentId: "shipment_123" });
     expect(Object.isFrozen(attributes)).toBe(true);
   });
 });

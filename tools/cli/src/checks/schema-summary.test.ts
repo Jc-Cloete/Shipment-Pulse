@@ -14,12 +14,12 @@ describe("schema summary", () => {
           createdAt: v.number(),
         }).index("by_external_auth", ["externalAuthProvider", "externalAuthId"]),
 
-        projects: defineTable({
-          ownerUserId: v.id("users"),
-          status: v.union(v.literal("active"), v.literal("archived")),
+        shipments: defineTable({
+          ownerOrganizationId: v.id("organizations"),
+          status: v.union(v.literal("booked"), v.literal("delivered")),
         })
-          .index("by_owner_status_updatedAt", ["ownerUserId", "status", "updatedAt"])
-          .index("by_owner_createdAt", ["ownerUserId", "createdAt"]),
+          .index("by_owner_status_updatedAt", ["ownerOrganizationId", "status", "updatedAt"])
+          .index("by_status_updatedAt", ["status", "updatedAt"]),
       });
     `;
 
@@ -34,27 +34,31 @@ Edit policy: Do not edit manually after generators are implemented.
 
 ### users
 
-| Field                  | Validator                                        |
-| ---------------------- | ------------------------------------------------ |
-| \`externalAuthProvider\` | \`v.union(v.literal("clerk"), v.literal("test"))\` |
-| \`externalAuthId\`       | \`v.string()\`                                     |
-| \`createdAt\`            | \`v.number()\`                                     |
+Fields:
+
+\`\`\`txt
+externalAuthProvider: v.union(v.literal("clerk"), v.literal("test"))
+externalAuthId: v.string()
+createdAt: v.number()
+\`\`\`
 
 Indexes:
 
 - \`by_external_auth\`: externalAuthProvider, externalAuthId
 
-### projects
+### shipments
 
-| Field         | Validator                                             |
-| ------------- | ----------------------------------------------------- |
-| \`ownerUserId\` | \`v.id("users")\`                                       |
-| \`status\`      | \`v.union(v.literal("active"), v.literal("archived"))\` |
+Fields:
+
+\`\`\`txt
+ownerOrganizationId: v.id("organizations")
+status: v.union(v.literal("booked"), v.literal("delivered"))
+\`\`\`
 
 Indexes:
 
-- \`by_owner_status_updatedAt\`: ownerUserId, status, updatedAt
-- \`by_owner_createdAt\`: ownerUserId, createdAt
+- \`by_owner_status_updatedAt\`: ownerOrganizationId, status, updatedAt
+- \`by_status_updatedAt\`: status, updatedAt
 
 ## Auth Model
 

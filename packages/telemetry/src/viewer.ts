@@ -64,7 +64,7 @@ export type TelemetryTimelineItem =
     }
   | {
       readonly kind: "snapshot";
-      readonly name: "project.state" | "shipment.state";
+      readonly name: "shipment.state";
       readonly snapshot: SafeStateSnapshot;
       readonly status: "ok";
       readonly timestampMs: number;

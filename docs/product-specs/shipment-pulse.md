@@ -101,7 +101,7 @@ Authorization must be enforced in Convex model helpers, not only in the UI.
 
 ## Core Data Model
 
-The baseline domain should replace the seed `projects` slice with logistics-specific domain objects.
+The baseline domain now uses logistics-specific domain objects rather than the starter demo slice.
 
 Suggested Convex tables:
 

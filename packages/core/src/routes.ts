@@ -6,8 +6,6 @@ export const screenKeys = {
   appAdminShipmentConsole: "app.admin.shipmentConsole",
   appDriverShipmentDetail: "app.driver.shipmentDetail",
   appDriverToday: "app.driver.today",
-  appProjectsIndex: "app.projects.index",
-  appProjectsDetail: "app.projects.detail",
   appShipmentsIndex: "app.shipments.index",
   appShipmentsDetail: "app.shipments.detail",
   appProfile: "app.profile",

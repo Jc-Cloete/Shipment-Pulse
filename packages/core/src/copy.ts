@@ -7,12 +7,6 @@ export const copy = {
     driverTodayTitle: "Today's stops",
     empty: "No active shipments.",
   },
-  projects: {
-    title: "Projects",
-    empty: "No projects yet.",
-    create: "Create project",
-    archive: "Archive project",
-  },
   errors: {
     generic: "Something went wrong.",
     authRequired: "Sign in to continue.",

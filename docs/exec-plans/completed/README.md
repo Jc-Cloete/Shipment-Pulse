@@ -1,6 +1,6 @@
 # Completed Execution Plans
 
-Completed execution plans move here with implementation notes when the team chooses to archive them out of `docs/superpowers/plans/`.
+Completed Shipment Pulse execution plans move here with implementation notes when they are archived out of `docs/exec-plans/active/`.
 
 Current implemented phases:
 

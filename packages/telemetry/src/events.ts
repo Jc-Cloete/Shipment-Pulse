@@ -6,19 +6,6 @@ export const telemetryEventNames = [
   "auth.bootstrap.completed",
   "auth.bootstrap.started",
   "mutation.failed",
-  "project.archived",
-  "project.archive.attempted",
-  "project.archive.failed",
-  "project.archive.succeeded",
-  "project.created",
-  "project.create.attempted",
-  "project.create.failed",
-  "project.create.succeeded",
-  "project.list.loaded",
-  "project.updated",
-  "project.update.attempted",
-  "project.update.failed",
-  "project.update.succeeded",
   "route.viewed",
   "shipment.checkpoint.completed",
   "shipment.created",
@@ -37,10 +24,6 @@ export type TelemetryStatus = (typeof telemetryStatuses)[number];
 export type TelemetryAttributeValue = string | number | boolean;
 export type TelemetrySource =
   | "auth"
-  | "project-detail"
-  | "project-form"
-  | "project-list"
-  | "projects-index"
   | "admin-shipment-detail"
   | "admin-shipments"
   | "driver-shipment-detail"
@@ -144,72 +127,6 @@ export function recordAuthBootstrapCompleted(
         ? input.context
         : { ...input.context, internalUserId: input.internalUserId },
     name: "auth.bootstrap.completed",
-    timestampMs: input.timestampMs,
-  });
-}
-
-export function recordProjectListLoaded(
-  input: BuilderBase & {
-    readonly projectCount: number;
-    readonly source: Extract<TelemetrySource, "projects-index">;
-  },
-): TelemetryEvent {
-  return createTelemetryEvent({
-    attributes: { projectCount: input.projectCount, source: input.source },
-    context: input.context,
-    name: "project.list.loaded",
-    timestampMs: input.timestampMs,
-  });
-}
-
-export function recordProjectCreated(
-  input: BuilderBase & {
-    readonly nameLength: number;
-    readonly projectId: string;
-    readonly source: Extract<TelemetrySource, "project-form">;
-  },
-): TelemetryEvent {
-  return createTelemetryEvent({
-    attributes: {
-      nameLength: input.nameLength,
-      projectId: input.projectId,
-      source: input.source,
-    },
-    context: input.context,
-    name: "project.created",
-    timestampMs: input.timestampMs,
-  });
-}
-
-export function recordProjectUpdated(
-  input: BuilderBase & {
-    readonly nameLength: number;
-    readonly projectId: string;
-    readonly source: Extract<TelemetrySource, "project-detail">;
-  },
-): TelemetryEvent {
-  return createTelemetryEvent({
-    attributes: {
-      nameLength: input.nameLength,
-      projectId: input.projectId,
-      source: input.source,
-    },
-    context: input.context,
-    name: "project.updated",
-    timestampMs: input.timestampMs,
-  });
-}
-
-export function recordProjectArchived(
-  input: BuilderBase & {
-    readonly projectId: string;
-    readonly source: Extract<TelemetrySource, "project-detail" | "project-list">;
-  },
-): TelemetryEvent {
-  return createTelemetryEvent({
-    attributes: { projectId: input.projectId, source: input.source },
-    context: input.context,
-    name: "project.archived",
     timestampMs: input.timestampMs,
   });
 }

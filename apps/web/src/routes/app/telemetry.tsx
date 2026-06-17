@@ -73,7 +73,7 @@ export function TelemetryRoute(): ReactNode {
     return (
       <EmptyState
         title="No traces yet"
-        description="Use the seed project flow to emit local telemetry."
+        description="Use the Shipment Pulse customer, operations, or driver journey to emit local telemetry."
       />
     );
   }
@@ -323,7 +323,7 @@ function parseTimelineItem(value: JsonValue): TelemetryTimelineItem {
   if (kind === "snapshot") {
     return {
       kind,
-      name: "project.state",
+      name: "shipment.state",
       snapshot: readSnapshot(object),
       status: "ok",
       timestampMs: readNumber(object, "timestampMs"),
@@ -350,13 +350,48 @@ function readSnapshot(object: JsonObject): SnapshotTimelineItem["snapshot"] {
   const snapshot = requireJsonObject(object["snapshot"]);
 
   return {
-    archived: readBoolean(snapshot, "archived"),
-    ...(snapshot["descriptionLength"] === undefined
-      ? {}
-      : { descriptionLength: readNumber(snapshot, "descriptionLength") }),
-    nameLength: readNumber(snapshot, "nameLength"),
-    projectId: readString(snapshot, "projectId"),
+    checkpointCount: readNumber(snapshot, "checkpointCount"),
+    exceptionCount: readNumber(snapshot, "exceptionCount"),
+    referenceCode: readString(snapshot, "referenceCode"),
+    riskLevel: readShipmentRiskLevel(snapshot),
+    routeCheckpointCount: readNumber(snapshot, "routeCheckpointCount"),
+    shipmentId: readString(snapshot, "shipmentId"),
+    status: readShipmentStatus(snapshot),
   };
+}
+
+function readShipmentRiskLevel(object: JsonObject): SnapshotTimelineItem["snapshot"]["riskLevel"] {
+  const riskLevel = readString(object, "riskLevel");
+
+  if (
+    riskLevel === "none" ||
+    riskLevel === "low" ||
+    riskLevel === "medium" ||
+    riskLevel === "high"
+  ) {
+    return riskLevel;
+  }
+
+  throw new Error(`Invalid shipment risk level: ${riskLevel}`);
+}
+
+function readShipmentStatus(object: JsonObject): SnapshotTimelineItem["snapshot"]["status"] {
+  const status = readString(object, "status");
+
+  if (
+    status === "draft" ||
+    status === "booked" ||
+    status === "assigned" ||
+    status === "in_transit" ||
+    status === "delayed" ||
+    status === "exception" ||
+    status === "delivered" ||
+    status === "archived"
+  ) {
+    return status;
+  }
+
+  throw new Error(`Invalid shipment status: ${status}`);
 }
 
 function readStatus(object: JsonObject): "ok" | "error" {
@@ -419,14 +454,4 @@ function readNumber(object: JsonObject, key: string): number {
   }
 
   throw new Error(`${key} must be a number`);
-}
-
-function readBoolean(object: JsonObject, key: string): boolean {
-  const value = object[key];
-
-  if (typeof value === "boolean") {
-    return value;
-  }
-
-  throw new Error(`${key} must be a boolean`);
 }

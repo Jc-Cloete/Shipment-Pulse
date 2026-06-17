@@ -37,24 +37,6 @@ const appIndexRoute = createRoute({
   component: lazyRouteComponent(() => import("./routes/app/index.js"), "AppIndexRoute"),
 });
 
-const projectsIndexRoute = createRoute({
-  getParentRoute: () => appRoute,
-  path: "projects",
-  component: lazyRouteComponent(
-    () => import("./routes/app/projects/index.js"),
-    "ProjectsIndexRoute",
-  ),
-});
-
-const projectDetailRoute = createRoute({
-  getParentRoute: () => appRoute,
-  path: "projects/$projectId",
-  component: lazyRouteComponent(
-    () => import("./routes/app/projects/detail.js"),
-    "ProjectDetailRoute",
-  ),
-});
-
 const shipmentsIndexRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "shipments",
@@ -123,8 +105,6 @@ export const routeTree = rootRoute.addChildren([
   signUpRoute,
   appRoute.addChildren([
     appIndexRoute,
-    projectsIndexRoute,
-    projectDetailRoute,
     shipmentsIndexRoute,
     shipmentDetailRoute,
     adminOperationsRoute,

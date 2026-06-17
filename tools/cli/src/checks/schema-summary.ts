@@ -207,21 +207,14 @@ function propertyNameToString(name: ts.PropertyName): string | null {
 }
 
 function formatTable(table: TableSummary): readonly string[] {
-  const fieldRows = table.fields.map((field) => ({
-    field: `\`${field.name}\``,
-    validator: `\`${field.validator}\``,
-  }));
-  const fieldWidth = maxLength(["Field", ...fieldRows.map((row) => row.field)]);
-  const validatorWidth = maxLength(["Validator", ...fieldRows.map((row) => row.validator)]);
-
   return [
     `### ${table.name}`,
     "",
-    `| ${padCell("Field", fieldWidth)} | ${padCell("Validator", validatorWidth)} |`,
-    `| ${"-".repeat(fieldWidth)} | ${"-".repeat(validatorWidth)} |`,
-    ...fieldRows.map((row) => {
-      return `| ${padCell(row.field, fieldWidth)} | ${padCell(row.validator, validatorWidth)} |`;
-    }),
+    "Fields:",
+    "",
+    "```txt",
+    ...table.fields.flatMap((field) => formatFieldSummary(field)),
+    "```",
     "",
     "Indexes:",
     "",
@@ -230,10 +223,11 @@ function formatTable(table: TableSummary): readonly string[] {
   ];
 }
 
-function maxLength(values: readonly string[]): number {
-  return Math.max(...values.map((value) => value.length));
-}
+function formatFieldSummary(field: FieldSummary): readonly string[] {
+  const [firstLine, ...remainingLines] = field.validator.split("\n");
 
-function padCell(value: string, width: number): string {
-  return value.padEnd(width, " ");
+  return [
+    `${field.name}: ${firstLine ?? ""}`,
+    ...remainingLines.map((line) => `  ${line.trimEnd()}`),
+  ];
 }

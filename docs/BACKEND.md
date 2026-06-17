@@ -1,6 +1,6 @@
 # Backend
 
-Status: Shipment Pulse checkpoint 4 public API and seed baseline
+Status: Shipment Pulse checkpoint 11 logistics API baseline
 Last reviewed: 2026-06-17
 
 Convex is the canonical backend for schema, queries, mutations, authorization checks, and live updates.
@@ -11,7 +11,6 @@ Convex is the canonical backend for schema, queries, mutations, authorization ch
 - `convex/auth.config.ts` configures trusted JWT providers through `convex/env.ts`.
 - `convex/env.ts` is the only Convex backend module allowed to read raw process env.
 - `convex/users.ts` exposes current-user bootstrap APIs.
-- `convex/projects.ts` exposes the seed vertical slice project APIs.
 - `convex/shipments.ts` exposes the Shipment Pulse public query and mutation API.
 - `convex/model/shipments.ts` contains Shipment Pulse authorization checks, assignment helpers, checkpoint helpers, and deterministic operational-state derivation.
 - `convex/validators/` contains Convex argument validators and normalization helpers.
@@ -20,7 +19,7 @@ Convex is the canonical backend for schema, queries, mutations, authorization ch
 
 ## Data Model
 
-The current schema has the Shipment Pulse logistics tables plus the transitional seed `projects` table:
+The current schema has the Shipment Pulse logistics tables:
 
 - `users`: internal user identity rows keyed by external auth provider and subject.
 - `organizations`: customer and internal/demo organizations.
@@ -30,7 +29,6 @@ The current schema has the Shipment Pulse logistics tables plus the transitional
 - `shipmentEvents`: customer-visible and internal operational event rows.
 - `shipmentExceptions`: exception queue rows with kind, severity, status, reporter, assigned admin, and resolution fields.
 - `proofsOfDelivery`: demo-safe proof-of-delivery receipt metadata.
-- `projects`: temporary seed slice table retained until the route/API migration checkpoints remove it.
 
 Domain tables must reference internal Convex user IDs, not Clerk IDs, local test IDs, email addresses, or other provider identifiers. Provider IDs stay at the auth boundary and map through `users.by_external_auth`.
 
@@ -54,7 +52,6 @@ The generated table/index summary is committed at `docs/generated/schema-summary
 - Shipment checkpoint completion writes a checkpoint update, shipment status update, and customer/internal event.
 - Public detail projections return shipment, checkpoints, customer-safe events, exceptions, and proof-of-delivery state.
 - Deterministic derived state currently covers shipment risk level/reason, exception counts, and driver workload.
-- The seed `projects` access pattern remains only as transitional starter behavior until removed by the migration cleanup checkpoint. Deterministic seed data no longer creates project rows.
 
 ## Public Shipment API
 

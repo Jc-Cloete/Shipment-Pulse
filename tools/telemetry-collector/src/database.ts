@@ -305,7 +305,7 @@ function insertEnvelope(
       durationMs: null,
       itemJson: JSON.stringify({ snapshot } satisfies SnapshotPayload),
       kind: "snapshot",
-      name: snapshotTimelineName(snapshot),
+      name: "shipment.state",
       receivedAtMs,
       routeOrScreen: trace.routeOrScreen,
       sessionId: trace.sessionId,
@@ -411,15 +411,11 @@ function mapTimelineRow(row: TimelineRow): TelemetryTimelineItem {
   const payload = parseSnapshotPayload(row.item_json);
   return {
     kind: "snapshot",
-    name: row.name === "shipment.state" ? "shipment.state" : "project.state",
+    name: "shipment.state",
     snapshot: payload.snapshot,
     status: "ok",
     timestampMs: row.timestamp_ms,
   };
-}
-
-function snapshotTimelineName(snapshot: SafeStateSnapshot): "project.state" | "shipment.state" {
-  return "shipmentId" in snapshot ? "shipment.state" : "project.state";
 }
 
 function parseEventPayload(value: string): EventPayload {

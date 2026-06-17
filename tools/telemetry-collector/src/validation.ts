@@ -95,13 +95,6 @@ const errorSchema: z.ZodType<TelemetryError> = z.strictObject({
   traceId: traceIdSchema,
 });
 
-const projectSnapshotSchema = z.strictObject({
-  archived: z.boolean(),
-  descriptionLength: z.number().int().nonnegative().optional(),
-  nameLength: z.number().int().nonnegative(),
-  projectId: z.string().min(1),
-});
-
 const shipmentSnapshotSchema = z.strictObject({
   checkpointCount: z.number().int().nonnegative(),
   exceptionCount: z.number().int().nonnegative(),
@@ -121,10 +114,7 @@ const shipmentSnapshotSchema = z.strictObject({
   ]),
 });
 
-const snapshotSchema: z.ZodType<SafeStateSnapshot> = z.union([
-  projectSnapshotSchema,
-  shipmentSnapshotSchema,
-]);
+const snapshotSchema: z.ZodType<SafeStateSnapshot> = shipmentSnapshotSchema;
 
 const envelopeSchema: z.ZodType<TelemetryEnvelope> = z.strictObject({
   context: contextSchema,
