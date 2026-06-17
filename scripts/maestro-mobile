@@ -23,7 +23,7 @@ if (typeof mobileUrl !== "string" || mobileUrl.length === 0) {
   process.exit(1);
 }
 
-console.log(`exp+agent-starter://expo-development-client/?url=${encodeURIComponent(mobileUrl)}`);
+console.log(`exp+shipmentpulse://expo-development-client/?url=${encodeURIComponent(mobileUrl)}`);
 NODE
 )"
 

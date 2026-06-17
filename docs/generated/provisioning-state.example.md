@@ -5,7 +5,7 @@ Generation method: `./scripts/provision --target staging --dry-run --json`
 Verification status: Verified
 
 Real provisioning state is local-only and ignored at `.local/generated/provisioning-state.json`.
-This template-safe example documents the shape without provider IDs, account names, secrets, or raw env values.
+This sanitized example documents the shape without provider IDs, account names, secrets, or raw env values.
 
 ```json
 {

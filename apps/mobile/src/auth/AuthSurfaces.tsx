@@ -1,3 +1,4 @@
+import { AuthView } from "@clerk/expo/native";
 import { copy } from "@starter/core";
 import { Button, Container, Screen, Stack } from "@starter/ui-mobile";
 import { Link, Redirect } from "expo-router";
@@ -12,7 +13,7 @@ export function SignInScreen(): ReactNode {
     return <LocalAuthScreen actionLabel="Continue to app" />;
   }
 
-  return <ClerkBoundaryScreen title="Sign in" />;
+  return <ClerkAuthScreen mode="signIn" />;
 }
 
 export function SignUpScreen(): ReactNode {
@@ -20,7 +21,7 @@ export function SignUpScreen(): ReactNode {
     return <Redirect href="/(auth)/sign-in" />;
   }
 
-  return <ClerkBoundaryScreen title="Create account" />;
+  return <ClerkAuthScreen mode="signUp" />;
 }
 
 function LocalAuthScreen({ actionLabel }: { readonly actionLabel: string }): ReactNode {
@@ -41,19 +42,17 @@ function LocalAuthScreen({ actionLabel }: { readonly actionLabel: string }): Rea
   );
 }
 
-function ClerkBoundaryScreen({ title }: { readonly title: string }): ReactNode {
+function ClerkAuthScreen({
+  mode,
+}: {
+  readonly mode: "signIn" | "signUp" | "signInOrUp";
+}): ReactNode {
   const { resolvedMode } = useTheme();
 
   return (
     <Screen mode={resolvedMode}>
-      <Container size="narrow">
-        <Stack gap="md">
-          <Text>{title}</Text>
-          <Text>Clerk Expo auth is active for this environment.</Text>
-          <Text>
-            Project-specific sign-in and sign-up surfaces should stay inside this boundary.
-          </Text>
-        </Stack>
+      <Container>
+        <AuthView isDismissible={false} mode={mode} />
       </Container>
     </Screen>
   );

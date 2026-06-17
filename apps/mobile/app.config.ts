@@ -29,7 +29,7 @@ function appConfig(context: ConfigContext): ExpoConfig {
       package: config.androidPackage,
       permissions: [],
     },
-    plugins: ["expo-router"],
+    plugins: ["expo-router", "expo-secure-store", ["@clerk/expo", { appleSignIn: false }]],
     extra: {
       ...context.config.extra,
       appEnv: config.appEnv,

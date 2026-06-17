@@ -30,7 +30,6 @@ Cloud setup is opt-in through `./scripts/provision`; local development does not 
 ./scripts/status
 ./scripts/verify
 ./scripts/start
-./scripts/customize --dry-run
 ./scripts/provision --target staging --dry-run
 ./scripts/seed --help
 ./scripts/reset-local --help

@@ -1,5 +1,4 @@
 import { cwd, exit } from "node:process";
-import { runCustomize } from "./commands/customize.js";
 import { runDoctor } from "./commands/doctor.js";
 import { runProvision } from "./commands/provision.js";
 import { runResetLocal } from "./commands/reset-local.js";
@@ -14,12 +13,6 @@ const outputMode = parseOutputMode(args);
 
 if (commandName === "doctor") {
   const result = runDoctor({ requiredOnly: args.includes("--required-only") });
-  printCommandResult(result, outputMode);
-  exit(result.ok ? 0 : 1);
-}
-
-if (commandName === "customize") {
-  const result = runCustomize(cwd(), args);
   printCommandResult(result, outputMode);
   exit(result.ok ? 0 : 1);
 }
@@ -64,7 +57,5 @@ if (commandName === "verify") {
 }
 
 console.error(`Unknown command: ${commandName ?? "<missing>"}`);
-console.error(
-  "Available commands: customize, doctor, provision, reset-local, seed, status, stop, verify",
-);
+console.error("Available commands: doctor, provision, reset-local, seed, status, stop, verify");
 exit(2);

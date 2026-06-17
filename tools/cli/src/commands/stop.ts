@@ -15,11 +15,11 @@ export function buildStopPlan(): StopPlan {
       "Stop repo-managed services using .local pid metadata and known tmux session names.",
     services: ["local-auth", "telemetry-collector", "convex", "web", "mobile"],
     tmuxSessions: [
-      "agent-starter-local-auth",
-      "agent-starter-telemetry",
-      "agent-starter-convex",
-      "agent-starter-web",
-      "agent-starter-mobile",
+      "shipment-pulse-local-auth",
+      "shipment-pulse-telemetry",
+      "shipment-pulse-convex",
+      "shipment-pulse-web",
+      "shipment-pulse-mobile",
     ],
   };
 }

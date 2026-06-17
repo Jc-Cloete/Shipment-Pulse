@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This repository is an agent-first starter template. Read this file first, then open the linked docs needed for the active task.
+This repository is Shipment Pulse, a logistics control-tower demo built on an agent-first monorepo foundation. Read this file first, then open the linked docs needed for the active task.
 
 ## Operating Rules
 
@@ -19,7 +19,6 @@ This repository is an agent-first starter template. Read this file first, then o
 ./scripts/status
 ./scripts/verify
 ./scripts/start
-./scripts/customize
 ./scripts/provision
 ./scripts/seed
 ./scripts/reset-local
@@ -43,5 +42,5 @@ This repository is an agent-first starter template. Read this file first, then o
 
 - Run `./scripts/verify`.
 - Update docs when behavior or boundaries change.
-- Keep generated docs template-safe.
+- Keep generated docs free of secrets, local machine state, and stale project identity.
 - Commit focused changes.

@@ -1,7 +1,7 @@
 # Deployment
 
-Status: Phase 8 guided deployment baseline
-Last reviewed: 2026-06-15
+Status: Shipment Pulse Clerk deployment readiness
+Last reviewed: 2026-06-17
 
 `main` maps to staging and `prod` maps to production. Public v0 is local-first.
 
@@ -25,4 +25,15 @@ Vercel project IDs, org IDs, env values, and `.vercel/` state must not be commit
 
 The mobile app includes EAS profile configuration for development, staging, and production. EAS local builds remain available through `eas build --local`; EAS cloud credentials and release-build account readiness are guided manual confirmations. The local telemetry collector and integrated trace viewer are development/test tooling and are not production observability infrastructure; `/app/telemetry` is registered only in local/test route trees.
 
-`./scripts/customize` is separate from provisioning. It handles project identity such as display name, package scope, web title, mobile scheme, native bundle IDs, Vercel project name, Convex project name, and Clerk app labels.
+## Clerk Mobile Requirements
+
+Staging and production mobile builds use `@clerk/expo` with Clerk native components. Those builds require:
+
+- `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` and `EXPO_PUBLIC_CONVEX_URL` in the EAS target.
+- `CLERK_JWT_ISSUER_DOMAIN` and `CLERK_JWT_APPLICATION_ID` in the Convex target.
+- Native API enabled for the Clerk application.
+- A Clerk native application entry for iOS using `com.shipmentpulse.mobile` and the Apple Team ID.
+- A Clerk native application entry for Android using `com.shipmentpulse.mobile`.
+- Mobile SSO redirect allowlist entries for the bundle/package callback URLs before OAuth is enabled.
+
+`PUBLIC_DEMO_MODE=true` should be set for staging/demo environments where signed-in users may assign themselves demo roles. Leave it unset or set it to `false` for production unless the production deployment is intentionally acting as a public demo.

@@ -6,17 +6,17 @@ import { checkMobileConfig } from "./mobile-config.js";
 
 describe("checkMobileConfig", () => {
   it("requires Shipment Pulse driver Maestro smokes", () => {
-    const root = mkdtempSync(join(tmpdir(), "starter-mobile-config-"));
+    const root = mkdtempSync(join(tmpdir(), "shipment-pulse-mobile-config-"));
 
     writeFixtureFile(
       root,
       "apps/mobile/app.config.ts",
-      'const config = { readMobilePublicConfig, permissions: [], jsEngine: "hermes" };\n',
+      'const config = { readMobilePublicConfig, permissions: [], jsEngine: "hermes", plugins: ["expo-secure-store"] };\n',
     );
     writeFixtureFile(
       root,
       "apps/mobile/src/config/mobile-env.ts",
-      'export const scheme = "agentstarter";\n',
+      'export const scheme = "shipmentpulse";\n',
     );
     writeFixtureFile(
       root,

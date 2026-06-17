@@ -19,7 +19,7 @@ Quality is enforced through strict TypeScript, linting, tests, boundary checks, 
 - Lighthouse and Playwright reports are generated only under ignored local artifact directories.
 - The root web shell must keep Clerk, Convex, and non-public route modules behind lazy route boundaries.
 - Shipment visual components are covered by focused component tests for deterministic maps, metrics/charts, customer/internal timelines, and shipment form validation.
-- Vite chunk-size warnings are tracked as a performance signal. Precise route-level byte budgets may be added later if the app grows past the starter baseline.
+- Vite chunk-size warnings are tracked as a performance signal. Precise route-level byte budgets may be added later if Shipment Pulse grows beyond the current demo baseline.
 
 ## Phase 5 Mobile Baseline
 
@@ -54,12 +54,11 @@ Quality is enforced through strict TypeScript, linting, tests, boundary checks, 
 
 - Env examples and `docs/generated/env-contract.md` are generated from `packages/env/src/env-matrix.ts`.
 - `./scripts/provision --dry-run --json` must produce target-specific provider actions without secret values.
-- `./scripts/customize --dry-run --json` must expose a replacement plan before writing files.
 - `./scripts/seed`, `./scripts/reset-local`, and `./scripts/stop` remain local/test guarded.
 - Real provisioning state stays under ignored `.local/generated/`; only `docs/generated/provisioning-state.example.md` is committed.
 
 ## Current Known Debt
 
-- Precise web byte budgets remain a future specialization. The current enforced starter baseline includes Lighthouse 100, lazy web loading-boundary checks, and forbidden dependency checks.
+- Precise web byte budgets remain a future specialization. The current enforced Shipment Pulse baseline includes Lighthouse 100, lazy web loading-boundary checks, and forbidden dependency checks.
 - Shipment Pulse customer/admin web routes and driver mobile routes are live Convex-backed surfaces. Checkpoint 11 removed the previous demo slice and updated route, parity, telemetry, generated schema, visual component, mobile scorecard, and smoke-flow docs to match the logistics product surface.
 - Checkpoint 12 adds browser and Maestro smoke coverage for the full shipment demo journey. The local startup harness now bootstraps anonymous Convex local state, `./scripts/verify` passes, full web Playwright passes 6 tests across desktop/mobile Chromium, and Lighthouse passes through the full gate. Mobile Maestro smokes pass startup but remain a local device gap until a simulator, emulator, or device is connected with an installed Expo development build.

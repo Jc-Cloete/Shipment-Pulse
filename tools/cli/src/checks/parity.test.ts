@@ -6,7 +6,7 @@ import { checkParity } from "./parity.js";
 
 describe("checkParity", () => {
   it("passes for Shipment Pulse mobile driver routes and shared test IDs", () => {
-    const root = mkdtempSync(join(tmpdir(), "starter-parity-"));
+    const root = mkdtempSync(join(tmpdir(), "shipment-pulse-parity-"));
 
     for (const route of [
       "apps/mobile/app/index.tsx",

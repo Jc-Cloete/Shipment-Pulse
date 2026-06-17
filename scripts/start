@@ -6,11 +6,11 @@ LOCAL_DIR="${ROOT_DIR}/.local"
 LOCAL_GENERATED_DIR="${LOCAL_DIR}/generated"
 LOCAL_LOG_DIR="${LOCAL_DIR}/logs"
 LOCAL_PID_DIR="${LOCAL_DIR}/pids"
-LOCAL_AUTH_TMUX_SESSION="agent-starter-local-auth"
-TELEMETRY_TMUX_SESSION="agent-starter-telemetry"
-CONVEX_TMUX_SESSION="agent-starter-convex"
-WEB_TMUX_SESSION="agent-starter-web"
-MOBILE_TMUX_SESSION="agent-starter-mobile"
+LOCAL_AUTH_TMUX_SESSION="shipment-pulse-local-auth"
+TELEMETRY_TMUX_SESSION="shipment-pulse-telemetry"
+CONVEX_TMUX_SESSION="shipment-pulse-convex"
+WEB_TMUX_SESSION="shipment-pulse-web"
+MOBILE_TMUX_SESSION="shipment-pulse-mobile"
 
 LOCAL_AUTH_ISSUER="http://127.0.0.1:4522"
 LOCAL_AUTH_HEALTH_URL="${LOCAL_AUTH_ISSUER}/health"
@@ -52,65 +52,17 @@ Generated local state is written to .local/generated/local-services.json.
 Logs and process ids are written under .local/.
 Persistent services use named tmux sessions when tmux is available:
 
-- agent-starter-local-auth
-- agent-starter-telemetry
-- agent-starter-convex
-- agent-starter-web
-- agent-starter-mobile
+- shipment-pulse-local-auth
+- shipment-pulse-telemetry
+- shipment-pulse-convex
+- shipment-pulse-web
+- shipment-pulse-mobile
 
 Options:
   --lan    Bind web, Expo, local-auth, and telemetry to the local network and print LAN URLs.
   --fresh  Restart owned web and Expo dev-client services before probing them.
   --help   Show this help text.
 MESSAGE
-}
-
-maybe_offer_template_customization() {
-  if [[ ! -t 0 ]]; then
-    return
-  fi
-
-  if [[ -f "${LOCAL_GENERATED_DIR}/customize-state.json" ]]; then
-    return
-  fi
-
-  if ! grep -q "Agent-First Web and Mobile Starter" "${ROOT_DIR}/README.md"; then
-    return
-  fi
-
-  cat <<'MESSAGE'
-
-This template still appears to use the default project identity.
-
-Choose one:
-  1) Show the ./scripts/customize plan
-  2) Continue with the default starter identity
-  3) Exit
-MESSAGE
-
-  read -r -p "Selection [2]: " customization_choice
-  case "${customization_choice:-2}" in
-    1)
-      ./scripts/customize --dry-run
-      read -r -p "Apply this customization with the default identity? [y/N]: " apply_choice
-      case "${apply_choice}" in
-        y|Y|yes|YES)
-          ./scripts/customize --yes
-          ;;
-        *)
-          echo "Continuing without applying customization."
-          ;;
-      esac
-      ;;
-    2)
-      ;;
-    3)
-      exit 0
-      ;;
-    *)
-      echo "Unknown selection. Continuing with the default starter identity."
-      ;;
-  esac
 }
 
 for argument in "$@"; do
@@ -135,7 +87,6 @@ done
 
 cd "${ROOT_DIR}"
 mkdir -p "${LOCAL_GENERATED_DIR}" "${LOCAL_LOG_DIR}" "${LOCAL_PID_DIR}"
-maybe_offer_template_customization
 ./scripts/doctor --required-only
 
 run_pnpm() {
@@ -792,7 +743,7 @@ const state = {
     jwksUrl: "http://127.0.0.1:4522/.well-known/jwks.json",
     mobileUrl: process.env.LOCAL_AUTH_MOBILE_URL_VALUE || undefined,
     pid: optionalNumber(process.env.LOCAL_AUTH_PID_VALUE),
-    tmuxSession: "agent-starter-local-auth",
+    tmuxSession: "shipment-pulse-local-auth",
   },
   telemetryCollector: {
     localUrl: process.env.TELEMETRY_LOCAL_URL_VALUE || "http://127.0.0.1:4510",
@@ -800,7 +751,7 @@ const state = {
     lanUrl: process.env.TELEMETRY_LAN_URL_VALUE || undefined,
     pid: optionalNumber(process.env.TELEMETRY_PID_VALUE),
     port: 4510,
-    tmuxSession: "agent-starter-telemetry",
+    tmuxSession: "shipment-pulse-telemetry",
   },
   convex: {
     deployment: "local",
@@ -808,7 +759,7 @@ const state = {
     lanUrl: process.env.CONVEX_LAN_URL_VALUE || undefined,
     siteUrl: process.env.CONVEX_SITE_URL_VALUE || undefined,
     pid: optionalNumber(process.env.CONVEX_PID_VALUE),
-    tmuxSession: "agent-starter-convex",
+    tmuxSession: "shipment-pulse-convex",
     seeded: true,
   },
   web: {
@@ -816,7 +767,7 @@ const state = {
     lanUrl: process.env.WEB_LAN_URL_VALUE || undefined,
     pid: optionalNumber(process.env.WEB_PID_VALUE),
     port: 5173,
-    tmuxSession: "agent-starter-web",
+    tmuxSession: "shipment-pulse-web",
   },
   traceViewer: {
     localUrl: `${process.env.WEB_LOCAL_URL_VALUE || "http://127.0.0.1:5173"}/app/telemetry`,
@@ -830,7 +781,7 @@ const state = {
     lanUrl: process.env.MOBILE_LAN_URL_VALUE || undefined,
     pid: optionalNumber(process.env.MOBILE_PID_VALUE),
     port: 8081,
-    tmuxSession: "agent-starter-mobile",
+    tmuxSession: "shipment-pulse-mobile",
   },
   lan: {
     requested: process.env.LAN_REQUESTED_VALUE === "true",

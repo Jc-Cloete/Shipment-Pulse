@@ -1,11 +1,11 @@
 # Architecture
 
-Status: Shipment Pulse checkpoint 11 route migration
+Status: Shipment Pulse demo auth and deployment readiness
 Last reviewed: 2026-06-17
 
 ## Purpose
 
-This repository is becoming Shipment Pulse: a local-first logistics control-tower demo for shipment visibility, exception management, driver updates, and trace-first operational debugging. The active product spec is `docs/product-specs/shipment-pulse.md`.
+Shipment Pulse is a local-first logistics control-tower demo for shipment visibility, exception management, driver updates, and trace-first operational debugging. The active product spec is `docs/product-specs/shipment-pulse.md`.
 
 ## Current Boundaries
 
@@ -31,9 +31,9 @@ tools/telemetry-collector local/test SQLite telemetry collector
 
 ## Current Phase
 
-The repository has moved from the starter-template demo into the Shipment Pulse implementation baseline. The retained template infrastructure is the monorepo control plane, strict TypeScript/package boundaries, Convex auth/bootstrap, deterministic local auth, parity checks, local operational telemetry tooling, hooks, split CI, generated env examples, customization, guided provisioning plans, and safe local lifecycle commands.
+Shipment Pulse owns the Convex logistics schema/API, customer and admin web routes, driver mobile companion, real Clerk auth for staging/production, demo role onboarding for real signed-in users, shared shipment contracts, local/test role fixtures, route maps, parity docs, and shipment-only telemetry snapshots.
 
-Shipment Pulse implementation is at checkpoint 11. The active product surface now owns the Convex logistics schema/API, customer and admin web routes, driver mobile companion, shared shipment contracts, local/test role fixtures, route maps, parity docs, and shipment-only telemetry snapshots. The previous demo slice has been removed from code and docs so the remaining checkpoint can focus on end-to-end journey verification.
+The repository keeps the monorepo control plane, strict TypeScript/package boundaries, Convex auth/bootstrap, deterministic local auth for local/test, parity checks, local operational telemetry tooling, hooks, split CI, generated env examples, guided provisioning plans, and safe local lifecycle commands as Shipment Pulse infrastructure.
 
 Telemetry uses `tools/telemetry-collector` for local SQLite ingestion and hosts the trace viewer inside the web app at `/app/telemetry` for local/test only. A separate trace viewer app remains a possible specialization if the viewer grows beyond the baseline.
 

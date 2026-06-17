@@ -1,12 +1,22 @@
 import type { UserIdentity } from "convex/server";
 import type { Doc, Id } from "../_generated/dataModel.js";
 import type { MutationCtx, QueryCtx } from "../_generated/server.js";
-import { normalizeOptionalProfileField, type ExternalAuthProvider } from "../validators/users.js";
+import {
+  demoMembershipRoles,
+  normalizeOptionalProfileField,
+  type DemoMembershipRole,
+  type ExternalAuthProvider,
+} from "../validators/users.js";
 
 const localAuthIssuer = "http://127.0.0.1:4522";
 const convexTestIssuer = "https://convex.test";
 
 export type UserDoc = Doc<"users">;
+export type DemoAccessSummary = {
+  readonly membershipIds: readonly Id<"memberships">[];
+  readonly roles: readonly DemoMembershipRole[];
+  readonly userId: Id<"users">;
+};
 
 export type SafeIdentityProfile = {
   readonly externalAuthProvider: ExternalAuthProvider;
@@ -69,6 +79,50 @@ export async function ensureUserForIdentity(
   });
 }
 
+export async function getDemoAccessForUser(
+  ctx: QueryCtx | MutationCtx,
+  userId: Id<"users">,
+): Promise<DemoAccessSummary> {
+  const memberships = await ctx.db
+    .query("memberships")
+    .withIndex("by_user", (query) => query.eq("userId", userId))
+    .collect();
+  const demoMemberships = memberships.filter((membership) =>
+    demoMembershipRoles.includes(membership.role),
+  );
+
+  return {
+    membershipIds: demoMemberships.map((membership) => membership._id),
+    roles: sortDemoRoles(demoMemberships.map((membership) => membership.role)),
+    userId,
+  };
+}
+
+export async function grantDemoMembershipRoles(
+  ctx: MutationCtx,
+  userId: Id<"users">,
+  roles: readonly DemoMembershipRole[],
+): Promise<DemoAccessSummary> {
+  const uniqueRoles = sortDemoRoles(roles);
+
+  if (uniqueRoles.length === 0) {
+    throw new Error("Choose at least one demo role");
+  }
+
+  const membershipIds: Id<"memberships">[] = [];
+
+  for (const role of uniqueRoles) {
+    const organizationId = await ensureDemoOrganizationForRole(ctx, role);
+    membershipIds.push(await ensureDemoMembership(ctx, organizationId, userId, role));
+  }
+
+  return {
+    membershipIds,
+    roles: uniqueRoles,
+    userId,
+  };
+}
+
 export function identityToSafeProfile(identity: UserIdentity): SafeIdentityProfile {
   const email = normalizeOptionalProfileField(identity.email);
   const displayName = normalizeOptionalProfileField(
@@ -104,6 +158,74 @@ function providerFromIdentity(identity: UserIdentity): ExternalAuthProvider {
   }
 
   return "clerk";
+}
+
+async function ensureDemoOrganizationForRole(
+  ctx: MutationCtx,
+  role: DemoMembershipRole,
+): Promise<Id<"organizations">> {
+  const input =
+    role === "customer"
+      ? { displayName: "Northstar Retail Demo", organizationType: "customer" as const }
+      : { displayName: "Shipment Pulse Dispatch", organizationType: "internal" as const };
+  const existingOrganization = await ctx.db
+    .query("organizations")
+    .withIndex("by_type", (query) => query.eq("organizationType", input.organizationType))
+    .collect()
+    .then(
+      (organizations) =>
+        organizations.find((organization) => organization.displayName === input.displayName) ??
+        null,
+    );
+
+  if (existingOrganization !== null) {
+    return existingOrganization._id;
+  }
+
+  const timestampMs = Date.now();
+  return await ctx.db.insert("organizations", {
+    displayName: input.displayName,
+    organizationType: input.organizationType,
+    createdAt: timestampMs,
+    updatedAt: timestampMs,
+  });
+}
+
+async function ensureDemoMembership(
+  ctx: MutationCtx,
+  organizationId: Id<"organizations">,
+  userId: Id<"users">,
+  role: DemoMembershipRole,
+): Promise<Id<"memberships">> {
+  const existingMembership = await ctx.db
+    .query("memberships")
+    .withIndex("by_user", (query) => query.eq("userId", userId))
+    .collect()
+    .then((memberships) => memberships.find((membership) => membership.role === role) ?? null);
+
+  if (existingMembership !== null) {
+    await ctx.db.patch(existingMembership._id, {
+      organizationId,
+      updatedAt: Date.now(),
+    });
+
+    return existingMembership._id;
+  }
+
+  const timestampMs = Date.now();
+  return await ctx.db.insert("memberships", {
+    organizationId,
+    role,
+    userId,
+    createdAt: timestampMs,
+    updatedAt: timestampMs,
+  });
+}
+
+function sortDemoRoles(roles: readonly DemoMembershipRole[]): readonly DemoMembershipRole[] {
+  const roleSet = new Set(roles);
+
+  return demoMembershipRoles.filter((role) => roleSet.has(role));
 }
 
 function safeProfileFieldsFromInput(

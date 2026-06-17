@@ -7,7 +7,7 @@ import { checkForbiddenDependencies } from "./forbidden-dependencies.js";
 let root = "";
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "starter-forbidden-deps-"));
+  root = mkdtempSync(join(tmpdir(), "shipment-pulse-forbidden-deps-"));
 });
 
 afterEach(() => {

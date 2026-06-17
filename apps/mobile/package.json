@@ -14,7 +14,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
-    "@clerk/clerk-expo": "2.19.36",
+    "@clerk/expo": "3.4.3",
     "@hookform/resolvers": "5.4.0",
     "@starter/core": "workspace:*",
     "@starter/dev-only": "workspace:*",

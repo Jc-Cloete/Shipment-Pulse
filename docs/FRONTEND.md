@@ -25,7 +25,7 @@ The web app uses Vite, React, TanStack Router, Clerk, Convex, and in-house UI pr
 
 Apps import common controls from `@starter/ui-web`. Apps must not import `lucide-react` directly.
 
-The package uses shared semantic tokens from `@starter/tokens` and contracts from `@starter/ui-contracts`. Keep visual defaults quiet, dense, and app-focused; this starter is a working product surface, not a landing page.
+The package uses shared semantic tokens from `@starter/tokens` and contracts from `@starter/ui-contracts`. Keep visual defaults quiet, dense, and app-focused; Shipment Pulse is a working product surface, not a landing page.
 
 ## Mobile UI Boundary
 

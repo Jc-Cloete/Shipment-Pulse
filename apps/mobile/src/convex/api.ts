@@ -8,6 +8,7 @@ export type ShipmentEventId = GenericId<"shipmentEvents">;
 export type ShipmentExceptionId = GenericId<"shipmentExceptions">;
 export type ShipmentId = GenericId<"shipments">;
 export type UserId = GenericId<"users">;
+export type DemoRole = "admin" | "customer" | "driver";
 
 export type InternalUser = {
   readonly _creationTime: number;
@@ -20,6 +21,12 @@ export type InternalUser = {
   readonly imageUrl?: string | undefined;
   readonly lastSeenAt?: number | undefined;
   readonly updatedAt: number;
+};
+
+export type DemoAccessSummary = {
+  readonly membershipIds: readonly GenericId<"memberships">[];
+  readonly roles: readonly DemoRole[];
+  readonly userId: UserId;
 };
 
 export type ShipmentStatus =
@@ -295,11 +302,23 @@ export const mobileApi = {
     >,
   },
   users: {
+    assignDemoRoles: api.users.assignDemoRoles as FunctionReference<
+      "mutation",
+      "public",
+      { readonly roles: readonly DemoRole[] },
+      DemoAccessSummary
+    >,
     current: api.users.current as FunctionReference<
       "query",
       "public",
       Record<string, never>,
       InternalUser | null
+    >,
+    currentDemoAccess: api.users.currentDemoAccess as FunctionReference<
+      "query",
+      "public",
+      Record<string, never>,
+      DemoAccessSummary | null
     >,
     ensureCurrentUser: api.users.ensureCurrentUser as FunctionReference<
       "mutation",

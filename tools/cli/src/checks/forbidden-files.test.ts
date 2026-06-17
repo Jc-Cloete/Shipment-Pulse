@@ -7,7 +7,7 @@ import { checkForbiddenFiles } from "./forbidden-files.js";
 
 describe("checkForbiddenFiles", () => {
   it("fails real production env files", () => {
-    const root = join(tmpdir(), `starter-forbidden-env-${randomUUID()}`);
+    const root = join(tmpdir(), `shipment-pulse-forbidden-env-${randomUUID()}`);
     mkdirSync(root, { recursive: true });
     writeFileSync(join(root, ".env.production"), "SECRET=value\n", "utf8");
 
@@ -17,7 +17,7 @@ describe("checkForbiddenFiles", () => {
   });
 
   it("fails committed real provisioning state", () => {
-    const root = join(tmpdir(), `starter-forbidden-generated-${randomUUID()}`);
+    const root = join(tmpdir(), `shipment-pulse-forbidden-generated-${randomUUID()}`);
     mkdirSync(join(root, "docs/generated"), { recursive: true });
     writeFileSync(join(root, "docs/generated/provisioning-state.md"), "# Real state\n", "utf8");
 
@@ -27,7 +27,7 @@ describe("checkForbiddenFiles", () => {
   });
 
   it("allows Convex generated JavaScript only under convex/_generated", () => {
-    const root = join(tmpdir(), `starter-convex-generated-js-${randomUUID()}`);
+    const root = join(tmpdir(), `shipment-pulse-convex-generated-js-${randomUUID()}`);
     mkdirSync(join(root, "convex/_generated"), { recursive: true });
     writeFileSync(join(root, "convex/_generated/server.js"), "export {};\n", "utf8");
 
@@ -37,7 +37,7 @@ describe("checkForbiddenFiles", () => {
   });
 
   it("fails non-generated Convex JavaScript", () => {
-    const root = join(tmpdir(), `starter-convex-source-js-${randomUUID()}`);
+    const root = join(tmpdir(), `shipment-pulse-convex-source-js-${randomUUID()}`);
     mkdirSync(join(root, "convex"), { recursive: true });
     writeFileSync(join(root, "convex/users.js"), "export {};\n", "utf8");
 

@@ -1,4 +1,4 @@
-import { useUser } from "@clerk/clerk-expo";
+import { useUser } from "@clerk/expo";
 import { Container, Screen, Stack } from "@starter/ui-mobile";
 import { useQuery } from "convex/react";
 import type { ReactNode } from "react";

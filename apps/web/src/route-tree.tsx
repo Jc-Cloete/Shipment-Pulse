@@ -79,6 +79,12 @@ const profileRoute = createRoute({
   component: lazyRouteComponent(() => import("./routes/app/profile.js"), "ProfileRoute"),
 });
 
+const demoAccessRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "demo-access",
+  component: lazyRouteComponent(() => import("./routes/app/demo-access.js"), "DemoAccessRoute"),
+});
+
 const telemetryRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "telemetry",
@@ -98,6 +104,7 @@ const localOnlyRoutes =
   webConfig.appEnv === "local" || webConfig.appEnv === "test"
     ? [telemetryRoute, componentGalleryRoute]
     : [];
+const demoRoutes = webConfig.featureFlags.demoMode ? [demoAccessRoute] : [];
 
 export const routeTree = rootRoute.addChildren([
   homeRoute,
@@ -110,6 +117,7 @@ export const routeTree = rootRoute.addChildren([
     adminOperationsRoute,
     adminShipmentDetailRoute,
     profileRoute,
+    ...demoRoutes,
     ...localOnlyRoutes,
   ]),
 ]);

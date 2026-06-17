@@ -1,4 +1,4 @@
-appId: com.agentstarter.mobile
+appId: com.shipmentpulse.mobile
 env:
   DEV_CLIENT_URL: ${MAESTRO_DEV_CLIENT_URL || ""}
 ---

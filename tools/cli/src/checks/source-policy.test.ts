@@ -35,7 +35,7 @@ describe("source policy", () => {
   });
 
   it("allows raw env reads inside the Convex env boundary", () => {
-    const root = join(tmpdir(), `starter-source-policy-convex-env-${randomUUID()}`);
+    const root = join(tmpdir(), `shipment-pulse-source-policy-convex-env-${randomUUID()}`);
     writeSourceFile(root, "convex/env.ts", ["const value = process", ".env.APP_ENV;"].join(""));
 
     const results = checkSourcePolicy(root);
@@ -44,7 +44,7 @@ describe("source policy", () => {
   });
 
   it("rejects raw env reads inside Convex auth config", () => {
-    const root = join(tmpdir(), `starter-source-policy-convex-auth-${randomUUID()}`);
+    const root = join(tmpdir(), `shipment-pulse-source-policy-convex-auth-${randomUUID()}`);
     writeSourceFile(
       root,
       "convex/auth.config.ts",
@@ -57,7 +57,7 @@ describe("source policy", () => {
   });
 
   it("allows direct storage only inside the web storage boundary", () => {
-    const root = join(tmpdir(), `starter-source-policy-storage-${randomUUID()}`);
+    const root = join(tmpdir(), `shipment-pulse-source-policy-storage-${randomUUID()}`);
     writeSourceFile(
       root,
       "apps/web/src/storage/web-storage.ts",
@@ -70,7 +70,7 @@ describe("source policy", () => {
   });
 
   it("rejects direct storage in web routes", () => {
-    const root = join(tmpdir(), `starter-source-policy-route-storage-${randomUUID()}`);
+    const root = join(tmpdir(), `shipment-pulse-source-policy-route-storage-${randomUUID()}`);
     writeSourceFile(root, "apps/web/src/routes/home.tsx", "localStorage.getItem('theme');");
 
     const results = checkSourcePolicy(root);

@@ -75,7 +75,6 @@ Checkpoint 12 verification state: `./scripts/verify` passes. Local Convex startu
 Phase 8 provisioning/lifecycle smokes:
 
 ```bash
-./scripts/customize --dry-run --json
 ./scripts/provision --target local --dry-run --json
 ./scripts/provision --target cloud-dev --dry-run --json
 ./scripts/provision --target staging --dry-run --json

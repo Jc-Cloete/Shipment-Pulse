@@ -27,7 +27,7 @@ export const webStorage = {
 };
 
 function storageKey(key: WebStorageKey): string {
-  return `agent-starter:${key}`;
+  return `shipment-pulse:${key}`;
 }
 
 function parseStorageValue<Key extends WebStorageKey>(

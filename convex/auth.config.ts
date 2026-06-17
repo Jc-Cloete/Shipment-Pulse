@@ -14,7 +14,7 @@ if (authEnv.appEnv === "local" || authEnv.appEnv === "test") {
 
   providers.push({
     type: "customJwt",
-    applicationID: "agent-starter-local",
+    applicationID: "shipment-pulse-local",
     issuer: authEnv.localAuthIssuer,
     jwks: authEnv.localAuthJwksUrl,
     algorithm: "RS256",

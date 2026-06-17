@@ -12,6 +12,7 @@ export type EnvProviderDestination =
   | "build metadata";
 export type EnvValidationRule =
   | "app-env"
+  | "boolean"
   | "url"
   | "optional-url"
   | "clerk-publishable-key-or-placeholder"
@@ -69,6 +70,17 @@ export const envMatrix = [
     "replace-with-clerk-publishable-key",
     "clerk-publishable-key-or-placeholder",
     "Clerk dashboard",
+  ),
+  defineEnv(
+    "PUBLIC_DEMO_MODE",
+    "Enables the obvious demo role assignment surfaces for real signed-in users.",
+    "public",
+    [],
+    ["web", "mobile", "convex", "vercel", "eas"],
+    true,
+    "true",
+    "boolean",
+    "Vercel preview/production env",
   ),
   defineEnv(
     "CLERK_SECRET_KEY",
@@ -187,7 +199,7 @@ export const envMatrix = [
     ["local", "test", "staging", "production"],
     ["mobile", "eas"],
     false,
-    "agentstarter",
+    "shipmentpulse",
     "mobile-scheme",
     "Ignored local env",
   ),
@@ -198,7 +210,7 @@ export const envMatrix = [
     ["local", "test", "staging", "production"],
     ["mobile", "eas"],
     false,
-    "com.agentstarter.mobile",
+    "com.shipmentpulse.mobile",
     "reverse-dns",
     "EAS project env",
   ),
@@ -209,7 +221,7 @@ export const envMatrix = [
     ["local", "test", "staging", "production"],
     ["mobile", "eas"],
     false,
-    "com.agentstarter.mobile",
+    "com.shipmentpulse.mobile",
     "reverse-dns",
     "EAS project env",
   ),

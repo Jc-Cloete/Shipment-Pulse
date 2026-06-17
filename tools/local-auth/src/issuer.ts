@@ -2,8 +2,8 @@ import { deterministicUsers } from "@starter/test";
 import { exportJWK, importJWK, SignJWT, type CryptoKey, type JWK, type JSONWebKeySet } from "jose";
 
 export const localAuthIssuer = "http://127.0.0.1:4522";
-export const localAuthAudience = "agent-starter-local";
-export const localAuthKeyId = "agent-starter-local-key-1";
+export const localAuthAudience = "shipment-pulse-local";
+export const localAuthKeyId = "shipment-pulse-local-key-1";
 export const localAuthIssuedAtSeconds = 1_704_067_200;
 export const localAuthExpiresAtMs = 4_102_444_800_000;
 

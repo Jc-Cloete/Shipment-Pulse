@@ -107,11 +107,11 @@ Long-running local services started by `./scripts/start` write logs and PIDs und
 
 When `tmux` is available, the startup script owns exactly these sessions:
 
-- `agent-starter-local-auth`
-- `agent-starter-telemetry`
-- `agent-starter-convex`
-- `agent-starter-web`
-- `agent-starter-mobile`
+- `shipment-pulse-local-auth`
+- `shipment-pulse-telemetry`
+- `shipment-pulse-convex`
+- `shipment-pulse-web`
+- `shipment-pulse-mobile`
 
 Agent hygiene rules:
 

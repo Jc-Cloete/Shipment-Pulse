@@ -179,7 +179,7 @@ function createTestApp(): {
   readonly app: TelemetryCollectorApp;
   readonly database: TelemetryDatabase;
 } {
-  const directory = mkdtempSync(join(tmpdir(), "starter-telemetry-"));
+  const directory = mkdtempSync(join(tmpdir(), "shipment-pulse-telemetry-"));
   const database = openTelemetryDatabase(join(directory, "traces.sqlite"));
 
   cleanupTasks.push(() => {

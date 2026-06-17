@@ -10,7 +10,7 @@ Convex is the canonical backend for schema, queries, mutations, authorization ch
 - `convex/schema.ts` defines persisted tables and indexes.
 - `convex/auth.config.ts` configures trusted JWT providers through `convex/env.ts`.
 - `convex/env.ts` is the only Convex backend module allowed to read raw process env.
-- `convex/users.ts` exposes current-user bootstrap APIs.
+- `convex/users.ts` exposes current-user bootstrap APIs and demo-role membership helpers.
 - `convex/shipments.ts` exposes the Shipment Pulse public query and mutation API.
 - `convex/model/shipments.ts` contains Shipment Pulse authorization checks, assignment helpers, checkpoint helpers, and deterministic operational-state derivation.
 - `convex/validators/` contains Convex argument validators and normalization helpers.
@@ -83,6 +83,12 @@ Driver functions:
 
 Every public shipment handler calls `requireCurrentUser(ctx)` and then delegates to a model helper that enforces the required role or assignment.
 
+## Demo Role Access
+
+Demo mode is controlled by `PUBLIC_DEMO_MODE` through `convex/env.ts`; it defaults on outside production and defaults off in production. When enabled, `users.assignDemoRoles` lets the currently authenticated Clerk or local/test user grant themselves `customer`, `admin`, `driver`, or all demo memberships. The mutation creates or reuses the `Northstar Retail Demo` customer organization and `Shipment Pulse Dispatch` internal organization, then writes ordinary membership rows. Shipment APIs are unchanged and continue to enforce their normal membership and driver-assignment checks.
+
+`users.currentDemoAccess` returns the current user's demo roles for web and mobile demo access screens. This is demo onboarding only; production tenant onboarding should use a separate reviewed admin path before real customer data is introduced.
+
 ## Deterministic Seed Scenario
 
 `convex/internal/seed.ts` creates a fictional, screenshot-safe local/test scenario:
@@ -102,11 +108,11 @@ Every public shipment handler calls `requireCurrentUser(ctx)` and then delegates
 
 When `tmux` is available, persistent services run in named sessions:
 
-- `agent-starter-local-auth`
-- `agent-starter-telemetry`
-- `agent-starter-convex`
-- `agent-starter-web`
-- `agent-starter-mobile`
+- `shipment-pulse-local-auth`
+- `shipment-pulse-telemetry`
+- `shipment-pulse-convex`
+- `shipment-pulse-web`
+- `shipment-pulse-mobile`
 
 `./scripts/status` reports local auth, telemetry collector, Convex URL, seed state, web URL, trace viewer URL, mobile URL, LAN state, and fixed local ports without printing secrets.
 

@@ -5,8 +5,8 @@
 | Dependency                          | Version       | Workspace owner                                                          | Type            | Runtime | License        | Build script |
 | ----------------------------------- | ------------- | ------------------------------------------------------------------------ | --------------- | ------- | -------------- | ------------ |
 | `@axe-core/playwright`              | `4.11.3`      | root                                                                     | devDependencies | dev     | MPL-2.0        | none         |
-| `@clerk/clerk-expo`                 | `2.19.36`     | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
 | `@clerk/clerk-react`                | `5.61.6`      | @starter/web, root                                                       | dependencies    | runtime | MIT            | none         |
+| `@clerk/expo`                       | `3.4.3`       | @starter/mobile                                                          | dependencies    | runtime | MIT            | none         |
 | `@edge-runtime/vm`                  | `5.0.0`       | root                                                                     | devDependencies | dev     | MIT OR MPL-2.0 | none         |
 | `@eslint/js`                        | `10.0.1`      | root                                                                     | devDependencies | dev     | MIT            | none         |
 | `@hono/node-server`                 | `2.0.4`       | @starter/telemetry-collector, root                                       | dependencies    | runtime | MIT            | none         |

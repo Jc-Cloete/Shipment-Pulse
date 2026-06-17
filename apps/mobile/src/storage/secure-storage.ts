@@ -1,4 +1,4 @@
-import type { TokenCache } from "@clerk/clerk-expo";
+import type { TokenCache } from "@clerk/expo";
 import * as SecureStore from "expo-secure-store";
 
 export async function getSecureItem(key: string): Promise<string | null> {

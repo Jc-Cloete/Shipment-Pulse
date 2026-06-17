@@ -23,7 +23,7 @@ Runtime dependencies require written justification. Dependency versions are pinn
 - `zod`: shared domain validation and form schemas.
 - `react` and `react-dom`: web runtime.
 - `react-native`, `expo`, `expo-router`, `expo-dev-client`, `expo-linking`, `react-native-gesture-handler`, `react-native-reanimated`, `react-native-worklets`, `react-native-safe-area-context`, and `react-native-screens`: mobile runtime, routing, and Expo development-build loop.
-- `@clerk/clerk-expo`: real mobile auth provider using Clerk Expo defaults/provider.
+- `@clerk/expo`: real mobile auth provider using Clerk Expo `ClerkProvider`, SecureStore-backed token cache, and native `AuthView` for staging/production sign-in and sign-up.
 - `expo-auth-session` and `expo-web-browser`: Clerk Expo auth session/browser support.
 - `expo-secure-store`: mobile secure storage implementation behind the local wrapper only.
 - `@tanstack/react-router`: typed web routing without adding TanStack Start.

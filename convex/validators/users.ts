@@ -4,6 +4,14 @@ export const externalAuthProviders = ["clerk", "test"] as const;
 export type ExternalAuthProvider = (typeof externalAuthProviders)[number];
 
 export const externalAuthProviderValidator = v.union(v.literal("clerk"), v.literal("test"));
+export const demoMembershipRoles = ["admin", "customer", "driver"] as const;
+export type DemoMembershipRole = (typeof demoMembershipRoles)[number];
+
+export const demoMembershipRoleValidator = v.union(
+  v.literal("admin"),
+  v.literal("customer"),
+  v.literal("driver"),
+);
 
 export const safeProfileFieldsValidator = {
   email: v.optional(v.string()),

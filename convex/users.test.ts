@@ -1,6 +1,8 @@
 import { convexTest } from "convex-test";
+import type { FunctionReference } from "convex/server";
 import { describe, expect, it } from "vitest";
-import { api } from "./_generated/api.js";
+import { api, internal } from "./_generated/api.js";
+import type { Id } from "./_generated/dataModel.js";
 import schema from "./schema.js";
 
 type ConvexModuleLoader = () => Promise<Record<string, never>>;
@@ -27,12 +29,29 @@ const updatedLocalUserAIdentity = {
 } as const;
 
 const clerkIdentity = {
-  issuer: "https://starter.clerk.accounts.dev",
+  issuer: "https://shipment-pulse.clerk.accounts.dev",
   subject: "test-user-a",
-  tokenIdentifier: "https://starter.clerk.accounts.dev|test-user-a",
+  tokenIdentifier: "https://shipment-pulse.clerk.accounts.dev|test-user-a",
   email: "clerk-user-a@example.test",
   name: "Clerk User A",
 } as const;
+
+type DemoRole = "admin" | "customer" | "driver";
+
+type AssignDemoRolesReference = FunctionReference<
+  "mutation",
+  "public",
+  { readonly roles: readonly DemoRole[] },
+  {
+    readonly membershipIds: readonly Id<"memberships">[];
+    readonly roles: readonly DemoRole[];
+    readonly userId: Id<"users">;
+  }
+>;
+
+const usersApi = api.users as typeof api.users & {
+  readonly assignDemoRoles: AssignDemoRolesReference;
+};
 
 describe("users API", () => {
   it("returns null for signed-out current user", async () => {
@@ -87,5 +106,29 @@ describe("users API", () => {
 
     expect(testUserId).not.toBe(clerkUserId);
     expect(users.map((user) => user.externalAuthProvider).sort()).toEqual(["clerk", "test"]);
+  });
+
+  it("lets a signed-in demo user assign Shipment Pulse roles to themselves", async () => {
+    const t = convexTest({ schema, modules });
+    const authed = t.withIdentity(clerkIdentity);
+
+    await t.mutation(internal.internal.seed.seedLocalData);
+    const result = await authed.mutation(usersApi.assignDemoRoles, {
+      roles: ["customer", "admin", "driver"],
+    });
+    const memberships = await t.run(
+      async (ctx) =>
+        await ctx.db
+          .query("memberships")
+          .withIndex("by_user", (query) => query.eq("userId", result.userId))
+          .collect(),
+    );
+
+    expect(result.roles).toEqual(["admin", "customer", "driver"]);
+    expect(memberships.map((membership) => membership.role).sort()).toEqual([
+      "admin",
+      "customer",
+      "driver",
+    ]);
   });
 });

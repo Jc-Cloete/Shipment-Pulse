@@ -51,9 +51,9 @@ export function checkMobileConfig(root: string): readonly CheckResult[] {
   } else {
     const mobileEnv = readFile(root, mobileEnvPath);
     checks.push(
-      mobileEnv.includes('"agentstarter"')
-        ? passingCheck("mobile-config", "mobile app has the default agentstarter URL scheme")
-        : failingCheck("mobile-config", "mobile app must define the agentstarter URL scheme"),
+      mobileEnv.includes('"shipmentpulse"')
+        ? passingCheck("mobile-config", "mobile app has the Shipment Pulse URL scheme")
+        : failingCheck("mobile-config", "mobile app must define the shipmentpulse URL scheme"),
     );
   }
 
@@ -88,7 +88,7 @@ export function checkMobileConfig(root: string): readonly CheckResult[] {
       return false;
     }
 
-    return readFile(root, file).includes("expo-secure-store");
+    return importsPackage(readFile(root, file), "expo-secure-store");
   });
   const lucideViolations = sourceFiles.filter((file) => {
     if (file.startsWith("packages/ui-mobile/")) {
@@ -132,4 +132,13 @@ export function checkMobileConfig(root: string): readonly CheckResult[] {
 
 function readFile(root: string, relativePath: string): string {
   return readFileSync(join(root, relativePath), "utf8");
+}
+
+function importsPackage(source: string, packageName: string): boolean {
+  return (
+    source.includes(`from "${packageName}"`) ||
+    source.includes(`from '${packageName}'`) ||
+    source.includes(`import("${packageName}")`) ||
+    source.includes(`import('${packageName}')`)
+  );
 }

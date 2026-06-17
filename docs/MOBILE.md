@@ -1,6 +1,6 @@
 # Mobile
 
-Status: Shipment Pulse checkpoint 10 driver companion
+Status: Shipment Pulse mobile Clerk auth and demo access
 Last reviewed: 2026-06-17
 
 The mobile app lives in `apps/mobile` and uses Expo development builds, Expo Router, Clerk Expo, Convex, React Native, and `@starter/ui-mobile`. Expo Go is out of scope.
@@ -58,15 +58,17 @@ Local/test defaults:
 - `PUBLIC_CONVEX_URL` defaults to `http://127.0.0.1:3210` through `EXPO_PUBLIC_CONVEX_URL`.
 - deterministic local auth defaults to `http://127.0.0.1:4522`, or the LAN URL supplied by `./scripts/start --lan`.
 - local/test telemetry defaults to `http://127.0.0.1:4510`, or the LAN URL supplied by `./scripts/start --lan`.
-- scheme: `agentstarter`
-- iOS bundle identifier: `com.agentstarter.mobile`
-- Android package: `com.agentstarter.mobile`
+- scheme: `shipmentpulse`
+- iOS bundle identifier: `com.shipmentpulse.mobile`
+- Android package: `com.shipmentpulse.mobile`
 
-Staging and production require `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` and `EXPO_PUBLIC_TELEMETRY_COLLECTOR_URL`.
+Staging and production require `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` and `EXPO_PUBLIC_TELEMETRY_COLLECTOR_URL`. `EXPO_PUBLIC_DEMO_MODE` / `PUBLIC_DEMO_MODE` can override the default demo-role access flag when a target should show or hide demo onboarding.
 
 ## Auth And Storage
 
-Local/test auth uses deterministic users and the local JWT issuer. Staging/production use `ClerkProvider` from `@clerk/clerk-expo`.
+Local/test auth uses deterministic users and the local JWT issuer. Staging/production use `ClerkProvider` from `@clerk/expo` and render Clerk's native `AuthView` from `@clerk/expo/native` for sign-in and sign-up. `apps/mobile/app.config.ts` registers the `@clerk/expo` and `expo-secure-store` config plugins for native builds.
+
+Demo mode exposes the protected `/(app)/demo` tab. The tab grants customer, dispatcher/admin, driver, or all demo memberships to the currently signed-in Clerk account through `users.assignDemoRoles`; shipment APIs still enforce the normal Convex membership checks.
 
 Secure storage is wrapped in `apps/mobile/src/storage/secure-storage.ts`. App code must not import `expo-secure-store` directly. General preferences use `preferences-storage.ts`; SecureStore is only for small sensitive session/auth-adjacent values.
 
@@ -108,7 +110,7 @@ Customer shipment tracking is intentionally out of scope for mobile v0. Checkpoi
 - The proof-of-delivery form captures a recipient name and signature-on-file confirmation only. v0 does not request camera, location, microphone, or photo-library permissions.
 - Mobile local/test auth defaults to `test-driver`, keeping the driver app focused on field workflows. Customer tracking remains web-only for v0.
 
-Checkpoint 11 removed the previous demo mobile tab and route files. The mobile app now exposes only the driver companion, profile diagnostics, home screen, and local/test component gallery under the protected app shell.
+The mobile app exposes the driver companion, profile diagnostics, home screen, demo access tab when enabled, and local/test component gallery under the protected app shell.
 
 ## Native Output
 

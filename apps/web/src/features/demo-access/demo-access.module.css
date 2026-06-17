@@ -1,0 +1,38 @@
+.panel {
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-raised);
+  padding: var(--ui-space-lg);
+}
+
+.eyebrow {
+  margin: 0 0 var(--ui-space-xs);
+  color: var(--ui-color-accent);
+  font-size: 0.8125rem;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.copy {
+  max-width: 68ch;
+  margin: var(--ui-space-sm) 0 0;
+  color: var(--ui-color-text-muted);
+}
+
+.roleGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ui-space-sm);
+}
+
+.currentRoles {
+  margin: 0;
+  color: var(--ui-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .roleGrid {
+    grid-template-columns: 1fr;
+  }
+}

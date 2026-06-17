@@ -1,3 +1,4 @@
+import { resolveFeatureFlags, type FeatureFlagSet } from "@starter/feature-flags";
 import { appEnvSchema, type AppEnv } from "@starter/env";
 
 const defaultLocalConvexUrl = "http://127.0.0.1:3210";
@@ -9,6 +10,7 @@ export type WebPublicConfig = {
   readonly convexUrl: string;
   readonly clerkPublishableKey?: string;
   readonly localAuthUrl?: string;
+  readonly featureFlags: FeatureFlagSet;
   readonly telemetryCollectorUrl: string;
 };
 
@@ -28,6 +30,9 @@ export function readWebPublicConfigFromImportMeta(
   const telemetryCollectorUrl =
     stringValue(rawEnv["VITE_PUBLIC_TELEMETRY_COLLECTOR_URL"]) ??
     (appEnv === "local" || appEnv === "test" ? defaultLocalTelemetryCollectorUrl : undefined);
+  const featureFlags = resolveFeatureFlags(appEnv, {
+    demoMode: stringValue(rawEnv["VITE_PUBLIC_DEMO_MODE"]),
+  });
 
   if ((appEnv === "staging" || appEnv === "production") && clerkPublishableKey === undefined) {
     throw new Error("VITE_PUBLIC_CLERK_PUBLISHABLE_KEY is required outside local/test");
@@ -41,6 +46,7 @@ export function readWebPublicConfigFromImportMeta(
     appEnv,
     convexUrl,
     ...(clerkPublishableKey === undefined ? {} : { clerkPublishableKey }),
+    featureFlags,
     ...(appEnv === "local" || appEnv === "test" ? { localAuthUrl } : {}),
     telemetryCollectorUrl,
   };

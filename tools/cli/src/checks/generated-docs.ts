@@ -28,7 +28,7 @@ export function checkGeneratedDocs(root: string): readonly CheckResult[] {
   const missing = generatedDocs.filter((path) => !pathExists(root, path));
 
   if (missing.length === 0 && driftChecks.every((check) => check.ok)) {
-    return [passingCheck("generated-docs", "template-safe generated docs exist")];
+    return [passingCheck("generated-docs", "sanitized generated docs exist")];
   }
 
   return [

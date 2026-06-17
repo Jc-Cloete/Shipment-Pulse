@@ -18,11 +18,18 @@ export type MobilePublicConfig = {
   readonly clerkPublishableKey?: string | undefined;
   readonly convexUrl: string;
   readonly easProjectId?: string | undefined;
+  readonly featureFlags: MobileFeatureFlagSet;
   readonly iosBundleIdentifier: string;
   readonly localAuthUrl?: string | undefined;
   readonly scheme: string;
   readonly slug: string;
   readonly telemetryCollectorUrl: string;
+};
+
+export type MobileFeatureFlagSet = {
+  readonly componentGallery: boolean;
+  readonly demoMode: boolean;
+  readonly localTraceViewerLink: boolean;
 };
 
 export const mobileConfig = readMobilePublicConfig();
@@ -35,14 +42,14 @@ export function readMobilePublicConfigFromRawEnv(
   rawEnv: Record<string, string | undefined>,
 ): MobilePublicConfig {
   const appEnv = parseAppEnv(firstString(rawEnv, ["EXPO_PUBLIC_APP_ENV", "APP_ENV"]) ?? "local");
-  const appName = requiredString("EXPO_PUBLIC_APP_NAME", "Agent Starter");
-  const slug = requiredString("EXPO_PUBLIC_APP_SLUG", "agent-starter");
-  const scheme = requiredString("EXPO_PUBLIC_APP_SCHEME", "agentstarter");
+  const appName = requiredString("EXPO_PUBLIC_APP_NAME", "Shipment Pulse");
+  const slug = requiredString("EXPO_PUBLIC_APP_SLUG", "shipment-pulse");
+  const scheme = requiredString("EXPO_PUBLIC_APP_SCHEME", "shipmentpulse");
   const iosBundleIdentifier = requiredString(
     "EXPO_PUBLIC_IOS_BUNDLE_IDENTIFIER",
-    "com.agentstarter.mobile",
+    "com.shipmentpulse.mobile",
   );
-  const androidPackage = requiredString("EXPO_PUBLIC_ANDROID_PACKAGE", "com.agentstarter.mobile");
+  const androidPackage = requiredString("EXPO_PUBLIC_ANDROID_PACKAGE", "com.shipmentpulse.mobile");
   const convexUrl =
     firstString(rawEnv, ["EXPO_PUBLIC_CONVEX_URL", "PUBLIC_CONVEX_URL"]) ?? defaultLocalConvexUrl;
   const clerkPublishableKey = firstString(rawEnv, [
@@ -58,6 +65,10 @@ export function readMobilePublicConfigFromRawEnv(
       "PUBLIC_TELEMETRY_COLLECTOR_URL",
     ]) ?? (appEnv === "local" || appEnv === "test" ? defaultLocalTelemetryCollectorUrl : undefined);
   const easProjectId = firstString(rawEnv, ["EXPO_PUBLIC_EAS_PROJECT_ID", "EAS_PROJECT_ID"]);
+  const featureFlags = resolveMobileFeatureFlags(
+    appEnv,
+    firstString(rawEnv, ["EXPO_PUBLIC_DEMO_MODE", "PUBLIC_DEMO_MODE"]),
+  );
 
   if ((appEnv === "staging" || appEnv === "production") && clerkPublishableKey === undefined) {
     throw new Error("EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY is required outside local/test");
@@ -84,6 +95,7 @@ export function readMobilePublicConfigFromRawEnv(
     ...(clerkPublishableKey === undefined ? {} : { clerkPublishableKey }),
     convexUrl,
     ...(easProjectId === undefined ? {} : { easProjectId }),
+    featureFlags,
     iosBundleIdentifier,
     ...(localAuthUrl === undefined ? {} : { localAuthUrl }),
     scheme,
@@ -113,6 +125,32 @@ function parseAppEnv(value: string): AppEnv {
   }
 
   throw new Error(`Invalid APP_ENV: ${value}`);
+}
+
+function resolveMobileFeatureFlags(
+  appEnv: AppEnv,
+  demoModeOverride: string | undefined,
+): MobileFeatureFlagSet {
+  const localToolingEnabled = appEnv === "local" || appEnv === "test";
+  const demoModeDefault = appEnv !== "production";
+
+  return {
+    componentGallery: localToolingEnabled,
+    demoMode: resolveBooleanOverride(demoModeOverride, demoModeDefault),
+    localTraceViewerLink: localToolingEnabled,
+  };
+}
+
+function resolveBooleanOverride(value: string | undefined, defaultValue: boolean): boolean {
+  if (value === "true") {
+    return true;
+  }
+
+  if (value === "false") {
+    return false;
+  }
+
+  return defaultValue;
 }
 
 function requiredString(name: string, value: string): string {

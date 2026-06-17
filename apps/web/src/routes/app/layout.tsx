@@ -10,6 +10,7 @@ import styles from "../route-styles.module.css";
 
 export function AppLayoutRoute(): ReactNode {
   const showLocalTools = shouldShowLocalUserSwitcher(webConfig.appEnv);
+  const showDemoAccess = webConfig.featureFlags.demoMode;
 
   return (
     <WebAuthProvider>
@@ -28,6 +29,11 @@ export function AppLayoutRoute(): ReactNode {
                 <Link className={styles["navLink"]} to="/app/profile">
                   Profile
                 </Link>
+                {showDemoAccess ? (
+                  <Link className={styles["navLink"]} to="/app/demo-access">
+                    Demo access
+                  </Link>
+                ) : null}
                 {showLocalTools ? (
                   <>
                     <Link className={styles["navLink"]} to="/app/telemetry">

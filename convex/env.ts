@@ -19,6 +19,21 @@ export function readAppEnvFromProcess(): AppEnv {
   return appEnvSchema.parse(process.env["APP_ENV"] ?? "local");
 }
 
+export function readDemoModeFromProcess(): boolean {
+  const appEnv = readAppEnvFromProcess();
+  const rawValue = process.env["PUBLIC_DEMO_MODE"];
+
+  if (rawValue === "true") {
+    return true;
+  }
+
+  if (rawValue === "false") {
+    return false;
+  }
+
+  return appEnv !== "production";
+}
+
 export function readConvexAuthEnv(rawEnv: Record<string, string | undefined>): ConvexAuthEnv {
   const appEnv = appEnvSchema.parse(rawEnv["APP_ENV"] ?? "local");
 

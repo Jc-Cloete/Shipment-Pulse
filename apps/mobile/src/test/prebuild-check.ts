@@ -6,6 +6,7 @@ const keepOutput = process.argv.includes("--keep-output");
 const appRoot = process.cwd();
 const repoRoot = resolve(appRoot, "../..");
 const outputRoot = resolve(repoRoot, ".local/generated/mobile-prebuild-check");
+const appNodeModules = resolve(appRoot, "node_modules");
 const rootNodeModules = resolve(repoRoot, "node_modules");
 const outputNodeModules = resolve(outputRoot, "node_modules");
 const expoBin = resolve(repoRoot, "node_modules/.bin/expo");
@@ -30,7 +31,9 @@ function prepareOutput(): void {
     recursive: true,
   });
 
-  if (existsSync(rootNodeModules)) {
+  if (existsSync(appNodeModules)) {
+    symlinkSync(appNodeModules, outputNodeModules, "dir");
+  } else if (existsSync(rootNodeModules)) {
     symlinkSync(rootNodeModules, outputNodeModules, "dir");
   }
 }

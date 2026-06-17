@@ -7,7 +7,7 @@ import { checkDocsStructure } from "./docs-structure.js";
 
 describe("checkDocsStructure", () => {
   it("reports missing docs in an empty repo", () => {
-    const root = join(tmpdir(), `starter-docs-empty-${randomUUID()}`);
+    const root = join(tmpdir(), `shipment-pulse-docs-empty-${randomUUID()}`);
     mkdirSync(root, { recursive: true });
 
     const results = checkDocsStructure(root);
@@ -16,7 +16,7 @@ describe("checkDocsStructure", () => {
   });
 
   it("passes when all required docs exist", () => {
-    const root = join(tmpdir(), `starter-docs-present-${randomUUID()}`);
+    const root = join(tmpdir(), `shipment-pulse-docs-present-${randomUUID()}`);
     const requiredFiles = [
       "README.md",
       "AGENTS.md",

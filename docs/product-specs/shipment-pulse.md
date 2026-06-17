@@ -101,7 +101,7 @@ Authorization must be enforced in Convex model helpers, not only in the UI.
 
 ## Core Data Model
 
-The baseline domain now uses logistics-specific domain objects rather than the starter demo slice.
+The baseline domain uses logistics-specific domain objects.
 
 Suggested Convex tables:
 
@@ -302,7 +302,7 @@ Do not introduce machine learning or fake AI in v0. Deterministic scoring is mor
 
 ## Telemetry
 
-Telemetry should demonstrate the template's trace-first opinion.
+Telemetry should demonstrate Shipment Pulse's trace-first operational model.
 
 Add typed telemetry events for:
 

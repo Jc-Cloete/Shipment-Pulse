@@ -1,4 +1,4 @@
-appId: com.agentstarter.mobile
+appId: com.shipmentpulse.mobile
 env:
   DEV_CLIENT_URL: ${MAESTRO_DEV_CLIENT_URL || ""}
 ---
@@ -14,7 +14,7 @@ env:
       visible: "DEVELOPMENT SERVERS"
     commands:
       - tapOn:
-          text: "Agent Starter"
+          text: "Shipment Pulse"
           index: 1
 - extendedWaitUntil:
     visible: "Continue"

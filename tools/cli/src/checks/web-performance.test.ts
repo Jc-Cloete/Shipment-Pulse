@@ -81,7 +81,7 @@ function webPerformanceFixture(input: {
   readonly appProviders: string;
   readonly routeTree: string;
 }): string {
-  const root = mkdtempSync(join(tmpdir(), "starter-web-performance-"));
+  const root = mkdtempSync(join(tmpdir(), "shipment-pulse-web-performance-"));
   mkdirSync(join(root, "apps/web/src/app"), { recursive: true });
   mkdirSync(join(root, "apps/web/src/routes/app"), { recursive: true });
   writeFileSync(

@@ -1,6 +1,6 @@
 # Security
 
-Status: Shipment Pulse checkpoint 9 admin operations board
+Status: Shipment Pulse Clerk auth and authorization boundary
 Last reviewed: 2026-06-17
 
 Security controls include secret scanning, typed env validation, supply-chain checks, auth boundary tests, and telemetry redaction.
@@ -19,7 +19,7 @@ Security controls include secret scanning, typed env validation, supply-chain ch
 - pre-push runs `verify --changed`
 - CI and public-release verification remain authoritative
 
-`gitleaks` is required local tooling. Install it with `brew install gitleaks` on macOS. The baseline allowlist is limited to template-safe planning docs; never allowlist real secrets.
+`gitleaks` is required local tooling. Install it with `brew install gitleaks` on macOS. The baseline allowlist is limited to sanitized planning docs; never allowlist real secrets.
 
 ## Auth Trust Boundary
 
@@ -98,7 +98,7 @@ Do not store auth tokens, profile caches, domain records, or telemetry payloads 
 
 ## Mobile Auth And Storage
 
-Real mobile auth uses Clerk Expo defaults. Local/test mobile auth uses deterministic local tokens from the same local auth issuer and a visible local user switcher.
+Real mobile auth uses Clerk Expo `ClerkProvider` and native `AuthView`. Local/test mobile auth uses deterministic local tokens from the same local auth issuer and a visible local user switcher.
 
 Mobile code must access secure token storage only through `apps/mobile/src/storage/secure-storage.ts`. The current baseline isolates direct `expo-secure-store` imports to that wrapper and uses preference storage only for non-sensitive UI choices.
 

@@ -10,6 +10,14 @@ import { useTheme } from "../../src/theme/ThemeProvider";
 
 export default function AppLayout(): ReactNode {
   const theme = useTheme();
+  const demoTabOptions = {
+    ...(mobileConfig.featureFlags.demoMode ? {} : { href: null }),
+    tabBarAccessibilityLabel: "Demo access",
+    tabBarIcon: ({ color, size }: { readonly color: ColorValue; readonly size: number }) => (
+      <Icon color={iconColor(color)} name="user" size={size} />
+    ),
+    title: "Demo",
+  };
 
   return (
     <ProtectedShell>
@@ -53,6 +61,7 @@ export default function AppLayout(): ReactNode {
             title: "Profile",
           }}
         />
+        <Tabs.Screen name="demo" options={demoTabOptions} />
         <Tabs.Screen
           name="driver/[shipmentId]"
           options={{ href: null, title: "Driver shipment" }}
