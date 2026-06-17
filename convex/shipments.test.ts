@@ -1,6 +1,6 @@
 import { convexTest } from "convex-test";
 import { describe, expect, it } from "vitest";
-import { api } from "./_generated/api.js";
+import { api, internal } from "./_generated/api.js";
 import type { Id } from "./_generated/dataModel.js";
 import {
   assignShipmentDriver,
@@ -16,6 +16,7 @@ type ConvexModuleGlob = (pattern: readonly string[]) => Record<string, ConvexMod
 type ImportMetaWithGlob = ImportMeta & {
   readonly glob: ConvexModuleGlob;
 };
+type TestRunCtx = Parameters<Parameters<ReturnType<typeof convexTest>["run"]>[0]>[0];
 
 const modules = (import.meta as ImportMetaWithGlob).glob(["./**/*.*s", "!./**/*.test.ts"]);
 
@@ -129,6 +130,199 @@ describe("shipment model access", () => {
   });
 });
 
+describe("shipments public API", () => {
+  it("covers the customer, admin, and driver shipment journey", async () => {
+    const t = convexTest({ schema, modules });
+    await t.mutation(internal.internal.seed.seedLocalData);
+    const customer = t.withIdentity(customerIdentity);
+    const admin = t.withIdentity(adminIdentity);
+    const driver = t.withIdentity(driverIdentity);
+    const driverUserId = await driver.mutation(api.users.ensureCurrentUser);
+
+    const shipmentId = await customer.mutation(api.shipments.create, {
+      contactReference: "NSR-PO-501",
+      currentEta: 1_704_153_600_000,
+      deliveryWindowEnd: 1_704_153_600_000,
+      deliveryWindowStart: 1_704_139_200_000,
+      destinationName: "Stellenbosch Store",
+      laneLabel: "Cape Town Depot to Stellenbosch Store",
+      originName: "Cape Town Depot",
+      plannedPickupWindowEnd: 1_704_067_200_000,
+      plannedPickupWindowStart: 1_704_063_600_000,
+      priority: "critical",
+    });
+
+    await expect(customer.query(api.shipments.customerGet, { shipmentId })).resolves.toMatchObject({
+      shipment: { _id: shipmentId, status: "booked" },
+    });
+
+    await admin.mutation(api.shipments.assignDriver, { driverUserId, shipmentId });
+    const assignedDetail = await admin.query(api.shipments.adminGet, { shipmentId });
+
+    if (assignedDetail === null) {
+      throw new Error("Expected admin shipment detail");
+    }
+
+    const firstCheckpoint = assignedDetail.checkpoints[0];
+
+    if (firstCheckpoint === undefined) {
+      throw new Error("Expected seeded checkpoints for created shipment");
+    }
+
+    expect(assignedDetail.shipment).toMatchObject({
+      assignedDriverUserId: driverUserId,
+      status: "assigned",
+    });
+    expect(assignedDetail.events.map((event) => event.eventKind)).toContain("shipment_assigned");
+
+    const driverToday = await driver.query(api.shipments.driverToday, {});
+    expect(driverToday.shipments.map((shipment) => shipment._id)).toContain(shipmentId);
+
+    await driver.mutation(api.shipments.completeCheckpoint, {
+      checkpointId: firstCheckpoint._id,
+      shipmentId,
+    });
+    await driver.mutation(api.shipments.reportException, {
+      description: "Vehicle inspection requires dispatcher review.",
+      kind: "vehicle_issue",
+      severity: "high",
+      shipmentId,
+    });
+
+    const exceptionDetail = await admin.query(api.shipments.adminGet, { shipmentId });
+
+    if (exceptionDetail === null) {
+      throw new Error("Expected shipment detail with exception");
+    }
+
+    const exception = exceptionDetail.exceptions[0];
+
+    if (exception === undefined) {
+      throw new Error("Expected reported exception");
+    }
+
+    expect(exceptionDetail.shipment).toMatchObject({
+      riskLevel: "high",
+      status: "exception",
+    });
+
+    await admin.mutation(api.shipments.acknowledgeException, {
+      exceptionId: exception._id,
+      shipmentId,
+    });
+    await admin.mutation(api.shipments.resolveException, {
+      exceptionId: exception._id,
+      resolutionNote: "Replacement vehicle dispatched and customer ETA updated.",
+      shipmentId,
+    });
+    await admin.mutation(api.shipments.addInternalNote, {
+      internalMessage: "Ops note: keep this shipment on dispatch watch.",
+      shipmentId,
+    });
+    await admin.mutation(api.shipments.adjustEtaAndCustomerStatus, {
+      customerVisibleMessage: "Updated ETA shared by dispatch.",
+      currentEta: 1_704_157_200_000,
+      shipmentId,
+      status: "in_transit",
+    });
+    await driver.mutation(api.shipments.submitProofOfDelivery, {
+      confirmationType: "signature_on_file",
+      recipientName: "Sam Receiver",
+      shipmentId,
+    });
+
+    const customerDetail = await customer.query(api.shipments.customerGet, { shipmentId });
+
+    expect(customerDetail).toMatchObject({
+      proofOfDelivery: { recipientName: "Sam Receiver" },
+      shipment: { status: "delivered", riskLevel: "none" },
+    });
+    expect(customerDetail?.events.map((event) => event.eventKind)).toEqual(
+      expect.arrayContaining([
+        "checkpoint_completed",
+        "exception_reported",
+        "exception_resolved",
+        "proof_of_delivery_submitted",
+      ]),
+    );
+  });
+
+  it("enforces role access at public function boundaries", async () => {
+    const t = convexTest({ schema, modules });
+    await t.mutation(internal.internal.seed.seedLocalData);
+    const customer = t.withIdentity(customerIdentity);
+    const driver = t.withIdentity(driverIdentity);
+
+    await expect(
+      t.mutation(api.shipments.create, {
+        currentEta: 1_704_153_600_000,
+        deliveryWindowEnd: 1_704_153_600_000,
+        deliveryWindowStart: 1_704_139_200_000,
+        destinationName: "Stellenbosch Store",
+        laneLabel: "Cape Town Depot to Stellenbosch Store",
+        originName: "Cape Town Depot",
+        plannedPickupWindowEnd: 1_704_067_200_000,
+        plannedPickupWindowStart: 1_704_063_600_000,
+        priority: "standard",
+      }),
+    ).rejects.toThrow("Auth required");
+    await expect(customer.query(api.shipments.adminOperations, {})).rejects.toThrow(
+      "Admin access required",
+    );
+    await expect(driver.query(api.shipments.customerList, { numItems: 10 })).rejects.toThrow(
+      "customer access required",
+    );
+  });
+
+  it("seeds the deterministic logistics scenario idempotently", async () => {
+    const t = convexTest({ schema, modules });
+
+    await t.mutation(internal.internal.seed.seedLocalData);
+    await t.mutation(internal.internal.seed.seedLocalData);
+
+    const seeded = await t.run(async (ctx) => {
+      const users = await ctx.db.query("users").collect();
+      const organizations = await ctx.db.query("organizations").collect();
+      const memberships = await ctx.db.query("memberships").collect();
+      const shipments = await ctx.db.query("shipments").collect();
+      const checkpoints = await ctx.db.query("shipmentCheckpoints").collect();
+      const exceptions = await ctx.db.query("shipmentExceptions").collect();
+      const proofsOfDelivery = await ctx.db.query("proofsOfDelivery").collect();
+
+      return {
+        checkpoints,
+        exceptions,
+        memberships,
+        organizations,
+        proofsOfDelivery,
+        shipments,
+        users,
+      };
+    });
+
+    expect(seeded.users.map((user) => user.externalAuthId).sort()).toEqual([
+      "test-admin",
+      "test-customer",
+      "test-driver",
+    ]);
+    expect(seeded.organizations.map((organization) => organization.displayName).sort()).toEqual([
+      "Northstar Retail Demo",
+      "Shipment Pulse Dispatch",
+    ]);
+    expect(seeded.memberships).toHaveLength(3);
+    expect(seeded.shipments).toHaveLength(4);
+    expect(seeded.shipments.map((shipment) => shipment.laneLabel).sort()).toEqual([
+      "Cape Town Depot to Stellenbosch Store",
+      "Cape Town Depot to Stellenbosch Store",
+      "George DC to Knysna Waterfront",
+      "George DC to Knysna Waterfront",
+    ]);
+    expect(seeded.checkpoints).toHaveLength(8);
+    expect(seeded.exceptions).toHaveLength(1);
+    expect(seeded.proofsOfDelivery).toHaveLength(1);
+  });
+});
+
 async function seedAccessFixture(t: ReturnType<typeof convexTest>): Promise<{
   readonly adminUserId: Id<"users">;
   readonly customerCheckpointId: Id<"shipmentCheckpoints">;
@@ -197,7 +391,7 @@ async function seedAccessFixture(t: ReturnType<typeof convexTest>): Promise<{
 }
 
 async function insertShipment(
-  ctx: Parameters<Parameters<ReturnType<typeof convexTest>["run"]>[0]>[0],
+  ctx: TestRunCtx,
   ownerOrganizationId: Id<"organizations">,
   referenceCode: string,
 ): Promise<Id<"shipments">> {
@@ -225,7 +419,7 @@ async function insertShipment(
 }
 
 async function insertCheckpoint(
-  ctx: Parameters<Parameters<ReturnType<typeof convexTest>["run"]>[0]>[0],
+  ctx: TestRunCtx,
   shipmentId: Id<"shipments">,
   sequence: number,
 ): Promise<Id<"shipmentCheckpoints">> {

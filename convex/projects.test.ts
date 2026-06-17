@@ -110,7 +110,7 @@ describe("projects API", () => {
     expect(secondPage.page).toHaveLength(1);
   });
 
-  it("seeds deterministic local data idempotently", async () => {
+  it("leaves project rows out of the logistics seed", async () => {
     const t = convexTest({ schema, modules });
 
     await t.mutation(internal.internal.seed.seedLocalData);
@@ -118,12 +118,12 @@ describe("projects API", () => {
 
     const users = await t.run(async (ctx) => await ctx.db.query("users").collect());
     const projects = await t.run(async (ctx) => await ctx.db.query("projects").collect());
-    const userB = users.find((user) => user.externalAuthId === "test-user-b");
-    const userBProjects = projects.filter((project) => project.ownerUserId === userB?._id);
 
-    expect(users).toHaveLength(2);
-    expect(projects).toHaveLength(2);
-    expect(projects.map((project) => project.status).sort()).toEqual(["active", "archived"]);
-    expect(userBProjects).toHaveLength(0);
+    expect(users.map((user) => user.externalAuthId).sort()).toEqual([
+      "test-admin",
+      "test-customer",
+      "test-driver",
+    ]);
+    expect(projects).toHaveLength(0);
   });
 });

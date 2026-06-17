@@ -1,6 +1,6 @@
 # Backend
 
-Status: Shipment Pulse checkpoint 3 backend model baseline
+Status: Shipment Pulse checkpoint 4 public API and seed baseline
 Last reviewed: 2026-06-17
 
 Convex is the canonical backend for schema, queries, mutations, authorization checks, and live updates.
@@ -12,6 +12,7 @@ Convex is the canonical backend for schema, queries, mutations, authorization ch
 - `convex/env.ts` is the only Convex backend module allowed to read raw process env.
 - `convex/users.ts` exposes current-user bootstrap APIs.
 - `convex/projects.ts` exposes the seed vertical slice project APIs.
+- `convex/shipments.ts` exposes the Shipment Pulse public query and mutation API.
 - `convex/model/shipments.ts` contains Shipment Pulse authorization checks, assignment helpers, checkpoint helpers, and deterministic operational-state derivation.
 - `convex/validators/` contains Convex argument validators and normalization helpers.
 - `convex/internal/seed.ts` contains local/test-only deterministic seed data.
@@ -40,19 +41,63 @@ The generated table/index summary is committed at `docs/generated/schema-summary
 1. Change `convex/schema.ts` first.
 2. Add or update validators in `convex/validators/`.
 3. Update model helpers in `convex/model/` before exposing query or mutation behavior.
-4. Regenerate Convex API output with `pnpm convex dev --once --typecheck disable --tail-logs disable` or through `./scripts/start`.
+4. Regenerate Convex API output with `pnpm convex codegen --typecheck disable` when local deployment env is present, or through `./scripts/start` / `pnpm convex dev --once --typecheck disable --tail-logs disable` when the local Convex deployment must also be started.
 5. Add focused `convex-test` coverage for ownership, signed-out behavior, and index-backed access paths.
 6. Run `./scripts/verify` and update generated docs only through the schema summary generator.
 
 ## Access Patterns
 
 - Users are looked up through `users.by_external_auth`.
-- Customer shipment lists use `shipments.by_owner_status_updatedAt` after resolving a `customer` membership.
-- Admin shipment operations require an `admin` membership and can assign drivers or write operational events.
-- Driver shipment actions require the shipment `assignedDriverUserId` to match the internal driver user ID.
+- Customer shipment lists resolve a `customer` membership and return non-archived shipments owned by that organization.
+- Admin shipment operations require an `admin` membership and can assign drivers, acknowledge/resolve exceptions, adjust ETAs/status, and write internal notes.
+- Driver shipment actions require a `driver` membership and the shipment `assignedDriverUserId` to match the internal driver user ID.
 - Shipment checkpoint completion writes a checkpoint update, shipment status update, and customer/internal event.
-- Deterministic derived state currently covers shipment risk level/reason, exception counts, and driver workload. Public query projections will expose those through the Shipment Pulse API checkpoint.
-- The seed `projects` access pattern remains only as transitional starter behavior until removed by the migration cleanup checkpoint.
+- Public detail projections return shipment, checkpoints, customer-safe events, exceptions, and proof-of-delivery state.
+- Deterministic derived state currently covers shipment risk level/reason, exception counts, and driver workload.
+- The seed `projects` access pattern remains only as transitional starter behavior until removed by the migration cleanup checkpoint. Deterministic seed data no longer creates project rows.
+
+## Public Shipment API
+
+Customer-facing functions:
+
+- `shipments.customerList`
+- `shipments.customerGet`
+- `shipments.create`
+- `shipments.archiveOrCancel`
+- `shipments.updateMetadata`
+
+Admin operations functions:
+
+- `shipments.adminOperations`
+- `shipments.adminGet`
+- `shipments.assignDriver`
+- `shipments.acknowledgeException`
+- `shipments.resolveException`
+- `shipments.addInternalNote`
+- `shipments.adjustEtaAndCustomerStatus`
+
+Driver functions:
+
+- `shipments.driverToday`
+- `shipments.driverGet`
+- `shipments.completeCheckpoint`
+- `shipments.reportException`
+- `shipments.submitProofOfDelivery`
+
+Every public shipment handler calls `requireCurrentUser(ctx)` and then delegates to a model helper that enforces the required role or assignment.
+
+## Deterministic Seed Scenario
+
+`convex/internal/seed.ts` creates a fictional, screenshot-safe local/test scenario:
+
+- customer organization: `Northstar Retail Demo`
+- internal organization: `Shipment Pulse Dispatch`
+- memberships for `test-customer`, `test-admin`, and `test-driver`
+- one healthy in-transit shipment
+- one delayed shipment with a missed checkpoint
+- one shipment with an open high-severity exception
+- one delivered shipment with proof of delivery
+- lanes for `Cape Town Depot to Stellenbosch Store` and `George DC to Knysna Waterfront`
 
 ## Local Backend Loop
 

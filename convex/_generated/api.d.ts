@@ -11,10 +11,13 @@
 import type * as env from "../env.js";
 import type * as internal_seed from "../internal/seed.js";
 import type * as model_projects from "../model/projects.js";
+import type * as model_shipments from "../model/shipments.js";
 import type * as model_users from "../model/users.js";
 import type * as projects from "../projects.js";
+import type * as shipments from "../shipments.js";
 import type * as users from "../users.js";
 import type * as validators_projects from "../validators/projects.js";
+import type * as validators_shipments from "../validators/shipments.js";
 import type * as validators_users from "../validators/users.js";
 
 import type {
@@ -27,10 +30,13 @@ declare const fullApi: ApiFromModules<{
   env: typeof env;
   "internal/seed": typeof internal_seed;
   "model/projects": typeof model_projects;
+  "model/shipments": typeof model_shipments;
   "model/users": typeof model_users;
   projects: typeof projects;
+  shipments: typeof shipments;
   users: typeof users;
   "validators/projects": typeof validators_projects;
+  "validators/shipments": typeof validators_shipments;
   "validators/users": typeof validators_users;
 }>;
 

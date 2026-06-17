@@ -1,18 +1,63 @@
 import type { PaginationResult } from "convex/server";
 import type { Doc, Id } from "../_generated/dataModel.js";
 import type { MutationCtx, QueryCtx } from "../_generated/server.js";
-import { validateShipmentPageSize } from "../validators/shipments.js";
+import { normalizeShipmentLabel, validateShipmentPageSize } from "../validators/shipments.js";
 
 export type ShipmentDoc = Doc<"shipments">;
 export type ShipmentCheckpointDoc = Doc<"shipmentCheckpoints">;
+export type ShipmentEventDoc = Doc<"shipmentEvents">;
 export type ShipmentExceptionDoc = Doc<"shipmentExceptions">;
+export type ProofOfDeliveryDoc = Doc<"proofsOfDelivery">;
 export type ShipmentMembershipRole = Doc<"memberships">["role"];
 export type ShipmentRiskLevel = ShipmentDoc["riskLevel"];
 export type ShipmentStatus = ShipmentDoc["status"];
 
+export type ShipmentDetail = {
+  readonly checkpoints: readonly ShipmentCheckpointDoc[];
+  readonly events: readonly ShipmentEventDoc[];
+  readonly exceptions: readonly ShipmentExceptionDoc[];
+  readonly proofOfDelivery: ProofOfDeliveryDoc | null;
+  readonly shipment: ShipmentDoc;
+};
+
+export type AdminOperationsSummary = {
+  readonly driverWorkload: readonly {
+    readonly activeShipmentCount: number;
+    readonly driverUserId: string;
+  }[];
+  readonly exceptions: readonly ShipmentExceptionDoc[];
+  readonly shipments: readonly ShipmentDoc[];
+};
+
 type ShipmentPageInput = {
   readonly cursor?: string | undefined;
   readonly numItems: number;
+};
+
+type ShipmentCreateInput = {
+  readonly contactReference?: string | undefined;
+  readonly currentEta: number;
+  readonly deliveryWindowEnd: number;
+  readonly deliveryWindowStart: number;
+  readonly destinationName: string;
+  readonly laneLabel: string;
+  readonly originName: string;
+  readonly plannedPickupWindowEnd: number;
+  readonly plannedPickupWindowStart: number;
+  readonly priority: ShipmentDoc["priority"];
+};
+
+type ShipmentMetadataInput = {
+  readonly contactReference?: string | undefined;
+  readonly currentEta?: number | undefined;
+  readonly deliveryWindowEnd?: number | undefined;
+  readonly deliveryWindowStart?: number | undefined;
+  readonly destinationName?: string | undefined;
+  readonly laneLabel?: string | undefined;
+  readonly originName?: string | undefined;
+  readonly plannedPickupWindowEnd?: number | undefined;
+  readonly plannedPickupWindowStart?: number | undefined;
+  readonly priority?: ShipmentDoc["priority"] | undefined;
 };
 
 type DerivedCheckpointInput = {
@@ -173,17 +218,17 @@ export async function listCustomerShipments(
   input: ShipmentPageInput,
 ): Promise<PaginationResult<ShipmentDoc>> {
   const membership = await requireMembership(ctx, userId, "customer");
-
-  return await ctx.db
-    .query("shipments")
-    .withIndex("by_owner_status_updatedAt", (query) =>
-      query.eq("ownerOrganizationId", membership.organizationId).eq("status", "booked"),
+  const shipments = await ctx.db.query("shipments").collect();
+  const visibleShipments = shipments
+    .filter(
+      (shipment) =>
+        shipment.ownerOrganizationId === membership.organizationId &&
+        !shipment.archived &&
+        shipment.status !== "archived",
     )
-    .order("desc")
-    .paginate({
-      cursor: input.cursor ?? null,
-      numItems: validateShipmentPageSize(input.numItems),
-    });
+    .sort((left, right) => right.updatedAt - left.updatedAt);
+
+  return pageShipments(visibleShipments, input);
 }
 
 export async function getCustomerShipment(
@@ -191,6 +236,15 @@ export async function getCustomerShipment(
   userId: Id<"users">,
   shipmentId: Id<"shipments">,
 ): Promise<ShipmentDoc | null> {
+  const detail = await getCustomerShipmentDetail(ctx, userId, shipmentId);
+  return detail?.shipment ?? null;
+}
+
+export async function getCustomerShipmentDetail(
+  ctx: QueryCtx,
+  userId: Id<"users">,
+  shipmentId: Id<"shipments">,
+): Promise<ShipmentDetail | null> {
   const membership = await requireMembership(ctx, userId, "customer");
   const shipment = await ctx.db.get(shipmentId);
 
@@ -198,7 +252,159 @@ export async function getCustomerShipment(
     return null;
   }
 
-  return shipment;
+  return await buildShipmentDetail(ctx, shipment, "customer");
+}
+
+export async function listAdminOperations(
+  ctx: QueryCtx,
+  adminUserId: Id<"users">,
+): Promise<AdminOperationsSummary> {
+  await requireAdminAccess(ctx, adminUserId);
+  const shipments = (await ctx.db.query("shipments").collect()).sort(
+    (left, right) => right.updatedAt - left.updatedAt,
+  );
+  const exceptions = (await ctx.db.query("shipmentExceptions").collect()).sort(
+    (left, right) => right.createdAt - left.createdAt,
+  );
+
+  return {
+    driverWorkload: deriveDriverAssignmentWorkload(shipments),
+    exceptions,
+    shipments,
+  };
+}
+
+export async function getAdminShipmentDetail(
+  ctx: QueryCtx,
+  adminUserId: Id<"users">,
+  shipmentId: Id<"shipments">,
+): Promise<ShipmentDetail | null> {
+  await requireAdminAccess(ctx, adminUserId);
+  const shipment = await ctx.db.get(shipmentId);
+
+  return shipment === null ? null : await buildShipmentDetail(ctx, shipment, "internal");
+}
+
+export async function listDriverTodayShipments(
+  ctx: QueryCtx,
+  driverUserId: Id<"users">,
+): Promise<readonly ShipmentDoc[]> {
+  await requireMembership(ctx, driverUserId, "driver");
+  const shipments = await ctx.db
+    .query("shipments")
+    .withIndex("by_assignedDriver_status_eta", (query) =>
+      query.eq("assignedDriverUserId", driverUserId),
+    )
+    .collect();
+
+  return shipments
+    .filter((shipment) => activeShipmentStatuses.has(shipment.status) && !shipment.archived)
+    .sort((left, right) => left.currentEta - right.currentEta);
+}
+
+export async function getDriverShipmentDetail(
+  ctx: QueryCtx,
+  driverUserId: Id<"users">,
+  shipmentId: Id<"shipments">,
+): Promise<ShipmentDetail | null> {
+  const shipment = await requireDriverShipmentAccess(ctx, driverUserId, shipmentId);
+  return await buildShipmentDetail(ctx, shipment, "driver");
+}
+
+export async function createShipmentForCustomer(
+  ctx: MutationCtx,
+  customerUserId: Id<"users">,
+  input: ShipmentCreateInput,
+): Promise<Id<"shipments">> {
+  const membership = await requireMembership(ctx, customerUserId, "customer");
+  const timestampMs = Date.now();
+  const shipmentId = await ctx.db.insert("shipments", {
+    archived: false,
+    ...optionalContactReference(input.contactReference),
+    currentEta: input.currentEta,
+    deliveryWindowEnd: input.deliveryWindowEnd,
+    deliveryWindowStart: input.deliveryWindowStart,
+    destinationName: normalizeShipmentLabel(input.destinationName, "Destination"),
+    laneLabel: normalizeShipmentLabel(input.laneLabel, "Lane"),
+    latestEventAt: timestampMs,
+    originName: normalizeShipmentLabel(input.originName, "Origin"),
+    ownerOrganizationId: membership.organizationId,
+    plannedPickupWindowEnd: input.plannedPickupWindowEnd,
+    plannedPickupWindowStart: input.plannedPickupWindowStart,
+    priority: input.priority,
+    referenceCode: `SP-${String(timestampMs).slice(-7)}`,
+    riskLevel: "low",
+    riskReason: "No active exception",
+    status: "booked",
+    createdAt: timestampMs,
+    updatedAt: timestampMs,
+  });
+
+  await insertDefaultCheckpoints(ctx, shipmentId, input);
+  await insertShipmentEvent(ctx, {
+    actorUserId: customerUserId,
+    customerVisibleMessage: "Shipment created",
+    eventKind: "shipment_created",
+    internalMessage: "Customer created shipment",
+    shipmentId,
+    timestampMs,
+  });
+
+  return shipmentId;
+}
+
+export async function archiveOrCancelShipment(
+  ctx: MutationCtx,
+  customerUserId: Id<"users">,
+  shipmentId: Id<"shipments">,
+): Promise<Id<"shipments">> {
+  const shipment = await requireCustomerOwnedShipment(ctx, customerUserId, shipmentId);
+  const timestampMs = Date.now();
+
+  await ctx.db.patch(shipment._id, {
+    archived: true,
+    latestEventAt: timestampMs,
+    riskLevel: "none",
+    riskReason: "Shipment archived",
+    status: "archived",
+    updatedAt: timestampMs,
+  });
+  await insertShipmentEvent(ctx, {
+    actorUserId: customerUserId,
+    customerVisibleMessage: "Shipment cancelled",
+    eventKind: "status_updated",
+    internalMessage: "Customer archived or cancelled shipment",
+    shipmentId,
+    timestampMs,
+  });
+
+  return shipmentId;
+}
+
+export async function updateShipmentMetadata(
+  ctx: MutationCtx,
+  customerUserId: Id<"users">,
+  shipmentId: Id<"shipments">,
+  input: ShipmentMetadataInput,
+): Promise<Id<"shipments">> {
+  await requireCustomerOwnedShipment(ctx, customerUserId, shipmentId);
+  const timestampMs = Date.now();
+
+  await ctx.db.patch(shipmentId, {
+    ...metadataPatch(input),
+    latestEventAt: timestampMs,
+    updatedAt: timestampMs,
+  });
+  await insertShipmentEvent(ctx, {
+    actorUserId: customerUserId,
+    customerVisibleMessage: "Shipment details updated",
+    eventKind: "status_updated",
+    internalMessage: "Customer updated shipment metadata",
+    shipmentId,
+    timestampMs,
+  });
+
+  return shipmentId;
 }
 
 export async function assignShipmentDriver(
@@ -207,20 +413,23 @@ export async function assignShipmentDriver(
   input: { readonly driverUserId: Id<"users">; readonly shipmentId: Id<"shipments"> },
 ): Promise<Id<"shipments">> {
   await requireAdminAccess(ctx, adminUserId);
+  await requireMembership(ctx, input.driverUserId, "driver");
+  await requireShipment(ctx, input.shipmentId);
   const timestampMs = Date.now();
 
   await ctx.db.patch(input.shipmentId, {
     assignedDriverUserId: input.driverUserId,
+    latestEventAt: timestampMs,
     status: "assigned",
     updatedAt: timestampMs,
   });
-  await ctx.db.insert("shipmentEvents", {
+  await insertShipmentEvent(ctx, {
     actorUserId: adminUserId,
     customerVisibleMessage: "Driver assigned",
     eventKind: "shipment_assigned",
     internalMessage: "Driver assignment changed",
     shipmentId: input.shipmentId,
-    createdAt: timestampMs,
+    timestampMs,
   });
 
   return input.shipmentId;
@@ -245,19 +454,217 @@ export async function completeShipmentCheckpoint(
     updatedAt: timestampMs,
   });
   await ctx.db.patch(input.shipmentId, {
+    latestEventAt: timestampMs,
     status: "in_transit",
     updatedAt: timestampMs,
   });
-  await ctx.db.insert("shipmentEvents", {
+  await insertShipmentEvent(ctx, {
     actorUserId: driverUserId,
     customerVisibleMessage: "Checkpoint completed",
     eventKind: "checkpoint_completed",
     internalMessage: "Driver completed checkpoint",
     shipmentId: input.shipmentId,
-    createdAt: timestampMs,
+    timestampMs,
   });
 
   return input.checkpointId;
+}
+
+export async function reportShipmentException(
+  ctx: MutationCtx,
+  driverUserId: Id<"users">,
+  input: {
+    readonly description: string;
+    readonly kind: ShipmentExceptionDoc["kind"];
+    readonly severity: ShipmentExceptionDoc["severity"];
+    readonly shipmentId: Id<"shipments">;
+  },
+): Promise<Id<"shipmentExceptions">> {
+  await requireDriverShipmentAccess(ctx, driverUserId, input.shipmentId);
+  const timestampMs = Date.now();
+  const exceptionId = await ctx.db.insert("shipmentExceptions", {
+    description: normalizeShipmentLabel(input.description, "Exception description", 400),
+    kind: input.kind,
+    reportedByUserId: driverUserId,
+    severity: input.severity,
+    shipmentId: input.shipmentId,
+    status: "open",
+    createdAt: timestampMs,
+    updatedAt: timestampMs,
+  });
+
+  await ctx.db.patch(input.shipmentId, {
+    latestEventAt: timestampMs,
+    riskLevel: input.severity === "high" ? "high" : "medium",
+    riskReason: input.severity === "high" ? "High severity exception is open" : "Exception is open",
+    status: "exception",
+    updatedAt: timestampMs,
+  });
+  await insertShipmentEvent(ctx, {
+    actorUserId: driverUserId,
+    customerVisibleMessage: "Delivery issue reported",
+    eventKind: "exception_reported",
+    internalMessage: input.description,
+    shipmentId: input.shipmentId,
+    timestampMs,
+  });
+
+  return exceptionId;
+}
+
+export async function acknowledgeShipmentException(
+  ctx: MutationCtx,
+  adminUserId: Id<"users">,
+  input: { readonly exceptionId: Id<"shipmentExceptions">; readonly shipmentId: Id<"shipments"> },
+): Promise<Id<"shipmentExceptions">> {
+  await requireAdminAccess(ctx, adminUserId);
+  await requireShipmentException(ctx, input);
+  const timestampMs = Date.now();
+
+  await ctx.db.patch(input.exceptionId, {
+    assignedAdminUserId: adminUserId,
+    status: "acknowledged",
+    updatedAt: timestampMs,
+  });
+  await insertShipmentEvent(ctx, {
+    actorUserId: adminUserId,
+    customerVisibleMessage: "Delivery issue acknowledged",
+    eventKind: "exception_acknowledged",
+    internalMessage: "Dispatcher acknowledged exception",
+    shipmentId: input.shipmentId,
+    timestampMs,
+  });
+
+  return input.exceptionId;
+}
+
+export async function resolveShipmentException(
+  ctx: MutationCtx,
+  adminUserId: Id<"users">,
+  input: {
+    readonly exceptionId: Id<"shipmentExceptions">;
+    readonly resolutionNote: string;
+    readonly shipmentId: Id<"shipments">;
+  },
+): Promise<Id<"shipmentExceptions">> {
+  await requireAdminAccess(ctx, adminUserId);
+  await requireShipmentException(ctx, input);
+  const timestampMs = Date.now();
+
+  await ctx.db.patch(input.exceptionId, {
+    assignedAdminUserId: adminUserId,
+    resolutionNote: normalizeShipmentLabel(input.resolutionNote, "Resolution note", 400),
+    resolvedAt: timestampMs,
+    status: "resolved",
+    updatedAt: timestampMs,
+  });
+  await ctx.db.patch(input.shipmentId, {
+    latestEventAt: timestampMs,
+    riskLevel: "low",
+    riskReason: "No active exception",
+    updatedAt: timestampMs,
+  });
+  await insertShipmentEvent(ctx, {
+    actorUserId: adminUserId,
+    customerVisibleMessage: "Delivery issue resolved",
+    eventKind: "exception_resolved",
+    internalMessage: input.resolutionNote,
+    shipmentId: input.shipmentId,
+    timestampMs,
+  });
+
+  return input.exceptionId;
+}
+
+export async function addInternalShipmentNote(
+  ctx: MutationCtx,
+  adminUserId: Id<"users">,
+  input: { readonly internalMessage: string; readonly shipmentId: Id<"shipments"> },
+): Promise<Id<"shipmentEvents">> {
+  await requireAdminAccess(ctx, adminUserId);
+  await requireShipment(ctx, input.shipmentId);
+
+  return await insertShipmentEvent(ctx, {
+    actorUserId: adminUserId,
+    eventKind: "internal_note_added",
+    internalMessage: normalizeShipmentLabel(input.internalMessage, "Internal note", 500),
+    shipmentId: input.shipmentId,
+    timestampMs: Date.now(),
+  });
+}
+
+export async function adjustShipmentEtaAndCustomerStatus(
+  ctx: MutationCtx,
+  adminUserId: Id<"users">,
+  input: {
+    readonly currentEta: number;
+    readonly customerVisibleMessage?: string | undefined;
+    readonly shipmentId: Id<"shipments">;
+    readonly status: ShipmentStatus;
+  },
+): Promise<Id<"shipments">> {
+  await requireAdminAccess(ctx, adminUserId);
+  await requireShipment(ctx, input.shipmentId);
+  const timestampMs = Date.now();
+
+  await ctx.db.patch(input.shipmentId, {
+    currentEta: input.currentEta,
+    latestEventAt: timestampMs,
+    status: input.status,
+    updatedAt: timestampMs,
+  });
+  await insertShipmentEvent(ctx, {
+    actorUserId: adminUserId,
+    ...optionalCustomerVisibleMessage(input.customerVisibleMessage),
+    eventKind: "eta_adjusted",
+    internalMessage: "Dispatcher adjusted ETA or customer status",
+    shipmentId: input.shipmentId,
+    timestampMs,
+  });
+
+  return input.shipmentId;
+}
+
+export async function submitShipmentProofOfDelivery(
+  ctx: MutationCtx,
+  driverUserId: Id<"users">,
+  input: {
+    readonly confirmationType: ProofOfDeliveryDoc["confirmationType"];
+    readonly recipientName: string;
+    readonly shipmentId: Id<"shipments">;
+  },
+): Promise<Id<"proofsOfDelivery">> {
+  await requireDriverShipmentAccess(ctx, driverUserId, input.shipmentId);
+  const timestampMs = Date.now();
+  const existingProof = await getProofOfDelivery(ctx, input.shipmentId);
+  const proofId =
+    existingProof?._id ??
+    (await ctx.db.insert("proofsOfDelivery", {
+      confirmationType: input.confirmationType,
+      driverUserId,
+      receivedAt: timestampMs,
+      recipientName: normalizeShipmentLabel(input.recipientName, "Recipient name", 120),
+      shipmentId: input.shipmentId,
+      createdAt: timestampMs,
+    }));
+
+  await ctx.db.patch(input.shipmentId, {
+    latestEventAt: timestampMs,
+    riskLevel: "none",
+    riskReason: "Delivered with proof of delivery",
+    status: "delivered",
+    updatedAt: timestampMs,
+  });
+  await insertShipmentEvent(ctx, {
+    actorUserId: driverUserId,
+    customerVisibleMessage: "Proof of delivery submitted",
+    eventKind: "proof_of_delivery_submitted",
+    internalMessage: "Driver submitted proof of delivery",
+    shipmentId: input.shipmentId,
+    timestampMs,
+  });
+
+  return proofId;
 }
 
 export async function requireDriverShipmentAccess(
@@ -265,6 +672,7 @@ export async function requireDriverShipmentAccess(
   driverUserId: Id<"users">,
   shipmentId: Id<"shipments">,
 ): Promise<ShipmentDoc> {
+  await requireMembership(ctx, driverUserId, "driver");
   const shipment = await ctx.db.get(shipmentId);
 
   if (shipment === null) {
@@ -276,6 +684,250 @@ export async function requireDriverShipmentAccess(
   }
 
   return shipment;
+}
+
+function pageShipments(
+  shipments: readonly ShipmentDoc[],
+  input: ShipmentPageInput,
+): PaginationResult<ShipmentDoc> {
+  const numItems = validateShipmentPageSize(input.numItems);
+
+  return {
+    continueCursor: shipments.length > numItems ? "shipment-page-cursor" : "",
+    isDone: shipments.length <= numItems,
+    page: shipments.slice(0, numItems),
+  };
+}
+
+async function requireCustomerOwnedShipment(
+  ctx: QueryCtx | MutationCtx,
+  customerUserId: Id<"users">,
+  shipmentId: Id<"shipments">,
+): Promise<ShipmentDoc> {
+  const membership = await requireMembership(ctx, customerUserId, "customer");
+  const shipment = await ctx.db.get(shipmentId);
+
+  if (shipment === null || shipment.ownerOrganizationId !== membership.organizationId) {
+    throw new Error("Shipment not found");
+  }
+
+  return shipment;
+}
+
+async function requireShipment(
+  ctx: QueryCtx | MutationCtx,
+  shipmentId: Id<"shipments">,
+): Promise<ShipmentDoc> {
+  const shipment = await ctx.db.get(shipmentId);
+
+  if (shipment === null) {
+    throw new Error("Shipment not found");
+  }
+
+  return shipment;
+}
+
+async function requireShipmentException(
+  ctx: QueryCtx | MutationCtx,
+  input: { readonly exceptionId: Id<"shipmentExceptions">; readonly shipmentId: Id<"shipments"> },
+): Promise<ShipmentExceptionDoc> {
+  const exception = await ctx.db.get(input.exceptionId);
+
+  if (exception === null || exception.shipmentId !== input.shipmentId) {
+    throw new Error("Shipment exception not found");
+  }
+
+  return exception;
+}
+
+async function buildShipmentDetail(
+  ctx: QueryCtx,
+  shipment: ShipmentDoc,
+  visibility: "customer" | "driver" | "internal",
+): Promise<ShipmentDetail> {
+  const checkpoints = await ctx.db
+    .query("shipmentCheckpoints")
+    .withIndex("by_shipment_sequence", (query) => query.eq("shipmentId", shipment._id))
+    .collect();
+  const events = await ctx.db
+    .query("shipmentEvents")
+    .withIndex("by_shipment_createdAt", (query) => query.eq("shipmentId", shipment._id))
+    .collect();
+  const exceptions = await ctx.db
+    .query("shipmentExceptions")
+    .withIndex("by_shipment_status", (query) => query.eq("shipmentId", shipment._id))
+    .collect();
+
+  return {
+    checkpoints: checkpoints.sort((left, right) => left.sequence - right.sequence),
+    events: [...filterEventsByVisibility(events, visibility)].sort(
+      (left, right) => left.createdAt - right.createdAt,
+    ),
+    exceptions: exceptions.sort((left, right) => right.createdAt - left.createdAt),
+    proofOfDelivery: await getProofOfDelivery(ctx, shipment._id),
+    shipment,
+  };
+}
+
+async function getProofOfDelivery(
+  ctx: QueryCtx | MutationCtx,
+  shipmentId: Id<"shipments">,
+): Promise<ProofOfDeliveryDoc | null> {
+  return await ctx.db
+    .query("proofsOfDelivery")
+    .withIndex("by_shipment", (query) => query.eq("shipmentId", shipmentId))
+    .unique();
+}
+
+function filterEventsByVisibility(
+  events: readonly ShipmentEventDoc[],
+  visibility: "customer" | "driver" | "internal",
+): readonly ShipmentEventDoc[] {
+  if (visibility === "internal") {
+    return events;
+  }
+
+  return events.filter((event) => event.customerVisibleMessage !== undefined);
+}
+
+async function insertDefaultCheckpoints(
+  ctx: MutationCtx,
+  shipmentId: Id<"shipments">,
+  input: ShipmentCreateInput,
+): Promise<void> {
+  const coordinates = routeCoordinatesForLane(input.laneLabel);
+  const timestampMs = Date.now();
+
+  await ctx.db.insert("shipmentCheckpoints", {
+    coordinates: coordinates.origin,
+    label: input.originName,
+    plannedTime: input.plannedPickupWindowStart,
+    sequence: 1,
+    shipmentId,
+    status: "pending",
+    createdAt: timestampMs,
+    updatedAt: timestampMs,
+  });
+  await ctx.db.insert("shipmentCheckpoints", {
+    coordinates: coordinates.destination,
+    label: input.destinationName,
+    plannedTime: input.deliveryWindowEnd,
+    sequence: 2,
+    shipmentId,
+    status: "pending",
+    createdAt: timestampMs,
+    updatedAt: timestampMs,
+  });
+}
+
+async function insertShipmentEvent(
+  ctx: MutationCtx,
+  input: {
+    readonly actorUserId?: Id<"users"> | undefined;
+    readonly customerVisibleMessage?: string | undefined;
+    readonly eventKind: ShipmentEventDoc["eventKind"];
+    readonly internalMessage?: string | undefined;
+    readonly shipmentId: Id<"shipments">;
+    readonly timestampMs: number;
+  },
+): Promise<Id<"shipmentEvents">> {
+  const eventId = await ctx.db.insert("shipmentEvents", {
+    ...optionalActorUserId(input.actorUserId),
+    ...optionalCustomerVisibleMessage(input.customerVisibleMessage),
+    eventKind: input.eventKind,
+    ...optionalInternalMessage(input.internalMessage),
+    shipmentId: input.shipmentId,
+    createdAt: input.timestampMs,
+  });
+
+  await ctx.db.patch(input.shipmentId, {
+    latestEventAt: input.timestampMs,
+    updatedAt: input.timestampMs,
+  });
+
+  return eventId;
+}
+
+function routeCoordinatesForLane(laneLabel: string): {
+  readonly destination: { readonly latitude: number; readonly longitude: number };
+  readonly origin: { readonly latitude: number; readonly longitude: number };
+} {
+  if (laneLabel === "George DC to Knysna Waterfront") {
+    return {
+      destination: { latitude: -34.0351, longitude: 23.0471 },
+      origin: { latitude: -33.9648, longitude: 22.4617 },
+    };
+  }
+
+  return {
+    destination: { latitude: -33.9321, longitude: 18.8602 },
+    origin: { latitude: -33.9189, longitude: 18.4233 },
+  };
+}
+
+function metadataPatch(input: ShipmentMetadataInput): Partial<ShipmentDoc> {
+  return {
+    ...optionalContactReference(input.contactReference),
+    ...(input.currentEta === undefined ? {} : { currentEta: input.currentEta }),
+    ...(input.deliveryWindowEnd === undefined
+      ? {}
+      : { deliveryWindowEnd: input.deliveryWindowEnd }),
+    ...(input.deliveryWindowStart === undefined
+      ? {}
+      : { deliveryWindowStart: input.deliveryWindowStart }),
+    ...(input.destinationName === undefined
+      ? {}
+      : { destinationName: normalizeShipmentLabel(input.destinationName, "Destination") }),
+    ...(input.laneLabel === undefined
+      ? {}
+      : { laneLabel: normalizeShipmentLabel(input.laneLabel, "Lane") }),
+    ...(input.originName === undefined
+      ? {}
+      : { originName: normalizeShipmentLabel(input.originName, "Origin") }),
+    ...(input.plannedPickupWindowEnd === undefined
+      ? {}
+      : { plannedPickupWindowEnd: input.plannedPickupWindowEnd }),
+    ...(input.plannedPickupWindowStart === undefined
+      ? {}
+      : { plannedPickupWindowStart: input.plannedPickupWindowStart }),
+    ...(input.priority === undefined ? {} : { priority: input.priority }),
+  };
+}
+
+function optionalActorUserId(
+  actorUserId: Id<"users"> | undefined,
+): { readonly actorUserId: Id<"users"> } | Record<string, never> {
+  return actorUserId === undefined ? {} : { actorUserId };
+}
+
+function optionalContactReference(
+  contactReference: string | undefined,
+): { readonly contactReference: string } | Record<string, never> {
+  return contactReference === undefined
+    ? {}
+    : { contactReference: normalizeShipmentLabel(contactReference, "Contact reference", 120) };
+}
+
+function optionalCustomerVisibleMessage(
+  customerVisibleMessage: string | undefined,
+): { readonly customerVisibleMessage: string } | Record<string, never> {
+  return customerVisibleMessage === undefined
+    ? {}
+    : {
+        customerVisibleMessage: normalizeShipmentLabel(
+          customerVisibleMessage,
+          "Customer-visible message",
+          240,
+        ),
+      };
+}
+
+function optionalInternalMessage(
+  internalMessage: string | undefined,
+): { readonly internalMessage: string } | Record<string, never> {
+  return internalMessage === undefined
+    ? {}
+    : { internalMessage: normalizeShipmentLabel(internalMessage, "Internal message", 500) };
 }
 
 async function findMembershipByRole(

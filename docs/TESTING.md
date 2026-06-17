@@ -1,6 +1,6 @@
 # Testing
 
-Status: Shipment Pulse checkpoint 2 baseline
+Status: Shipment Pulse checkpoint 4 public API and seed baseline
 Last reviewed: 2026-06-17
 
 Testing is layered. The current baseline verifies repository tooling, shared packages, Convex backend behavior, local auth, typed telemetry contracts, the local telemetry collector, generated documentation checks, web component behavior, mobile component behavior, web browser smokes, and Expo prebuild determinism.
@@ -16,14 +16,19 @@ Convex tests use `convex-test` and deterministic identities. Current coverage in
 - active-only project listing
 - archive-only project removal
 - pagination shape
-- idempotent local/test seed data
-
-Shipment Pulse backend coverage will replace the project assertions with customer/admin/driver role access, organization ownership, status transitions, driver assignments, exception resolution, proof-of-delivery submission, and deterministic derived risk state.
+- transitional project API compatibility while route migration is in progress
+- customer/admin/driver role access
+- organization-owned customer shipment isolation
+- public customer, admin, and driver shipment API workflows
+- driver assignment, checkpoint completion, exception reporting, exception acknowledgement/resolution, ETA/status adjustment, internal notes, and proof-of-delivery submission
+- idempotent local/test logistics seed data
+- deterministic derived risk state, exception counts, and driver workload
 
 Run focused backend tests with:
 
 ```bash
 mise exec -- pnpm vitest run convex
+mise exec -- pnpm vitest run convex/shipments.test.ts convex/model/shipments.test.ts convex/projects.test.ts
 ```
 
 ## Local Development Smoke

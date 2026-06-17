@@ -775,7 +775,7 @@ git commit -m "feat: add shipment backend model"
 - Modify: `docs/RELIABILITY.md`
 - Modify: `docs/TESTING.md`
 
-- [ ] **Step 1: Write public API tests**
+- [x] **Step 1: Write public API tests**
 
 Extend `convex/shipments.test.ts` to call public Convex functions by role:
 
@@ -790,7 +790,7 @@ await driver.mutation(api.shipments.submitProofOfDelivery, podInput);
 
 Assert customer/admin live query outputs reflect each mutation.
 
-- [ ] **Step 2: Run the failing tests**
+- [x] **Step 2: Run the failing tests**
 
 Run:
 
@@ -800,7 +800,7 @@ mise exec -- pnpm vitest run convex/shipments.test.ts
 
 Expected: tests fail until `api.shipments.*` exists.
 
-- [ ] **Step 3: Add `convex/shipments.ts` public functions**
+- [x] **Step 3: Add `convex/shipments.ts` public functions**
 
 Expose these query/mutation names exactly:
 
@@ -826,7 +826,7 @@ submitProofOfDelivery;
 
 Each handler must call `requireCurrentUser(ctx)` and then a model helper that enforces membership/role access.
 
-- [ ] **Step 4: Seed the deterministic demo scenario**
+- [x] **Step 4: Seed the deterministic demo scenario**
 
 Update `convex/internal/seed.ts` to create:
 
@@ -840,11 +840,11 @@ Update `convex/internal/seed.ts` to create:
 
 Seed labels and notes must be fictional and screenshot-safe.
 
-- [ ] **Step 5: Update web/mobile API wrappers**
+- [x] **Step 5: Update web/mobile API wrappers**
 
 Update `apps/web/src/convex/api.ts` and `apps/mobile/src/convex/api.ts` with `ShipmentId`, `ShipmentDoc`, `ShipmentExceptionDoc`, `ShipmentCheckpointDoc`, and typed function references for `api.shipments.*`.
 
-- [ ] **Step 6: Regenerate Convex API output**
+- [x] **Step 6: Regenerate Convex API output**
 
 Run:
 
@@ -860,7 +860,9 @@ If this command needs a running local Convex deployment, use:
 
 Then rerun the codegen command.
 
-- [ ] **Step 7: Update docs before committing**
+Checkpoint note: `convex dev --once` and `convex codegen` both failed in the sandbox because the Convex CLI attempted network/Sentry access without a configured local deployment. `convex/_generated/api.d.ts` was updated locally to match the generator's module import pattern; `convex/_generated/api.js` remains the generic generated runtime helper and `dataModel.d.ts` derives from local `schema.ts`.
+
+- [x] **Step 7: Update docs before committing**
 
 Update:
 
@@ -868,7 +870,7 @@ Update:
 - `docs/RELIABILITY.md`: seed reset expectations for logistics data.
 - `docs/TESTING.md`: backend focused test commands and role coverage.
 
-- [ ] **Step 8: Verify and commit**
+- [x] **Step 8: Verify and commit**
 
 Run:
 
@@ -1543,6 +1545,7 @@ Use sequential execution for Checkpoints 1-6 because they establish shared contr
 | 2026-06-17 | Checkpoint 1  | Complete | Added shipment domain/core contracts and updated baseline product docs.         |
 | 2026-06-17 | Checkpoint 2  | Complete | Replaced local/test users with customer, admin, and driver role fixtures.       |
 | 2026-06-17 | Checkpoint 3  | Complete | Added logistics schema tables, shipment model helpers, and derived-state tests. |
+| 2026-06-17 | Checkpoint 4  | Complete | Exposed public shipment APIs, logistics seed data, and web/mobile API wrappers. |
 
 ## Risks And Mitigations
 

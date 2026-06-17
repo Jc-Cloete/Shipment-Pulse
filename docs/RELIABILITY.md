@@ -1,6 +1,6 @@
 # Reliability
 
-Status: Shipment Pulse checkpoint 3 backend model baseline
+Status: Shipment Pulse checkpoint 4 public API and seed baseline
 Last reviewed: 2026-06-17
 
 Reliability depends on typed config, deterministic local setup, explicit environments, and trace-first debugging.
@@ -12,9 +12,13 @@ Reliability depends on typed config, deterministic local setup, explicit environ
 - `test-customer`
 - `test-admin`
 - `test-driver`
-- transitional seed project rows until the Shipment Pulse seed checkpoint replaces them
-
-The Shipment Pulse seed checkpoint will add customer/internal organizations, memberships, active shipments, checkpoints, exceptions, and proof-of-delivery rows.
+- `Northstar Retail Demo` customer organization
+- `Shipment Pulse Dispatch` internal organization
+- role memberships for the customer, admin, and driver identities
+- four logistics shipments across two fictional lanes
+- eight route checkpoints with deterministic coordinates
+- one open high-severity exception
+- one proof-of-delivery receipt
 
 The seed function refuses to run outside `APP_ENV=local` and `APP_ENV=test`.
 
@@ -36,7 +40,7 @@ Local backend state is disposable. Use guarded lifecycle commands before deletin
 - `.local/generated/`
 - `.local/generated/mobile-prebuild-check/`
 
-After reset, `./scripts/start` should recreate local auth state, Convex local deployment state, and deterministic seed rows.
+After reset, `./scripts/start` should recreate local auth state, Convex local deployment state, and deterministic Shipment Pulse seed rows. Re-running the seed must not duplicate users, organizations, memberships, shipments, checkpoints, exceptions, proof-of-delivery rows, or seed events.
 
 If `.env.local` becomes stale, removing it manually is safe because Convex local startup can recreate it.
 
