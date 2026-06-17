@@ -1,11 +1,11 @@
 # Architecture
 
-Status: Phase 8 guided provisioning baseline
-Last reviewed: 2026-06-15
+Status: Shipment Pulse checkpoint 1 baseline
+Last reviewed: 2026-06-17
 
 ## Purpose
 
-This repository is a public, local-first, agent-first starter template for web and mobile products.
+This repository is becoming Shipment Pulse: a local-first logistics control-tower demo for shipment visibility, exception management, driver updates, and trace-first operational debugging. The active product spec is `docs/product-specs/shipment-pulse.md`.
 
 ## Current Boundaries
 
@@ -31,7 +31,9 @@ tools/telemetry-collector local/test SQLite telemetry collector
 
 ## Current Phase
 
-Phases 1-8 are implemented. The repository has the monorepo control plane, shared TypeScript foundation, Convex backend with deterministic local auth, web and mobile `projects` vertical slices, parity checks for the shared route/control surface, local operational telemetry tooling, local hooks, split CI, Vercel repository config, public-release safety checks, generated env examples, project customization, guided cloud provisioning plans, and safe local lifecycle commands.
+The underlying starter phases 1-8 remain implemented: monorepo control plane, shared TypeScript foundation, Convex backend with deterministic local auth, web and mobile seed vertical slices, parity checks, local operational telemetry tooling, hooks, split CI, Vercel config, public-release safety checks, generated env examples, customization, guided cloud provisioning plans, and safe local lifecycle commands.
+
+Shipment Pulse implementation is at checkpoint 1. Shared domain and core contracts now define shipment statuses, priorities, risk levels, exception kinds, route keys, and test IDs. The existing seed `projects` backend and UI still remain until later migration checkpoints replace them with logistics data, customer/admin web routes, and the driver mobile companion.
 
 Telemetry uses `tools/telemetry-collector` for local SQLite ingestion and hosts the trace viewer inside the web app at `/app/telemetry` for local/test only. A separate trace viewer app remains a possible specialization if the viewer grows beyond the baseline.
 

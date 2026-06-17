@@ -1,7 +1,7 @@
 # Mobile
 
-Status: Phase 7 mobile baseline
-Last reviewed: 2026-06-15
+Status: Shipment Pulse checkpoint 1 baseline
+Last reviewed: 2026-06-17
 
 The mobile app lives in `apps/mobile` and uses Expo development builds, Expo Router, Clerk Expo, Convex, React Native, and `@starter/ui-mobile`. Expo Go is out of scope.
 
@@ -86,17 +86,21 @@ Apps import common controls from `@starter/ui-mobile` and must not import `lucid
 
 Controls consume shared tokens from `@starter/tokens` and contracts from `@starter/ui-contracts`.
 
-## Product Slice
+## Shipment Pulse Driver Companion
 
-The mobile projects slice mirrors the web seed slice:
+Mobile is scoped to drivers and field operators only. The v0 target is:
 
-- project list with Convex live query data
-- create project
-- project detail and edit
-- archive only, no hard delete
-- loading, empty, error, pending, and retry surfaces
+- today's assigned shipments
+- shipment stop/detail
+- checkpoint completion
+- issue/exception reporting
+- proof-of-delivery capture with demo-safe recipient and confirmation fields
+- immediate Convex live reflection in customer/admin web views
+- loading, empty, error, pending, and retry states for every driver mutation
 - profile diagnostics with safe account/build/environment fields only
-- typed operational telemetry for route views, project list load, create/update/archive attempts, successes, failures, and safe project snapshots
+- typed operational telemetry for route views, checkpoint completion, issue reporting, and proof-of-delivery submission
+
+Customer shipment tracking is intentionally out of scope for mobile v0. The seed mobile `projects` slice still exists at checkpoint 1 and will be replaced by the driver companion in the planned mobile checkpoint.
 
 ## Native Output
 
@@ -122,3 +126,5 @@ The scripts start `./scripts/start --lan`, inject the generated Expo dev-client 
 The Android smoke flow clears app state and handles Expo dev-client first-run sheets before entering the app. The iOS smoke flow keeps existing simulator state because it reliably opens the dev-client URL directly in the installed app.
 
 Last local simulator verification: 2026-06-14. Both iOS and Android Maestro flows passed against installed Expo development builds.
+
+Shipment Pulse will replace the project smokes with driver flows that open today's assigned shipment, complete a checkpoint, report a safe issue, and assert the updated detail state.

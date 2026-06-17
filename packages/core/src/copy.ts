@@ -1,5 +1,12 @@
 export const copy = {
-  appName: "Agent Starter",
+  appName: "Shipment Pulse",
+  shipments: {
+    adminBoardTitle: "Operations board",
+    create: "Create shipment",
+    customerPortalTitle: "Shipments",
+    driverTodayTitle: "Today's stops",
+    empty: "No active shipments.",
+  },
   projects: {
     title: "Projects",
     empty: "No projects yet.",

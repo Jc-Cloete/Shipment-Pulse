@@ -1,6 +1,6 @@
-# Agent-First Web and Mobile Starter
+# Shipment Pulse
 
-Public, local-first starter template for building typed web and mobile products with Convex, Clerk, React, and Expo.
+Shipment Pulse is a local-first logistics control-tower demo built with Convex, Clerk, React, and Expo. The product spec lives at `docs/product-specs/shipment-pulse.md`, and implementation work is tracked under `docs/exec-plans/active/`.
 
 ## Quickstart
 
@@ -41,7 +41,7 @@ Cloud setup is opt-in through `./scripts/provision`; local development does not 
 
 - `AGENTS.md` is the agent entrypoint.
 - `ARCHITECTURE.md` maps system boundaries.
-- `docs/` is the source of truth for standards and operations.
+- `docs/` is the source of truth for product behavior, standards, and operations.
 
 ## License
 

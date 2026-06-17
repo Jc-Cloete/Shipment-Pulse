@@ -1,6 +1,6 @@
 # Quality
 
-Status: Phase 8 hardened quality baseline
+Status: Shipment Pulse checkpoint 1 baseline
 Last reviewed: 2026-06-17
 
 Quality is enforced through strict TypeScript, linting, tests, boundary checks, docs checks, and verification scripts.
@@ -14,7 +14,7 @@ Quality is enforced through strict TypeScript, linting, tests, boundary checks, 
 ## Phase 4 Web Baseline
 
 - Playwright smokes run against desktop and mobile Chromium viewports.
-- Axe checks run on representative public, projects, detail, and profile routes.
+- Axe checks currently run on representative public, projects, detail, and profile routes. Shipment Pulse will migrate this to customer shipment, admin operations, admin console, and profile routes.
 - Lighthouse category scores for the deterministic local built preview must remain `1.0` for performance, accessibility, best practices, and SEO.
 - Lighthouse and Playwright reports are generated only under ignored local artifact directories.
 - The root web shell must keep Clerk, Convex, and non-public route modules behind lazy route boundaries.
@@ -25,7 +25,7 @@ Quality is enforced through strict TypeScript, linting, tests, boundary checks, 
 - `@starter/ui-mobile` mirrors the common control set from `@starter/ui-web`.
 - `apps/mobile` uses Expo development builds, not Expo Go.
 - Expo config is typed through `app.config.ts` and `mobile-env.ts`.
-- `tools/cli` verifies the mobile route manifest, shared controls, project fields, shared test IDs, state components, shell controls, telemetry declarations, SecureStore wrapper, Lucide wrapper, and absence of committed native folders.
+- `tools/cli` currently verifies the mobile route manifest, shared controls, project fields, shared test IDs, state components, shell controls, telemetry declarations, SecureStore wrapper, Lucide wrapper, and absence of committed native folders. Shipment Pulse will migrate these checks to driver routes, shipment/admin/driver test IDs, and driver smoke flows.
 - Jest Expo and React Native Testing Library cover mobile component behavior.
 - Expo prebuild runs in ignored generated output and verifies `ios/` and `android/` generation without committing those folders.
 
@@ -34,7 +34,7 @@ Quality is enforced through strict TypeScript, linting, tests, boundary checks, 
 - `@starter/telemetry` owns trace IDs, session IDs, contexts, events, spans, safe snapshots, redaction, adapters, and viewer response types.
 - `tools/telemetry-collector` ingests typed telemetry through local HTTP, validates envelopes, rejects unsafe attributes/raw payload fields, and stores sanitized items in SQLite under `.local/telemetry/`.
 - The trace viewer is integrated into the web app at `/app/telemetry` to keep the baseline simple. A separate viewer app can be introduced later if the viewer needs independent deployment or heavier tooling.
-- Web and mobile seed project flows emit operational telemetry for route views, auth bootstrap start, project list load, create/update/archive attempts, successes, failures, and safe project snapshots.
+- Web and mobile Shipment Pulse flows will emit operational telemetry for route views, auth bootstrap start, shipment list/detail views, creation/update, driver assignment, checkpoint completion, exception reporting/acknowledgement/resolution, proof-of-delivery submission, and safe shipment snapshots.
 - `tools/cli/src/checks/telemetry-policy.ts` blocks direct vendor telemetry SDK imports, positional raw telemetry calls, `console.log` in app/backend source, unsafe builder fixtures, and missing explicit collector config outside local/test.
 - Telemetry is operational debugging infrastructure, not product analytics. Keep volume low and context high.
 
@@ -60,3 +60,4 @@ Quality is enforced through strict TypeScript, linting, tests, boundary checks, 
 ## Current Known Debt
 
 - Precise web byte budgets remain a future specialization. The current enforced starter baseline includes Lighthouse 100, lazy web loading-boundary checks, and forbidden dependency checks.
+- Shipment Pulse route, parity, telemetry, and mobile smoke checks are not yet fully migrated. Checkpoint 6 of the active implementation plan owns that enforcement change.

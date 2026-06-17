@@ -1,7 +1,9 @@
 # Product Specs
 
-Status: Shipment Pulse draft baseline
+Status: Shipment Pulse active implementation baseline
 Last reviewed: 2026-06-17
 
-- `seed-app.md`
-- `shipment-pulse.md`
+| Document            | Status           | Owner                 | Last Reviewed | Notes                                                     |
+| ------------------- | ---------------- | --------------------- | ------------- | --------------------------------------------------------- |
+| `shipment-pulse.md` | Active           | product + engineering | 2026-06-17    | Source spec for the active implementation plan.           |
+| `seed-app.md`       | Legacy reference | engineering           | 2026-06-17    | Starter slice reference only; Shipment Pulse replaces it. |

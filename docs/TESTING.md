@@ -1,7 +1,7 @@
 # Testing
 
-Status: Phase 8 hardened testing baseline
-Last reviewed: 2026-06-15
+Status: Shipment Pulse checkpoint 1 baseline
+Last reviewed: 2026-06-17
 
 Testing is layered. The current baseline verifies repository tooling, shared packages, Convex backend behavior, local auth, typed telemetry contracts, the local telemetry collector, generated documentation checks, web component behavior, mobile component behavior, web browser smokes, and Expo prebuild determinism.
 
@@ -17,6 +17,8 @@ Convex tests use `convex-test` and deterministic identities. Current coverage in
 - archive-only project removal
 - pagination shape
 - idempotent local/test seed data
+
+Shipment Pulse backend coverage will replace the project assertions with customer/admin/driver role access, organization ownership, status transitions, driver assignments, exception resolution, proof-of-delivery submission, and deterministic derived risk state.
 
 Run focused backend tests with:
 
@@ -92,7 +94,7 @@ pnpm --filter @starter/telemetry test
 pnpm --filter @starter/telemetry-collector test
 ```
 
-Coverage includes:
+Current coverage includes:
 
 - trace/session ID shape
 - typed event builders
@@ -102,16 +104,18 @@ Coverage includes:
 - collector ingestion into SQLite
 - collector rejection of unsafe attributes, unknown event names, and arbitrary raw payload fields
 
-The web and mobile seed flows emit operational telemetry through the shared providers. Functional smokes exercise those flows. Stricter trace-content assertions remain a future quality improvement if a product needs them.
+Shipment Pulse telemetry coverage will require safe shipment snapshots containing shipment ID/reference, status, exception count, risk level, and route/checkpoint counts without raw contact details, notes, private addresses, or proof-of-delivery media.
 
 ## Web Component Coverage
 
-The Phase 4 web slice includes focused component tests for:
+The current web slice includes focused component tests for:
 
 - project form valid, invalid, and pending-submit states
 - project list loading, empty, error, populated, archive pending, and load-more pending states
 - profile diagnostics safe-field rendering
 - local/test user switcher visibility rules
+
+Shipment Pulse web component coverage will add customer portal/detail and admin operations/console states: loading, empty, error, populated, delayed, exception, delivered with proof of delivery, exception resolution, and assignment workflows.
 
 ## Mobile Component Coverage
 
@@ -131,6 +135,8 @@ Coverage includes:
 - project form validation and submit pending state
 - project list loading, empty, error, populated, and archive behavior
 - profile diagnostics safe-field rendering
+
+Shipment Pulse mobile component coverage will add driver today's list, shipment detail, issue report, checkpoint completion, and proof-of-delivery form states.
 
 ## Mobile Prebuild And Smokes
 
@@ -167,7 +173,7 @@ pnpm --filter @starter/web e2e
 
 The app-level script starts the deterministic local backend loop with `./scripts/start --fresh` before running Playwright. This restarts owned local-auth, web, and Expo dev-client services so browser tests do not reuse stale auth, Vite, or Metro state after dependency relinks.
 
-Coverage includes:
+Current coverage includes:
 
 - desktop Chromium
 - mobile Chromium
@@ -177,6 +183,8 @@ Coverage includes:
 - local user B isolation and empty state
 - profile diagnostics visibility
 - axe checks on public, project, detail, and profile routes
+
+Shipment Pulse Playwright coverage will replace the project flow with customer shipment create/detail and admin exception resolution. The final demo journey should cover customer create, admin assign, driver exception, admin resolve, driver proof of delivery, customer delivered state, and local trace viewer evidence.
 
 ## Web Lighthouse
 

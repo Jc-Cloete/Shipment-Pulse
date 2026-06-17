@@ -1,6 +1,6 @@
 # Frontend
 
-Status: Phase 8 web and mobile baseline
+Status: Shipment Pulse checkpoint 1 baseline
 Last reviewed: 2026-06-17
 
 The web app uses Vite, React, TanStack Router, Clerk, Convex, and in-house UI primitives. The mobile app uses Expo development builds, Expo Router, Clerk Expo, Convex, React Native, and in-house mobile UI primitives.
@@ -53,26 +53,40 @@ Apps import common controls from `@starter/ui-mobile`. Apps must not import `luc
 
 Clerk and Convex stay out of the root public shell. `apps/web/src/auth/WebAuthProvider.tsx` wraps sign-in, sign-up, and protected app routes only when a real Clerk environment needs it. `apps/web/src/app/AppConvexProvider.tsx` is loaded inside the protected app layout so public routes do not load backend auth providers or open backend subscriptions.
 
-`apps/web/src/route-tree.tsx` must lazy-load sign-in, sign-up, protected app, project, profile, telemetry, and component-gallery route modules. The public shell may statically import root and home route code only.
+`apps/web/src/route-tree.tsx` must lazy-load sign-in, sign-up, protected app, product, profile, telemetry, and component-gallery route modules. The public shell may statically import root and home route code only.
 
 Protected `/app/...` routes render through `ProtectedShell`, which waits for Convex auth readiness and the `users.ensureCurrentUser` bootstrap mutation before rendering product content.
 
-## Projects Slice
+## Shipment Pulse Product Surface
 
-The web projects slice lives under `apps/web/src/features/projects/` and is wired through:
+Shipment Pulse is planned around exactly four portfolio-facing web routes:
 
-- `/app/projects` for live project list, create, archive, and load-more behavior.
-- `/app/projects/$projectId` for project detail, edit, archive, and not-found handling.
+- `/app/shipments`: customer shipment portal for active shipments, creation, risk filtering, metrics, and map preview.
+- `/app/shipments/$shipmentId`: customer-safe shipment detail with route map, ETA, timeline, exception state, and proof-of-delivery summary.
+- `/app/admin/operations`: admin control-tower board with exception queue, SLA risk, throughput, driver workload, and live operations map.
+- `/app/admin/shipments/$shipmentId`: admin shipment console with internal audit context, assignment, notes, exception resolution, ETA, and customer-visible status controls.
 
-Route containers call Convex hooks through `apps/web/src/convex/api.ts`. Feature components stay testable without Convex and consume `@starter/ui-web`, shared test IDs, and `projectFormSchema` from `@starter/domain`.
+The driver-only mobile baseline will live under `apps/mobile/src/features/driver/` and Expo Router driver screens. Customer mobile tracking is out of scope for v0.
 
-The mobile projects slice lives under `apps/mobile/src/features/projects/` and mirrors list/create/detail/edit/archive behavior with Convex live queries and mutations. Feature components stay testable without Convex and consume `@starter/ui-mobile`, shared test IDs, and `projectFormSchema`.
+Checkpoint 1 has only introduced shared shipment domain/core contracts. The seed `projects` web and mobile slices remain temporarily until the planned route and backend migration checkpoints replace them.
+
+## Visual Direction
+
+Shipment Pulse visual modules should feel operational and deterministic:
+
+- SVG/CSS route maps with seeded coordinates, route line, depot/customer/checkpoint markers, active driver marker, and status badges.
+- SLA/risk summaries for delayed, at-risk, on-time, and exception counts.
+- Exception queues with severity, age, route lane, assigned driver, and next action.
+- Timeline/waterfall components that distinguish customer-visible events from internal operational events.
+- Lightweight CSS/SVG charts for exception mix, on-time rate, active shipment status, and SLA risk.
+
+Do not add an external map provider for v0. MapLibre/Mapbox can be evaluated only after the deterministic local renderer is working and the dependency/privacy tradeoffs are documented.
 
 ## Telemetry And Trace Viewer
 
 `@starter/telemetry` owns typed trace/session context, event names, spans, safe snapshots, redaction, and adapters. Web and mobile providers send local/test envelopes to the telemetry collector through the shared HTTP adapter.
 
-Seed flows emit operational telemetry for auth bootstrap start, route views, project list load, project create/update/archive attempts, successes, failures, and safe project snapshots. The web provider queues startup telemetry behind the browser scheduler and coalesces same-turn events so instrumentation does not sit on the initial render critical path. The payload model is intentionally low-volume and high-context.
+Shipment Pulse flows will emit operational telemetry for route views, shipment list/detail views, shipment creation/update, driver assignment changes, checkpoint completion, exception reporting/acknowledgement/resolution, and proof-of-delivery submission. The web provider queues startup telemetry behind the browser scheduler and coalesces same-turn events so instrumentation does not sit on the initial render critical path. The payload model is intentionally low-volume and high-context.
 
 The local trace viewer is hosted inside the web app at `/app/telemetry`. It reads the collector query APIs and displays trace/session timelines and a compact waterfall. It is local tooling, not a production route target.
 

@@ -332,7 +332,7 @@ export type SafeShipmentStateSnapshot = {
 - Modify: `docs/QUALITY.md`
 - Modify: `docs/product-specs/index.md`
 
-- [ ] **Step 1: Write domain contract tests**
+- [x] **Step 1: Write domain contract tests**
 
 Add tests that lock the shared vocabulary before app code uses it.
 
@@ -384,7 +384,7 @@ describe("shipment domain contracts", () => {
 });
 ```
 
-- [ ] **Step 2: Run the failing tests**
+- [x] **Step 2: Run the failing tests**
 
 Run:
 
@@ -395,7 +395,7 @@ mise exec -- pnpm vitest run packages/core/src/routes.test.ts
 
 Expected: domain tests fail because `shipments.ts` does not exist yet; core tests fail until route keys and test IDs are renamed.
 
-- [ ] **Step 3: Add shipment domain contracts**
+- [x] **Step 3: Add shipment domain contracts**
 
 Create `packages/domain/src/shipments.ts` with named exports for the constants in the Shared Contracts section plus Zod schemas:
 
@@ -446,7 +446,7 @@ export type ShipmentCreateFormValues = z.infer<typeof shipmentCreateFormSchema>;
 
 Also export `shipmentCheckpointStatuses`, `shipmentExceptionSeverities`, `shipmentExceptionStatuses`, and `shipmentEventKinds` from the Shared Contracts section.
 
-- [ ] **Step 4: Update core route, copy, and test ID contracts**
+- [x] **Step 4: Update core route, copy, and test ID contracts**
 
 Update `packages/core/src/routes.ts` to the route keys in the Shared Contracts section.
 
@@ -498,7 +498,7 @@ driver: {
 }
 ```
 
-- [ ] **Step 5: Update docs before committing**
+- [x] **Step 5: Update docs before committing**
 
 Update docs to establish Shipment Pulse as the active product:
 
@@ -510,7 +510,7 @@ Update docs to establish Shipment Pulse as the active product:
 - `docs/QUALITY.md`: state that parity/performance checks will enforce shipment routes and driver smoke flows.
 - `docs/product-specs/index.md`: mark `shipment-pulse.md` as the active implementation spec.
 
-- [ ] **Step 6: Verify and commit**
+- [x] **Step 6: Verify and commit**
 
 Run:
 
@@ -1540,6 +1540,7 @@ Use sequential execution for Checkpoints 1-6 because they establish shared contr
 | Date       | Checkpoint    | Status   | Notes                                                                           |
 | ---------- | ------------- | -------- | ------------------------------------------------------------------------------- |
 | 2026-06-17 | Plan creation | Complete | Active implementation plan created from `docs/product-specs/shipment-pulse.md`. |
+| 2026-06-17 | Checkpoint 1  | Complete | Added shipment domain/core contracts and updated baseline product docs.         |
 
 ## Risks And Mitigations
 
