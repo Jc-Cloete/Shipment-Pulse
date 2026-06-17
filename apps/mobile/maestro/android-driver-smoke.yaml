@@ -43,3 +43,9 @@ env:
 - tapOn:
     id: "driver.reportIssueButton"
 - assertVisible: "Issue reported."
+- tapOn:
+    id: "driver.podRecipientInput"
+- inputText: "Casey Receiver"
+- tapOn:
+    id: "driver.submitPodButton"
+- assertVisible: "Proof submitted."

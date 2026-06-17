@@ -1,6 +1,6 @@
 # Quality
 
-Status: Shipment Pulse checkpoint 11 route migration
+Status: Shipment Pulse checkpoint 12 final verification state
 Last reviewed: 2026-06-17
 
 Quality is enforced through strict TypeScript, linting, tests, boundary checks, docs checks, and verification scripts.
@@ -62,3 +62,4 @@ Quality is enforced through strict TypeScript, linting, tests, boundary checks, 
 
 - Precise web byte budgets remain a future specialization. The current enforced starter baseline includes Lighthouse 100, lazy web loading-boundary checks, and forbidden dependency checks.
 - Shipment Pulse customer/admin web routes and driver mobile routes are live Convex-backed surfaces. Checkpoint 11 removed the previous demo slice and updated route, parity, telemetry, generated schema, visual component, mobile scorecard, and smoke-flow docs to match the logistics product surface.
+- Checkpoint 12 adds browser and Maestro smoke coverage for the full shipment demo journey. On this machine, Playwright, Lighthouse, and Maestro startup are blocked before app assertions by the shared local Convex prerequisite: `Cannot create a deployment in anonymous mode. Run npx convex login and configure a project first.` Focused TypeScript, lint, format, Convex, web component, mobile component, parity, schema, source-policy, mobile prebuild, and web build checks pass with the final journey code in place.

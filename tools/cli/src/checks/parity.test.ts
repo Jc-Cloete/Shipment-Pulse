@@ -63,10 +63,20 @@ export const testIds = {
     );
     writeFixtureFile(
       root,
+      "apps/mobile/app/(app)/driver/index.tsx",
+      'const markers = ["driverToday"];\n',
+    );
+    writeFixtureFile(
+      root,
+      "apps/mobile/app/(app)/driver/[shipmentId].tsx",
+      'const markers = ["completeCheckpoint", "reportException", "submitProofOfDelivery"];\n',
+    );
+    writeFixtureFile(
+      root,
       "apps/mobile/src/features/driver/DriverShipmentList.tsx",
       `
 import { testIds } from "@starter/core";
-const markers = [testIds.driver.todayList, "LoadingState", "EmptyState", "ErrorState", "driverToday"];
+const markers = [testIds.driver.todayList, "LoadingState", "EmptyState", "ErrorState"];
 `,
     );
     writeFixtureFile(
@@ -76,15 +86,26 @@ const markers = [testIds.driver.todayList, "LoadingState", "EmptyState", "ErrorS
 import { testIds } from "@starter/core";
 const markers = [
   testIds.driver.completeCheckpointButton,
-  testIds.driver.reportIssueButton,
-  testIds.driver.submitPodButton,
-  "completeCheckpoint",
-  "reportException",
-  "submitProofOfDelivery",
   "LoadingState",
   "EmptyState",
   "ErrorState",
 ];
+`,
+    );
+    writeFixtureFile(
+      root,
+      "apps/mobile/src/features/driver/IssueReportForm.tsx",
+      `
+import { testIds } from "@starter/core";
+const markers = [testIds.driver.reportIssueButton];
+`,
+    );
+    writeFixtureFile(
+      root,
+      "apps/mobile/src/features/driver/ProofOfDeliveryForm.tsx",
+      `
+import { testIds } from "@starter/core";
+const markers = [testIds.driver.submitPodButton];
 `,
     );
     writeFixtureFile(

@@ -76,8 +76,12 @@ export function checkParity(root: string): readonly CheckResult[] {
   );
 
   const mobileDriverFiles = [
+    "apps/mobile/app/(app)/driver/index.tsx",
+    "apps/mobile/app/(app)/driver/[shipmentId].tsx",
     "apps/mobile/src/features/driver/DriverShipmentList.tsx",
     "apps/mobile/src/features/driver/DriverShipmentDetail.tsx",
+    "apps/mobile/src/features/driver/IssueReportForm.tsx",
+    "apps/mobile/src/features/driver/ProofOfDeliveryForm.tsx",
   ]
     .map((file) => readExistingFile(root, file))
     .join("\n");

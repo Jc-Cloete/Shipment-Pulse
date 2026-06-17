@@ -1,6 +1,6 @@
 # Reliability
 
-Status: Shipment Pulse checkpoint 4 public API and seed baseline
+Status: Shipment Pulse checkpoint 12 trace-first demo journey
 Last reviewed: 2026-06-17
 
 Reliability depends on typed config, deterministic local setup, explicit environments, and trace-first debugging.
@@ -72,7 +72,19 @@ The Shipment Pulse demo journey should be debugged from the local trace viewer b
 5. driver submits proof of delivery
 6. customer sees delivered state
 
-Telemetry for that journey must use typed shipment builders and `shipment.state` snapshots. The local collector accepts project and shipment snapshots, stores shipment snapshots as `shipment.state`, and must preserve only safe operational fields.
+Telemetry for that journey must use typed shipment builders and `shipment.state` snapshots. The local collector accepts shipment snapshots, stores them as `shipment.state`, and must preserve only safe operational fields.
+
+The Checkpoint 12 Playwright journey codifies this path in `apps/web/e2e/shipments.spec.ts`:
+
+- customer creates a shipment
+- admin assigns Maya Driver
+- driver completes the next checkpoint and reports a safe traffic-delay exception
+- admin acknowledges and resolves the exception with a customer-visible update
+- driver submits proof of delivery for Casey Receiver
+- customer sees delivered state, no active risk, and the proof-of-delivery summary
+- trace viewer shows the delivered `shipment.state` snapshot for the same shipment ID
+
+This scenario should be the first local smoke after Convex local/dev deployment is configured because it proves the cross-role workflow and the telemetry evidence chain together.
 
 ## Derived Shipment State
 
@@ -123,4 +135,4 @@ LAN mode exposes web, the integrated trace viewer route, Expo, local-auth, and t
 
 Local/test telemetry is intentionally low-volume, high-cardinality, and correlated by `traceId` and `sessionId`. Use `/app/telemetry` to inspect the user's journey as a timeline/waterfall before adding ad hoc logs.
 
-Telemetry events must include typed operation names, route/screen labels, safe attributes, and safe snapshots only. Raw project names, auth tokens, Clerk values, cookies, passwords, and unrestricted app state are not allowed.
+Telemetry events must include typed operation names, route/screen labels, safe attributes, and safe snapshots only. Raw customer names, raw addresses, recipient contact details, proof-of-delivery media, auth tokens, Clerk values, cookies, passwords, and unrestricted app state are not allowed.

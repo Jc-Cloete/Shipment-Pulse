@@ -1449,7 +1449,7 @@ Checkpoint 11 verification result: the retired-slice text scan reports only Play
 - Modify: `docs/QUALITY.md`
 - Modify: this plan
 
-- [ ] **Step 1: Add full journey assertions**
+- [x] **Step 1: Add full journey assertions**
 
 The full journey must prove:
 
@@ -1461,7 +1461,7 @@ The full journey must prove:
 6. customer sees delivered state and POD summary.
 7. local trace viewer shows the correlated journey.
 
-- [ ] **Step 2: Run focused full-stack checks**
+- [x] **Step 2: Run focused full-stack checks**
 
 Run:
 
@@ -1474,7 +1474,19 @@ mise exec -- pnpm --filter @starter/web e2e
 mise exec -- pnpm --filter @starter/web lighthouse
 ```
 
-- [ ] **Step 3: Run optional local mobile smokes when a development build is installed**
+Checkpoint 12 result:
+
+- `mise exec -- pnpm vitest run convex/shipments.test.ts`: passed, 7 tests.
+- `mise exec -- pnpm --filter @starter/web test`: passed, 13 files and 29 tests.
+- `mise exec -- pnpm --filter @starter/mobile test`: passed, 4 suites and 8 tests.
+- `mise exec -- pnpm --filter @starter/web typecheck`: passed.
+- `mise exec -- pnpm typecheck`: passed.
+- `mise exec -- pnpm lint`: passed.
+- `mise exec -- pnpm format`: passed.
+- `mise exec -- pnpm --filter @starter/web e2e -- --grep "full shipment pulse journey"`: blocked during `./scripts/start --fresh` because Convex cannot create/configure a local deployment in anonymous mode on this machine.
+- `mise exec -- pnpm --filter @starter/web lighthouse`: blocked during `./scripts/start` by the same Convex local deployment prerequisite.
+
+- [x] **Step 3: Run optional local mobile smokes when a development build is installed**
 
 Run when simulators/emulators have an installed development build:
 
@@ -1485,7 +1497,9 @@ Run when simulators/emulators have an installed development build:
 
 If a local development build is not installed, record that as a verification gap in `docs/TESTING.md` and this plan's progress log.
 
-- [ ] **Step 4: Update docs before committing**
+Checkpoint 12 result: `mise exec -- pnpm test:e2e:mobile:ios` reached the shared startup harness and stopped before Maestro launched because Convex cannot create/configure a local deployment in anonymous mode on this machine. The Android flow uses the same startup harness and remains pending behind that Convex setup prerequisite plus an installed development build.
+
+- [x] **Step 4: Update docs before committing**
 
 Update:
 
@@ -1494,7 +1508,7 @@ Update:
 - `docs/QUALITY.md`: Lighthouse, Playwright, backend, web, mobile, and policy gate results.
 - this plan: add an outcome/progress entry with exact commands and results.
 
-- [ ] **Step 5: Run full verification and commit**
+- [x] **Step 5: Run full verification and commit**
 
 Run:
 
@@ -1503,6 +1517,8 @@ Run:
 git add apps docs convex packages tools README.md ARCHITECTURE.md
 git commit -m "test: verify shipment pulse demo journey"
 ```
+
+Checkpoint 12 result: `./scripts/verify --fast` passed. Full `./scripts/verify` passed docs, source policy, mobile config, parity, schema summary, telemetry policy, dependency/license policies, secret scan, format, lint, typecheck, unit/component tests, mobile prebuild, and web build, then failed at the web E2E and Lighthouse script steps because both reach `./scripts/start` and Convex reports `Cannot create a deployment in anonymous mode. Run npx convex login and configure a project first.` This is the remaining local environment prerequisite for completing browser/Lighthouse/Maestro execution.
 
 ## Validation Matrix
 
@@ -1551,20 +1567,21 @@ Use sequential execution for Checkpoints 1-6 because they establish shared contr
 
 ## Progress Log
 
-| Date       | Checkpoint    | Status   | Notes                                                                             |
-| ---------- | ------------- | -------- | --------------------------------------------------------------------------------- |
-| 2026-06-17 | Plan creation | Complete | Active implementation plan created from `docs/product-specs/shipment-pulse.md`.   |
-| 2026-06-17 | Checkpoint 1  | Complete | Added shipment domain/core contracts and updated baseline product docs.           |
-| 2026-06-17 | Checkpoint 2  | Complete | Replaced local/test users with customer, admin, and driver role fixtures.         |
-| 2026-06-17 | Checkpoint 3  | Complete | Added logistics schema tables, shipment model helpers, and derived-state tests.   |
-| 2026-06-17 | Checkpoint 4  | Complete | Exposed public shipment APIs, logistics seed data, and web/mobile API wrappers.   |
-| 2026-06-17 | Checkpoint 5  | Complete | Added shipment telemetry builders, safe snapshots, and collector trace support.   |
-| 2026-06-17 | Checkpoint 6  | Complete | Enforced shipment/admin/driver route checks and added placeholder route surfaces. |
-| 2026-06-17 | Checkpoint 7  | Complete | Added tested web shipment map, metrics, timeline, and form visual foundation.     |
-| 2026-06-17 | Checkpoint 8  | Complete | Added live customer shipment portal/detail routes and customer-safe web coverage. |
-| 2026-06-17 | Checkpoint 9  | Complete | Added live admin operations board, console routes, and admin-safe web coverage.   |
-| 2026-06-17 | Checkpoint 10 | Complete | Added live driver mobile companion, tests, and expanded driver Maestro flows.     |
-| 2026-06-17 | Checkpoint 11 | Complete | Removed starter demo routes, APIs, schema, telemetry support, and docs residue.   |
+| Date       | Checkpoint    | Status   | Notes                                                                                        |
+| ---------- | ------------- | -------- | -------------------------------------------------------------------------------------------- |
+| 2026-06-17 | Plan creation | Complete | Active implementation plan created from `docs/product-specs/shipment-pulse.md`.              |
+| 2026-06-17 | Checkpoint 1  | Complete | Added shipment domain/core contracts and updated baseline product docs.                      |
+| 2026-06-17 | Checkpoint 2  | Complete | Replaced local/test users with customer, admin, and driver role fixtures.                    |
+| 2026-06-17 | Checkpoint 3  | Complete | Added logistics schema tables, shipment model helpers, and derived-state tests.              |
+| 2026-06-17 | Checkpoint 4  | Complete | Exposed public shipment APIs, logistics seed data, and web/mobile API wrappers.              |
+| 2026-06-17 | Checkpoint 5  | Complete | Added shipment telemetry builders, safe snapshots, and collector trace support.              |
+| 2026-06-17 | Checkpoint 6  | Complete | Enforced shipment/admin/driver route checks and added placeholder route surfaces.            |
+| 2026-06-17 | Checkpoint 7  | Complete | Added tested web shipment map, metrics, timeline, and form visual foundation.                |
+| 2026-06-17 | Checkpoint 8  | Complete | Added live customer shipment portal/detail routes and customer-safe web coverage.            |
+| 2026-06-17 | Checkpoint 9  | Complete | Added live admin operations board, console routes, and admin-safe web coverage.              |
+| 2026-06-17 | Checkpoint 10 | Complete | Added live driver mobile companion, tests, and expanded driver Maestro flows.                |
+| 2026-06-17 | Checkpoint 11 | Complete | Removed starter demo routes, APIs, schema, telemetry support, and docs residue.              |
+| 2026-06-17 | Checkpoint 12 | Blocked  | Added full journey coverage; final browser/Lighthouse/Maestro runs await Convex local setup. |
 
 ## Risks And Mitigations
 
@@ -1579,4 +1596,4 @@ Use sequential execution for Checkpoints 1-6 because they establish shared contr
 
 ## Outcome
 
-Not started. Move this plan to `docs/exec-plans/completed/` after Checkpoint 12 is implemented, verified, and the final outcome is recorded.
+Implemented with one external verification prerequisite remaining. Shipment Pulse now replaces the starter demo slice across domain contracts, Convex model/API/seed data, web customer/admin routes, mobile driver routes, telemetry, generated docs, and guardrail checks. The final journey tests and smoke definitions are in place, but this plan should remain active until a configured Convex local/dev deployment allows the Playwright, Lighthouse, and Maestro harnesses to run through their app assertions.
