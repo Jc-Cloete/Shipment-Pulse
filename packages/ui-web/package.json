@@ -5,7 +5,8 @@
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./charts": "./src/charts.tsx"
   },
   "scripts": {
     "test": "vitest run",
@@ -15,6 +16,7 @@
     "@starter/tokens": "workspace:*",
     "@starter/ui-contracts": "workspace:*",
     "lucide-react": "1.18.0",
-    "react": "19.2.3"
+    "react": "19.2.3",
+    "recharts": "3.8.1"
   }
 }

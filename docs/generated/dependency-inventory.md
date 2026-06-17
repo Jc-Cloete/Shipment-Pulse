@@ -75,6 +75,7 @@
 | `react-native-screens`              | `4.25.2`      | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
 | `react-native-svg`                  | `15.15.4`     | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
 | `react-native-worklets`             | `0.8.3`       | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
+| `recharts`                          | `3.8.1`       | @starter/ui-web                                                          | dependencies    | runtime | MIT            | none         |
 | `test-renderer`                     | `1.2.0`       | root                                                                     | devDependencies | dev     | MIT            | none         |
 | `tsx`                               | `4.22.4`      | root                                                                     | devDependencies | dev     | MIT            | none         |
 | `turbo`                             | `2.9.18`      | root                                                                     | devDependencies | dev     | MIT            | none         |

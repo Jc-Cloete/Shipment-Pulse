@@ -29,6 +29,8 @@ Runtime dependencies require written justification. Dependency versions are pinn
 - `@tanstack/react-router`: typed web routing without adding TanStack Start.
 - `react-hook-form` and `@hookform/resolvers`: typed web form state and Zod integration.
 - `lucide-react`: web icon source, wrapped by `@starter/ui-web`.
+- `recharts`: web dashboard charting behind the `@starter/ui-web/charts` subpath for responsive
+  doughnut, stacked bar, and sparkline wrappers without hand-rolling chart mechanics.
 - `lucide-react-native` and `react-native-svg`: mobile icon source, wrapped by `@starter/ui-mobile`.
 
 ## Local Tooling Runtime Rationale

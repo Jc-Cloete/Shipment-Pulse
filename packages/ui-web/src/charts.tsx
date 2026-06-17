@@ -1,0 +1,220 @@
+import type {
+  ChartLegendItemContract,
+  ChartPanelVariant,
+  ComponentTone,
+} from "@starter/ui-contracts";
+import type { ReactNode } from "react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Line,
+  LineChart,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { Badge, Panel, SectionHeader } from "./primitives.js";
+import styles from "./primitives.module.css";
+
+export type ChartLegendItem = ChartLegendItemContract;
+
+export type ChartPanelProps = {
+  readonly children: ReactNode;
+  readonly legend?: readonly ChartLegendItem[] | undefined;
+  readonly subtitle?: ReactNode | undefined;
+  readonly summary?: ReactNode | undefined;
+  readonly title: ReactNode;
+  readonly variant?: ChartPanelVariant | undefined;
+};
+
+export function ChartPanel({
+  children,
+  legend,
+  subtitle,
+  summary,
+  title,
+  variant = "standard",
+}: ChartPanelProps): ReactNode {
+  return (
+    <Panel
+      className={css("chartPanel")}
+      header={<SectionHeader description={subtitle} title={title} />}
+      variant={variant === "telemetry" ? "raised" : "standard"}
+    >
+      {summary === undefined ? null : <p className={css("chartSummary")}>{summary}</p>}
+      <div className={classNames(css("chartViewport"), css(`chartViewport-${variant}`))}>
+        {children}
+      </div>
+      {legend === undefined ? null : <ChartLegend items={legend} />}
+    </Panel>
+  );
+}
+
+export type ChartSegment = {
+  readonly id: string;
+  readonly label: string;
+  readonly tone: ComponentTone;
+  readonly value: number;
+};
+
+export type DoughnutChartProps = {
+  readonly centerLabel?: string | undefined;
+  readonly centerValue?: string | undefined;
+  readonly label: string;
+  readonly segments: readonly ChartSegment[];
+};
+
+export function DoughnutChart({
+  centerLabel,
+  centerValue,
+  label,
+  segments,
+}: DoughnutChartProps): ReactNode {
+  return (
+    <div aria-label={label} className={css("chartVisual")} role="img">
+      <ResponsiveContainer height="100%" width="100%">
+        <PieChart margin={{ bottom: 8, left: 8, right: 8, top: 8 }}>
+          <Pie
+            cx="50%"
+            cy="50%"
+            data={segments.map((segment) => ({ ...segment, fill: toneHex(segment.tone) }))}
+            dataKey="value"
+            innerRadius="62%"
+            isAnimationActive
+            nameKey="label"
+            outerRadius="88%"
+            paddingAngle={2}
+          />
+          <Tooltip />
+        </PieChart>
+      </ResponsiveContainer>
+      {centerValue === undefined ? null : (
+        <span aria-hidden="true" className={css("doughnutCenter")}>
+          <span className={css("doughnutCenterValue")}>{centerValue}</span>
+          {centerLabel === undefined ? null : (
+            <span className={css("doughnutCenterLabel")}>{centerLabel}</span>
+          )}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export type StackedBarSeries = {
+  readonly id: string;
+  readonly label: string;
+  readonly tone: ComponentTone;
+};
+
+export type StackedBarDatum = {
+  readonly label: string;
+  readonly [seriesId: string]: number | string;
+};
+
+export type StackedBarChartProps = {
+  readonly bars: readonly StackedBarDatum[];
+  readonly label: string;
+  readonly series: readonly StackedBarSeries[];
+};
+
+export function StackedBarChart({ bars, label, series }: StackedBarChartProps): ReactNode {
+  return (
+    <div aria-label={label} className={css("chartVisual")} role="img">
+      <ResponsiveContainer height="100%" width="100%">
+        <BarChart data={bars} margin={{ bottom: 8, left: 0, right: 12, top: 8 }}>
+          <CartesianGrid stroke="rgba(148, 163, 184, 0.22)" vertical={false} />
+          <XAxis dataKey="label" stroke="#94a3b8" tickLine={false} />
+          <YAxis stroke="#94a3b8" tickLine={false} width={32} />
+          <Tooltip />
+          {series.map((item) => (
+            <Bar dataKey={item.id} fill={toneHex(item.tone)} key={item.id} stackId="throughput" />
+          ))}
+        </BarChart>
+      </ResponsiveContainer>
+      <ChartLegend
+        className={css("chartInlineLegend")}
+        items={series.map((item) => ({ label: item.label, tone: item.tone }))}
+      />
+    </div>
+  );
+}
+
+export type SparklineProps = {
+  readonly label: string;
+  readonly points: readonly number[];
+  readonly tone?: ComponentTone | undefined;
+};
+
+export function Sparkline({ label, points, tone = "primary" }: SparklineProps): ReactNode {
+  const data = points.map((value, index) => ({ index, value }));
+
+  return (
+    <div aria-label={label} className={css("sparkline")} role="img">
+      <ResponsiveContainer height="100%" width="100%">
+        <LineChart data={data} margin={{ bottom: 4, left: 4, right: 4, top: 4 }}>
+          <Line
+            dataKey="value"
+            dot={false}
+            isAnimationActive
+            stroke={toneHex(tone)}
+            strokeWidth={2}
+            type="monotone"
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+type ChartLegendProps = {
+  readonly className?: string | undefined;
+  readonly items: readonly ChartLegendItem[];
+};
+
+function ChartLegend({ className, items }: ChartLegendProps): ReactNode {
+  return (
+    <ul className={classNames(css("chartLegend"), className)}>
+      {items.map((item) => (
+        <li className={css("chartLegendItem")} key={`${item.label}-${item.value ?? ""}`}>
+          <Badge tone={item.tone} variant="status">
+            {item.label}
+          </Badge>
+          {item.value === undefined ? null : (
+            <span className={css("chartLegendValue")}>{item.value}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function toneHex(tone: ComponentTone): string {
+  if (tone === "primary") {
+    return "#0b7cff";
+  }
+  if (tone === "info") {
+    return "#38bdf8";
+  }
+  if (tone === "success") {
+    return "#22c55e";
+  }
+  if (tone === "warning") {
+    return "#f59e0b";
+  }
+  if (tone === "danger") {
+    return "#ef4444";
+  }
+  return "#94a3b8";
+}
+
+function classNames(...values: readonly (string | undefined)[]): string {
+  return values.filter((value) => value !== undefined && value !== "").join(" ");
+}
+
+function css(name: string): string {
+  return styles[name] ?? name;
+}

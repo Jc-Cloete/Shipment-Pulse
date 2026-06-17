@@ -32,13 +32,22 @@ import type {
   ButtonContract,
   ButtonSize,
   ButtonVariant,
+  CapacityBarContract,
   ComponentTone,
+  DataTableColumnContract,
+  DataTableRowContract,
+  DataTableVariant,
   FieldContract,
   MetricCardContract,
   MetricTrendContract,
   NavigationItemContract,
+  PaginationContract,
   PanelContract,
+  SegmentedControlOptionContract,
+  SegmentedControlVariant,
   ShellVariant,
+  TimelineEventContract,
+  TimelineVariant,
 } from "@starter/ui-contracts";
 import {
   darkTheme,
@@ -631,6 +640,277 @@ export function RecordList({ className, items, ...props }: RecordListProps): Rea
   );
 }
 
+export type SegmentedControlOption = SegmentedControlOptionContract;
+
+export type SegmentedControlProps = Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "children" | "onChange"
+> & {
+  readonly label: string;
+  readonly onValueChange: (value: string) => void;
+  readonly options: readonly SegmentedControlOption[];
+  readonly value: string;
+  readonly variant?: SegmentedControlVariant | undefined;
+};
+
+export function SegmentedControl({
+  className,
+  label,
+  onValueChange,
+  options,
+  value,
+  variant = "status",
+  ...props
+}: SegmentedControlProps): ReactNode {
+  return (
+    <div
+      aria-label={label}
+      className={classNames(css("segmentedControl"), className)}
+      data-variant={variant}
+      role="group"
+      {...props}
+    >
+      {options.map((option) => (
+        <button
+          aria-label={
+            option.count === undefined ? option.label : `${option.label} ${String(option.count)}`
+          }
+          aria-pressed={option.value === value}
+          className={css("segment")}
+          disabled={option.disabled === true}
+          key={option.value}
+          onClick={() => {
+            onValueChange(option.value);
+          }}
+          type="button"
+        >
+          <span>{option.label}</span>
+          {option.count === undefined ? null : (
+            <span className={css("segmentCount")}>{option.count}</span>
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export type DataTableColumn = DataTableColumnContract;
+
+export type DataTableRow = DataTableRowContract & {
+  readonly cells: Readonly<Record<string, ReactNode>>;
+};
+
+export type DataTableProps = Omit<HTMLAttributes<HTMLTableElement>, "children"> & {
+  readonly caption: string;
+  readonly columns: readonly DataTableColumn[];
+  readonly emptyState?: ReactNode | undefined;
+  readonly rows: readonly DataTableRow[];
+  readonly variant?: DataTableVariant | undefined;
+};
+
+export function DataTable({
+  caption,
+  className,
+  columns,
+  emptyState,
+  rows,
+  variant = "standard",
+  ...props
+}: DataTableProps): ReactNode {
+  if (rows.length === 0 && emptyState !== undefined) {
+    return <div className={css("dataTableEmpty")}>{emptyState}</div>;
+  }
+
+  return (
+    <div className={css("dataTableScroller")}>
+      <table
+        className={classNames(css("dataTable"), css(`dataTable-${variant}`), className)}
+        {...props}
+      >
+        <caption className={css("visuallyHidden")}>{caption}</caption>
+        <thead>
+          <tr>
+            {columns.map((column) => (
+              <th
+                className={css("dataTableHeaderCell")}
+                data-align={column.align ?? "start"}
+                key={column.id}
+                scope="col"
+              >
+                {column.header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr
+              aria-selected={row.selected === true ? "true" : undefined}
+              className={css("dataTableRow")}
+              data-selected={row.selected === true ? "true" : "false"}
+              key={row.id}
+            >
+              {columns.map((column) => (
+                <td
+                  className={css("dataTableCell")}
+                  data-align={column.align ?? "start"}
+                  key={`${row.id}-${column.id}`}
+                >
+                  {row.cells[column.id]}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export type PaginationProps = Omit<HTMLAttributes<HTMLElement>, "children"> &
+  PaginationContract & {
+    readonly label: string;
+    readonly onNext?: (() => void) | undefined;
+    readonly onPrevious?: (() => void) | undefined;
+  };
+
+export function Pagination({
+  className,
+  label,
+  onNext,
+  onPrevious,
+  page,
+  pageCount,
+  rangeLabel,
+  variant = "full",
+  ...props
+}: PaginationProps): ReactNode {
+  return (
+    <nav
+      aria-label={label}
+      className={classNames(css("pagination"), css(`pagination-${variant}`), className)}
+      {...props}
+    >
+      <span className={css("paginationRange")}>{rangeLabel}</span>
+      <div className={css("paginationActions")}>
+        <button
+          aria-label="Previous page"
+          className={css("paginationButton")}
+          disabled={page <= 1}
+          onClick={onPrevious}
+          type="button"
+        >
+          Previous
+        </button>
+        <span className={css("paginationPage")}>
+          {page} / {pageCount}
+        </span>
+        <button
+          aria-label="Next page"
+          className={css("paginationButton")}
+          disabled={page >= pageCount}
+          onClick={onNext}
+          type="button"
+        >
+          Next
+        </button>
+      </div>
+    </nav>
+  );
+}
+
+export type CapacityBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> &
+  CapacityBarContract;
+
+export function CapacityBar({
+  className,
+  label,
+  max,
+  tone = "primary",
+  value,
+  variant = "capacity",
+  ...props
+}: CapacityBarProps): ReactNode {
+  const safeMax = max <= 0 ? 1 : max;
+  const safeValue = Math.min(Math.max(value, 0), safeMax);
+  const percent = Math.round((safeValue / safeMax) * 100);
+
+  return (
+    <div
+      className={classNames(css("capacityBar"), css(`tone-${tone}`), className)}
+      data-variant={variant}
+      {...props}
+    >
+      <div className={css("capacityBarHeader")}>
+        <span>{label}</span>
+        <span>{percent}%</span>
+      </div>
+      <div
+        aria-label={label}
+        aria-valuemax={safeMax}
+        aria-valuemin={0}
+        aria-valuenow={safeValue}
+        className={css("capacityTrack")}
+        role="progressbar"
+      >
+        <span className={css("capacityFill")} style={{ inlineSize: `${String(percent)}%` }} />
+      </div>
+    </div>
+  );
+}
+
+export type TimelineEvent = TimelineEventContract;
+
+export type TimelineProps = Omit<HTMLAttributes<HTMLOListElement>, "children"> & {
+  readonly events: readonly TimelineEvent[];
+  readonly label: string;
+  readonly variant?: TimelineVariant | undefined;
+};
+
+export function Timeline({
+  className,
+  events,
+  label,
+  variant = "audit",
+  ...props
+}: TimelineProps): ReactNode {
+  return (
+    <ol
+      aria-label={label}
+      className={classNames(css("timeline"), css(`timeline-${variant}`), className)}
+      data-variant={variant}
+      {...props}
+    >
+      {events.map((event) => (
+        <li
+          aria-current={event.selected === true ? "step" : undefined}
+          aria-label={timelineEventLabel(event)}
+          className={classNames(css("timelineItem"), css(`tone-${event.tone ?? "neutral"}`))}
+          data-selected={event.selected === true ? "true" : "false"}
+          key={event.id}
+        >
+          <span aria-hidden="true" className={css("timelineMarker")} />
+          <span className={css("timelineTimestamp")}>{event.timestamp}</span>
+          <span className={css("timelineContent")}>
+            <span className={css("timelineTitle")}>{event.title}</span>
+            {event.meta === undefined ? null : (
+              <span className={css("timelineMeta")}>{event.meta}</span>
+            )}
+          </span>
+          {event.visibility === undefined ? null : (
+            <Badge tone={event.tone ?? "neutral"} variant="environment">
+              {event.visibility}
+            </Badge>
+          )}
+          {event.durationMs === undefined ? null : (
+            <span className={css("timelineDuration")}>{formatDuration(event.durationMs)}</span>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export type IconProps = {
   readonly "aria-hidden"?: "true";
   readonly className?: string | undefined;
@@ -767,6 +1047,25 @@ function recordItemLabel(item: RecordListItem): string | undefined {
     (value): value is string => value !== undefined && value.length > 0,
   );
   return labelParts.length === 0 ? undefined : labelParts.join(" ");
+}
+
+function timelineEventLabel(event: TimelineEvent): string {
+  return [
+    event.timestamp,
+    event.title,
+    event.meta,
+    event.visibility,
+    event.durationMs === undefined ? undefined : formatDuration(event.durationMs),
+  ]
+    .filter((value): value is string => value !== undefined && value.length > 0)
+    .join(" ");
+}
+
+function formatDuration(durationMs: number): string {
+  if (durationMs < 1000) {
+    return `${String(Math.round(durationMs))}ms`;
+  }
+  return `${(durationMs / 1000).toFixed(2)}s`;
 }
 
 function nodeText(node: ReactNode): string | undefined {

@@ -2,6 +2,15 @@ import { fireEvent, render } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 import { Text } from "react-native";
 import { ThemeProvider } from "../theme/ThemeProvider";
+
+jest.mock("expo-router", () => ({
+  useRouter: () => ({
+    back: jest.fn(),
+    canGoBack: () => false,
+    replace: jest.fn(),
+  }),
+}));
+
 import {
   AccessDeniedFallback,
   MobileRouteErrorBoundary,

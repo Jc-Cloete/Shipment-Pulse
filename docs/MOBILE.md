@@ -114,6 +114,11 @@ Customer shipment tracking is intentionally out of scope for mobile v0. Checkpoi
 
 The mobile app exposes the driver companion, profile diagnostics, home screen, demo access tab when enabled, and local/test component gallery under the protected app shell.
 
+Shared native UI now includes driver-friendly segmented controls, compact pagination, capacity
+bars, and timeline/stop-progress rows. Dense analytical charts remain web-only until a real native
+driver workflow needs them; mobile should keep route progress and stop status as native view
+primitives for now.
+
 ## Native Output
 
 Generated `apps/mobile/ios` and `apps/mobile/android` folders must not be committed.

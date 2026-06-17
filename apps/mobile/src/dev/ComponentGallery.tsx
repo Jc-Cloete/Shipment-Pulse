@@ -1,11 +1,18 @@
 import {
+  Badge,
   Button,
+  CapacityBar,
   Container,
   EmptyState,
   ErrorState,
   LoadingState,
+  Pagination,
+  Panel,
+  SectionHeader,
+  SegmentedControl,
   Screen,
   Stack,
+  Timeline,
 } from "@starter/ui-mobile";
 import type { ReactNode } from "react";
 import { Text } from "react-native";
@@ -31,6 +38,55 @@ export function ComponentGallery(): ReactNode {
         <Stack gap="lg">
           <Text>Mobile components</Text>
           <Button>Primary action</Button>
+          <Panel
+            header={
+              <SectionHeader
+                badge={<Badge tone="warning">1 current</Badge>}
+                title="Stop progression"
+              />
+            }
+          >
+            <SegmentedControl
+              label="Stop filter"
+              onValueChange={() => undefined}
+              options={[
+                { label: "All", value: "all" },
+                { count: 1, label: "Current", value: "current" },
+              ]}
+              value="current"
+            />
+            <CapacityBar label="Stop progress" max={4} tone="success" value={3} />
+            <Timeline
+              events={[
+                {
+                  id: "origin",
+                  meta: "Completed 08:42",
+                  timestamp: "08:42",
+                  title: "Cape Town depot",
+                  tone: "success",
+                  visibility: "Driver-visible",
+                },
+                {
+                  id: "checkpoint",
+                  meta: "12 km away",
+                  selected: true,
+                  timestamp: "10:20",
+                  title: "Temperature checkpoint",
+                  tone: "warning",
+                  visibility: "Current stop",
+                },
+              ]}
+              label="Stop progression"
+              variant="stopProgress"
+            />
+            <Pagination
+              label="Stop list pages"
+              page={1}
+              pageCount={3}
+              rangeLabel="1-4 of 11"
+              variant="compact"
+            />
+          </Panel>
           <EmptyState title="Empty state" description="No records are available." />
           <ErrorState title="Error state" description="A recoverable error is visible." />
           <LoadingState title="Loading state" description="The app is waiting for data." />

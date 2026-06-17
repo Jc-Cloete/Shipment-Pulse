@@ -228,13 +228,15 @@ count-up effects, and shimmer.
 ## Dependency And Charting Recommendation
 
 Current product docs intentionally avoided chart dependencies for v0. The mockups now ask for
-several real dashboard charts plus a future telemetry waterfall. The recommended path is:
+several real dashboard charts plus a future telemetry waterfall. The implemented path is:
 
-1. Use `recharts` as the default web chart dependency when implementation starts.
+1. Use `recharts` as the default web chart dependency.
    - Why: it is React-first in API shape, composable, SVG-based, and its docs include responsive
      chart sizing via `ResponsiveContainer` and newer chart-level `responsive` props.
    - Fits: status doughnut, SLA risk doughnut, throughput bar chart, tiny sparklines, simple
      composed timeline bars, and possible Sankey/flow experiments.
+   - Implementation: `@starter/ui-web/charts` owns `ChartPanel`, `DoughnutChart`,
+     `StackedBarChart`, and `Sparkline` wrappers.
    - Constraint: import chart modules only in lazy product/tooling routes and wrap every chart in a
      `ChartPanel` with fixed responsive dimensions so layout does not shift.
 2. Keep `echarts` as the escalation option for web-only advanced telemetry and flow visualizations.

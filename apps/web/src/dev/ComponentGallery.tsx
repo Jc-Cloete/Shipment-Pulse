@@ -3,22 +3,28 @@ import {
   Badge,
   BrandLockup,
   Button,
+  CapacityBar,
   CommandHint,
+  DataTable,
   EmptyState,
   ErrorState,
   IconButton,
   LoadingState,
   MetricCard,
   MetricStrip,
+  Pagination,
   Panel,
   RecordList,
   SectionHeader,
+  SegmentedControl,
   SideNav,
   Stack,
   StatusDot,
   TextInput,
+  Timeline,
   TopBar,
 } from "@starter/ui-web";
+import { ChartPanel, DoughnutChart, Sparkline, StackedBarChart } from "@starter/ui-web/charts";
 import type { ReactNode } from "react";
 
 export function ComponentGallery(): ReactNode {
@@ -90,6 +96,109 @@ export function ComponentGallery(): ReactNode {
           ]}
         />
       </Panel>
+      <Panel
+        header={
+          <SectionHeader
+            description="Composable dashboard data surfaces with stable states and responsive chart shells."
+            title="Data, charts, and timelines"
+          />
+        }
+      >
+        <SegmentedControl
+          label="Gallery status filter"
+          onValueChange={() => undefined}
+          options={[
+            { label: "All", value: "all" },
+            { count: 14, label: "Exceptions", value: "exceptions" },
+          ]}
+          value="exceptions"
+        />
+        <DataTable
+          caption="Gallery exception queue"
+          columns={[
+            { id: "shipment", header: "Shipment" },
+            { id: "severity", header: "Severity" },
+            { align: "end", id: "age", header: "SLA age" },
+            { align: "end", id: "action", header: "Action" },
+          ]}
+          rows={[
+            {
+              cells: {
+                action: <Button variant="secondary">Resolve</Button>,
+                age: "2h 17m",
+                severity: <Badge tone="danger">High</Badge>,
+                shipment: "SP-1046",
+              },
+              id: "sp-1046",
+              selected: true,
+            },
+          ]}
+        />
+        <CapacityBar label="Maya driver capacity" max={8} tone="warning" value={6} />
+        <Pagination
+          label="Gallery exception queue pagination"
+          page={2}
+          pageCount={5}
+          rangeLabel="11-20 of 46"
+        />
+        <Timeline
+          events={[
+            {
+              id: "scan",
+              meta: "Driver app",
+              selected: true,
+              timestamp: "12:42",
+              title: "Checkpoint scanned",
+              tone: "success",
+              visibility: "Customer-visible",
+            },
+            {
+              durationMs: 1860,
+              id: "risk",
+              meta: "Risk engine",
+              timestamp: "12:43",
+              title: "Temperature risk recalculated",
+              tone: "danger",
+              visibility: "Internal",
+            },
+          ]}
+          label="Gallery audit waterfall"
+          variant="telemetry"
+        />
+      </Panel>
+      <ChartPanel
+        legend={[
+          { label: "High", tone: "danger", value: "8" },
+          { label: "Medium", tone: "warning", value: "6" },
+        ]}
+        summary="14 shipments are currently at SLA risk."
+        title="SLA risk"
+      >
+        <DoughnutChart
+          centerLabel="At risk"
+          centerValue="14"
+          label="Gallery SLA risk distribution"
+          segments={[
+            { id: "high", label: "High", tone: "danger", value: 8 },
+            { id: "medium", label: "Medium", tone: "warning", value: 6 },
+          ]}
+        />
+      </ChartPanel>
+      <ChartPanel title="Throughput" variant="wide">
+        <StackedBarChart
+          bars={[
+            { delivered: 18, exceptions: 2, label: "08:00", scanned: 24 },
+            { delivered: 21, exceptions: 4, label: "12:00", scanned: 30 },
+          ]}
+          label="Gallery shipment throughput"
+          series={[
+            { id: "scanned", label: "Scanned", tone: "primary" },
+            { id: "delivered", label: "Delivered", tone: "success" },
+            { id: "exceptions", label: "Exceptions", tone: "danger" },
+          ]}
+        />
+        <Sparkline label="Gallery throughput trend" points={[18, 24, 21, 30, 28]} tone="success" />
+      </ChartPanel>
       <EmptyState title="Empty state" description="No records are available." />
       <ErrorState title="Error state" description="Retry the operation." />
       <LoadingState title="Loading state" description="Fetching records." />

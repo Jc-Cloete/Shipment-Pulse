@@ -2,13 +2,15 @@
 import "@testing-library/jest-dom/vitest";
 import axe from "axe-core";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   Avatar,
   Badge,
   BrandLockup,
   Button,
+  CapacityBar,
   CommandHint,
+  DataTable,
   EmptyState,
   EnvironmentBadge,
   ErrorState,
@@ -16,16 +18,32 @@ import {
   LoadingState,
   MetricCard,
   MetricStrip,
+  Pagination,
   Panel,
   RecordList,
   SectionHeader,
+  SegmentedControl,
   SideNav,
   Screen,
   StatusDot,
   TextInput,
   ThemeControl,
+  Timeline,
   TopBar,
 } from "./index.js";
+
+beforeAll(() => {
+  Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+    configurable: true,
+    value: () =>
+      ({
+        measureText: () => ({ width: 0 }),
+      }) as unknown as CanvasRenderingContext2D,
+  });
+
+  const getComputedStyle = window.getComputedStyle.bind(window);
+  vi.spyOn(window, "getComputedStyle").mockImplementation((element) => getComputedStyle(element));
+});
 
 afterEach(() => {
   cleanup();
@@ -212,6 +230,119 @@ describe("web primitives", () => {
     expect(screen.getByRole("button", { name: "Settings" })).toBeDisabled();
   });
 
+  it("renders data table, segmented control, pagination, and capacity primitives", () => {
+    const onStatusChange = vi.fn();
+    const onNext = vi.fn();
+    const onPrevious = vi.fn();
+
+    render(
+      <Screen mode="dark">
+        <SegmentedControl
+          label="Shipment status"
+          onValueChange={onStatusChange}
+          options={[
+            { label: "All", value: "all" },
+            { count: 14, label: "Exceptions", value: "exceptions" },
+          ]}
+          value="exceptions"
+        />
+        <DataTable
+          caption="Open exception queue"
+          columns={[
+            { id: "shipment", header: "Shipment" },
+            { id: "severity", header: "Severity" },
+            { align: "end", id: "age", header: "SLA age" },
+            { align: "end", id: "action", header: "Action" },
+          ]}
+          rows={[
+            {
+              cells: {
+                action: <Button variant="secondary">Resolve</Button>,
+                age: "2h 17m",
+                severity: <Badge tone="danger">High</Badge>,
+                shipment: "SP-1046",
+              },
+              id: "sp-1046",
+              selected: true,
+            },
+          ]}
+        />
+        <CapacityBar label="Maya driver capacity" max={8} tone="warning" value={6} />
+        <Pagination
+          label="Exception queue pagination"
+          onNext={onNext}
+          onPrevious={onPrevious}
+          page={2}
+          pageCount={5}
+          rangeLabel="11-20 of 46"
+        />
+      </Screen>,
+    );
+
+    expect(screen.getByRole("group", { name: "Shipment status" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Exceptions 14" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "All" }));
+    expect(onStatusChange).toHaveBeenCalledWith("all");
+
+    expect(screen.getByRole("table", { name: "Open exception queue" })).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: /SP-1046 High 2h 17m Resolve/u })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByRole("progressbar", { name: "Maya driver capacity" })).toHaveAttribute(
+      "aria-valuenow",
+      "6",
+    );
+    expect(screen.getByText("75%")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Previous page" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(onPrevious).toHaveBeenCalledTimes(1);
+    expect(onNext).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders audit and telemetry timeline primitives with filtered and selected states", () => {
+    render(
+      <Screen mode="dark">
+        <Timeline
+          events={[
+            {
+              id: "driver-checkpoint",
+              meta: "Driver app",
+              selected: true,
+              timestamp: "12:42",
+              title: "Checkpoint scanned",
+              tone: "success",
+              visibility: "Customer-visible",
+            },
+            {
+              durationMs: 1860,
+              id: "telemetry-risk",
+              meta: "Risk engine",
+              timestamp: "12:43",
+              title: "Temperature risk recalculated",
+              tone: "danger",
+              visibility: "Internal",
+            },
+          ]}
+          label="Audit waterfall"
+          variant="telemetry"
+        />
+      </Screen>,
+    );
+
+    expect(screen.getByRole("list", { name: "Audit waterfall" })).toBeInTheDocument();
+    expect(screen.getByRole("listitem", { name: /Checkpoint scanned/u })).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
+    expect(screen.getByText("Customer-visible")).toBeInTheDocument();
+    expect(screen.getByText("1.86s")).toBeInTheDocument();
+  });
+
   it("passes axe checks for the primitive gallery fixture", async () => {
     const { container } = render(
       <Screen>
@@ -243,7 +374,17 @@ describe("web primitives", () => {
         />
         <Panel header={<SectionHeader title="Route state" />}>
           <StatusDot label="Live data" tone="success" />
+          <CapacityBar label="Driver capacity" max={10} value={4} />
         </Panel>
+        <SegmentedControl
+          label="Risk filter"
+          onValueChange={vi.fn()}
+          options={[
+            { label: "All", value: "all" },
+            { label: "High", value: "high" },
+          ]}
+          value="all"
+        />
         <ThemeControl mode="system" onModeChange={vi.fn()} />
         <EmptyState title="No shipments" description="Create the first shipment." />
       </Screen>,

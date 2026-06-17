@@ -32,12 +32,18 @@ import type {
   ButtonContract,
   ButtonSize,
   ButtonVariant,
+  CapacityBarContract,
   ComponentTone,
   FieldContract,
   MetricCardContract,
   MetricTrendContract,
   NavigationItemContract,
+  PaginationContract,
   PanelContract,
+  SegmentedControlOptionContract,
+  SegmentedControlVariant,
+  TimelineEventContract,
+  TimelineVariant,
 } from "@starter/ui-contracts";
 import {
   darkTheme,
@@ -55,6 +61,7 @@ import {
   TextInput as NativeTextInput,
   type TextInputProps as NativeTextInputProps,
   View,
+  type DimensionValue,
   type StyleProp,
   type TextStyle,
   type ViewStyle,
@@ -658,6 +665,214 @@ export function RecordList({ items }: RecordListProps): ReactNode {
   );
 }
 
+export type SegmentedControlOption = SegmentedControlOptionContract;
+
+export type SegmentedControlProps = {
+  readonly label: string;
+  readonly onValueChange: (value: string) => void;
+  readonly options: readonly SegmentedControlOption[];
+  readonly testID?: string | undefined;
+  readonly value: string;
+  readonly variant?: SegmentedControlVariant | undefined;
+};
+
+export function SegmentedControl({
+  label,
+  onValueChange,
+  options,
+  testID,
+  value,
+}: SegmentedControlProps): ReactNode {
+  return (
+    <View
+      accessibilityLabel={label}
+      accessibilityRole="radiogroup"
+      style={styles.segmentedControl}
+      testID={testID}
+    >
+      {options.map((option) => (
+        <Pressable
+          accessibilityLabel={option.label}
+          accessibilityRole="button"
+          accessibilityState={{
+            disabled: option.disabled === true,
+            selected: option.value === value,
+          }}
+          disabled={option.disabled === true}
+          key={option.value}
+          onPress={() => {
+            onValueChange(option.value);
+          }}
+          style={({ pressed }) => [
+            styles.segment,
+            option.value === value ? styles.segmentSelected : undefined,
+            pressed && option.disabled !== true ? styles.pressed : undefined,
+          ]}
+        >
+          <Text
+            style={[
+              styles.segmentText,
+              option.value === value ? styles.segmentTextSelected : undefined,
+            ]}
+          >
+            {option.label}
+          </Text>
+          {option.count === undefined ? null : (
+            <Text style={styles.segmentCount}>{option.count}</Text>
+          )}
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+export type PaginationProps = PaginationContract & {
+  readonly label: string;
+  readonly onNext?: (() => void) | undefined;
+  readonly onPrevious?: (() => void) | undefined;
+  readonly testID?: string | undefined;
+};
+
+export function Pagination({
+  label,
+  onNext,
+  onPrevious,
+  page,
+  pageCount,
+  rangeLabel,
+  testID,
+  variant = "full",
+}: PaginationProps): ReactNode {
+  return (
+    <View
+      accessibilityLabel={label}
+      style={[styles.pagination, variant === "compact" ? styles.paginationCompact : undefined]}
+      testID={testID}
+    >
+      <Text style={styles.paginationRange}>{rangeLabel}</Text>
+      <View style={styles.paginationActions}>
+        <Pressable
+          accessibilityLabel="Previous page"
+          accessibilityRole="button"
+          accessibilityState={{ disabled: page <= 1 }}
+          disabled={page <= 1}
+          onPress={onPrevious}
+          style={[styles.paginationButton, page <= 1 ? styles.disabled : undefined]}
+        >
+          <Text style={styles.paginationButtonText}>Previous</Text>
+        </Pressable>
+        <Text style={styles.paginationPage}>
+          {page} / {pageCount}
+        </Text>
+        <Pressable
+          accessibilityLabel="Next page"
+          accessibilityRole="button"
+          accessibilityState={{ disabled: page >= pageCount }}
+          disabled={page >= pageCount}
+          onPress={onNext}
+          style={[styles.paginationButton, page >= pageCount ? styles.disabled : undefined]}
+        >
+          <Text style={styles.paginationButtonText}>Next</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+export type CapacityBarProps = CapacityBarContract & {
+  readonly testID?: string | undefined;
+};
+
+export function CapacityBar({
+  label,
+  max,
+  testID,
+  tone = "primary",
+  value,
+}: CapacityBarProps): ReactNode {
+  const safeMax = max <= 0 ? 1 : max;
+  const safeValue = Math.min(Math.max(value, 0), safeMax);
+  const percent = Math.round((safeValue / safeMax) * 100);
+  const accessibilityLabel = `${label}, ${String(safeValue)} of ${String(safeMax)}, ${String(percent)}%`;
+
+  return (
+    <View
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole="progressbar"
+      accessibilityValue={{ max: safeMax, min: 0, now: safeValue, text: `${String(percent)}%` }}
+      style={styles.capacityBar}
+      testID={testID}
+    >
+      <View style={styles.capacityHeader}>
+        <Text style={styles.capacityLabel}>{label}</Text>
+        <Text style={styles.capacityValue}>{percent}%</Text>
+      </View>
+      <View style={styles.capacityTrack}>
+        <View
+          style={[
+            styles.capacityFill,
+            {
+              backgroundColor: toneColor(lightMobileTheme, tone),
+              width: `${String(percent)}%` as DimensionValue,
+            },
+          ]}
+        />
+      </View>
+    </View>
+  );
+}
+
+export type TimelineEvent = TimelineEventContract;
+
+export type TimelineProps = {
+  readonly events: readonly TimelineEvent[];
+  readonly label: string;
+  readonly testID?: string | undefined;
+  readonly variant?: TimelineVariant | undefined;
+};
+
+export function Timeline({ events, label, testID }: TimelineProps): ReactNode {
+  return (
+    <View accessibilityLabel={label} style={styles.timeline} testID={testID}>
+      {events.map((event) => (
+        <View
+          accessible
+          accessibilityLabel={timelineEventLabel(event)}
+          accessibilityState={{ selected: event.selected === true }}
+          key={event.id}
+          style={[
+            styles.timelineItem,
+            toneSurfaceStyle(event.tone ?? "neutral"),
+            event.selected === true ? styles.timelineItemSelected : undefined,
+          ]}
+        >
+          <View
+            style={[
+              styles.timelineMarker,
+              { backgroundColor: toneColor(lightMobileTheme, event.tone ?? "neutral") },
+            ]}
+          />
+          <View style={styles.timelineBody}>
+            <Text style={styles.timelineTitle}>{event.title}</Text>
+            {event.meta === undefined ? null : (
+              <Text style={styles.timelineMeta}>{event.meta}</Text>
+            )}
+          </View>
+          <View style={styles.timelineAside}>
+            <Text style={styles.timelineTimestamp}>{event.timestamp}</Text>
+            {event.visibility === undefined ? null : (
+              <Text style={styles.timelineVisibility}>{event.visibility}</Text>
+            )}
+            {event.durationMs === undefined ? null : (
+              <Text style={styles.timelineDuration}>{formatDuration(event.durationMs)}</Text>
+            )}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export type IconProps = {
   readonly color?: string | undefined;
   readonly name: IconName;
@@ -821,6 +1036,25 @@ function bottomTabLabel(item: BottomTabBarItem): string {
     return `${item.label} tab`;
   }
   return `${item.label} tab, ${item.badge} updates`;
+}
+
+function timelineEventLabel(event: TimelineEvent): string {
+  return [
+    event.timestamp,
+    event.title,
+    event.meta,
+    event.visibility,
+    event.durationMs === undefined ? undefined : formatDuration(event.durationMs),
+  ]
+    .filter((value): value is string => value !== undefined && value.length > 0)
+    .join(", ");
+}
+
+function formatDuration(durationMs: number): string {
+  if (durationMs < 1000) {
+    return `${String(Math.round(durationMs))}ms`;
+  }
+  return `${(durationMs / 1000).toFixed(2)}s`;
 }
 
 function panelVariantStyle(variant: PanelContract["variant"]): StyleProp<ViewStyle> {
@@ -1114,6 +1348,40 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "700",
   },
+  capacityBar: {
+    gap: lightMobileTheme.space.xs,
+    width: "100%",
+  },
+  capacityFill: {
+    borderRadius: lightMobileTheme.radius.full,
+    height: "100%",
+  },
+  capacityHeader: {
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  capacityLabel: {
+    ...textBase,
+    color: lightMobileTheme.color.textSecondary,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  capacityTrack: {
+    backgroundColor: lightMobileTheme.color.surface,
+    borderColor: lightMobileTheme.color.borderSubtle,
+    borderRadius: lightMobileTheme.radius.full,
+    borderWidth: StyleSheet.hairlineWidth,
+    height: 10,
+    overflow: "hidden",
+    width: "100%",
+  },
+  capacityValue: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "700",
+  },
   container: {
     alignSelf: "center",
     width: "100%",
@@ -1276,6 +1544,50 @@ const styles = StyleSheet.create({
   panelWorkflow: {
     borderColor: lightMobileTheme.color.borderStrong,
   },
+  pagination: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: lightMobileTheme.space.md,
+    justifyContent: "space-between",
+    width: "100%",
+  },
+  paginationActions: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: lightMobileTheme.space.sm,
+  },
+  paginationButton: {
+    alignItems: "center",
+    backgroundColor: lightMobileTheme.color.surfacePanelRaised,
+    borderColor: lightMobileTheme.color.border,
+    borderRadius: Math.min(lightMobileTheme.radius.md, 8),
+    borderWidth: StyleSheet.hairlineWidth,
+    justifyContent: "center",
+    minHeight: 44,
+    minWidth: 44,
+    paddingHorizontal: lightMobileTheme.space.md,
+  },
+  paginationButtonText: {
+    ...textBase,
+    color: lightMobileTheme.color.textSecondary,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  paginationCompact: {
+    justifyContent: "flex-start",
+  },
+  paginationPage: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  paginationRange: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "700",
+  },
   pressed: {
     opacity: 0.78,
   },
@@ -1329,11 +1641,26 @@ const styles = StyleSheet.create({
   segmentSelected: {
     backgroundColor: lightMobileTheme.color.surfaceRaised,
   },
+  segmentCount: {
+    ...textBase,
+    backgroundColor: lightMobileTheme.color.primarySoft,
+    borderRadius: lightMobileTheme.radius.full,
+    color: lightMobileTheme.color.primary,
+    fontSize: 12,
+    fontWeight: "800",
+    minWidth: 24,
+    overflow: "hidden",
+    paddingHorizontal: lightMobileTheme.space.xs,
+    textAlign: "center",
+  },
   segmentText: {
     ...textBase,
     fontSize: 14,
     fontWeight: "600",
     textTransform: "capitalize",
+  },
+  segmentTextSelected: {
+    color: lightMobileTheme.color.primary,
   },
   segmentedControl: {
     alignSelf: "flex-start",
@@ -1416,6 +1743,68 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "700",
     textAlign: "center",
+  },
+  timeline: {
+    gap: lightMobileTheme.space.sm,
+    width: "100%",
+  },
+  timelineAside: {
+    alignItems: "flex-end",
+    gap: 2,
+  },
+  timelineBody: {
+    flex: 1,
+    gap: 2,
+    minWidth: 0,
+  },
+  timelineDuration: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  timelineItem: {
+    alignItems: "center",
+    borderRadius: Math.min(lightMobileTheme.radius.md, 8),
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: "row",
+    gap: lightMobileTheme.space.md,
+    minHeight: 56,
+    paddingHorizontal: lightMobileTheme.space.md,
+    paddingVertical: lightMobileTheme.space.sm,
+  },
+  timelineItemSelected: {
+    borderWidth: 1,
+  },
+  timelineMarker: {
+    borderColor: lightMobileTheme.color.surfacePanel,
+    borderRadius: lightMobileTheme.radius.full,
+    borderWidth: 2,
+    height: 14,
+    width: 14,
+  },
+  timelineMeta: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+  },
+  timelineTimestamp: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  timelineTitle: {
+    ...textBase,
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  timelineVisibility: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 11,
+    fontWeight: "700",
+    textTransform: "uppercase",
   },
   validationMessage: {
     ...textBase,

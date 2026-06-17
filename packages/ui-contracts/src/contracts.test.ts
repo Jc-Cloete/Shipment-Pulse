@@ -4,12 +4,18 @@ import {
   brandLockupVariants,
   buttonSizes,
   buttonVariants,
+  capacityBarVariants,
+  chartPanelVariants,
   componentStates,
   componentTones,
+  dataTableVariants,
   fieldStates,
   navigationItemVariants,
   panelVariants,
+  paginationVariants,
+  segmentedControlVariants,
   shellVariants,
+  timelineVariants,
 } from "./index.js";
 
 describe("ui contracts", () => {
@@ -53,5 +59,20 @@ describe("ui contracts", () => {
     expect(shellVariants).toEqual(["customer", "admin", "driver", "local"]);
     expect(brandLockupVariants).toEqual(["horizontal", "mark", "compact"]);
     expect(navigationItemVariants).toEqual(["top", "side", "bottom"]);
+  });
+
+  it("defines data, chart, and timeline composition variants", () => {
+    expect(dataTableVariants).toEqual(["standard", "compact", "queue", "workload"]);
+    expect(paginationVariants).toEqual(["full", "compact"]);
+    expect(segmentedControlVariants).toEqual(["status", "risk", "visibility", "map"]);
+    expect(chartPanelVariants).toEqual(["compact", "standard", "wide", "telemetry"]);
+    expect(capacityBarVariants).toEqual(["capacity", "progress", "sla"]);
+    expect(timelineVariants).toEqual([
+      "customer",
+      "internal",
+      "audit",
+      "telemetry",
+      "stopProgress",
+    ]);
   });
 });

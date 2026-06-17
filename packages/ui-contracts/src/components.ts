@@ -25,6 +25,19 @@ export const panelVariants = ["standard", "raised", "glass", "map", "workflow"] 
 export const shellVariants = ["customer", "admin", "driver", "local"] as const;
 export const brandLockupVariants = ["horizontal", "mark", "compact"] as const;
 export const navigationItemVariants = ["top", "side", "bottom"] as const;
+export const dataTableVariants = ["standard", "compact", "queue", "workload"] as const;
+export const paginationVariants = ["full", "compact"] as const;
+export const segmentedControlVariants = ["status", "risk", "visibility", "map"] as const;
+export const chartPanelVariants = ["compact", "standard", "wide", "telemetry"] as const;
+export const capacityBarVariants = ["capacity", "progress", "sla"] as const;
+export const timelineVariants = [
+  "customer",
+  "internal",
+  "audit",
+  "telemetry",
+  "stopProgress",
+] as const;
+export const dataColumnAlignments = ["start", "center", "end"] as const;
 export const badgeVariants = [
   "status",
   "severity",
@@ -44,6 +57,13 @@ export type PanelVariant = (typeof panelVariants)[number];
 export type ShellVariant = (typeof shellVariants)[number];
 export type BrandLockupVariant = (typeof brandLockupVariants)[number];
 export type NavigationItemVariant = (typeof navigationItemVariants)[number];
+export type DataTableVariant = (typeof dataTableVariants)[number];
+export type PaginationVariant = (typeof paginationVariants)[number];
+export type SegmentedControlVariant = (typeof segmentedControlVariants)[number];
+export type ChartPanelVariant = (typeof chartPanelVariants)[number];
+export type CapacityBarVariant = (typeof capacityBarVariants)[number];
+export type TimelineVariant = (typeof timelineVariants)[number];
+export type DataColumnAlignment = (typeof dataColumnAlignments)[number];
 export type BadgeVariant = (typeof badgeVariants)[number];
 export type MetricTrendDirection = (typeof metricTrendDirections)[number];
 
@@ -90,4 +110,55 @@ export type NavigationItemContract = {
   readonly id: string;
   readonly label: string;
   readonly variant?: NavigationItemVariant | undefined;
+};
+
+export type SegmentedControlOptionContract = {
+  readonly count?: number | undefined;
+  readonly disabled?: boolean | undefined;
+  readonly label: string;
+  readonly value: string;
+};
+
+export type DataTableColumnContract = {
+  readonly align?: DataColumnAlignment | undefined;
+  readonly header: string;
+  readonly id: string;
+};
+
+export type DataTableRowContract = {
+  readonly disabled?: boolean | undefined;
+  readonly id: string;
+  readonly selected?: boolean | undefined;
+};
+
+export type PaginationContract = {
+  readonly page: number;
+  readonly pageCount: number;
+  readonly rangeLabel: string;
+  readonly variant?: PaginationVariant | undefined;
+};
+
+export type ChartLegendItemContract = {
+  readonly label: string;
+  readonly tone: ComponentTone;
+  readonly value?: string | undefined;
+};
+
+export type CapacityBarContract = {
+  readonly label: string;
+  readonly max: number;
+  readonly tone?: ComponentTone | undefined;
+  readonly value: number;
+  readonly variant?: CapacityBarVariant | undefined;
+};
+
+export type TimelineEventContract = {
+  readonly durationMs?: number | undefined;
+  readonly id: string;
+  readonly meta?: string | undefined;
+  readonly selected?: boolean | undefined;
+  readonly timestamp: string;
+  readonly title: string;
+  readonly tone?: ComponentTone | undefined;
+  readonly visibility?: string | undefined;
 };

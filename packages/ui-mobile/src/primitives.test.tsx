@@ -5,17 +5,21 @@ import {
   BottomTabBar,
   BrandLockup,
   Button,
+  CapacityBar,
   CommandHint,
   EnvironmentBadge,
   MetricCard,
   MetricStrip,
   MobileAppHeader,
+  Pagination,
   Panel,
   RecordList,
   SectionHeader,
+  SegmentedControl,
   StatusDot,
   TextInput,
   ThemeControl,
+  Timeline,
   lightMobileTheme,
 } from "./index";
 
@@ -141,5 +145,72 @@ describe("mobile UI primitives", () => {
 
     expect(onScan).toHaveBeenCalledTimes(1);
     expect(onMessages).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders mobile segmented controls, pagination, capacity bars, and timelines", async () => {
+    const onFilterChange = jest.fn();
+    const onNext = jest.fn();
+    const onPrevious = jest.fn();
+
+    const { getByLabelText, getByText } = await render(
+      <>
+        <SegmentedControl
+          label="Stop filter"
+          onValueChange={onFilterChange}
+          options={[
+            { label: "All", value: "all" },
+            { count: 1, label: "Current", value: "current" },
+          ]}
+          value="current"
+        />
+        <CapacityBar label="Stop progress" max={4} tone="success" value={3} />
+        <Timeline
+          events={[
+            {
+              id: "origin",
+              meta: "Completed 08:42",
+              timestamp: "08:42",
+              title: "Cape Town depot",
+              tone: "success",
+              visibility: "Driver-visible",
+            },
+            {
+              id: "checkpoint",
+              meta: "12 km away",
+              selected: true,
+              timestamp: "10:20",
+              title: "Temperature checkpoint",
+              tone: "warning",
+              visibility: "Current stop",
+            },
+          ]}
+          label="Stop progression"
+          variant="stopProgress"
+        />
+        <Pagination
+          label="Stop list pages"
+          onNext={onNext}
+          onPrevious={onPrevious}
+          page={1}
+          pageCount={3}
+          rangeLabel="1-4 of 11"
+          variant="compact"
+        />
+      </>,
+    );
+
+    await act(async () => {
+      await fireEvent.press(getByLabelText("All"));
+      await fireEvent.press(getByLabelText("Next page"));
+    });
+
+    expect(onFilterChange).toHaveBeenCalledWith("all");
+    expect(onNext).toHaveBeenCalledTimes(1);
+    expect(onPrevious).toHaveBeenCalledTimes(0);
+    expect(getByLabelText("Stop progress, 3 of 4, 75%")).toBeTruthy();
+    expect(getByLabelText(/Temperature checkpoint/u).props["accessibilityState"]).toMatchObject({
+      selected: true,
+    });
+    expect(getByText("1-4 of 11")).toBeTruthy();
   });
 });
