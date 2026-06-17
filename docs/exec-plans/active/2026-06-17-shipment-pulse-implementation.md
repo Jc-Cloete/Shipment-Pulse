@@ -630,7 +630,7 @@ git commit -m "feat: add local shipment roles"
 - Modify: `docs/RELIABILITY.md`
 - Modify: `docs/generated/schema-summary.md`
 
-- [ ] **Step 1: Write failing authorization and derived-state tests**
+- [x] **Step 1: Write failing authorization and derived-state tests**
 
 Create Convex tests covering:
 
@@ -651,7 +651,7 @@ it("allows drivers to complete assigned checkpoints only", async () => {});
 it("derives high risk from an open high severity exception", async () => {});
 ```
 
-- [ ] **Step 2: Run the failing backend tests**
+- [x] **Step 2: Run the failing backend tests**
 
 Run:
 
@@ -661,7 +661,7 @@ mise exec -- pnpm vitest run convex/shipments.test.ts convex/model/shipments.tes
 
 Expected: tests fail because schema/model/API files do not exist yet.
 
-- [ ] **Step 3: Add schema tables and indexes**
+- [x] **Step 3: Add schema tables and indexes**
 
 Replace `projects` with logistics tables in `convex/schema.ts` while keeping `users`.
 
@@ -691,7 +691,7 @@ shipmentExceptions.index("by_shipment_status", ["shipmentId", "status"]);
 proofsOfDelivery.index("by_shipment", ["shipmentId"]);
 ```
 
-- [ ] **Step 4: Add validators and model helpers**
+- [x] **Step 4: Add validators and model helpers**
 
 Create `convex/validators/shipments.ts` with Convex validators for every public argument. Normalize strings with these limits:
 
@@ -737,13 +737,13 @@ Risk rules:
 
 The query projections must also expose current checkpoint, latest event timestamp, exception counts by status/severity, and driver assignment workload because the spec names those as derived operational state.
 
-- [ ] **Step 5: Update generated schema docs and schema-summary wording**
+- [x] **Step 5: Update generated schema docs and schema-summary wording**
 
 Update `tools/cli/src/checks/schema-summary.ts` so the internal seed text says logistics users, organizations, shipments, checkpoints, exceptions, and proof of delivery.
 
 Regenerate or manually update `docs/generated/schema-summary.md` from the new `convex/schema.ts` output shape.
 
-- [ ] **Step 6: Update docs before committing**
+- [x] **Step 6: Update docs before committing**
 
 Update:
 
@@ -751,7 +751,7 @@ Update:
 - `docs/SECURITY.md`: memberships and role checks are enforced in Convex model helpers.
 - `docs/RELIABILITY.md`: derived state rules and idempotent logistics seed expectations.
 
-- [ ] **Step 7: Verify and commit**
+- [x] **Step 7: Verify and commit**
 
 Run:
 
@@ -1542,6 +1542,7 @@ Use sequential execution for Checkpoints 1-6 because they establish shared contr
 | 2026-06-17 | Plan creation | Complete | Active implementation plan created from `docs/product-specs/shipment-pulse.md`. |
 | 2026-06-17 | Checkpoint 1  | Complete | Added shipment domain/core contracts and updated baseline product docs.         |
 | 2026-06-17 | Checkpoint 2  | Complete | Replaced local/test users with customer, admin, and driver role fixtures.       |
+| 2026-06-17 | Checkpoint 3  | Complete | Added logistics schema tables, shipment model helpers, and derived-state tests. |
 
 ## Risks And Mitigations
 

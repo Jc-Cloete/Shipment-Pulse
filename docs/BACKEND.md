@@ -1,7 +1,7 @@
 # Backend
 
-Status: Phase 7 web, mobile, and telemetry integrated backend
-Last reviewed: 2026-06-15
+Status: Shipment Pulse checkpoint 3 backend model baseline
+Last reviewed: 2026-06-17
 
 Convex is the canonical backend for schema, queries, mutations, authorization checks, and live updates.
 
@@ -12,17 +12,24 @@ Convex is the canonical backend for schema, queries, mutations, authorization ch
 - `convex/env.ts` is the only Convex backend module allowed to read raw process env.
 - `convex/users.ts` exposes current-user bootstrap APIs.
 - `convex/projects.ts` exposes the seed vertical slice project APIs.
-- `convex/model/` contains reusable backend model helpers and ownership checks.
+- `convex/model/shipments.ts` contains Shipment Pulse authorization checks, assignment helpers, checkpoint helpers, and deterministic operational-state derivation.
 - `convex/validators/` contains Convex argument validators and normalization helpers.
 - `convex/internal/seed.ts` contains local/test-only deterministic seed data.
 - `convex/_generated/` is committed generated Convex API/type output. Generated JavaScript is allowed only in this directory.
 
 ## Data Model
 
-The current schema has two tables:
+The current schema has the Shipment Pulse logistics tables plus the transitional seed `projects` table:
 
 - `users`: internal user identity rows keyed by external auth provider and subject.
-- `projects`: user-owned project rows for the seed product slice.
+- `organizations`: customer and internal/demo organizations.
+- `memberships`: user-to-organization relationships with `customer`, `admin`, and `driver` roles.
+- `shipments`: shipment metadata, ownership, assigned driver, status, priority, ETA, risk level, and risk reason.
+- `shipmentCheckpoints`: planned and completed route checkpoints with deterministic coordinates.
+- `shipmentEvents`: customer-visible and internal operational event rows.
+- `shipmentExceptions`: exception queue rows with kind, severity, status, reporter, assigned admin, and resolution fields.
+- `proofsOfDelivery`: demo-safe proof-of-delivery receipt metadata.
+- `projects`: temporary seed slice table retained until the route/API migration checkpoints remove it.
 
 Domain tables must reference internal Convex user IDs, not Clerk IDs, local test IDs, email addresses, or other provider identifiers. Provider IDs stay at the auth boundary and map through `users.by_external_auth`.
 
@@ -40,13 +47,16 @@ The generated table/index summary is committed at `docs/generated/schema-summary
 ## Access Patterns
 
 - Users are looked up through `users.by_external_auth`.
-- Active project lists use `projects.by_owner_status_updatedAt`.
-- Project ownership checks fetch by ID and compare `ownerUserId`.
-- Project removal is archive-only. Do not hard-delete user content in baseline flows.
+- Customer shipment lists use `shipments.by_owner_status_updatedAt` after resolving a `customer` membership.
+- Admin shipment operations require an `admin` membership and can assign drivers or write operational events.
+- Driver shipment actions require the shipment `assignedDriverUserId` to match the internal driver user ID.
+- Shipment checkpoint completion writes a checkpoint update, shipment status update, and customer/internal event.
+- Deterministic derived state currently covers shipment risk level/reason, exception counts, and driver workload. Public query projections will expose those through the Shipment Pulse API checkpoint.
+- The seed `projects` access pattern remains only as transitional starter behavior until removed by the migration cleanup checkpoint.
 
 ## Local Backend Loop
 
-`./scripts/start` starts the deterministic local auth issuer, starts the telemetry collector, selects the Convex local deployment, applies local Convex auth env, starts the Convex dev loop, seeds deterministic users/projects, starts the web app, starts the Expo dev-client server, and writes sanitized state to `.local/generated/local-services.json`.
+`./scripts/start` starts the deterministic local auth issuer, starts the telemetry collector, selects the Convex local deployment, applies local Convex auth env, starts the Convex dev loop, seeds deterministic local/test data, starts the web app, starts the Expo dev-client server, and writes sanitized state to `.local/generated/local-services.json`.
 
 When `tmux` is available, persistent services run in named sessions:
 

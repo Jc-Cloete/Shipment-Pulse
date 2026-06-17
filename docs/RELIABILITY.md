@@ -1,7 +1,7 @@
 # Reliability
 
-Status: Phase 8 local reliability baseline
-Last reviewed: 2026-06-15
+Status: Shipment Pulse checkpoint 3 backend model baseline
+Last reviewed: 2026-06-17
 
 Reliability depends on typed config, deterministic local setup, explicit environments, and trace-first debugging.
 
@@ -9,11 +9,12 @@ Reliability depends on typed config, deterministic local setup, explicit environ
 
 `convex/internal/seed.ts` provides idempotent local/test seed data:
 
-- test user A
-- test user B
-- one active project owned by test user A
-- one archived project owned by test user A
-- no projects owned by test user B
+- `test-customer`
+- `test-admin`
+- `test-driver`
+- transitional seed project rows until the Shipment Pulse seed checkpoint replaces them
+
+The Shipment Pulse seed checkpoint will add customer/internal organizations, memberships, active shipments, checkpoints, exceptions, and proof-of-delivery rows.
 
 The seed function refuses to run outside `APP_ENV=local` and `APP_ENV=test`.
 
@@ -55,6 +56,19 @@ Use fast focused commands while editing:
 - `./scripts/status --json`
 
 Run `./scripts/verify` before committing any backend or documentation change.
+
+## Derived Shipment State
+
+Convex model helpers own deterministic operational state. Current derived rules cover:
+
+- high risk when a high-severity exception is open
+- medium or high risk for missed checkpoints depending on delay age
+- medium risk when the delivery window is approaching and the shipment is not delivered
+- no active risk when a delivered shipment has proof of delivery
+- exception counts by status and severity
+- active driver assignment workload
+
+Do not add machine-learning or fake-AI risk scoring in v0. Derived state must stay explainable from shipment, checkpoint, exception, and proof-of-delivery rows.
 
 ## Local Service Hygiene
 

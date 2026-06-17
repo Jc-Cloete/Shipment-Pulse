@@ -1,6 +1,6 @@
 # Security
 
-Status: Shipment Pulse checkpoint 2 baseline
+Status: Shipment Pulse checkpoint 3 backend model baseline
 Last reviewed: 2026-06-17
 
 Security controls include secret scanning, typed env validation, supply-chain checks, auth boundary tests, and telemetry redaction.
@@ -29,6 +29,8 @@ Real environments trust Clerk JWTs through Convex auth configuration. Convex aut
 - `CLERK_JWT_APPLICATION_ID`
 
 Application code must not treat provider IDs as domain ownership IDs. Clerk and local/test subjects map into internal `users` rows, and domain rows reference those internal IDs.
+
+Shipment Pulse role authorization is enforced through Convex memberships and model helpers. Customer access resolves a `customer` membership before reading organization-owned shipments, admin actions require an `admin` membership, and driver actions require the shipment assignment to match the internal driver user ID. UI role labels and route visibility are not authorization controls.
 
 ## Local/Test Auth
 
