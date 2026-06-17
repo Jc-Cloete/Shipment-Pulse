@@ -1,0 +1,121 @@
+.section {
+  display: grid;
+  gap: var(--ui-space-lg);
+}
+
+.panel {
+  display: grid;
+  gap: var(--ui-space-md);
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-raised);
+  padding: var(--ui-space-lg);
+}
+
+.boardGrid,
+.consoleGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+  gap: var(--ui-space-lg);
+  align-items: start;
+}
+
+.queueList,
+.workloadList,
+.shipmentList,
+.waterfallList {
+  display: grid;
+  gap: var(--ui-space-sm);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.queueItem,
+.shipmentItem,
+.waterfallItem {
+  display: grid;
+  gap: var(--ui-space-xs);
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface);
+  padding: var(--ui-space-md);
+}
+
+.queueLink {
+  color: var(--ui-color-text);
+  text-decoration: none;
+}
+
+.queueLink:hover {
+  text-decoration: underline;
+}
+
+.muted {
+  color: var(--ui-color-text-muted);
+  font-size: 0.875rem;
+}
+
+.actionRow,
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-sm);
+  align-items: center;
+}
+
+.fieldLabel {
+  display: grid;
+  gap: 6px;
+  color: var(--ui-color-text);
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.select,
+.textarea {
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-surface);
+  color: var(--ui-color-text);
+  padding: var(--ui-space-sm);
+}
+
+.select {
+  min-height: 42px;
+}
+
+.textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.successMessage {
+  border: 1px solid var(--ui-color-accent);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface);
+  padding: var(--ui-space-sm) var(--ui-space-md);
+}
+
+.riskGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-space-sm);
+}
+
+.riskItem {
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface);
+  padding: var(--ui-space-md);
+}
+
+@media (max-width: 800px) {
+  .boardGrid,
+  .consoleGrid,
+  .riskGrid {
+    grid-template-columns: 1fr;
+  }
+}

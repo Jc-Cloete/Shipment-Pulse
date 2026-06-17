@@ -1,6 +1,6 @@
 # Testing
 
-Status: Shipment Pulse checkpoint 8 customer shipment portal
+Status: Shipment Pulse checkpoint 9 admin operations board
 Last reviewed: 2026-06-17
 
 Testing is layered. The current baseline verifies repository tooling, shared packages, Convex backend behavior, local auth, typed telemetry contracts, the local telemetry collector, generated documentation checks, web component behavior, mobile component behavior, web browser smokes, and Expo prebuild determinism.
@@ -160,6 +160,17 @@ Run the customer web component slice with:
 mise exec -- pnpm --filter @starter/web test -- CustomerShipmentPortal CustomerShipmentDetail
 ```
 
+Checkpoint 9 adds focused admin operations component tests:
+
+- `AdminOperationsBoard` covers exception queue ordering by severity, SLA risk, and age; operations metrics; SLA risk charts; throughput summary; driver workload; control-tower map; assignment actions; and forbidden-state rendering.
+- `AdminShipmentConsole` covers route map, audit waterfall, risk breakdown, assignment pending/success states, customer/internal timeline rows, internal note submission, acknowledgement, and exception resolution with optional customer-visible update.
+
+Run the admin web component slice with:
+
+```bash
+mise exec -- pnpm --filter @starter/web test -- AdminOperationsBoard AdminShipmentConsole
+```
+
 ## Mobile Component Coverage
 
 Mobile component tests run through Jest Expo and React Native Testing Library:
@@ -229,6 +240,8 @@ Current coverage includes:
 
 Checkpoint 8 adds `apps/web/e2e/shipments.spec.ts` for the customer shipment create/detail smoke. It signs in through the deterministic local customer path, opens `/app/shipments`, creates a shipment, follows the detail route, and asserts the route map, customer-visible timeline, ETA, risk, and safe archive/cancel action.
 
+Checkpoint 9 extends `apps/web/e2e/shipments.spec.ts` with an admin operations smoke. It creates a customer shipment, switches to the deterministic admin user, opens `/app/admin/operations`, assigns the created shipment to Maya Driver, opens the seeded exception console, acknowledges and resolves an exception, and checks the queue/action feedback.
+
 Run the customer smoke with:
 
 ```bash
@@ -236,6 +249,8 @@ mise exec -- pnpm --filter @starter/web e2e -- --grep "customer shipment"
 ```
 
 Current local caveat: this smoke requires a configured Convex local/dev deployment. On this machine during Checkpoint 8, the command reached `./scripts/start --fresh` but stopped at Convex startup with `Cannot create a deployment in anonymous mode. Run npx convex login and configure a project first.`
+
+The same Convex startup caveat applied to the Checkpoint 9 admin smoke after implementation.
 
 Shipment Pulse Playwright coverage will continue replacing the project flow with customer shipment create/detail and admin exception resolution. The final demo journey should cover customer create, admin assign, driver exception, admin resolve, driver proof of delivery, customer delivered state, and local trace viewer evidence.
 

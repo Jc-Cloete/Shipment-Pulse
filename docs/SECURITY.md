@@ -1,6 +1,6 @@
 # Security
 
-Status: Shipment Pulse checkpoint 8 customer shipment portal
+Status: Shipment Pulse checkpoint 9 admin operations board
 Last reviewed: 2026-06-17
 
 Security controls include secret scanning, typed env validation, supply-chain checks, auth boundary tests, and telemetry redaction.
@@ -41,6 +41,16 @@ The customer web routes are safe-view routes, not internal operations consoles.
 - Customer detail suppresses internal timeline sections, driver-only operational notes, raw telemetry payloads, and admin assignment/resolution controls.
 - Archive/cancel actions are visible only for `draft` and `booked` customer shipments. Convex authorization remains the enforcement layer for the mutation.
 - Customer telemetry records safe identifiers, status, risk, counts, and field lengths only. It must not send raw origin, destination, contact reference, internal notes, proof media, or driver-only details.
+
+## Admin Operations Boundary
+
+The admin web routes are internal operations surfaces.
+
+- `/app/admin/operations` and `/app/admin/shipments/$shipmentId` call admin-only Convex APIs; Convex membership checks remain the enforcement boundary.
+- Component-level forbidden states exist for local/test coverage, but UI state is not authorization.
+- Admin console routes may display internal event messages and exception descriptions because they are dispatcher-only surfaces.
+- Internal notes and resolution notes are sent only to Convex mutations that require admin access. Telemetry records note lengths, identifiers, status, risk, and counts, not note bodies.
+- Customer-visible updates are explicit admin actions and must be separated from internal notes in UI and route mapping.
 
 ## Local/Test Auth
 

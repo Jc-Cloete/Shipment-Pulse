@@ -1,0 +1,321 @@
+import { Button, EmptyState, ErrorState, LoadingState, Stack } from "@starter/ui-web";
+import { useMemo, useState, type ReactNode } from "react";
+import {
+  ShipmentMap,
+  ShipmentMetrics,
+  type ShipmentChartDatum,
+  type ShipmentMetricSummary,
+} from "../shipments/index.js";
+import styles from "./admin-operations.module.css";
+import type {
+  AdminDriverOption,
+  AdminOperationsView,
+  AdminRouteState,
+  AdminShipmentSummary,
+} from "./admin-operation-types.js";
+import { DriverWorkloadBoard } from "./DriverWorkloadBoard.js";
+import { ExceptionQueue } from "./ExceptionQueue.js";
+
+export type AdminOperationsBoardProps = {
+  readonly actionMessage?: string | undefined;
+  readonly driverOptions: readonly AdminDriverOption[];
+  readonly onAssignShipment: (shipmentId: string, driverUserId: string) => Promise<void>;
+  readonly operations: AdminOperationsView;
+  readonly pendingAssignmentShipmentId?: string | undefined;
+  readonly state: AdminRouteState;
+};
+
+export function AdminOperationsBoard({
+  actionMessage,
+  driverOptions,
+  onAssignShipment,
+  operations,
+  pendingAssignmentShipmentId,
+  state,
+}: AdminOperationsBoardProps): ReactNode {
+  const [selectedDriverUserId, setSelectedDriverUserId] = useState<string>(
+    driverOptions[0]?.userId ?? "",
+  );
+  const metrics = useMemo(() => deriveMetrics(operations.shipments), [operations.shipments]);
+  const previewShipment = highestRiskShipment(operations.shipments);
+
+  if (state === "loading") {
+    return <LoadingState title="Loading operations" description="Fetching admin operations." />;
+  }
+
+  if (state === "forbidden") {
+    return (
+      <ErrorState
+        title="Admin access required"
+        description="Customer and driver users cannot view operations controls."
+      />
+    );
+  }
+
+  if (state === "error") {
+    return (
+      <ErrorState title="Operations unavailable" description="Admin operations could not load." />
+    );
+  }
+
+  if (state === "empty") {
+    return (
+      <EmptyState
+        title="No active operations"
+        description="No shipments are currently visible to the admin board."
+      />
+    );
+  }
+
+  return (
+    <section className={styles["section"]}>
+      <div>
+        <h2>Operations board</h2>
+        <p className={styles["muted"]}>
+          Monitor shipment risk, exceptions, driver workload, and control-tower routing.
+        </p>
+      </div>
+      {actionMessage === undefined ? null : (
+        <p className={styles["successMessage"]}>{actionMessage}</p>
+      )}
+      <p className={styles["muted"]}>Active shipments</p>
+      <ShipmentMetrics
+        exceptionMix={deriveExceptionMix(operations.exceptions)}
+        metrics={metrics}
+        slaRisk={deriveSlaRisk(operations.shipments)}
+        statusDistribution={deriveStatusDistribution(operations.shipments)}
+      />
+      <div className={styles["boardGrid"]}>
+        <Stack gap="lg">
+          <AssignmentBoard
+            driverOptions={driverOptions}
+            onAssignShipment={onAssignShipment}
+            pendingAssignmentShipmentId={pendingAssignmentShipmentId}
+            selectedDriverUserId={selectedDriverUserId}
+            setSelectedDriverUserId={setSelectedDriverUserId}
+            shipments={operations.shipments}
+          />
+          <ExceptionQueue exceptions={operations.exceptions} />
+        </Stack>
+        <Stack gap="lg">
+          <section className={styles["panel"]}>
+            <h3>Control-tower map</h3>
+            {previewShipment === undefined ? (
+              <p className={styles["muted"]}>No shipment route is available.</p>
+            ) : (
+              <ShipmentMap
+                checkpoints={previewShipment.routePreview}
+                exceptionMarkers={operations.exceptions
+                  .filter((exception) => exception.shipmentId === previewShipment.id)
+                  .map((exception) => ({
+                    label: exception.description,
+                    latitude:
+                      previewShipment.routePreview[previewShipment.routePreview.length - 1]
+                        ?.coordinates.latitude ?? -33.92,
+                    longitude:
+                      previewShipment.routePreview[previewShipment.routePreview.length - 1]
+                        ?.coordinates.longitude ?? 18.42,
+                  }))}
+              />
+            )}
+          </section>
+          <DriverWorkloadBoard workloads={operations.driverWorkload} />
+          <section className={styles["panel"]}>
+            <h3>Throughput</h3>
+            <p>{metrics.deliveredThisWeekCount} delivered this week</p>
+            <p className={styles["muted"]}>{metrics.onTimeRate}% on-time rate</p>
+          </section>
+        </Stack>
+      </div>
+    </section>
+  );
+}
+
+function AssignmentBoard({
+  driverOptions,
+  onAssignShipment,
+  pendingAssignmentShipmentId,
+  selectedDriverUserId,
+  setSelectedDriverUserId,
+  shipments,
+}: {
+  readonly driverOptions: readonly AdminDriverOption[];
+  readonly onAssignShipment: (shipmentId: string, driverUserId: string) => Promise<void>;
+  readonly pendingAssignmentShipmentId?: string | undefined;
+  readonly selectedDriverUserId: string;
+  readonly setSelectedDriverUserId: (driverUserId: string) => void;
+  readonly shipments: readonly AdminShipmentSummary[];
+}): ReactNode {
+  const assignableShipments = shipments.filter((shipment) => shipment.status !== "delivered");
+
+  return (
+    <section className={styles["panel"]}>
+      <h3>Assignment</h3>
+      <label className={styles["fieldLabel"]} htmlFor="admin-driver-select">
+        Driver
+        <select
+          className={styles["select"]}
+          disabled={driverOptions.length === 0}
+          id="admin-driver-select"
+          onChange={(event) => {
+            setSelectedDriverUserId(event.target.value);
+          }}
+          value={selectedDriverUserId}
+        >
+          {driverOptions.map((driver) => (
+            <option key={driver.userId} value={driver.userId}>
+              {driver.displayName}
+            </option>
+          ))}
+        </select>
+      </label>
+      <ul className={styles["shipmentList"]}>
+        {assignableShipments.map((shipment) => (
+          <li className={styles["shipmentItem"]} key={shipment.id}>
+            <strong>{shipment.referenceCode}</strong>
+            <span className={styles["muted"]}>{shipment.laneLabel}</span>
+            <Button
+              disabled={selectedDriverUserId.length === 0}
+              loading={pendingAssignmentShipmentId === shipment.id}
+              onClick={() => {
+                void onAssignShipment(shipment.id, selectedDriverUserId);
+              }}
+              size="sm"
+              variant="secondary"
+            >
+              Assign {shipment.referenceCode}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function deriveMetrics(shipments: readonly AdminShipmentSummary[]): ShipmentMetricSummary {
+  const activeShipments = shipments.filter((shipment) => activeStatuses.has(shipment.status));
+  const deliveredThisWeekCount = shipments.filter(
+    (shipment) => shipment.status === "delivered",
+  ).length;
+
+  return {
+    activeCount: activeShipments.length,
+    atRiskCount: shipments.filter((shipment) => shipment.riskLevel !== "none").length,
+    deliveredThisWeekCount,
+    inTransitCount: shipments.filter((shipment) => shipment.status === "in_transit").length,
+    onTimeRate:
+      shipments.length === 0
+        ? 100
+        : Math.round(((shipments.length - riskShipmentCount(shipments)) / shipments.length) * 100),
+  };
+}
+
+const activeStatuses = new Set<AdminShipmentSummary["status"]>([
+  "assigned",
+  "booked",
+  "delayed",
+  "exception",
+  "in_transit",
+]);
+
+function deriveStatusDistribution(
+  shipments: readonly AdminShipmentSummary[],
+): readonly ShipmentChartDatum[] {
+  return statusLabels
+    .map((status) => ({
+      count: shipments.filter((shipment) => shipment.status === status).length,
+      label: formatStatus(status),
+      tone: statusTone(status),
+    }))
+    .filter((datum) => datum.count > 0);
+}
+
+function deriveSlaRisk(shipments: readonly AdminShipmentSummary[]): readonly ShipmentChartDatum[] {
+  return ["high", "medium", "low", "none"].map((riskLevel) => ({
+    count: shipments.filter((shipment) => shipment.riskLevel === riskLevel).length,
+    label: riskLevel.charAt(0).toUpperCase() + riskLevel.slice(1),
+    tone: riskTone(riskLevel),
+  }));
+}
+
+function deriveExceptionMix(
+  exceptions: readonly AdminOperationsView["exceptions"][number][],
+): readonly ShipmentChartDatum[] {
+  const kinds = [...new Set(exceptions.map((exception) => exception.kind))];
+
+  return kinds.map((kind) => ({
+    count: exceptions.filter((exception) => exception.kind === kind).length,
+    label: kind
+      .split("_")
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(" "),
+    tone: "danger",
+  }));
+}
+
+const statusLabels: readonly AdminShipmentSummary["status"][] = [
+  "booked",
+  "assigned",
+  "in_transit",
+  "delayed",
+  "exception",
+  "delivered",
+];
+
+function formatStatus(status: AdminShipmentSummary["status"]): string {
+  return status
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function statusTone(status: AdminShipmentSummary["status"]): ShipmentChartDatum["tone"] {
+  if (status === "exception") {
+    return "danger";
+  }
+
+  if (status === "delayed") {
+    return "warning";
+  }
+
+  return "info";
+}
+
+function riskShipmentCount(shipments: readonly AdminShipmentSummary[]): number {
+  return shipments.filter(
+    (shipment) => shipment.riskLevel === "high" || shipment.riskLevel === "medium",
+  ).length;
+}
+
+function highestRiskShipment(
+  shipments: readonly AdminShipmentSummary[],
+): AdminShipmentSummary | undefined {
+  return [...shipments].sort(
+    (left, right) => riskRank(right.riskLevel) - riskRank(left.riskLevel),
+  )[0];
+}
+
+function riskRank(riskLevel: AdminShipmentSummary["riskLevel"]): number {
+  switch (riskLevel) {
+    case "high":
+      return 3;
+    case "medium":
+      return 2;
+    case "low":
+      return 1;
+    case "none":
+      return 0;
+  }
+}
+
+function riskTone(riskLevel: string): ShipmentChartDatum["tone"] {
+  if (riskLevel === "high") {
+    return "danger";
+  }
+
+  if (riskLevel === "medium") {
+    return "warning";
+  }
+
+  return "neutral";
+}

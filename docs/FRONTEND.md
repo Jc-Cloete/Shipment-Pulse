@@ -1,6 +1,6 @@
 # Frontend
 
-Status: Shipment Pulse checkpoint 8 customer shipment portal
+Status: Shipment Pulse checkpoint 9 admin operations board
 Last reviewed: 2026-06-17
 
 The web app uses Vite, React, TanStack Router, Clerk, Convex, and in-house UI primitives. The mobile app uses Expo development builds, Expo Router, Clerk Expo, Convex, React Native, and in-house mobile UI primitives.
@@ -76,7 +76,13 @@ Checkpoint 8 replaces the customer route fixtures with live customer route conta
 - `/app/shipments/$shipmentId` calls `webApi.shipments.customerGet`, renders `CustomerShipmentDetail`, shows customer-safe route, ETA, risk, proof-of-delivery, and customer-visible timeline data, and archives/cancels through `webApi.shipments.archiveOrCancel`.
 - Customer telemetry emits `shipment.list.viewed`, `shipment.detail.viewed`, `shipment.created`, and `shipment.updated` with safe attributes and shipment snapshots only. Raw origin/destination/contact values are never sent as telemetry attributes.
 
-The admin web routes and driver mobile routes still use placeholder shells until their dedicated checkpoints replace them with live workflows. The seed `projects` web and mobile slices remain temporarily until the planned cleanup checkpoint removes them.
+Checkpoint 9 replaces the admin route fixtures with live admin operations route containers:
+
+- `/app/admin/operations` calls `webApi.shipments.adminOperations`, renders `AdminOperationsBoard`, derives active/risk/delivered/on-time metrics, renders exception queue ordering by severity/risk/age, shows driver workload, exposes deterministic control-tower maps, and assigns shipments through `webApi.shipments.assignDriver`.
+- `/app/admin/shipments/$shipmentId` calls `webApi.shipments.adminGet`, renders `AdminShipmentConsole`, shows route map, audit waterfall, risk breakdown, assignment, internal notes, ETA/status controls, and exception acknowledgement/resolution panels.
+- Admin telemetry emits detail viewed, assignment changed, exception acknowledged/resolved, and shipment updated events with safe identifiers/counts/lengths. Internal note text is sent only to Convex mutations, not telemetry attributes.
+
+The driver mobile routes still use placeholder shells until their dedicated checkpoint replaces them with live workflows. The seed `projects` web and mobile slices remain temporarily until the planned cleanup checkpoint removes them.
 
 ## Visual Direction
 
@@ -96,7 +102,7 @@ The current map and chart components use only SVG, CSS, and shared UI tokens. Th
 
 `@starter/telemetry` owns typed trace/session context, event names, spans, safe snapshots, redaction, and adapters. Web and mobile providers send local/test envelopes to the telemetry collector through the shared HTTP adapter.
 
-Shipment Pulse flows emit operational telemetry for route views, shipment list/detail views, shipment creation/update, driver assignment changes, checkpoint completion, exception reporting/acknowledgement/resolution, and proof-of-delivery submission. The customer web slice currently emits the list/detail/create/update events. The web provider queues startup telemetry behind the browser scheduler and coalesces same-turn events so instrumentation does not sit on the initial render critical path. The payload model is intentionally low-volume and high-context.
+Shipment Pulse flows emit operational telemetry for route views, shipment list/detail views, shipment creation/update, driver assignment changes, checkpoint completion, exception reporting/acknowledgement/resolution, and proof-of-delivery submission. The customer and admin web slices currently emit list/detail/create/update, assignment, and exception acknowledgement/resolution events. The web provider queues startup telemetry behind the browser scheduler and coalesces same-turn events so instrumentation does not sit on the initial render critical path. The payload model is intentionally low-volume and high-context.
 
 The local trace viewer is hosted inside the web app at `/app/telemetry`. It reads the collector query APIs and displays trace/session timelines and a compact waterfall. It is local tooling, not a production route target.
 
