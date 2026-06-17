@@ -1,6 +1,6 @@
 # Quality
 
-Status: Shipment Pulse checkpoint 7 web visual foundation
+Status: Shipment Pulse checkpoint 10 driver companion
 Last reviewed: 2026-06-17
 
 Quality is enforced through strict TypeScript, linting, tests, boundary checks, docs checks, and verification scripts.
@@ -27,7 +27,7 @@ Quality is enforced through strict TypeScript, linting, tests, boundary checks, 
 - `apps/mobile` uses Expo development builds, not Expo Go.
 - Expo config is typed through `app.config.ts` and `mobile-env.ts`.
 - `tools/cli` verifies the mobile route manifest, shared controls, driver workflow test IDs, shipment/admin/driver shared test IDs, state components, shell controls, telemetry declarations, SecureStore wrapper, Lucide wrapper, driver Maestro smoke flows, and absence of committed native folders.
-- Jest Expo and React Native Testing Library cover mobile component behavior.
+- Jest Expo and React Native Testing Library cover mobile component behavior, including the Shipment Pulse driver list/detail, checkpoint completion, issue reporting, and proof-of-delivery forms.
 - Expo prebuild runs in ignored generated output and verifies `ios/` and `android/` generation without committing those folders.
 
 ## Phase 6 Telemetry Baseline
@@ -61,4 +61,4 @@ Quality is enforced through strict TypeScript, linting, tests, boundary checks, 
 ## Current Known Debt
 
 - Precise web byte budgets remain a future specialization. The current enforced starter baseline includes Lighthouse 100, lazy web loading-boundary checks, and forbidden dependency checks.
-- Shipment Pulse customer/admin/driver routes currently render deterministic visual shells or mobile placeholders. Later UI checkpoints must replace fixture data with live Convex-backed surfaces without weakening the route, parity, telemetry, visual component, or smoke-flow checks.
+- Shipment Pulse customer/admin web routes and driver mobile routes are now live Convex-backed surfaces. The remaining route migration debt is the temporary seed `projects` slice, which is removed in the next checkpoint without weakening route, parity, telemetry, visual component, mobile scorecard, or smoke-flow checks.

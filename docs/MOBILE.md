@@ -1,6 +1,6 @@
 # Mobile
 
-Status: Shipment Pulse checkpoint 1 baseline
+Status: Shipment Pulse checkpoint 10 driver companion
 Last reviewed: 2026-06-17
 
 The mobile app lives in `apps/mobile` and uses Expo development builds, Expo Router, Clerk Expo, Convex, React Native, and `@starter/ui-mobile`. Expo Go is out of scope.
@@ -100,7 +100,15 @@ Mobile is scoped to drivers and field operators only. The v0 target is:
 - profile diagnostics with safe account/build/environment fields only
 - typed operational telemetry for route views, checkpoint completion, issue reporting, and proof-of-delivery submission
 
-Customer shipment tracking is intentionally out of scope for mobile v0. Checkpoint 6 adds driver route placeholders and driver smoke files so parity/mobile guardrails can enforce the target surface. The seed mobile `projects` slice remains temporarily until the planned cleanup checkpoint removes it.
+Customer shipment tracking is intentionally out of scope for mobile v0. Checkpoint 10 replaces the driver placeholders with live Convex-backed driver routes:
+
+- `/(app)/driver` calls `mobileApi.shipments.driverToday`, renders today's assigned stops, and opens driver detail routes.
+- `/(app)/driver/[shipmentId]` calls `mobileApi.shipments.driverGet` and exposes checkpoint completion, issue reporting, and proof-of-delivery actions through `mobileApi.shipments.completeCheckpoint`, `mobileApi.shipments.reportException`, and `mobileApi.shipments.submitProofOfDelivery`.
+- The driver issue form defaults to `traffic_delay` / `medium` and validates safe note text before submitting.
+- The proof-of-delivery form captures a recipient name and signature-on-file confirmation only. v0 does not request camera, location, microphone, or photo-library permissions.
+- Mobile local/test auth defaults to `test-driver`, keeping the driver app focused on field workflows. Customer tracking remains web-only for v0.
+
+The seed mobile `projects` slice remains temporarily until the planned cleanup checkpoint removes it.
 
 ## Native Output
 
@@ -125,6 +133,6 @@ The scripts start `./scripts/start --lan`, inject the generated Expo dev-client 
 
 The Android smoke flow clears app state and handles Expo dev-client first-run sheets before entering the app. The iOS smoke flow keeps existing simulator state because it reliably opens the dev-client URL directly in the installed app.
 
-Last local simulator verification: 2026-06-14. Both iOS and Android Maestro flows passed against installed Expo development builds.
+Last local simulator verification for the legacy project flows: 2026-06-14. Both iOS and Android Maestro flows passed against installed Expo development builds.
 
-Shipment Pulse driver smoke files now exist and the runner targets them. They currently assert the driver tab placeholder; the full mobile workflow checkpoint will expand them to open today's assigned shipment, complete a checkpoint, report a safe issue, submit proof of delivery, and assert the updated detail state.
+Shipment Pulse driver smoke files now open the driver tab, open a seeded assigned shipment, complete a checkpoint, report a safe `traffic_delay` issue, and assert the updated detail state. They still require fresh simulator verification against an installed development build after Convex local/dev deployment is configured.

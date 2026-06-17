@@ -26,9 +26,20 @@ env:
 - tapOn:
     point: "90%,46%"
 - extendedWaitUntil:
-    visible: "Convex live queries and deterministic auth are wired for mobile."
+    visible: "Driver assignments, checkpoint updates, issue reports, and proof of delivery."
     timeout: 300000
 - tapOn:
     id: "navigation.driverTab"
 - assertVisible:
     id: "driver.todayList"
+- tapOn: "SP-DEMO-1001"
+- assertVisible: "Next action:"
+- tapOn:
+    id: "driver.completeCheckpointButton"
+- tapOn:
+    id: "driver.reportIssueButton"
+- tapOn: "Issue note"
+- inputText: "Traffic delay near N2 checkpoint."
+- tapOn:
+    id: "driver.reportIssueButton"
+- assertVisible: "Issue reported."

@@ -1343,7 +1343,7 @@ git commit -m "feat: add admin operations board"
 - Modify: `docs/TESTING.md`
 - Modify: `docs/QUALITY.md`
 
-- [ ] **Step 1: Write mobile component tests**
+- [x] **Step 1: Write mobile component tests**
 
 Cover:
 
@@ -1353,7 +1353,7 @@ Cover:
 - issue report kind/severity/safe note validation.
 - proof-of-delivery recipient and confirmation validation.
 
-- [ ] **Step 2: Run failing mobile tests**
+- [x] **Step 2: Run failing mobile tests**
 
 Run:
 
@@ -1363,7 +1363,7 @@ mise exec -- pnpm --filter @starter/mobile test -- DriverShipmentList DriverShip
 
 Expected: tests fail until driver components exist.
 
-- [ ] **Step 3: Implement driver route containers**
+- [x] **Step 3: Implement driver route containers**
 
 Use:
 
@@ -1375,7 +1375,7 @@ Use:
 
 Default mobile local auth to `test-driver`. Keep customer tracking out of mobile.
 
-- [ ] **Step 4: Add Maestro driver flows**
+- [x] **Step 4: Add Maestro driver flows**
 
 The iOS and Android flows must:
 
@@ -1387,7 +1387,7 @@ The iOS and Android flows must:
 
 Do not request camera, location, microphone, or photo-library permissions for v0 POD.
 
-- [ ] **Step 5: Update docs before committing**
+- [x] **Step 5: Update docs before committing**
 
 Update:
 
@@ -1395,7 +1395,7 @@ Update:
 - `docs/TESTING.md`: mobile component and Maestro driver coverage.
 - `docs/QUALITY.md`: mobile scorecard now validates driver routes/smokes.
 
-- [ ] **Step 6: Verify and commit**
+- [x] **Step 6: Verify and commit**
 
 Run:
 
@@ -1580,6 +1580,7 @@ Use sequential execution for Checkpoints 1-6 because they establish shared contr
 | 2026-06-17 | Checkpoint 7  | Complete | Added tested web shipment map, metrics, timeline, and form visual foundation.     |
 | 2026-06-17 | Checkpoint 8  | Complete | Added live customer shipment portal/detail routes and customer-safe web coverage. |
 | 2026-06-17 | Checkpoint 9  | Complete | Added live admin operations board, console routes, and admin-safe web coverage.   |
+| 2026-06-17 | Checkpoint 10 | Complete | Added live driver mobile companion, tests, and expanded driver Maestro flows.     |
 
 ## Risks And Mitigations
 

@@ -12,7 +12,7 @@ export default function HomeRoute(): ReactNode {
       <Container>
         <Stack gap="md">
           <Text>{copy.appName}</Text>
-          <Text>Convex live queries and deterministic auth are wired for mobile.</Text>
+          <Text>Driver assignments, checkpoint updates, issue reports, and proof of delivery.</Text>
         </Stack>
       </Container>
     </Screen>

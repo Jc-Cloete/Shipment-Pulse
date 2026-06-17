@@ -190,7 +190,16 @@ Coverage includes:
 - project list loading, empty, error, populated, and archive behavior
 - profile diagnostics safe-field rendering
 
-Shipment Pulse mobile component coverage will add driver today's list, shipment detail, issue report, checkpoint completion, and proof-of-delivery form states.
+Checkpoint 10 adds focused driver mobile component tests:
+
+- `DriverShipmentList` covers today's assigned shipment list loading, empty, error, populated, and open-shipment states.
+- `DriverShipmentDetail` covers loading, empty, error, current/next action rendering, checkpoint completion pending/success, issue report validation/submission, and proof-of-delivery recipient validation/submission.
+
+Run the driver mobile component slice with:
+
+```bash
+mise exec -- pnpm --filter @starter/mobile test -- DriverShipmentList DriverShipmentDetail
+```
 
 ## Mobile Prebuild And Smokes
 
@@ -215,7 +224,9 @@ The startup smoke threshold for mobile is five minutes to reach the first stable
 
 Android development builds show Expo dev-client first-run sheets from a clean app state. The Android smoke flow owns those dismissals before asserting application UI so local runs and future CI jobs do not depend on prior emulator state.
 
-Last local simulator verification for the legacy project smoke flows: 2026-06-14. `./scripts/maestro-mobile ios` passed on iPhone 17 Pro with iOS 26.1, and `./scripts/maestro-mobile android` passed on the `agent-starter-api36` emulator. The runner now targets the Shipment Pulse driver smoke files; those will need fresh simulator verification after the driver workflow is live.
+Last local simulator verification for the legacy project smoke flows: 2026-06-14. `./scripts/maestro-mobile ios` passed on iPhone 17 Pro with iOS 26.1, and `./scripts/maestro-mobile android` passed on the `agent-starter-api36` emulator.
+
+Checkpoint 10 expands the Shipment Pulse driver smoke files to open the driver tab, open a seeded shipment, complete a checkpoint, report a safe `traffic_delay` issue, and assert the updated detail state. They need fresh simulator verification after Convex local/dev deployment is configured and an installed development build is available.
 
 ## Web E2E And Accessibility
 
