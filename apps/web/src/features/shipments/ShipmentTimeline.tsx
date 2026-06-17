@@ -5,9 +5,13 @@ import type { ShipmentTimelineEvent } from "./shipment-types.js";
 
 export type ShipmentTimelineProps = {
   readonly events: readonly ShipmentTimelineEvent[];
+  readonly showInternalEvents?: boolean | undefined;
 };
 
-export function ShipmentTimeline({ events }: ShipmentTimelineProps): ReactNode {
+export function ShipmentTimeline({
+  events,
+  showInternalEvents = true,
+}: ShipmentTimelineProps): ReactNode {
   const customerEvents = events.filter((event) => event.visibility === "customer");
   const internalEvents = events.filter((event) => event.visibility === "internal");
 
@@ -18,11 +22,13 @@ export function ShipmentTimeline({ events }: ShipmentTimelineProps): ReactNode {
         label="Customer-visible timeline"
         title="Customer-visible"
       />
-      <TimelineSection
-        events={internalEvents}
-        label="Internal operations timeline"
-        title="Internal operations"
-      />
+      {showInternalEvents ? (
+        <TimelineSection
+          events={internalEvents}
+          label="Internal operations timeline"
+          title="Internal operations"
+        />
+      ) : null}
     </section>
   );
 }

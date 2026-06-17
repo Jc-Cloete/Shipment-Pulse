@@ -138,6 +138,73 @@
   align-items: center;
 }
 
+.filterBar,
+.shipmentActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-sm);
+  align-items: center;
+}
+
+.customerPortalGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
+  gap: var(--ui-space-lg);
+  align-items: start;
+}
+
+.shipmentList {
+  display: grid;
+  gap: var(--ui-space-sm);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.shipmentListItem {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ui-space-md);
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-raised);
+  padding: var(--ui-space-md);
+}
+
+.shipmentLink {
+  color: var(--ui-color-text);
+  font-size: 1rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.shipmentLink:hover {
+  text-decoration: underline;
+}
+
+.customerException {
+  display: grid;
+  gap: 4px;
+  border: 1px solid var(--ui-color-danger);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-raised);
+  padding: var(--ui-space-md);
+}
+
+.detailHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--ui-space-md);
+  align-items: flex-start;
+}
+
+.detailGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ui-space-sm);
+}
+
 .fieldLabel {
   display: grid;
   gap: 6px;
@@ -157,6 +224,8 @@
 
 @media (max-width: 700px) {
   .chartGrid,
+  .customerPortalGrid,
+  .detailGrid,
   .metricsGrid,
   .timelineGrid {
     grid-template-columns: 1fr;
@@ -164,5 +233,9 @@
 
   .barRow {
     grid-template-columns: 1fr;
+  }
+
+  .shipmentListItem {
+    display: grid;
   }
 }

@@ -1,67 +1,268 @@
-import type { ReactNode } from "react";
+import { toSafeErrorMessage } from "@starter/core";
+import type { ShipmentCreateFormValues } from "@starter/domain";
+import { createShipmentStateSnapshot } from "@starter/telemetry";
+import { useNavigate } from "@tanstack/react-router";
+import { useMutation, useQuery } from "convex/react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
-  ShipmentForm,
-  ShipmentMap,
-  ShipmentMetrics,
-  type ShipmentChartDatum,
+  type ShipmentCreateInput,
+  type ShipmentDoc,
+  type ShipmentId,
+  webApi,
+} from "../../../convex/api.js";
+import {
+  CustomerShipmentPortal,
+  type CustomerShipmentSummary,
 } from "../../../features/shipments/index.js";
-import styles from "../../route-styles.module.css";
+import { useWebTelemetry } from "../../../telemetry/web-telemetry.js";
 
-const statusDistribution: readonly ShipmentChartDatum[] = [
-  { count: 5, label: "In transit", tone: "info" },
-  { count: 2, label: "Delayed", tone: "warning" },
-  { count: 1, label: "Exception", tone: "danger" },
-];
-
-const exceptionMix: readonly ShipmentChartDatum[] = [
-  { count: 2, label: "Traffic", tone: "warning" },
-  { count: 1, label: "Vehicle", tone: "danger" },
-];
+const initialShipmentPageSize = 25;
+const routeOrScreen = "/app/shipments";
+const hourMs = 60 * 60 * 1000;
 
 export function ShipmentsIndexRoute(): ReactNode {
+  const telemetry = useWebTelemetry();
+  const navigate = useNavigate();
+  const shipmentPage = useQuery(webApi.shipments.customerList, {
+    numItems: initialShipmentPageSize,
+  });
+  const createShipment = useMutation(webApi.shipments.create);
+  const archiveOrCancelShipment = useMutation(webApi.shipments.archiveOrCancel);
+  const [createPending, setCreatePending] = useState(false);
+  const [pendingArchiveOrCancelShipmentId, setPendingArchiveOrCancelShipmentId] =
+    useState<string>();
+  const [createError, setCreateError] = useState<string>();
+  const [actionError, setActionError] = useState<string>();
+  const shipments = useMemo(() => {
+    return shipmentPage?.page.map(shipmentDocToCustomerSummary) ?? [];
+  }, [shipmentPage?.page]);
+  const state = shipmentPage === undefined ? "loading" : shipments.length === 0 ? "empty" : "ready";
+
+  useEffect(() => {
+    telemetry.recordEvent({
+      attributes: { routeOrScreen },
+      name: "route.viewed",
+      operationName: "shipments.customerPortal",
+      routeOrScreen,
+    });
+  }, [telemetry]);
+
+  useEffect(() => {
+    if (shipmentPage === undefined) {
+      return;
+    }
+
+    telemetry.recordEvent({
+      attributes: {
+        shipmentCount: shipments.length,
+        source: "customer-portal",
+      },
+      name: "shipment.list.viewed",
+      operationName: "shipments.customerList",
+      routeOrScreen,
+    });
+  }, [shipmentPage, shipments.length, telemetry]);
+
   return (
-    <section className={styles["projectRoute"]}>
-      <div>
-        <h2>Shipments</h2>
-        <p className={styles["muted"]}>
-          Customer shipment visibility shell with deterministic route and metric components.
-        </p>
-      </div>
-      <ShipmentMetrics
-        exceptionMix={exceptionMix}
-        metrics={{
-          activeCount: 8,
-          atRiskCount: 3,
-          deliveredThisWeekCount: 12,
-          inTransitCount: 5,
-          onTimeRate: 92,
-        }}
-        slaRisk={[
-          { count: 1, label: "High", tone: "danger" },
-          { count: 2, label: "Medium", tone: "warning" },
-        ]}
-        statusDistribution={statusDistribution}
-      />
-      <ShipmentMap
-        activeDriver={{ latitude: -33.94, longitude: 18.62 }}
-        checkpoints={[
-          {
-            coordinates: { latitude: -33.9189, longitude: 18.4233 },
-            label: "Cape Town Depot",
-            status: "completed",
+    <CustomerShipmentPortal
+      actionError={actionError}
+      createError={createError}
+      onArchiveOrCancel={async (shipmentId) => {
+        const summary = shipments.find((shipment) => shipment.id === shipmentId);
+        setPendingArchiveOrCancelShipmentId(shipmentId);
+        setActionError(undefined);
+        telemetry.recordEvent({
+          attributes: { shipmentId, source: "customer-portal" },
+          name: "shipment.updated",
+          operationName: "shipments.archiveOrCancel.attempted",
+          routeOrScreen,
+        });
+
+        try {
+          await archiveOrCancelShipment({ shipmentId: shipmentId as ShipmentId });
+          telemetry.recordEvent({
+            attributes: { shipmentId, source: "customer-portal", status: "archived" },
+            name: "shipment.updated",
+            operationName: "shipments.archiveOrCancel",
+            routeOrScreen,
+            snapshots:
+              summary === undefined ? [] : [customerSummaryToSnapshot(summary, "archived")],
+          });
+        } catch (error) {
+          const safeMessage = toSafeErrorMessage(error);
+          setActionError(safeMessage);
+          telemetry.recordEvent({
+            attributes: { safeMessage, shipmentId, source: "customer-portal" },
+            name: "mutation.failed",
+            operationName: "shipments.archiveOrCancel",
+            routeOrScreen,
+            status: "error",
+          });
+        } finally {
+          setPendingArchiveOrCancelShipmentId(undefined);
+        }
+      }}
+      onCreate={async (values) => {
+        setCreatePending(true);
+        setCreateError(undefined);
+        telemetry.recordEvent({
+          attributes: {
+            destinationLength: values.destinationName.length,
+            originLength: values.originName.length,
+            priority: values.priority,
+            source: "customer-portal",
           },
-          {
-            coordinates: { latitude: -33.9321, longitude: 18.8602 },
-            label: "Stellenbosch Store",
-            status: "pending",
-          },
-        ]}
-        exceptionMarkers={[{ latitude: -33.93, longitude: 18.74, label: "Vehicle issue" }]}
-      />
-      <div className={styles["diagnostics"]}>
-        <h3>Create shipment</h3>
-        <ShipmentForm onSubmit={async () => {}} submitLabel="Create shipment" />
-      </div>
-    </section>
+          name: "shipment.created",
+          operationName: "shipments.create.attempted",
+          routeOrScreen,
+        });
+
+        try {
+          const shipmentId = await createShipment(shipmentValuesToCreateInput(values));
+          telemetry.recordEvent({
+            attributes: {
+              priority: values.priority,
+              shipmentId,
+              source: "customer-portal",
+            },
+            name: "shipment.created",
+            operationName: "shipments.create",
+            routeOrScreen,
+          });
+          void navigate({
+            params: { shipmentId },
+            to: "/app/shipments/$shipmentId",
+          });
+        } catch (error) {
+          const safeMessage = toSafeErrorMessage(error);
+          setCreateError(safeMessage);
+          telemetry.recordEvent({
+            attributes: { safeMessage, source: "customer-portal" },
+            name: "mutation.failed",
+            operationName: "shipments.create",
+            routeOrScreen,
+            status: "error",
+          });
+        } finally {
+          setCreatePending(false);
+        }
+      }}
+      pendingArchiveOrCancelShipmentId={pendingArchiveOrCancelShipmentId}
+      pendingCreate={createPending}
+      shipments={shipments}
+      state={state}
+    />
   );
+}
+
+function shipmentDocToCustomerSummary(shipment: ShipmentDoc): CustomerShipmentSummary {
+  const routePreview = routePreviewForShipment(shipment);
+  const customerVisibleException =
+    shipment.status === "delayed" || shipment.status === "exception"
+      ? shipment.riskReason
+      : undefined;
+
+  return {
+    ...(customerVisibleException === undefined ? {} : { customerVisibleException }),
+    currentEta: shipment.currentEta,
+    deliveryWindowEnd: shipment.deliveryWindowEnd,
+    deliveryWindowStart: shipment.deliveryWindowStart,
+    destinationName: shipment.destinationName,
+    exceptionMarkers:
+      customerVisibleException === undefined
+        ? []
+        : [
+            {
+              coordinates: routePreview[routePreview.length - 1]?.coordinates ?? {
+                latitude: -33.92,
+                longitude: 18.42,
+              },
+              label: customerVisibleException,
+            },
+          ].map((marker) => ({
+            label: marker.label,
+            latitude: marker.coordinates.latitude,
+            longitude: marker.coordinates.longitude,
+          })),
+    id: shipment._id,
+    laneLabel: shipment.laneLabel,
+    originName: shipment.originName,
+    priority: shipment.priority,
+    referenceCode: shipment.referenceCode,
+    riskLevel: shipment.riskLevel,
+    riskReason: shipment.riskReason,
+    routePreview,
+    status: shipment.status,
+  };
+}
+
+function shipmentValuesToCreateInput(values: ShipmentCreateFormValues): ShipmentCreateInput {
+  const deliveryWindowStart = Date.parse(values.deliveryWindowStart);
+  const deliveryWindowEnd = Date.parse(values.deliveryWindowEnd);
+  const contactReference = values.contactReference?.trim();
+
+  return {
+    ...(contactReference === undefined || contactReference.length === 0
+      ? {}
+      : { contactReference }),
+    currentEta: deliveryWindowEnd,
+    deliveryWindowEnd,
+    deliveryWindowStart,
+    destinationName: values.destinationName,
+    laneLabel: `${values.originName} to ${values.destinationName}`,
+    originName: values.originName,
+    plannedPickupWindowEnd: deliveryWindowStart,
+    plannedPickupWindowStart: deliveryWindowStart - hourMs,
+    priority: values.priority,
+  };
+}
+
+function routePreviewForShipment(shipment: ShipmentDoc): CustomerShipmentSummary["routePreview"] {
+  const offset = coordinateOffset(shipment.referenceCode);
+  const destinationStatus =
+    shipment.status === "delivered"
+      ? "completed"
+      : shipment.status === "exception"
+        ? "missed"
+        : "pending";
+
+  return [
+    {
+      coordinates: { latitude: -33.9189 + offset, longitude: 18.4233 + offset },
+      label: shipment.originName,
+      status: shipment.status === "draft" || shipment.status === "booked" ? "pending" : "completed",
+    },
+    {
+      coordinates: { latitude: -33.9321 + offset, longitude: 18.8602 + offset },
+      label: shipment.destinationName,
+      status: destinationStatus,
+    },
+  ];
+}
+
+function coordinateOffset(referenceCode: string): number {
+  let total = 0;
+
+  for (let index = 0; index < referenceCode.length; index += 1) {
+    total += referenceCode.charCodeAt(index);
+  }
+
+  return (total % 25) / 1000;
+}
+
+function customerSummaryToSnapshot(
+  summary: CustomerShipmentSummary,
+  statusOverride?: ShipmentDoc["status"],
+): ReturnType<typeof createShipmentStateSnapshot> {
+  const exceptionCount = summary.exceptionMarkers?.length ?? 0;
+
+  return createShipmentStateSnapshot({
+    checkpointCount: summary.routePreview.length,
+    exceptionCount,
+    referenceCode: summary.referenceCode,
+    riskLevel: summary.riskLevel,
+    routeCheckpointCount: summary.routePreview.length,
+    shipmentId: summary.id,
+    status: statusOverride ?? summary.status,
+  });
 }

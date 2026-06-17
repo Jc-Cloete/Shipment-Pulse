@@ -54,3 +54,34 @@ export type ShipmentFormInitialValues = {
 
 export type ShipmentStatusView = ShipmentStatus;
 export type ShipmentRiskView = ShipmentRiskLevel;
+
+export type CustomerShipmentState = "empty" | "error" | "loading" | "ready";
+
+export type CustomerShipmentProofOfDelivery = {
+  readonly confirmationType: "photo_confirmed" | "signature_on_file";
+  readonly receivedAt: number;
+  readonly recipientName: string;
+};
+
+export type CustomerShipmentSummary = {
+  readonly currentEta: number;
+  readonly customerVisibleException?: string | undefined;
+  readonly deliveryWindowEnd: number;
+  readonly deliveryWindowStart: number;
+  readonly destinationName: string;
+  readonly exceptionMarkers?: readonly ShipmentMapExceptionMarker[] | undefined;
+  readonly id: string;
+  readonly laneLabel: string;
+  readonly originName: string;
+  readonly priority: ShipmentPriority;
+  readonly referenceCode: string;
+  readonly riskLevel: ShipmentRiskView;
+  readonly riskReason: string;
+  readonly routePreview: readonly ShipmentMapCheckpoint[];
+  readonly status: ShipmentStatusView;
+};
+
+export type CustomerShipmentDetailView = CustomerShipmentSummary & {
+  readonly proofOfDelivery: CustomerShipmentProofOfDelivery | null;
+  readonly timelineEvents: readonly ShipmentTimelineEvent[];
+};

@@ -1,6 +1,6 @@
 # Security
 
-Status: Shipment Pulse checkpoint 3 backend model baseline
+Status: Shipment Pulse checkpoint 8 customer shipment portal
 Last reviewed: 2026-06-17
 
 Security controls include secret scanning, typed env validation, supply-chain checks, auth boundary tests, and telemetry redaction.
@@ -31,6 +31,16 @@ Real environments trust Clerk JWTs through Convex auth configuration. Convex aut
 Application code must not treat provider IDs as domain ownership IDs. Clerk and local/test subjects map into internal `users` rows, and domain rows reference those internal IDs.
 
 Shipment Pulse role authorization is enforced through Convex memberships and model helpers. Customer access resolves a `customer` membership before reading organization-owned shipments, admin actions require an `admin` membership, and driver actions require the shipment assignment to match the internal driver user ID. UI role labels and route visibility are not authorization controls.
+
+## Customer Shipment View Boundary
+
+The customer web routes are safe-view routes, not internal operations consoles.
+
+- `/app/shipments` uses `webApi.shipments.customerList` and renders only customer-owned shipment summary fields.
+- `/app/shipments/$shipmentId` uses `webApi.shipments.customerGet` and maps events through `customerVisibleMessage`; route code intentionally ignores `internalMessage`.
+- Customer detail suppresses internal timeline sections, driver-only operational notes, raw telemetry payloads, and admin assignment/resolution controls.
+- Archive/cancel actions are visible only for `draft` and `booked` customer shipments. Convex authorization remains the enforcement layer for the mutation.
+- Customer telemetry records safe identifiers, status, risk, counts, and field lengths only. It must not send raw origin, destination, contact reference, internal notes, proof media, or driver-only details.
 
 ## Local/Test Auth
 

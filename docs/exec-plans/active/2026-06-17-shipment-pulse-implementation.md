@@ -1169,12 +1169,12 @@ git commit -m "feat: add shipment web visual foundation"
 - Modify: `docs/TESTING.md`
 - Modify: `docs/SECURITY.md`
 
-- [ ] **Step 1: Write customer component tests**
+- [x] **Step 1: Write customer component tests**
 
 Cover loading, empty, error, populated, delayed, exception, and delivered-with-POD states. Assert internal notes are absent from customer detail.
 Also cover status/risk filters, selected or highest-risk map preview, customer-visible exception state, and archive/cancel visibility only for safe pre-transit statuses.
 
-- [ ] **Step 2: Write Playwright customer smoke**
+- [x] **Step 2: Write Playwright customer smoke**
 
 Create a Playwright test that:
 
@@ -1184,7 +1184,7 @@ Create a Playwright test that:
 4. Opens the new detail page.
 5. Confirms route map, customer-visible timeline, ETA, risk, and archive/cancel availability for safe pre-transit status.
 
-- [ ] **Step 3: Run failing tests**
+- [x] **Step 3: Run failing tests**
 
 Run:
 
@@ -1195,7 +1195,9 @@ mise exec -- pnpm --filter @starter/web e2e -- --grep "customer shipment"
 
 Expected: tests fail until route containers call `webApi.shipments.*` and components render the workflow.
 
-- [ ] **Step 4: Implement customer route containers**
+Checkpoint note: the component tests failed red on the missing customer components as expected. The Playwright command reached `./scripts/start --fresh` outside the sandbox but stopped because Convex cannot create/configure a deployment in anonymous mode on this machine.
+
+- [x] **Step 4: Implement customer route containers**
 
 Use:
 
@@ -1211,7 +1213,7 @@ Emit telemetry:
 - `shipment.created`
 - `shipment.updated` for archive/cancel
 
-- [ ] **Step 5: Update docs before committing**
+- [x] **Step 5: Update docs before committing**
 
 Update:
 
@@ -1219,7 +1221,7 @@ Update:
 - `docs/TESTING.md`: customer component and Playwright coverage.
 - `docs/SECURITY.md`: customer view excludes internal notes, driver-only details, and raw telemetry.
 
-- [ ] **Step 6: Verify and commit**
+- [x] **Step 6: Verify and commit**
 
 Run:
 
@@ -1574,6 +1576,7 @@ Use sequential execution for Checkpoints 1-6 because they establish shared contr
 | 2026-06-17 | Checkpoint 5  | Complete | Added shipment telemetry builders, safe snapshots, and collector trace support.   |
 | 2026-06-17 | Checkpoint 6  | Complete | Enforced shipment/admin/driver route checks and added placeholder route surfaces. |
 | 2026-06-17 | Checkpoint 7  | Complete | Added tested web shipment map, metrics, timeline, and form visual foundation.     |
+| 2026-06-17 | Checkpoint 8  | Complete | Added live customer shipment portal/detail routes and customer-safe web coverage. |
 
 ## Risks And Mitigations
 

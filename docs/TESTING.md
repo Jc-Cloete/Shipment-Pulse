@@ -1,6 +1,6 @@
 # Testing
 
-Status: Shipment Pulse checkpoint 4 public API and seed baseline
+Status: Shipment Pulse checkpoint 8 customer shipment portal
 Last reviewed: 2026-06-17
 
 Testing is layered. The current baseline verifies repository tooling, shared packages, Convex backend behavior, local auth, typed telemetry contracts, the local telemetry collector, generated documentation checks, web component behavior, mobile component behavior, web browser smokes, and Expo prebuild determinism.
@@ -149,6 +149,17 @@ The current web slice includes focused component tests for:
 
 Shipment Pulse web component coverage will add customer portal/detail and admin operations/console states: loading, empty, error, populated, delayed, exception, delivered with proof of delivery, exception resolution, and assignment workflows.
 
+Checkpoint 8 adds focused customer shipment component tests:
+
+- `CustomerShipmentPortal` covers loading, empty, error, populated, status/risk filters, highest-risk map preview, manual preview selection, customer-visible exception messages, and archive/cancel visibility only for safe pre-transit statuses.
+- `CustomerShipmentDetail` covers loading, empty, error, delayed exception, customer-safe ETA/risk/timeline/map rendering, delivered proof-of-delivery rendering, archive/cancel gating, and internal-note exclusion.
+
+Run the customer web component slice with:
+
+```bash
+mise exec -- pnpm --filter @starter/web test -- CustomerShipmentPortal CustomerShipmentDetail
+```
+
 ## Mobile Component Coverage
 
 Mobile component tests run through Jest Expo and React Native Testing Library:
@@ -216,7 +227,17 @@ Current coverage includes:
 - profile diagnostics visibility
 - axe checks on public, project, detail, and profile routes
 
-Shipment Pulse Playwright coverage will replace the project flow with customer shipment create/detail and admin exception resolution. The final demo journey should cover customer create, admin assign, driver exception, admin resolve, driver proof of delivery, customer delivered state, and local trace viewer evidence.
+Checkpoint 8 adds `apps/web/e2e/shipments.spec.ts` for the customer shipment create/detail smoke. It signs in through the deterministic local customer path, opens `/app/shipments`, creates a shipment, follows the detail route, and asserts the route map, customer-visible timeline, ETA, risk, and safe archive/cancel action.
+
+Run the customer smoke with:
+
+```bash
+mise exec -- pnpm --filter @starter/web e2e -- --grep "customer shipment"
+```
+
+Current local caveat: this smoke requires a configured Convex local/dev deployment. On this machine during Checkpoint 8, the command reached `./scripts/start --fresh` but stopped at Convex startup with `Cannot create a deployment in anonymous mode. Run npx convex login and configure a project first.`
+
+Shipment Pulse Playwright coverage will continue replacing the project flow with customer shipment create/detail and admin exception resolution. The final demo journey should cover customer create, admin assign, driver exception, admin resolve, driver proof of delivery, customer delivered state, and local trace viewer evidence.
 
 ## Web Lighthouse
 

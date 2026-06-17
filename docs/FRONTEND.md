@@ -1,6 +1,6 @@
 # Frontend
 
-Status: Shipment Pulse checkpoint 7 web visual foundation
+Status: Shipment Pulse checkpoint 8 customer shipment portal
 Last reviewed: 2026-06-17
 
 The web app uses Vite, React, TanStack Router, Clerk, Convex, and in-house UI primitives. The mobile app uses Expo development builds, Expo Router, Clerk Expo, Convex, React Native, and in-house mobile UI primitives.
@@ -68,7 +68,15 @@ Shipment Pulse is planned around exactly four portfolio-facing web routes:
 
 The driver-only mobile baseline will live under `apps/mobile/src/features/driver/` and Expo Router driver screens. Customer mobile tracking is out of scope for v0.
 
-Checkpoint 7 adds the shared shipment visual foundation under `apps/web/src/features/shipments/`: deterministic SVG route maps, CSS metric/chart panels, separated customer/internal timelines, and a validated shipment form. The route shells now render those components with deterministic fixture data before the customer/admin live-data checkpoints replace the fixtures. The seed `projects` web and mobile slices remain temporarily until the planned cleanup checkpoint removes them.
+Checkpoint 7 added the shared shipment visual foundation under `apps/web/src/features/shipments/`: deterministic SVG route maps, CSS metric/chart panels, separated customer/internal timelines, and a validated shipment form.
+
+Checkpoint 8 replaces the customer route fixtures with live customer route containers:
+
+- `/app/shipments` calls `webApi.shipments.customerList`, renders `CustomerShipmentPortal`, supports status/risk filters, selects the highest-risk or manually previewed route map, creates shipments through `webApi.shipments.create`, and exposes archive/cancel only for `draft` and `booked` shipments.
+- `/app/shipments/$shipmentId` calls `webApi.shipments.customerGet`, renders `CustomerShipmentDetail`, shows customer-safe route, ETA, risk, proof-of-delivery, and customer-visible timeline data, and archives/cancels through `webApi.shipments.archiveOrCancel`.
+- Customer telemetry emits `shipment.list.viewed`, `shipment.detail.viewed`, `shipment.created`, and `shipment.updated` with safe attributes and shipment snapshots only. Raw origin/destination/contact values are never sent as telemetry attributes.
+
+The admin web routes and driver mobile routes still use placeholder shells until their dedicated checkpoints replace them with live workflows. The seed `projects` web and mobile slices remain temporarily until the planned cleanup checkpoint removes them.
 
 ## Visual Direction
 
@@ -88,7 +96,7 @@ The current map and chart components use only SVG, CSS, and shared UI tokens. Th
 
 `@starter/telemetry` owns typed trace/session context, event names, spans, safe snapshots, redaction, and adapters. Web and mobile providers send local/test envelopes to the telemetry collector through the shared HTTP adapter.
 
-Shipment Pulse flows will emit operational telemetry for route views, shipment list/detail views, shipment creation/update, driver assignment changes, checkpoint completion, exception reporting/acknowledgement/resolution, and proof-of-delivery submission. The web provider queues startup telemetry behind the browser scheduler and coalesces same-turn events so instrumentation does not sit on the initial render critical path. The payload model is intentionally low-volume and high-context.
+Shipment Pulse flows emit operational telemetry for route views, shipment list/detail views, shipment creation/update, driver assignment changes, checkpoint completion, exception reporting/acknowledgement/resolution, and proof-of-delivery submission. The customer web slice currently emits the list/detail/create/update events. The web provider queues startup telemetry behind the browser scheduler and coalesces same-turn events so instrumentation does not sit on the initial render critical path. The payload model is intentionally low-volume and high-context.
 
 The local trace viewer is hosted inside the web app at `/app/telemetry`. It reads the collector query APIs and displays trace/session timelines and a compact waterfall. It is local tooling, not a production route target.
 
