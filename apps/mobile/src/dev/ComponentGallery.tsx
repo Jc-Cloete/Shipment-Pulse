@@ -1,4 +1,5 @@
 import {
+  ActionCard,
   Badge,
   Button,
   CapacityBar,
@@ -11,6 +12,8 @@ import {
   MapControls,
   MapLegend,
   MapMarker,
+  HeroHeader,
+  MetadataStrip,
   Pagination,
   Panel,
   RouteMapFrame,
@@ -46,6 +49,33 @@ export function ComponentGallery(): ReactNode {
         <Stack gap="lg">
           <Text>Mobile components</Text>
           <Button>Primary action</Button>
+          <HeroHeader
+            badges={<Badge tone="warning">Temperature alert</Badge>}
+            eyebrow="Active shipment"
+            metadata={
+              <MetadataStrip
+                items={[
+                  { id: "risk", label: "Risk", tone: "warning", value: "Medium" },
+                  { id: "carrier", label: "Carrier", value: "ColdChain SA" },
+                  { id: "equipment", label: "Equipment", value: "Reefer 40" },
+                ]}
+                label="Gallery driver shipment metadata"
+                variant="mobile"
+              />
+            }
+            subtitle="Cape Town Depot to Stellenbosch Store"
+            title="SP-1046"
+            variant="mobile"
+          />
+          <ActionCard
+            action={<Button>Complete checkpoint</Button>}
+            description="Temperature checkpoint"
+            icon="flag"
+            meta="12 km away"
+            title="Next action"
+            tone="primary"
+            variant="workflow"
+          />
           <Panel
             header={
               <SectionHeader

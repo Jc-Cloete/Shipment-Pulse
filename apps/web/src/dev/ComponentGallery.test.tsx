@@ -42,6 +42,11 @@ describe("ComponentGallery", () => {
     expect(screen.getByRole("navigation", { name: "Gallery navigation" })).toBeInTheDocument();
     expect(screen.getByText("Operations")).toBeInTheDocument();
     expect(screen.getByText("Forms and workflow actions")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "SP-1046" })).toBeInTheDocument();
+    expect(screen.getByRole("definition", { name: "Equipment" })).toHaveTextContent("Reefer 40");
+    expect(screen.getByRole("group", { name: "Next action" })).toHaveAccessibleDescription(
+      "Temperature checkpoint 12 km away",
+    );
     expect(screen.getByLabelText("Shipment reference")).toHaveValue("SP-1046");
     expect(screen.getByLabelText(/Internal resolution note/)).toHaveAccessibleDescription(
       "Visible to operations only. 45 / 280",

@@ -266,16 +266,16 @@ Source notes:
 
 ## Ownership Layers
 
-| Layer                                    | Owns                                                                                                                                             | Should not own                                                 |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| `packages/tokens`                        | Color, typography, spacing, radius, elevation, motion, status semantics.                                                                         | Product-specific copy or route-specific layout.                |
-| `packages/ui-contracts`                  | Shared component names, prop contracts, state names, accessibility expectations.                                                                 | DOM or React Native implementation details.                    |
-| `packages/ui-web`                        | Web primitives: buttons, form fields/actions, panels, badges, shell pieces, route map shell pieces, data table primitives, chart shell wrappers. | Shipment-specific route projection or data transforms.         |
-| `packages/ui-mobile`                     | React Native primitives: buttons, form fields/actions, panels, badges, mobile shell pieces, route-strip map shell pieces, stop-list primitives.  | Web-only dense tables or browser chart wrappers.               |
-| `apps/web/src/features/shipments`        | Customer shipment portal/detail components, shipment table, customer route preview, customer timeline.                                           | Admin-only controls or raw primitive tokens.                   |
-| `apps/web/src/features/admin-operations` | Operations board, admin console panels, exception queue, workload board, assignment/resolution workflows.                                        | Customer-safe timeline visibility rules unless passed as data. |
-| `apps/mobile/src/features/driver`        | Driver worklist, active shipment, stop progression, issue report, POD workflow.                                                                  | Customer/admin web workflows.                                  |
-| `apps/web/src/routes/app/telemetry.tsx`  | Trace viewer and telemetry waterfall composition.                                                                                                | Generic product chart styling.                                 |
+| Layer                                    | Owns                                                                                                                                                                    | Should not own                                                 |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `packages/tokens`                        | Color, typography, spacing, radius, elevation, motion, status semantics.                                                                                                | Product-specific copy or route-specific layout.                |
+| `packages/ui-contracts`                  | Shared component names, prop contracts, state names, accessibility expectations.                                                                                        | DOM or React Native implementation details.                    |
+| `packages/ui-web`                        | Web primitives: buttons, form fields/actions, hero/action summaries, panels, badges, shell pieces, route map shell pieces, data table primitives, chart shell wrappers. | Shipment-specific route projection or data transforms.         |
+| `packages/ui-mobile`                     | React Native primitives: buttons, form fields/actions, hero/action summaries, panels, badges, mobile shell pieces, route-strip map shell pieces, stop-list primitives.  | Web-only dense tables or browser chart wrappers.               |
+| `apps/web/src/features/shipments`        | Customer shipment portal/detail components, shipment table, customer route preview, customer timeline.                                                                  | Admin-only controls or raw primitive tokens.                   |
+| `apps/web/src/features/admin-operations` | Operations board, admin console panels, exception queue, workload board, assignment/resolution workflows.                                                               | Customer-safe timeline visibility rules unless passed as data. |
+| `apps/mobile/src/features/driver`        | Driver worklist, active shipment, stop progression, issue report, POD workflow.                                                                                         | Customer/admin web workflows.                                  |
+| `apps/web/src/routes/app/telemetry.tsx`  | Trace viewer and telemetry waterfall composition.                                                                                                                       | Generic product chart styling.                                 |
 
 ## Component Inventory
 
@@ -651,6 +651,8 @@ Source notes:
 - Anatomy: reference code, risk/severity badges, lane, status badge, metadata strip, action menu.
 - Variants: desktop admin, mobile driver, customer-safe detail.
 - States: exception, delayed, in transit, delivered, archived.
+- Ownership: shared UI owns generic `HeroHeader`, `MetadataStrip`, and `ActionCard` primitives;
+  product routes own shipment-specific copy, badge derivation, and action wiring.
 
 #### `RiskBreakdown`
 
@@ -772,7 +774,7 @@ Source notes:
 - Start by expanding token contracts before replacing current visuals.
 - Shared operational primitives now cover shell/navigation, panels, badges/status, metric/list
   surfaces, data tables/pagination, timelines, chart wrappers, route map frames/markers/legends/
-  controls, and form fields/actions.
+  controls, hero/action summaries, and form fields/actions.
 - Add new primitives before product components only when two or more product surfaces need them.
 - Keep existing deterministic maps until a separate map dependency decision is accepted.
 - Route-complete mockups should compose the components in this index instead of prompting each

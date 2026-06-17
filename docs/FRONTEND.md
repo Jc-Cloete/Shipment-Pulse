@@ -20,6 +20,7 @@ The web app uses Vite, React, TanStack Router, Clerk, Convex, and in-house UI pr
 - buttons and icon buttons
 - text inputs, text areas, selects, checkboxes, form action rows, and form field wrappers
 - panels, section headers, badges, status dots, metric cards, metric strips, and record lists
+- hero headers, metadata strips, and action cards for shipment/workflow summaries
 - brand lockups, avatars, command hints, top bars, and side navigation
 - segmented controls, data tables, pagination, capacity bars, and timeline/waterfall lists
 - route map frames, markers, legends, and controls; product routes still own map projection and
@@ -42,6 +43,7 @@ The package uses shared semantic tokens from `@starter/tokens` and contracts fro
 - buttons and icon buttons
 - text inputs, text areas, selects, checkboxes, form action rows, and form field wrappers
 - panels, section headers, badges, status dots, metric cards, metric strips, and record lists
+- hero headers, metadata strips, and action cards for mobile shipment/workflow summaries
 - brand lockups, avatars, command hints, mobile app headers, and bottom tab bars
 - segmented controls, compact pagination, capacity bars, and mobile timeline/stop-progress lists
 - route map frames, markers, legends, and controls for driver route strips

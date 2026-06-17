@@ -10,11 +10,14 @@ import {
   componentTones,
   dataTableVariants,
   checkboxVariants,
+  actionCardVariants,
   fieldStates,
   formActionAlignments,
+  heroHeaderVariants,
   mapControlVariants,
   mapLegendVariants,
   mapMarkerVariants,
+  metadataStripVariants,
   navigationItemVariants,
   panelVariants,
   paginationVariants,
@@ -68,6 +71,12 @@ describe("ui contracts", () => {
       "route",
       "environment",
     ]);
+  });
+
+  it("defines shared summary and workflow header variants", () => {
+    expect(heroHeaderVariants).toEqual(["page", "shipment", "mobile"]);
+    expect(metadataStripVariants).toEqual(["inline", "grid", "mobile"]);
+    expect(actionCardVariants).toEqual(["default", "workflow", "danger", "success"]);
   });
 
   it("defines shared shell and navigation variants", () => {

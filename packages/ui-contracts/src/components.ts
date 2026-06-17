@@ -30,6 +30,9 @@ export const paginationVariants = ["full", "compact"] as const;
 export const segmentedControlVariants = ["status", "risk", "visibility", "map"] as const;
 export const chartPanelVariants = ["compact", "standard", "wide", "telemetry"] as const;
 export const capacityBarVariants = ["capacity", "progress", "sla"] as const;
+export const heroHeaderVariants = ["page", "shipment", "mobile"] as const;
+export const metadataStripVariants = ["inline", "grid", "mobile"] as const;
+export const actionCardVariants = ["default", "workflow", "danger", "success"] as const;
 export const routeMapVariants = [
   "customerPreview",
   "operationsOverview",
@@ -91,6 +94,9 @@ export type PaginationVariant = (typeof paginationVariants)[number];
 export type SegmentedControlVariant = (typeof segmentedControlVariants)[number];
 export type ChartPanelVariant = (typeof chartPanelVariants)[number];
 export type CapacityBarVariant = (typeof capacityBarVariants)[number];
+export type HeroHeaderVariant = (typeof heroHeaderVariants)[number];
+export type MetadataStripVariant = (typeof metadataStripVariants)[number];
+export type ActionCardVariant = (typeof actionCardVariants)[number];
 export type RouteMapVariant = (typeof routeMapVariants)[number];
 export type MapMarkerVariant = (typeof mapMarkerVariants)[number];
 export type MapLegendVariant = (typeof mapLegendVariants)[number];
@@ -183,6 +189,36 @@ export type CapacityBarContract = {
   readonly tone?: ComponentTone | undefined;
   readonly value: number;
   readonly variant?: CapacityBarVariant | undefined;
+};
+
+export type HeroHeaderContract = {
+  readonly eyebrow?: string | undefined;
+  readonly subtitle?: string | undefined;
+  readonly title: string;
+  readonly variant?: HeroHeaderVariant | undefined;
+};
+
+export type MetadataItemContract = {
+  readonly id: string;
+  readonly label: string;
+  readonly meta?: string | undefined;
+  readonly tone?: ComponentTone | undefined;
+  readonly value: string;
+};
+
+export type MetadataStripContract = {
+  readonly items: readonly MetadataItemContract[];
+  readonly label: string;
+  readonly variant?: MetadataStripVariant | undefined;
+};
+
+export type ActionCardContract = {
+  readonly description?: string | undefined;
+  readonly meta?: string | undefined;
+  readonly state?: ComponentState | undefined;
+  readonly title: string;
+  readonly tone?: ComponentTone | undefined;
+  readonly variant?: ActionCardVariant | undefined;
 };
 
 export type RouteMapFrameContract = {

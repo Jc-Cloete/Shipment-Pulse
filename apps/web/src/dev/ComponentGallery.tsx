@@ -1,4 +1,5 @@
 import {
+  ActionCard,
   Avatar,
   Badge,
   BrandLockup,
@@ -10,11 +11,13 @@ import {
   EmptyState,
   ErrorState,
   FormActions,
+  HeroHeader,
   IconButton,
   LoadingState,
   MapControls,
   MapLegend,
   MapMarker,
+  MetadataStrip,
   MetricCard,
   MetricStrip,
   Pagination,
@@ -85,6 +88,40 @@ export function ComponentGallery(): ReactNode {
         <Button loading>Saving</Button>
         <IconButton icon="archive" label="Archive item" variant="secondary" />
       </Stack>
+      <HeroHeader
+        actions={<Button variant="secondary">Back to operations</Button>}
+        badges={
+          <>
+            <Badge tone="warning">At risk</Badge>
+            <Badge tone="danger">Exception</Badge>
+          </>
+        }
+        eyebrow="Shipment console"
+        metadata={
+          <MetadataStrip
+            items={[
+              { id: "mode", label: "Mode", value: "Road freight" },
+              { id: "carrier", label: "Carrier", value: "ColdChain SA" },
+              { id: "equipment", label: "Equipment", value: "Reefer 40" },
+              { id: "updated", label: "Last update", tone: "warning", value: "4 min ago" },
+            ]}
+            label="Gallery shipment metadata"
+            variant="grid"
+          />
+        }
+        subtitle="Cape Town Depot to Stellenbosch Store"
+        title="SP-1046"
+        variant="shipment"
+      />
+      <ActionCard
+        action={<Button>Complete checkpoint</Button>}
+        description="Temperature checkpoint"
+        icon="flag"
+        meta="12 km away"
+        title="Next action"
+        tone="primary"
+        variant="workflow"
+      />
       <Panel
         header={
           <SectionHeader

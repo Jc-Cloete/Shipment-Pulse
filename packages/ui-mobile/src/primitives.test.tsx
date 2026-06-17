@@ -1,5 +1,6 @@
 import { act, fireEvent, render } from "@testing-library/react-native";
 import {
+  ActionCard,
   Avatar,
   Badge,
   BottomTabBar,
@@ -10,9 +11,11 @@ import {
   CommandHint,
   EnvironmentBadge,
   FormActions,
+  HeroHeader,
   MapControls,
   MapLegend,
   MapMarker,
+  MetadataStrip,
   MetricCard,
   MetricStrip,
   MobileAppHeader,
@@ -317,5 +320,52 @@ describe("mobile UI primitives", () => {
     });
 
     expect(onFullscreen).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders mobile hero headers, metadata strips, and action cards", async () => {
+    const onComplete = jest.fn();
+
+    const { getByLabelText, getByRole, getByText } = await render(
+      <>
+        <HeroHeader
+          badges={<Badge tone="warning">Temperature alert</Badge>}
+          eyebrow="Active shipment"
+          metadata={
+            <MetadataStrip
+              items={[
+                { id: "risk", label: "Risk", tone: "warning", value: "Medium" },
+                { id: "carrier", label: "Carrier", value: "ColdChain SA" },
+              ]}
+              label="Driver shipment metadata"
+              variant="mobile"
+            />
+          }
+          subtitle="Cape Town Depot to Stellenbosch Store"
+          title="SP-1046"
+          variant="mobile"
+        />
+        <ActionCard
+          action={<Button onPress={onComplete}>Complete checkpoint</Button>}
+          description="Temperature checkpoint"
+          icon="flag"
+          meta="12 km away"
+          title="Next action"
+          tone="primary"
+          variant="workflow"
+        />
+      </>,
+    );
+
+    expect(getByLabelText("SP-1046")).toBeTruthy();
+    expect(getByText("Active shipment")).toBeTruthy();
+    expect(getByText("Risk")).toBeTruthy();
+    expect(getByText("Medium")).toBeTruthy();
+    expect(getByLabelText("Next action, Temperature checkpoint, 12 km away")).toBeTruthy();
+
+    await act(async () => {
+      await fireEvent.press(getByRole("button", { name: "Complete checkpoint" }));
+    });
+
+    expect(onComplete).toHaveBeenCalledTimes(1);
   });
 });

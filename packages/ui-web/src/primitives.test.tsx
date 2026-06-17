@@ -4,6 +4,7 @@ import axe from "axe-core";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
+  ActionCard,
   Avatar,
   Badge,
   BrandLockup,
@@ -16,11 +17,13 @@ import {
   ErrorState,
   CheckboxField,
   FormActions,
+  HeroHeader,
   IconButton,
   LoadingState,
   MapControls,
   MapLegend,
   MapMarker,
+  MetadataStrip,
   MetricCard,
   MetricStrip,
   Pagination,
@@ -306,6 +309,48 @@ describe("web primitives", () => {
 
     expect(onZoomIn).toHaveBeenCalledTimes(1);
     expect(onLayers).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders hero headers, metadata strips, and action cards", () => {
+    render(
+      <Screen mode="dark">
+        <HeroHeader
+          actions={<Button variant="secondary">Back to operations</Button>}
+          badges={<Badge tone="danger">At risk</Badge>}
+          eyebrow="Shipment console"
+          metadata={
+            <MetadataStrip
+              items={[
+                { id: "mode", label: "Mode", value: "Road freight" },
+                { id: "carrier", label: "Carrier", value: "ColdChain SA" },
+                { id: "updated", label: "Last update", tone: "warning", value: "4 min ago" },
+              ]}
+              label="Shipment metadata"
+            />
+          }
+          subtitle="Cape Town Depot to Stellenbosch Store"
+          title="SP-1046"
+          variant="shipment"
+        />
+        <ActionCard
+          action={<Button>Complete checkpoint</Button>}
+          description="Temperature checkpoint"
+          icon="flag"
+          meta="12 km away"
+          title="Next action"
+          tone="primary"
+          variant="workflow"
+        />
+      </Screen>,
+    );
+
+    expect(screen.getByRole("region", { name: "SP-1046" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "SP-1046" })).toBeInTheDocument();
+    expect(screen.getByRole("definition", { name: "Last update" })).toHaveTextContent("4 min ago");
+    expect(screen.getByRole("group", { name: "Next action" })).toHaveAccessibleDescription(
+      "Temperature checkpoint 12 km away",
+    );
+    expect(screen.getByRole("button", { name: "Complete checkpoint" })).toBeInTheDocument();
   });
 
   it("renders composable desktop shell and navigation primitives", () => {

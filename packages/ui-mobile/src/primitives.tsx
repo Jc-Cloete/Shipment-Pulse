@@ -29,6 +29,7 @@ import {
   type LucideIcon,
 } from "lucide-react-native";
 import type {
+  ActionCardContract,
   BadgeContract,
   BrandLockupContract,
   ButtonContract,
@@ -39,9 +40,12 @@ import type {
   ComponentTone,
   FieldContract,
   FormActionAlignment,
+  HeroHeaderContract,
   MapControlContract,
   MapLegendContract,
   MapMarkerContract,
+  MetadataItemContract,
+  MetadataStripContract,
   MetricCardContract,
   MetricTrendContract,
   NavigationItemContract,
@@ -748,6 +752,140 @@ export function Panel({
   );
 }
 
+export type HeroHeaderProps = Partial<Pick<HeroHeaderContract, "variant">> & {
+  readonly actions?: ReactNode | undefined;
+  readonly badges?: ReactNode | undefined;
+  readonly eyebrow?: ReactNode | undefined;
+  readonly metadata?: ReactNode | undefined;
+  readonly subtitle?: ReactNode | undefined;
+  readonly testID?: string | undefined;
+  readonly title: ReactNode;
+};
+
+export function HeroHeader({
+  actions,
+  badges,
+  eyebrow,
+  metadata,
+  subtitle,
+  testID,
+  title,
+  variant = "page",
+}: HeroHeaderProps): ReactNode {
+  const titleText = nodeText(title);
+
+  return (
+    <View
+      accessible
+      accessibilityLabel={titleText}
+      accessibilityRole="header"
+      style={[styles.heroHeader, heroHeaderVariantStyle(variant)]}
+      testID={testID}
+    >
+      <View style={styles.heroHeaderMain}>
+        <View style={styles.heroHeaderText}>
+          {eyebrow === undefined ? null : <Text style={styles.heroEyebrow}>{eyebrow}</Text>}
+          <View style={styles.heroTitleRow}>
+            <Text style={styles.heroTitle}>{title}</Text>
+            {badges === undefined ? null : <View style={styles.heroBadges}>{badges}</View>}
+          </View>
+          {subtitle === undefined ? null : <Text style={styles.heroSubtitle}>{subtitle}</Text>}
+        </View>
+        {actions === undefined ? null : <View style={styles.heroActions}>{actions}</View>}
+      </View>
+      {metadata === undefined ? null : <View style={styles.heroMetadata}>{metadata}</View>}
+    </View>
+  );
+}
+
+export type MetadataStripProps = Partial<Pick<MetadataStripContract, "variant">> &
+  Pick<MetadataStripContract, "items" | "label"> & {
+    readonly testID?: string | undefined;
+  };
+
+export function MetadataStrip({
+  items,
+  label,
+  testID,
+  variant = "inline",
+}: MetadataStripProps): ReactNode {
+  return (
+    <View
+      accessible
+      accessibilityLabel={label}
+      style={[styles.metadataStrip, metadataStripVariantStyle(variant)]}
+      testID={testID}
+    >
+      {items.map((item) => (
+        <MetadataItem item={item} key={item.id} />
+      ))}
+    </View>
+  );
+}
+
+export type ActionCardProps = Partial<
+  Pick<ActionCardContract, "description" | "meta" | "state" | "tone" | "variant">
+> & {
+  readonly action?: ReactNode | undefined;
+  readonly icon?: IconName | undefined;
+  readonly testID?: string | undefined;
+  readonly title: ReactNode;
+};
+
+export function ActionCard({
+  action,
+  description,
+  icon,
+  meta,
+  state = "default",
+  testID,
+  title,
+  tone = "neutral",
+  variant = "default",
+}: ActionCardProps): ReactNode {
+  const titleText = nodeText(title);
+  const accessibilityLabel = [titleText, description, meta].filter(Boolean).join(", ");
+
+  return (
+    <View
+      accessible
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole="summary"
+      accessibilityState={{
+        busy: state === "loading" || state === "pending",
+        disabled: state === "disabled",
+        selected: state === "selected",
+      }}
+      style={[styles.actionCard, actionCardVariantStyle(variant), toneSurfaceStyle(tone)]}
+      testID={testID}
+    >
+      {icon === undefined ? null : (
+        <View style={[styles.actionCardIcon, { borderColor: toneColor(lightMobileTheme, tone) }]}>
+          <Icon color={toneColor(lightMobileTheme, tone)} name={icon} size={20} />
+        </View>
+      )}
+      <View style={styles.actionCardBody}>
+        <Text style={styles.actionCardTitle}>{title}</Text>
+        {description === undefined ? null : (
+          <Text style={styles.actionCardDescription}>{description}</Text>
+        )}
+        {meta === undefined ? null : <Text style={styles.actionCardMeta}>{meta}</Text>}
+      </View>
+      {action === undefined ? null : <View style={styles.actionCardAction}>{action}</View>}
+    </View>
+  );
+}
+
+function MetadataItem({ item }: { readonly item: MetadataItemContract }): ReactNode {
+  return (
+    <View style={[styles.metadataItem, toneSurfaceStyle(item.tone ?? "neutral")]}>
+      <Text style={styles.metadataLabel}>{item.label}</Text>
+      <Text style={styles.metadataValue}>{item.value}</Text>
+      {item.meta === undefined ? null : <Text style={styles.metadataMeta}>{item.meta}</Text>}
+    </View>
+  );
+}
+
 export type RouteMapFrameProps = Partial<RouteMapFrameContract> & {
   readonly children: ReactNode;
   readonly controls?: ReactNode | undefined;
@@ -1379,6 +1517,45 @@ function formActionsAlignmentStyle(align: FormActionAlignment): StyleProp<ViewSt
   return styles.formActionsStretch;
 }
 
+function heroHeaderVariantStyle(
+  variant: NonNullable<HeroHeaderContract["variant"]>,
+): StyleProp<ViewStyle> {
+  if (variant === "shipment") {
+    return styles.heroHeaderShipment;
+  }
+  if (variant === "mobile") {
+    return styles.heroHeaderMobile;
+  }
+  return undefined;
+}
+
+function metadataStripVariantStyle(
+  variant: NonNullable<MetadataStripContract["variant"]>,
+): StyleProp<ViewStyle> {
+  if (variant === "grid") {
+    return styles.metadataStripGrid;
+  }
+  if (variant === "mobile") {
+    return styles.metadataStripMobile;
+  }
+  return undefined;
+}
+
+function actionCardVariantStyle(
+  variant: NonNullable<ActionCardContract["variant"]>,
+): StyleProp<ViewStyle> {
+  if (variant === "workflow") {
+    return styles.actionCardWorkflow;
+  }
+  if (variant === "danger") {
+    return styles.actionCardDanger;
+  }
+  if (variant === "success") {
+    return styles.actionCardSuccess;
+  }
+  return undefined;
+}
+
 function routeMapVariantStyle(
   variant: NonNullable<RouteMapFrameContract["variant"]>,
 ): StyleProp<ViewStyle> {
@@ -1996,6 +2173,127 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "700",
   },
+  actionCard: {
+    alignItems: "center",
+    borderRadius: Math.min(lightMobileTheme.radius.lg, 12),
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: lightMobileTheme.space.md,
+    padding: lightMobileTheme.space.md,
+    width: "100%",
+  },
+  actionCardAction: {
+    alignItems: "stretch",
+    flexGrow: 1,
+    minWidth: 160,
+  },
+  actionCardBody: {
+    flex: 1,
+    gap: lightMobileTheme.space.xs,
+    minWidth: 160,
+  },
+  actionCardDanger: {
+    borderColor: lightMobileTheme.color.danger,
+  },
+  actionCardDescription: {
+    ...textBase,
+    color: lightMobileTheme.color.textSecondary,
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  actionCardIcon: {
+    alignItems: "center",
+    backgroundColor: lightMobileTheme.color.surface,
+    borderRadius: lightMobileTheme.radius.full,
+    borderWidth: StyleSheet.hairlineWidth,
+    height: 40,
+    justifyContent: "center",
+    width: 40,
+  },
+  actionCardMeta: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  actionCardSuccess: {
+    borderColor: lightMobileTheme.color.success,
+  },
+  actionCardTitle: {
+    ...textBase,
+    fontSize: 14,
+    fontWeight: "800",
+  },
+  actionCardWorkflow: {
+    borderColor: lightMobileTheme.color.primary,
+  },
+  heroActions: {
+    alignItems: "flex-end",
+    gap: lightMobileTheme.space.sm,
+  },
+  heroBadges: {
+    alignItems: "center",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: lightMobileTheme.space.sm,
+  },
+  heroEyebrow: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "800",
+    textTransform: "uppercase",
+  },
+  heroHeader: {
+    backgroundColor: lightMobileTheme.color.surfacePanel,
+    borderColor: lightMobileTheme.color.border,
+    borderRadius: Math.min(lightMobileTheme.radius.lg, 12),
+    borderWidth: StyleSheet.hairlineWidth,
+    gap: lightMobileTheme.space.md,
+    padding: lightMobileTheme.space.lg,
+    width: "100%",
+  },
+  heroHeaderMain: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: lightMobileTheme.space.md,
+    justifyContent: "space-between",
+  },
+  heroHeaderMobile: {
+    borderRadius: Math.min(lightMobileTheme.radius.md, 8),
+    padding: lightMobileTheme.space.md,
+  },
+  heroHeaderShipment: {
+    backgroundColor: lightMobileTheme.color.surfacePanelRaised,
+    borderColor: lightMobileTheme.color.borderStrong,
+  },
+  heroHeaderText: {
+    flex: 1,
+    gap: lightMobileTheme.space.xs,
+    minWidth: 220,
+  },
+  heroMetadata: {
+    width: "100%",
+  },
+  heroSubtitle: {
+    ...textBase,
+    color: lightMobileTheme.color.textSecondary,
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  heroTitle: {
+    ...textBase,
+    flexShrink: 1,
+    fontSize: lightMobileTheme.font.size.pageTitleMobile,
+    fontWeight: "800",
+  },
+  heroTitleRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: lightMobileTheme.space.sm,
+  },
   mapControlButton: {
     alignItems: "center",
     backgroundColor: lightMobileTheme.color.surfacePanelRaised,
@@ -2099,6 +2397,44 @@ const styles = StyleSheet.create({
   mapMarkerSelected: {
     shadowOpacity: 0.4,
     transform: [{ scale: 1.08 }],
+  },
+  metadataItem: {
+    borderRadius: Math.min(lightMobileTheme.radius.md, 8),
+    borderWidth: StyleSheet.hairlineWidth,
+    gap: 2,
+    minWidth: 128,
+    paddingHorizontal: lightMobileTheme.space.md,
+    paddingVertical: lightMobileTheme.space.sm,
+  },
+  metadataLabel: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "800",
+    textTransform: "uppercase",
+  },
+  metadataMeta: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  metadataStrip: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: lightMobileTheme.space.sm,
+    width: "100%",
+  },
+  metadataStripGrid: {
+    alignItems: "stretch",
+  },
+  metadataStripMobile: {
+    gap: lightMobileTheme.space.xs,
+  },
+  metadataValue: {
+    ...textBase,
+    fontSize: 14,
+    fontWeight: "800",
   },
   metricCard: {
     borderRadius: Math.min(lightMobileTheme.radius.md, 8),

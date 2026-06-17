@@ -29,6 +29,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type {
+  ActionCardContract,
   BadgeContract,
   BrandLockupContract,
   ButtonContract,
@@ -45,6 +46,9 @@ import type {
   MapControlContract,
   MapLegendContract,
   MapMarkerContract,
+  HeroHeaderContract,
+  MetadataItemContract,
+  MetadataStripContract,
   MetricCardContract,
   MetricTrendContract,
   NavigationItemContract,
@@ -700,6 +704,161 @@ export function Panel({
       <div className={css("panelBody")}>{children}</div>
       {footer === undefined ? null : <div className={css("panelFooter")}>{footer}</div>}
     </section>
+  );
+}
+
+export type HeroHeaderProps = Omit<HTMLAttributes<HTMLElement>, "children"> &
+  Partial<Pick<HeroHeaderContract, "variant">> & {
+    readonly actions?: ReactNode | undefined;
+    readonly badges?: ReactNode | undefined;
+    readonly eyebrow?: ReactNode | undefined;
+    readonly metadata?: ReactNode | undefined;
+    readonly subtitle?: ReactNode | undefined;
+    readonly title: ReactNode;
+  };
+
+export function HeroHeader({
+  actions,
+  badges,
+  className,
+  eyebrow,
+  metadata,
+  subtitle,
+  title,
+  variant = "page",
+  ...props
+}: HeroHeaderProps): ReactNode {
+  const titleText = nodeText(title);
+
+  return (
+    <section
+      aria-label={titleText}
+      className={classNames(css("heroHeader"), css(`heroHeader-${variant}`), className)}
+      role="region"
+      {...props}
+    >
+      <div className={css("heroHeaderMain")}>
+        <div className={css("heroHeaderText")}>
+          {eyebrow === undefined ? null : <p className={css("heroEyebrow")}>{eyebrow}</p>}
+          <div className={css("heroTitleRow")}>
+            <h1 className={css("heroTitle")}>{title}</h1>
+            {badges === undefined ? null : <div className={css("heroBadges")}>{badges}</div>}
+          </div>
+          {subtitle === undefined ? null : <p className={css("heroSubtitle")}>{subtitle}</p>}
+        </div>
+        {actions === undefined ? null : <div className={css("heroActions")}>{actions}</div>}
+      </div>
+      {metadata === undefined ? null : <div className={css("heroMetadata")}>{metadata}</div>}
+    </section>
+  );
+}
+
+export type MetadataStripProps = Omit<HTMLAttributes<HTMLDListElement>, "children"> &
+  Partial<Pick<MetadataStripContract, "variant">> &
+  Pick<MetadataStripContract, "items" | "label">;
+
+export function MetadataStrip({
+  className,
+  items,
+  label,
+  variant = "inline",
+  ...props
+}: MetadataStripProps): ReactNode {
+  const generatedId = useId();
+
+  return (
+    <dl
+      aria-label={label}
+      className={classNames(css("metadataStrip"), css(`metadataStrip-${variant}`), className)}
+      {...props}
+    >
+      {items.map((item) => {
+        const labelId = `${generatedId}-${item.id}-label`;
+        return <MetadataItem item={item} key={item.id} labelId={labelId} />;
+      })}
+    </dl>
+  );
+}
+
+export type ActionCardProps = Omit<HTMLAttributes<HTMLElement>, "children"> &
+  Partial<Pick<ActionCardContract, "description" | "meta" | "state" | "tone" | "variant">> & {
+    readonly action?: ReactNode | undefined;
+    readonly icon?: IconName | undefined;
+    readonly title: ReactNode;
+  };
+
+export function ActionCard({
+  action,
+  className,
+  description,
+  icon,
+  meta,
+  state = "default",
+  title,
+  tone = "neutral",
+  variant = "default",
+  ...props
+}: ActionCardProps): ReactNode {
+  const titleId = useId();
+  const descriptionId = description === undefined ? undefined : `${titleId}-description`;
+  const metaId = meta === undefined ? undefined : `${titleId}-meta`;
+
+  return (
+    <section
+      aria-describedby={[descriptionId, metaId].filter(Boolean).join(" ") || undefined}
+      aria-labelledby={titleId}
+      className={classNames(
+        css("actionCard"),
+        css(`actionCard-${variant}`),
+        css(`tone-${tone}`),
+        className,
+      )}
+      data-state={state}
+      role="group"
+      {...props}
+    >
+      {icon === undefined ? null : (
+        <span aria-hidden="true" className={css("actionCardIcon")}>
+          <Icon name={icon} size={20} />
+        </span>
+      )}
+      <div className={css("actionCardBody")}>
+        <h3 className={css("actionCardTitle")} id={titleId}>
+          {title}
+        </h3>
+        {description === undefined ? null : (
+          <p className={css("actionCardDescription")} id={descriptionId}>
+            {description}
+          </p>
+        )}
+        {meta === undefined ? null : (
+          <p className={css("actionCardMeta")} id={metaId}>
+            {meta}
+          </p>
+        )}
+      </div>
+      {action === undefined ? null : <div className={css("actionCardAction")}>{action}</div>}
+    </section>
+  );
+}
+
+function MetadataItem({
+  item,
+  labelId,
+}: {
+  readonly item: MetadataItemContract;
+  readonly labelId: string;
+}): ReactNode {
+  return (
+    <div className={classNames(css("metadataItem"), css(`tone-${item.tone ?? "neutral"}`))}>
+      <dt className={css("metadataLabel")} id={labelId}>
+        {item.label}
+      </dt>
+      <dd aria-labelledby={labelId} className={css("metadataValue")} role="definition">
+        {item.value}
+      </dd>
+      {item.meta === undefined ? null : <dd className={css("metadataMeta")}>{item.meta}</dd>}
+    </div>
   );
 }
 
