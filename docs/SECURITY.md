@@ -1,7 +1,7 @@
 # Security
 
-Status: Phase 8 security baseline
-Last reviewed: 2026-06-15
+Status: Shipment Pulse checkpoint 2 baseline
+Last reviewed: 2026-06-17
 
 Security controls include secret scanning, typed env validation, supply-chain checks, auth boundary tests, and telemetry redaction.
 
@@ -37,10 +37,12 @@ The deterministic local auth issuer is intentionally not a production security p
 - It listens on `127.0.0.1:4522`.
 - Its key material is committed so local/test tokens are reproducible.
 - It is trusted only when `APP_ENV=local` or `APP_ENV=test`.
-- It issues deterministic users from `@starter/test`.
+- It issues deterministic customer, admin/dispatcher, and driver users from `@starter/test`.
 - Its browser CORS allowlist is limited to the local web and preview origins.
 
 Do not allow deterministic local auth in staging or production. If a future change broadens local auth trust, add failing tests before changing runtime behavior.
+
+The local/test role fixtures are only identity fixtures. Clerk remains the real auth boundary for non-local environments, and Shipment Pulse authorization must still be enforced by Convex membership/model helpers rather than by trusting UI-selected role labels.
 
 ## Source Boundary Enforcement
 

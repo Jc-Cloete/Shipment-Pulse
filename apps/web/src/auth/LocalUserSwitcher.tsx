@@ -1,9 +1,7 @@
 import type { AppEnv } from "@starter/env";
 import { Button, Stack } from "@starter/ui-web";
 import type { ReactNode } from "react";
-import { useLocalAuth, type LocalAuthUserId } from "./local-auth.js";
-
-const userIds = ["test-user-a", "test-user-b"] as const satisfies readonly LocalAuthUserId[];
+import { localAuthUserIds, useLocalAuth } from "./local-auth.js";
 
 export function LocalUserSwitcher(): ReactNode {
   const { selectedUserId, setSelectedUserId, users } = useLocalAuth();
@@ -12,7 +10,7 @@ export function LocalUserSwitcher(): ReactNode {
     <Stack gap="sm">
       <strong>Local user</strong>
       <div aria-label="Local test user" role="group">
-        {userIds.map((userId) => (
+        {localAuthUserIds.map((userId) => (
           <Button
             key={userId}
             onClick={() => {
@@ -21,7 +19,7 @@ export function LocalUserSwitcher(): ReactNode {
             size="sm"
             variant={selectedUserId === userId ? "primary" : "secondary"}
           >
-            {users[userId === "test-user-a" ? "userA" : "userB"].displayName}
+            {users[userId].displayName}
           </Button>
         ))}
       </div>

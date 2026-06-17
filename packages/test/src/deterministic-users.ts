@@ -1,14 +1,20 @@
 export const deterministicUsers = {
-  userA: {
+  customer: {
     externalAuthProvider: "test",
-    externalAuthId: "test-user-a",
-    email: "test-user-a@example.test",
-    displayName: "Test User A",
+    externalAuthId: "test-customer",
+    email: "customer@example.test",
+    displayName: "Riley Customer",
   },
-  userB: {
+  admin: {
     externalAuthProvider: "test",
-    externalAuthId: "test-user-b",
-    email: "test-user-b@example.test",
-    displayName: "Test User B",
+    externalAuthId: "test-admin",
+    email: "dispatcher@example.test",
+    displayName: "Avery Dispatcher",
+  },
+  driver: {
+    externalAuthProvider: "test",
+    externalAuthId: "test-driver",
+    email: "driver@example.test",
+    displayName: "Maya Driver",
   },
 } as const;

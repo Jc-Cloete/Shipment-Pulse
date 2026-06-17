@@ -539,7 +539,7 @@ git commit -m "feat: add shipment domain contracts"
 - Modify: `docs/SECURITY.md`
 - Modify: `docs/TESTING.md`
 
-- [ ] **Step 1: Write local identity tests**
+- [x] **Step 1: Write local identity tests**
 
 Update `tools/local-auth/src/issuer.test.ts` to require three deterministic roles:
 
@@ -552,7 +552,7 @@ expect(isLocalAuthUserId("test-user-a")).toBe(false);
 
 Add token assertions for `test-driver` with email `driver@example.test`.
 
-- [ ] **Step 2: Run the failing tests**
+- [x] **Step 2: Run the failing tests**
 
 Run:
 
@@ -563,7 +563,7 @@ mise exec -- pnpm --filter @starter/local-auth test
 
 Expected: tests fail until deterministic users and issuer IDs are updated.
 
-- [ ] **Step 3: Replace local deterministic users**
+- [x] **Step 3: Replace local deterministic users**
 
 Use these local/test identities:
 
@@ -592,14 +592,14 @@ export const deterministicUsers = {
 
 Update web and mobile local user switchers to expose Customer, Admin, and Driver. Default the web app to `test-customer` and the mobile app to `test-driver`.
 
-- [ ] **Step 4: Update docs before committing**
+- [x] **Step 4: Update docs before committing**
 
 Update:
 
 - `docs/SECURITY.md`: Clerk remains the real auth boundary; local/test identities are role fixtures only.
 - `docs/TESTING.md`: focused local-auth tests now cover customer/admin/driver identities.
 
-- [ ] **Step 5: Verify and commit**
+- [x] **Step 5: Verify and commit**
 
 Run:
 
@@ -1541,6 +1541,7 @@ Use sequential execution for Checkpoints 1-6 because they establish shared contr
 | ---------- | ------------- | -------- | ------------------------------------------------------------------------------- |
 | 2026-06-17 | Plan creation | Complete | Active implementation plan created from `docs/product-specs/shipment-pulse.md`. |
 | 2026-06-17 | Checkpoint 1  | Complete | Added shipment domain/core contracts and updated baseline product docs.         |
+| 2026-06-17 | Checkpoint 2  | Complete | Replaced local/test users with customer, admin, and driver role fixtures.       |
 
 ## Risks And Mitigations
 

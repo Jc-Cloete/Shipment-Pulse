@@ -7,11 +7,13 @@ export const localAuthKeyId = "agent-starter-local-key-1";
 export const localAuthIssuedAtSeconds = 1_704_067_200;
 export const localAuthExpiresAtMs = 4_102_444_800_000;
 
-export type LocalAuthUserId = "test-user-a" | "test-user-b";
+export const localAuthUserIds = ["test-customer", "test-admin", "test-driver"] as const;
+export type LocalAuthUserId = (typeof localAuthUserIds)[number];
 
 const deterministicUserById = {
-  "test-user-a": deterministicUsers.userA,
-  "test-user-b": deterministicUsers.userB,
+  "test-customer": deterministicUsers.customer,
+  "test-admin": deterministicUsers.admin,
+  "test-driver": deterministicUsers.driver,
 } as const satisfies Record<
   LocalAuthUserId,
   (typeof deterministicUsers)[keyof typeof deterministicUsers]
@@ -32,7 +34,7 @@ const localOnlyPrivateJwk = {
 } as const satisfies JWK;
 
 export function isLocalAuthUserId(value: string): value is LocalAuthUserId {
-  return value === "test-user-a" || value === "test-user-b";
+  return localAuthUserIds.includes(value as LocalAuthUserId);
 }
 
 export async function createLocalAuthToken(userId: LocalAuthUserId): Promise<string> {

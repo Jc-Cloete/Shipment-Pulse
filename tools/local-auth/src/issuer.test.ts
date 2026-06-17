@@ -19,8 +19,8 @@ describe("local auth issuer", () => {
     expect(jwks.keys[0]?.kid).toBe(localAuthKeyId);
   });
 
-  it("creates a signed local token for deterministic users", async () => {
-    const token = await createLocalAuthToken("test-user-a");
+  it("creates a signed local token for deterministic shipment roles", async () => {
+    const token = await createLocalAuthToken("test-driver");
     const publicKey = await importLocalAuthPublicKey();
     const result = await jwtVerify(token, publicKey, {
       issuer: localAuthIssuer,
@@ -29,12 +29,15 @@ describe("local auth issuer", () => {
 
     expect(result.payload.iss).toBe(localAuthIssuer);
     expect(result.payload.aud).toBe(localAuthAudience);
-    expect(result.payload.sub).toBe("test-user-a");
-    expect(result.payload["email"]).toBe("test-user-a@example.test");
+    expect(result.payload.sub).toBe("test-driver");
+    expect(result.payload["email"]).toBe("driver@example.test");
   });
 
   it("rejects unknown user ids", () => {
-    expect(isLocalAuthUserId("test-user-a")).toBe(true);
+    expect(isLocalAuthUserId("test-customer")).toBe(true);
+    expect(isLocalAuthUserId("test-admin")).toBe(true);
+    expect(isLocalAuthUserId("test-driver")).toBe(true);
+    expect(isLocalAuthUserId("test-user-a")).toBe(false);
     expect(isLocalAuthUserId("unknown-user")).toBe(false);
   });
 
@@ -45,7 +48,7 @@ describe("local auth issuer", () => {
     const jwks = await app(new Request("http://127.0.0.1:4522/.well-known/jwks.json"));
     const token = await app(
       new Request("http://127.0.0.1:4522/token", {
-        body: JSON.stringify({ userId: "test-user-a", admin: true }),
+        body: JSON.stringify({ userId: "test-customer", admin: true }),
         headers: { "content-type": "application/json" },
         method: "POST",
       }),

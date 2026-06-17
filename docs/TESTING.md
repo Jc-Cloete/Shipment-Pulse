@@ -1,6 +1,6 @@
 # Testing
 
-Status: Shipment Pulse checkpoint 1 baseline
+Status: Shipment Pulse checkpoint 2 baseline
 Last reviewed: 2026-06-17
 
 Testing is layered. The current baseline verifies repository tooling, shared packages, Convex backend behavior, local auth, typed telemetry contracts, the local telemetry collector, generated documentation checks, web component behavior, mobile component behavior, web browser smokes, and Expo prebuild determinism.
@@ -84,6 +84,25 @@ Phase 8 provisioning/lifecycle smokes:
 ```
 
 These checks must remain secret-safe and local/test guarded. They do not require real provider accounts in dry-run mode.
+
+## Local/Test Role Fixtures
+
+Focused local-auth tests cover the deterministic Shipment Pulse role identities:
+
+- `test-customer` / `customer@example.test`
+- `test-admin` / `dispatcher@example.test`
+- `test-driver` / `driver@example.test`
+
+Run them with:
+
+```bash
+mise exec -- pnpm --filter @starter/test test
+mise exec -- pnpm --filter @starter/local-auth test
+mise exec -- pnpm --filter @starter/web test -- LocalUserSwitcher
+mise exec -- pnpm --filter @starter/mobile test -- LocalUserSwitcher
+```
+
+These fixtures prove local role switching and token issuance only. Backend authorization coverage belongs in Convex tests.
 
 ## Telemetry Coverage
 

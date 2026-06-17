@@ -8,8 +8,8 @@ describe("ProfileDiagnostics", () => {
     const { getByTestId, getByText, queryByText } = await render(
       <ProfileDiagnostics
         account={{
-          displayName: "Test User A",
-          email: "test-user-a@example.test",
+          displayName: "Maya Driver",
+          email: "driver@example.test",
           provider: "test",
         }}
         buildInfo={{ builtAt: "local", commit: "local", version: "0.0.0" }}
@@ -18,7 +18,7 @@ describe("ProfileDiagnostics", () => {
           _creationTime: 1,
           _id: "user-1" as UserId,
           createdAt: 1,
-          externalAuthId: "test-user-a",
+          externalAuthId: "test-driver",
           externalAuthProvider: "test",
           updatedAt: 1,
         }}
@@ -26,7 +26,7 @@ describe("ProfileDiagnostics", () => {
     );
 
     expect(getByTestId(testIds.profile.diagnosticsPanel)).toBeTruthy();
-    expect(getByText("Email: test-user-a@example.test")).toBeTruthy();
+    expect(getByText("Email: driver@example.test")).toBeTruthy();
     expect(getByText("Trace viewer: http://127.0.0.1:4510")).toBeTruthy();
     expect(queryByText(/CLERK_SECRET_KEY/)).toBeNull();
   });

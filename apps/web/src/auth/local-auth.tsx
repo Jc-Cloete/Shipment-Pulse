@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { webConfig, type WebPublicConfig } from "../config/env.js";
 
-export type LocalAuthUserId = "test-user-a" | "test-user-b";
+export const localAuthUserIds = ["test-customer", "test-admin", "test-driver"] as const;
+export type LocalAuthUserId = (typeof localAuthUserIds)[number];
 
 export type LocalAuthUser = {
   readonly displayName: string;
@@ -10,19 +11,25 @@ export type LocalAuthUser = {
 };
 
 export const localAuthUsers = {
-  userA: {
-    displayName: "Test User A",
-    email: "test-user-a@example.test",
-    externalAuthId: "test-user-a",
+  "test-customer": {
+    displayName: "Riley Customer",
+    email: "customer@example.test",
+    externalAuthId: "test-customer",
   },
-  userB: {
-    displayName: "Test User B",
-    email: "test-user-b@example.test",
-    externalAuthId: "test-user-b",
+  "test-admin": {
+    displayName: "Avery Dispatcher",
+    email: "dispatcher@example.test",
+    externalAuthId: "test-admin",
   },
-} as const satisfies Record<string, LocalAuthUser>;
+  "test-driver": {
+    displayName: "Maya Driver",
+    email: "driver@example.test",
+    externalAuthId: "test-driver",
+  },
+} as const satisfies Record<LocalAuthUserId, LocalAuthUser>;
 
 export type LocalAuthContextValue = {
+  readonly selectedUser: LocalAuthUser;
   readonly selectedUserId: LocalAuthUserId;
   readonly setSelectedUserId: (userId: LocalAuthUserId) => void;
   readonly users: typeof localAuthUsers;
@@ -47,9 +54,10 @@ export function localAuthTokenEndpoint(
 }
 
 export function LocalAuthProvider({ children }: { readonly children: ReactNode }): ReactNode {
-  const [selectedUserId, setSelectedUserId] = useState<LocalAuthUserId>("test-user-a");
+  const [selectedUserId, setSelectedUserId] = useState<LocalAuthUserId>("test-customer");
   const value = useMemo<LocalAuthContextValue>(() => {
     return {
+      selectedUser: localAuthUsers[selectedUserId],
       selectedUserId,
       setSelectedUserId,
       users: localAuthUsers,

@@ -22,8 +22,7 @@ function LocalProfileDiagnostics({
 }: {
   readonly internalUser: InternalUser | null | undefined;
 }): ReactNode {
-  const { selectedUserId, users } = useLocalAuth();
-  const selectedUser = selectedUserId === "test-user-a" ? users.userA : users.userB;
+  const { selectedUser } = useLocalAuth();
 
   return (
     <ProfileDiagnostics

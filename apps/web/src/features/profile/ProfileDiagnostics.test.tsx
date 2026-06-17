@@ -10,9 +10,9 @@ const internalUser = {
   _creationTime: 1,
   _id: "user_1" as UserId,
   createdAt: 1,
-  displayName: "Test User A",
-  email: "test-user-a@example.test",
-  externalAuthId: "test-user-a",
+  displayName: "Riley Customer",
+  email: "customer@example.test",
+  externalAuthId: "test-customer",
   externalAuthProvider: "test",
   lastSeenAt: 2,
   updatedAt: 2,
@@ -26,8 +26,8 @@ describe("ProfileDiagnostics", () => {
       <Screen>
         <ProfileDiagnostics
           account={{
-            displayName: "Test User A",
-            email: "test-user-a@example.test",
+            displayName: "Riley Customer",
+            email: "customer@example.test",
             provider: "test",
           }}
           buildInfo={{ builtAt: "local", commit: "local", version: "0.0.0" }}
@@ -37,8 +37,8 @@ describe("ProfileDiagnostics", () => {
       </Screen>,
     );
 
-    expect(screen.getByText("test-user-a@example.test")).toBeInTheDocument();
-    expect(screen.getByText("test-user-a")).toBeInTheDocument();
+    expect(screen.getByText("customer@example.test")).toBeInTheDocument();
+    expect(screen.getByText("test-customer")).toBeInTheDocument();
     expect(screen.getAllByText("local").length).toBeGreaterThan(0);
     expect(screen.getByText("http://127.0.0.1:4510")).toBeInTheDocument();
   });
