@@ -82,6 +82,7 @@ Apps import common controls from `@starter/ui-mobile` and must not import `lucid
 
 - buttons and icon buttons
 - text inputs, text areas, selects, checkboxes, form action rows, and form field wrappers
+- route map frames, markers, legends, and controls for driver route strips
 - layout containers and stacks
 - loading, empty, and error states
 - environment badge
@@ -115,9 +116,10 @@ Customer shipment tracking is intentionally out of scope for mobile v0. Checkpoi
 The mobile app exposes the driver companion, profile diagnostics, home screen, demo access tab when enabled, and local/test component gallery under the protected app shell.
 
 Shared native UI now includes driver-friendly segmented controls, compact pagination, capacity
-bars, timeline/stop-progress rows, and form primitives for issue/POD-style workflows. Dense
-analytical charts remain web-only until a real native driver workflow needs them; mobile should
-keep route progress and stop status as native view primitives for now.
+bars, timeline/stop-progress rows, route-strip map shell primitives, and form primitives for
+issue/POD-style workflows. Dense analytical charts remain web-only until a real native driver
+workflow needs them; mobile should keep route progress and stop status as native view primitives for
+now.
 
 ## Native Output
 

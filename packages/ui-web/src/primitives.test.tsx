@@ -18,6 +18,9 @@ import {
   FormActions,
   IconButton,
   LoadingState,
+  MapControls,
+  MapLegend,
+  MapMarker,
   MetricCard,
   MetricStrip,
   Pagination,
@@ -28,6 +31,7 @@ import {
   SideNav,
   Screen,
   StatusDot,
+  RouteMapFrame,
   SelectField,
   TextArea,
   TextInput,
@@ -246,6 +250,62 @@ describe("web primitives", () => {
       screen.getByRole("listitem", { name: /SP-1046 Temperature alert/u }),
     ).toBeInTheDocument();
     expect(screen.getByText("High severity")).toBeInTheDocument();
+  });
+
+  it("renders route map frame, markers, legend, and controls", () => {
+    const onZoomIn = vi.fn();
+    const onLayers = vi.fn();
+
+    render(
+      <Screen mode="dark">
+        <RouteMapFrame
+          controls={
+            <MapControls
+              controls={[
+                { icon: "plus", label: "Zoom in", onClick: onZoomIn, variant: "zoom" },
+                { active: true, icon: "layers", label: "Route layers", onClick: onLayers },
+              ]}
+              label="Map controls"
+            />
+          }
+          label="Gallery route map"
+          legend={
+            <MapLegend
+              items={[
+                { id: "driver", label: "Driver", marker: "driver", tone: "primary" },
+                { id: "exception", label: "Exception", marker: "exception", tone: "danger" },
+              ]}
+              label="Route legend"
+            />
+          }
+          state="live"
+          variant="operationsOverview"
+        >
+          <MapMarker label="Cape Town depot" tone="success" variant="depot" />
+          <MapMarker label="Temperature alert" selected tone="danger" variant="exception" />
+        </RouteMapFrame>
+      </Screen>,
+    );
+
+    expect(screen.getByRole("region", { name: "Gallery route map" })).toHaveAttribute(
+      "data-state",
+      "live",
+    );
+    expect(screen.getByRole("img", { name: "Cape Town depot" })).toHaveAttribute(
+      "data-variant",
+      "depot",
+    );
+    expect(screen.getByRole("img", { name: "Temperature alert" })).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
+    expect(screen.getByRole("list", { name: "Route legend" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+    fireEvent.click(screen.getByRole("button", { name: "Route layers" }));
+
+    expect(onZoomIn).toHaveBeenCalledTimes(1);
+    expect(onLayers).toHaveBeenCalledTimes(1);
   });
 
   it("renders composable desktop shell and navigation primitives", () => {

@@ -30,6 +30,35 @@ export const paginationVariants = ["full", "compact"] as const;
 export const segmentedControlVariants = ["status", "risk", "visibility", "map"] as const;
 export const chartPanelVariants = ["compact", "standard", "wide", "telemetry"] as const;
 export const capacityBarVariants = ["capacity", "progress", "sla"] as const;
+export const routeMapVariants = [
+  "customerPreview",
+  "operationsOverview",
+  "shipmentDetail",
+  "mobileRouteStrip",
+] as const;
+export const mapMarkerVariants = [
+  "depot",
+  "customer",
+  "checkpoint",
+  "driver",
+  "exception",
+  "completed",
+  "current",
+  "pending",
+] as const;
+export const mapLegendVariants = [
+  "customer",
+  "operations",
+  "routeDetail",
+  "mobileCompact",
+] as const;
+export const mapControlVariants = [
+  "zoom",
+  "currentLocation",
+  "layers",
+  "fullscreen",
+  "settings",
+] as const;
 export const timelineVariants = [
   "customer",
   "internal",
@@ -62,6 +91,10 @@ export type PaginationVariant = (typeof paginationVariants)[number];
 export type SegmentedControlVariant = (typeof segmentedControlVariants)[number];
 export type ChartPanelVariant = (typeof chartPanelVariants)[number];
 export type CapacityBarVariant = (typeof capacityBarVariants)[number];
+export type RouteMapVariant = (typeof routeMapVariants)[number];
+export type MapMarkerVariant = (typeof mapMarkerVariants)[number];
+export type MapLegendVariant = (typeof mapLegendVariants)[number];
+export type MapControlVariant = (typeof mapControlVariants)[number];
 export type TimelineVariant = (typeof timelineVariants)[number];
 export type DataColumnAlignment = (typeof dataColumnAlignments)[number];
 export type BadgeVariant = (typeof badgeVariants)[number];
@@ -150,6 +183,42 @@ export type CapacityBarContract = {
   readonly tone?: ComponentTone | undefined;
   readonly value: number;
   readonly variant?: CapacityBarVariant | undefined;
+};
+
+export type RouteMapFrameContract = {
+  readonly label: string;
+  readonly state?: ComponentState | undefined;
+  readonly variant?: RouteMapVariant | undefined;
+};
+
+export type MapMarkerContract = {
+  readonly label: string;
+  readonly meta?: string | undefined;
+  readonly selected?: boolean | undefined;
+  readonly tone?: ComponentTone | undefined;
+  readonly variant: MapMarkerVariant;
+};
+
+export type MapLegendItemContract = {
+  readonly id: string;
+  readonly label: string;
+  readonly marker?: MapMarkerVariant | undefined;
+  readonly tone?: ComponentTone | undefined;
+  readonly value?: string | undefined;
+};
+
+export type MapLegendContract = {
+  readonly items: readonly MapLegendItemContract[];
+  readonly label: string;
+  readonly variant?: MapLegendVariant | undefined;
+};
+
+export type MapControlContract = {
+  readonly active?: boolean | undefined;
+  readonly disabled?: boolean | undefined;
+  readonly icon?: string | undefined;
+  readonly label: string;
+  readonly variant?: MapControlVariant | undefined;
 };
 
 export type TimelineEventContract = {

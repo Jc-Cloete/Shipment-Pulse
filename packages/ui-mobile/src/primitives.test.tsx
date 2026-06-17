@@ -10,12 +10,16 @@ import {
   CommandHint,
   EnvironmentBadge,
   FormActions,
+  MapControls,
+  MapLegend,
+  MapMarker,
   MetricCard,
   MetricStrip,
   MobileAppHeader,
   Pagination,
   Panel,
   RecordList,
+  RouteMapFrame,
   SectionHeader,
   SelectField,
   SegmentedControl,
@@ -269,5 +273,49 @@ describe("mobile UI primitives", () => {
       selected: true,
     });
     expect(getByText("1-4 of 11")).toBeTruthy();
+  });
+
+  it("renders mobile route map frame, markers, legend, and controls", async () => {
+    const onFullscreen = jest.fn();
+
+    const { getByLabelText, getByRole, getByText } = await render(
+      <RouteMapFrame
+        controls={
+          <MapControls
+            controls={[{ icon: "maximize", label: "Open fullscreen map", onPress: onFullscreen }]}
+            label="Mobile map controls"
+          />
+        }
+        label="Driver route strip"
+        legend={
+          <MapLegend
+            items={[
+              { id: "completed", label: "Completed", marker: "completed", tone: "success" },
+              { id: "current", label: "Current stop", marker: "current", tone: "warning" },
+            ]}
+            label="Mobile route legend"
+            variant="mobileCompact"
+          />
+        }
+        variant="mobileRouteStrip"
+      >
+        <MapMarker label="Cape Town depot" tone="success" variant="completed" />
+        <MapMarker label="Temperature checkpoint" selected tone="warning" variant="current" />
+      </RouteMapFrame>,
+    );
+
+    expect(getByLabelText("Driver route strip")).toBeTruthy();
+    expect(getByLabelText("Cape Town depot")).toBeTruthy();
+    expect(getByLabelText("Temperature checkpoint").props["accessibilityState"]).toMatchObject({
+      selected: true,
+    });
+    expect(getByText("Completed")).toBeTruthy();
+    expect(getByText("Current stop")).toBeTruthy();
+
+    await act(async () => {
+      await fireEvent.press(getByRole("button", { name: "Open fullscreen map" }));
+    });
+
+    expect(onFullscreen).toHaveBeenCalledTimes(1);
   });
 });

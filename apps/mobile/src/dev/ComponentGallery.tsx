@@ -8,8 +8,12 @@ import {
   ErrorState,
   FormActions,
   LoadingState,
+  MapControls,
+  MapLegend,
+  MapMarker,
   Pagination,
   Panel,
+  RouteMapFrame,
   SectionHeader,
   SegmentedControl,
   SelectField,
@@ -90,6 +94,46 @@ export function ComponentGallery(): ReactNode {
             <FormActions label="Gallery driver issue actions">
               <Button variant="danger">Submit issue</Button>
             </FormActions>
+          </Panel>
+          <Panel
+            header={
+              <SectionHeader
+                badge={<Badge tone="success">Synced</Badge>}
+                title="Driver route strip"
+              />
+            }
+          >
+            <RouteMapFrame
+              controls={
+                <MapControls
+                  controls={[{ icon: "maximize", label: "Open fullscreen route" }]}
+                  label="Gallery mobile map controls"
+                />
+              }
+              label="Gallery driver route strip"
+              legend={
+                <MapLegend
+                  items={[
+                    { id: "completed", label: "Completed", marker: "completed", tone: "success" },
+                    { id: "current", label: "Current stop", marker: "current", tone: "warning" },
+                    { id: "pending", label: "Pending", marker: "pending", tone: "neutral" },
+                  ]}
+                  label="Gallery mobile route legend"
+                  variant="mobileCompact"
+                />
+              }
+              variant="mobileRouteStrip"
+            >
+              <MapMarker label="Cape Town depot" tone="success" variant="completed" />
+              <MapMarker
+                label="Temperature checkpoint"
+                meta="12 km away"
+                selected
+                tone="warning"
+                variant="current"
+              />
+              <MapMarker label="Stellenbosch customer" tone="neutral" variant="pending" />
+            </RouteMapFrame>
           </Panel>
           <Panel
             header={

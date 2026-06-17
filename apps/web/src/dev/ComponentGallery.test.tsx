@@ -51,6 +51,16 @@ describe("ComponentGallery", () => {
     expect(screen.getByRole("group", { name: "Gallery workflow actions" })).toBeInTheDocument();
     expect(screen.getAllByText("Open exceptions")).toHaveLength(2);
     expect(screen.getByText("SP-1046 Temperature alert")).toBeInTheDocument();
+    expect(screen.getByText("Route map primitives")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Gallery operations route map" })).toHaveAttribute(
+      "data-state",
+      "live",
+    );
+    expect(screen.getByRole("img", { name: "Maya driver, 12 km away" })).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
+    expect(screen.getByRole("list", { name: "Gallery route legend" })).toBeInTheDocument();
     expect(screen.getByText("Data, charts, and timelines")).toBeInTheDocument();
     expect(screen.getByRole("table", { name: "Gallery exception queue" })).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Gallery audit waterfall" })).toBeInTheDocument();

@@ -657,6 +657,191 @@
   border-color: var(--ui-color-border-strong, var(--ui-color-border));
 }
 
+.routeMapFrame {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  min-height: 260px;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-lg);
+  background:
+    radial-gradient(
+      circle at 18% 22%,
+      color-mix(in srgb, var(--ui-color-info) 14%, transparent),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 78% 18%,
+      color-mix(in srgb, var(--ui-color-primary) 12%, transparent),
+      transparent 32%
+    ),
+    linear-gradient(135deg, var(--ui-color-surface-panel), var(--ui-color-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-color-border) 68%, transparent);
+}
+
+.routeMapFrame[data-state="live"] {
+  border-color: color-mix(in srgb, var(--ui-color-info) 42%, var(--ui-color-border));
+}
+
+.routeMapFrame[data-state="stale"] {
+  opacity: 0.86;
+}
+
+.routeMapFrame[data-state="loading"] {
+  cursor: progress;
+}
+
+.routeMapFrame-mobileRouteStrip {
+  min-height: 164px;
+  border-radius: var(--ui-radius-md);
+}
+
+.routeMapViewport {
+  position: relative;
+  display: flex;
+  min-height: inherit;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-lg);
+  padding: var(--ui-space-xl);
+}
+
+.routeMapViewport::before {
+  position: absolute;
+  inset: 18%;
+  border-top: 2px dashed color-mix(in srgb, var(--ui-color-info) 45%, transparent);
+  border-radius: var(--ui-radius-full);
+  content: "";
+  opacity: 0.52;
+}
+
+.routeMapControls {
+  position: absolute;
+  top: var(--ui-space-md);
+  right: var(--ui-space-md);
+  z-index: 2;
+}
+
+.routeMapLegendSlot {
+  position: absolute;
+  right: var(--ui-space-md);
+  bottom: var(--ui-space-md);
+  left: var(--ui-space-md);
+  z-index: 2;
+}
+
+.mapMarker {
+  --ui-marker-size: 24px;
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  min-width: var(--ui-marker-size);
+  min-height: var(--ui-marker-size);
+  align-items: center;
+  justify-content: center;
+  color: var(--ui-tone);
+}
+
+.mapMarkerGlyph {
+  width: var(--ui-marker-size);
+  height: var(--ui-marker-size);
+  border: 2px solid currentColor;
+  border-radius: var(--ui-radius-full);
+  background: radial-gradient(circle, currentColor 0 28%, transparent 30%), var(--ui-color-surface);
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 16%, transparent);
+  transition:
+    box-shadow var(--ui-motion-base) var(--ui-motion-easing-standard),
+    transform var(--ui-motion-fast) var(--ui-motion-easing-standard);
+}
+
+.mapMarker[data-selected="true"] .mapMarkerGlyph {
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, currentColor 24%, transparent),
+    0 0 24px color-mix(in srgb, currentColor 32%, transparent);
+  transform: scale(1.08);
+}
+
+.mapMarker[data-variant="exception"] .mapMarkerGlyph {
+  border-radius: var(--ui-radius-sm);
+  transform: rotate(45deg);
+}
+
+.mapMarker[data-variant="driver"] .mapMarkerGlyph,
+.mapMarker[data-variant="current"] .mapMarkerGlyph {
+  background:
+    radial-gradient(circle, var(--ui-color-surface) 0 20%, currentColor 22% 54%, transparent 56%),
+    var(--ui-color-surface);
+}
+
+.mapMarkerMeta {
+  position: absolute;
+  top: calc(100% + var(--ui-space-xs));
+  left: 50%;
+  width: max-content;
+  max-width: 180px;
+  transform: translateX(-50%);
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-eyebrow);
+  font-weight: 700;
+}
+
+.mapLegend {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: var(--ui-space-xs);
+  margin: 0;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-panel-glass, var(--ui-color-surface-raised));
+  padding: var(--ui-space-xs);
+  backdrop-filter: blur(12px);
+  list-style: none;
+}
+
+.mapLegendItem {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: var(--ui-space-xs);
+  border-radius: var(--ui-radius-sm);
+  padding: 0 var(--ui-space-sm);
+  color: var(--ui-color-text-secondary);
+  font-size: var(--ui-font-size-eyebrow);
+  font-weight: 700;
+}
+
+.mapLegendSwatch {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 auto;
+  border: 1px solid var(--ui-tone);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-tone);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-tone) 14%, transparent);
+}
+
+.mapLegendSwatch[data-marker="exception"] {
+  border-radius: var(--ui-radius-xs);
+  transform: rotate(45deg);
+}
+
+.mapLegendValue {
+  color: var(--ui-color-text-muted);
+  font-family: var(--ui-font-family-mono);
+}
+
+.mapControls {
+  display: inline-flex;
+  gap: var(--ui-space-xs);
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-panel-glass, var(--ui-color-surface-raised));
+  padding: var(--ui-space-xs);
+  backdrop-filter: blur(12px);
+}
+
 .panelHeader,
 .panelFooter {
   min-width: 0;
@@ -1295,6 +1480,7 @@
   .metricCard,
   .recordItem,
   .checkboxBox,
+  .mapMarkerGlyph,
   .capacityFill,
   .dataTableRow,
   .timelineItem,

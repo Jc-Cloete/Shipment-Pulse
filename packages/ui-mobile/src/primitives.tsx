@@ -11,8 +11,10 @@ import {
   Filter,
   Flag,
   Gauge,
+  Layers,
   LoaderCircle,
   Map,
+  Maximize2,
   MoreHorizontal,
   Moon,
   Plus,
@@ -37,11 +39,15 @@ import type {
   ComponentTone,
   FieldContract,
   FormActionAlignment,
+  MapControlContract,
+  MapLegendContract,
+  MapMarkerContract,
   MetricCardContract,
   MetricTrendContract,
   NavigationItemContract,
   PaginationContract,
   PanelContract,
+  RouteMapFrameContract,
   SelectContract,
   SegmentedControlOptionContract,
   SegmentedControlVariant,
@@ -86,7 +92,9 @@ const iconMap = {
   gauge: Gauge,
   help: CircleHelp,
   loader: LoaderCircle,
+  layers: Layers,
   map: Map,
+  maximize: Maximize2,
   more: MoreHorizontal,
   moon: Moon,
   plus: Plus,
@@ -740,6 +748,159 @@ export function Panel({
   );
 }
 
+export type RouteMapFrameProps = Partial<RouteMapFrameContract> & {
+  readonly children: ReactNode;
+  readonly controls?: ReactNode | undefined;
+  readonly label: string;
+  readonly legend?: ReactNode | undefined;
+  readonly testID?: string | undefined;
+};
+
+export function RouteMapFrame({
+  children,
+  controls,
+  label,
+  legend,
+  state = "default",
+  testID,
+  variant = "customerPreview",
+}: RouteMapFrameProps): ReactNode {
+  return (
+    <View
+      accessible
+      accessibilityLabel={label}
+      accessibilityRole="summary"
+      accessibilityState={{
+        busy: state === "loading",
+        disabled: state === "disabled",
+        selected: state === "selected",
+      }}
+      style={[styles.routeMapFrame, routeMapVariantStyle(variant), stateRouteMapStyle(state)]}
+      testID={testID}
+    >
+      <View style={styles.routeMapViewport}>{children}</View>
+      {controls === undefined ? null : <View style={styles.routeMapControls}>{controls}</View>}
+      {legend === undefined ? null : <View style={styles.routeMapLegendSlot}>{legend}</View>}
+    </View>
+  );
+}
+
+export type MapMarkerProps = Partial<Pick<MapMarkerContract, "meta" | "selected" | "tone">> &
+  Pick<MapMarkerContract, "label" | "variant"> & {
+    readonly testID?: string | undefined;
+  };
+
+export function MapMarker({
+  label,
+  meta,
+  selected = false,
+  testID,
+  tone,
+  variant,
+}: MapMarkerProps): ReactNode {
+  const markerTone = tone ?? mapMarkerTone(variant);
+  const color = toneColor(lightMobileTheme, markerTone);
+
+  return (
+    <View
+      accessible
+      accessibilityLabel={meta === undefined ? label : `${label}, ${meta}`}
+      accessibilityRole="image"
+      accessibilityState={{ selected }}
+      style={styles.mapMarker}
+      testID={testID}
+    >
+      <View
+        style={[
+          styles.mapMarkerGlyph,
+          variant === "exception" ? styles.mapMarkerException : undefined,
+          { borderColor: color, shadowColor: color },
+          selected ? styles.mapMarkerSelected : undefined,
+        ]}
+      >
+        <View style={[styles.mapMarkerDot, { backgroundColor: color }]} />
+      </View>
+      {meta === undefined ? null : <Text style={styles.mapMarkerMeta}>{meta}</Text>}
+    </View>
+  );
+}
+
+export type MapLegendProps = Partial<Pick<MapLegendContract, "variant">> &
+  Pick<MapLegendContract, "items" | "label"> & {
+    readonly testID?: string | undefined;
+  };
+
+export function MapLegend({
+  items,
+  label,
+  testID,
+  variant = "customer",
+}: MapLegendProps): ReactNode {
+  return (
+    <View
+      accessible
+      accessibilityLabel={label}
+      style={[styles.mapLegend, mapLegendVariantStyle(variant)]}
+      testID={testID}
+    >
+      {items.map((item) => {
+        const markerTone = item.tone ?? mapMarkerTone(item.marker ?? "checkpoint");
+        return (
+          <View key={item.id} style={styles.mapLegendItem}>
+            <View
+              style={[
+                styles.mapLegendSwatch,
+                { backgroundColor: toneColor(lightMobileTheme, markerTone) },
+                item.marker === "exception" ? styles.mapLegendSwatchException : undefined,
+              ]}
+            />
+            <Text style={styles.mapLegendLabel}>{item.label}</Text>
+            {item.value === undefined ? null : (
+              <Text style={styles.mapLegendValue}>{item.value}</Text>
+            )}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+export type MapControlItem = Omit<MapControlContract, "icon"> & {
+  readonly icon: IconName;
+  readonly onPress?: (() => void) | undefined;
+};
+
+export type MapControlsProps = {
+  readonly controls: readonly MapControlItem[];
+  readonly label: string;
+  readonly testID?: string | undefined;
+};
+
+export function MapControls({ controls, label, testID }: MapControlsProps): ReactNode {
+  return (
+    <View accessible accessibilityLabel={label} style={styles.mapControls} testID={testID}>
+      {controls.map((control) => (
+        <Pressable
+          accessibilityLabel={control.label}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: control.disabled === true, selected: control.active }}
+          disabled={control.disabled === true}
+          key={control.label}
+          onPress={control.onPress}
+          style={({ pressed }) => [
+            styles.mapControlButton,
+            control.active === true ? styles.mapControlButtonActive : undefined,
+            pressed && control.disabled !== true ? styles.pressed : undefined,
+            control.disabled === true ? styles.disabled : undefined,
+          ]}
+        >
+          <Icon color={lightMobileTheme.color.text} name={control.icon} size={18} />
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
 export type SectionHeaderProps = {
   readonly actions?: ReactNode | undefined;
   readonly badge?: ReactNode | undefined;
@@ -1216,6 +1377,61 @@ function formActionsAlignmentStyle(align: FormActionAlignment): StyleProp<ViewSt
     return styles.formActionsEnd;
   }
   return styles.formActionsStretch;
+}
+
+function routeMapVariantStyle(
+  variant: NonNullable<RouteMapFrameContract["variant"]>,
+): StyleProp<ViewStyle> {
+  if (variant === "mobileRouteStrip") {
+    return styles.routeMapMobileStrip;
+  }
+  if (variant === "operationsOverview") {
+    return styles.routeMapOperations;
+  }
+  if (variant === "shipmentDetail") {
+    return styles.routeMapShipmentDetail;
+  }
+  return undefined;
+}
+
+function stateRouteMapStyle(
+  state: NonNullable<RouteMapFrameContract["state"]>,
+): StyleProp<ViewStyle> {
+  if (state === "live") {
+    return styles.routeMapLive;
+  }
+  if (state === "stale") {
+    return styles.routeMapStale;
+  }
+  if (state === "disabled") {
+    return styles.disabled;
+  }
+  return undefined;
+}
+
+function mapLegendVariantStyle(
+  variant: NonNullable<MapLegendContract["variant"]>,
+): StyleProp<ViewStyle> {
+  if (variant === "mobileCompact") {
+    return styles.mapLegendCompact;
+  }
+  return undefined;
+}
+
+function mapMarkerTone(variant: MapMarkerContract["variant"]): ComponentTone {
+  if (variant === "exception") {
+    return "danger";
+  }
+  if (variant === "completed" || variant === "customer") {
+    return "success";
+  }
+  if (variant === "current" || variant === "driver") {
+    return "primary";
+  }
+  if (variant === "pending") {
+    return "neutral";
+  }
+  return "info";
 }
 
 function stateToneStyle(theme: SemanticTheme, tone: ComponentTone): StyleProp<ViewStyle> {
@@ -1780,6 +1996,110 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "700",
   },
+  mapControlButton: {
+    alignItems: "center",
+    backgroundColor: lightMobileTheme.color.surfacePanelRaised,
+    borderColor: lightMobileTheme.color.borderStrong,
+    borderRadius: Math.min(lightMobileTheme.radius.md, 8),
+    borderWidth: StyleSheet.hairlineWidth,
+    height: 44,
+    justifyContent: "center",
+    width: 44,
+  },
+  mapControlButtonActive: {
+    backgroundColor: lightMobileTheme.color.primarySoft,
+    borderColor: lightMobileTheme.color.primary,
+  },
+  mapControls: {
+    alignSelf: "flex-end",
+    backgroundColor: lightMobileTheme.color.surfacePanelGlass,
+    borderColor: lightMobileTheme.color.border,
+    borderRadius: Math.min(lightMobileTheme.radius.md, 8),
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: "row",
+    gap: lightMobileTheme.space.xs,
+    padding: lightMobileTheme.space.xs,
+  },
+  mapLegend: {
+    alignSelf: "flex-start",
+    backgroundColor: lightMobileTheme.color.surfacePanelGlass,
+    borderColor: lightMobileTheme.color.border,
+    borderRadius: Math.min(lightMobileTheme.radius.md, 8),
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: lightMobileTheme.space.xs,
+    padding: lightMobileTheme.space.xs,
+  },
+  mapLegendCompact: {
+    width: "100%",
+  },
+  mapLegendItem: {
+    alignItems: "center",
+    borderRadius: Math.min(lightMobileTheme.radius.sm, 8),
+    flexDirection: "row",
+    gap: lightMobileTheme.space.xs,
+    minHeight: 28,
+    paddingHorizontal: lightMobileTheme.space.sm,
+  },
+  mapLegendLabel: {
+    ...textBase,
+    color: lightMobileTheme.color.textSecondary,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  mapLegendSwatch: {
+    borderRadius: lightMobileTheme.radius.full,
+    height: 10,
+    width: 10,
+  },
+  mapLegendSwatchException: {
+    borderRadius: Math.min(lightMobileTheme.radius.xs, 4),
+    transform: [{ rotate: "45deg" }],
+  },
+  mapLegendValue: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  mapMarker: {
+    alignItems: "center",
+    gap: lightMobileTheme.space.xs,
+    justifyContent: "center",
+    minHeight: 44,
+    minWidth: 44,
+  },
+  mapMarkerDot: {
+    borderRadius: lightMobileTheme.radius.full,
+    height: 8,
+    width: 8,
+  },
+  mapMarkerException: {
+    borderRadius: Math.min(lightMobileTheme.radius.sm, 8),
+    transform: [{ rotate: "45deg" }],
+  },
+  mapMarkerGlyph: {
+    alignItems: "center",
+    backgroundColor: lightMobileTheme.color.surface,
+    borderRadius: lightMobileTheme.radius.full,
+    borderWidth: 2,
+    height: 24,
+    justifyContent: "center",
+    shadowOpacity: 0.24,
+    shadowRadius: 12,
+    width: 24,
+  },
+  mapMarkerMeta: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  mapMarkerSelected: {
+    shadowOpacity: 0.4,
+    transform: [{ scale: 1.08 }],
+  },
   metricCard: {
     borderRadius: Math.min(lightMobileTheme.radius.md, 8),
     borderWidth: StyleSheet.hairlineWidth,
@@ -1885,6 +2205,52 @@ const styles = StyleSheet.create({
   },
   panelWorkflow: {
     borderColor: lightMobileTheme.color.borderStrong,
+  },
+  routeMapControls: {
+    position: "absolute",
+    right: lightMobileTheme.space.md,
+    top: lightMobileTheme.space.md,
+    zIndex: 2,
+  },
+  routeMapFrame: {
+    backgroundColor: lightMobileTheme.color.surfacePanel,
+    borderColor: lightMobileTheme.color.border,
+    borderRadius: Math.min(lightMobileTheme.radius.lg, 12),
+    borderWidth: StyleSheet.hairlineWidth,
+    minHeight: 220,
+    overflow: "hidden",
+    position: "relative",
+    width: "100%",
+  },
+  routeMapLegendSlot: {
+    bottom: lightMobileTheme.space.md,
+    left: lightMobileTheme.space.md,
+    position: "absolute",
+    right: lightMobileTheme.space.md,
+    zIndex: 2,
+  },
+  routeMapLive: {
+    borderColor: lightMobileTheme.color.info,
+  },
+  routeMapMobileStrip: {
+    minHeight: 164,
+  },
+  routeMapOperations: {
+    minHeight: 260,
+  },
+  routeMapShipmentDetail: {
+    minHeight: 240,
+  },
+  routeMapStale: {
+    opacity: 0.86,
+  },
+  routeMapViewport: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: lightMobileTheme.space.lg,
+    justifyContent: "center",
+    minHeight: "100%",
+    padding: lightMobileTheme.space.xl,
   },
   pagination: {
     alignItems: "center",

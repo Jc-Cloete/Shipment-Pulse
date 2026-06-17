@@ -11,8 +11,10 @@ import {
   Filter,
   Flag,
   Gauge,
+  Layers,
   LoaderCircle,
   Map,
+  Maximize2,
   MoreHorizontal,
   Moon,
   Plus,
@@ -40,11 +42,15 @@ import type {
   DataTableVariant,
   FieldContract,
   FormActionAlignment,
+  MapControlContract,
+  MapLegendContract,
+  MapMarkerContract,
   MetricCardContract,
   MetricTrendContract,
   NavigationItemContract,
   PaginationContract,
   PanelContract,
+  RouteMapFrameContract,
   SelectContract,
   SegmentedControlOptionContract,
   SegmentedControlVariant,
@@ -91,7 +97,9 @@ const iconMap = {
   gauge: Gauge,
   help: CircleHelp,
   loader: LoaderCircle,
+  layers: Layers,
   map: Map,
+  maximize: Maximize2,
   more: MoreHorizontal,
   moon: Moon,
   plus: Plus,
@@ -695,6 +703,141 @@ export function Panel({
   );
 }
 
+export type RouteMapFrameProps = Omit<HTMLAttributes<HTMLElement>, "children"> &
+  Partial<RouteMapFrameContract> & {
+    readonly children: ReactNode;
+    readonly controls?: ReactNode | undefined;
+    readonly label: string;
+    readonly legend?: ReactNode | undefined;
+  };
+
+export function RouteMapFrame({
+  children,
+  className,
+  controls,
+  label,
+  legend,
+  state = "default",
+  variant = "customerPreview",
+  ...props
+}: RouteMapFrameProps): ReactNode {
+  return (
+    <section
+      aria-busy={state === "loading" ? true : undefined}
+      aria-label={label}
+      className={classNames(css("routeMapFrame"), css(`routeMapFrame-${variant}`), className)}
+      data-state={state}
+      role="region"
+      {...props}
+    >
+      <div className={css("routeMapViewport")}>{children}</div>
+      {controls === undefined ? null : <div className={css("routeMapControls")}>{controls}</div>}
+      {legend === undefined ? null : <div className={css("routeMapLegendSlot")}>{legend}</div>}
+    </section>
+  );
+}
+
+export type MapMarkerProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> &
+  Partial<Pick<MapMarkerContract, "meta" | "selected" | "tone">> &
+  Pick<MapMarkerContract, "label" | "variant">;
+
+export function MapMarker({
+  className,
+  label,
+  meta,
+  selected = false,
+  tone,
+  variant,
+  ...props
+}: MapMarkerProps): ReactNode {
+  const markerTone = tone ?? mapMarkerTone(variant);
+  const accessibleLabel = meta === undefined ? label : `${label}, ${meta}`;
+
+  return (
+    <span
+      aria-current={selected ? "location" : undefined}
+      aria-label={accessibleLabel}
+      className={classNames(css("mapMarker"), css(`tone-${markerTone}`), className)}
+      data-selected={selected ? "true" : "false"}
+      data-variant={variant}
+      role="img"
+      {...props}
+    >
+      <span aria-hidden="true" className={css("mapMarkerGlyph")} />
+      {meta === undefined ? null : <span className={css("mapMarkerMeta")}>{meta}</span>}
+    </span>
+  );
+}
+
+export type MapLegendProps = Omit<HTMLAttributes<HTMLUListElement>, "children"> &
+  Partial<Pick<MapLegendContract, "variant">> &
+  Pick<MapLegendContract, "items" | "label">;
+
+export function MapLegend({
+  className,
+  items,
+  label,
+  variant = "customer",
+  ...props
+}: MapLegendProps): ReactNode {
+  return (
+    <ul
+      aria-label={label}
+      className={classNames(css("mapLegend"), className)}
+      data-variant={variant}
+      {...props}
+    >
+      {items.map((item) => (
+        <li className={css("mapLegendItem")} key={item.id}>
+          <span
+            aria-hidden="true"
+            className={classNames(css("mapLegendSwatch"), css(`tone-${item.tone ?? "neutral"}`))}
+            data-marker={item.marker ?? "checkpoint"}
+          />
+          <span className={css("mapLegendLabel")}>{item.label}</span>
+          {item.value === undefined ? null : (
+            <span className={css("mapLegendValue")}>{item.value}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export type MapControlItem = Omit<MapControlContract, "icon"> & {
+  readonly icon: IconName;
+  readonly onClick?: ButtonProps["onClick"] | undefined;
+};
+
+export type MapControlsProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  readonly controls: readonly MapControlItem[];
+  readonly label: string;
+};
+
+export function MapControls({ className, controls, label, ...props }: MapControlsProps): ReactNode {
+  return (
+    <div
+      aria-label={label}
+      className={classNames(css("mapControls"), className)}
+      role="toolbar"
+      {...props}
+    >
+      {controls.map((control) => (
+        <IconButton
+          aria-pressed={control.active === true ? true : undefined}
+          data-control-variant={control.variant ?? "settings"}
+          disabled={control.disabled ?? false}
+          icon={control.icon}
+          key={control.label}
+          label={control.label}
+          onClick={control.onClick}
+          variant="secondary"
+        />
+      ))}
+    </div>
+  );
+}
+
 export type SectionHeaderProps = {
   readonly actions?: ReactNode | undefined;
   readonly badge?: ReactNode | undefined;
@@ -1283,6 +1426,22 @@ function fieldValueLength(value: string | number | readonly string[] | undefined
     return value.join("").length;
   }
   return 0;
+}
+
+function mapMarkerTone(variant: MapMarkerContract["variant"]): ComponentTone {
+  if (variant === "exception") {
+    return "danger";
+  }
+  if (variant === "completed" || variant === "customer") {
+    return "success";
+  }
+  if (variant === "current" || variant === "driver") {
+    return "primary";
+  }
+  if (variant === "pending") {
+    return "neutral";
+  }
+  return "info";
 }
 
 function themeStyle(theme: SemanticTheme): CSSProperties {

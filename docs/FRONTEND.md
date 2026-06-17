@@ -22,6 +22,8 @@ The web app uses Vite, React, TanStack Router, Clerk, Convex, and in-house UI pr
 - panels, section headers, badges, status dots, metric cards, metric strips, and record lists
 - brand lockups, avatars, command hints, top bars, and side navigation
 - segmented controls, data tables, pagination, capacity bars, and timeline/waterfall lists
+- route map frames, markers, legends, and controls; product routes still own map projection and
+  shipment route data
 - chart panels and Recharts-backed chart wrappers through `@starter/ui-web/charts`
 - layout containers and stacks
 - loading, empty, and error states
@@ -42,6 +44,7 @@ The package uses shared semantic tokens from `@starter/tokens` and contracts fro
 - panels, section headers, badges, status dots, metric cards, metric strips, and record lists
 - brand lockups, avatars, command hints, mobile app headers, and bottom tab bars
 - segmented controls, compact pagination, capacity bars, and mobile timeline/stop-progress lists
+- route map frames, markers, legends, and controls for driver route strips
 - layout containers and stacks
 - loading, empty, and error states
 - environment badge
@@ -108,10 +111,12 @@ Shipment Pulse visual modules should feel operational and deterministic:
 
 Do not add an external map provider for v0. MapLibre/Mapbox can be evaluated only after the deterministic local renderer is working and the dependency/privacy tradeoffs are documented.
 
-Route maps remain deterministic SVG/CSS/native visualizations for v0. `@starter/ui-web/charts`
-uses `recharts` for the first web chart wrappers and is exported as a separate subpath so chart
-imports can stay isolated to lazy product/tooling routes. Continue treating heavier charting,
-native charting, or mapping libraries as explicit design decisions.
+Route maps remain deterministic SVG/CSS/native visualizations for v0. Shared UI owns the frame,
+marker, legend, and control primitives; product routes own coordinate projection, route geometry,
+and shipment-specific marker data. `@starter/ui-web/charts` uses `recharts` for the first web chart
+wrappers and is exported as a separate subpath so chart imports can stay isolated to lazy
+product/tooling routes. Continue treating heavier charting, native charting, or mapping libraries
+as explicit design decisions.
 
 ## Telemetry And Trace Viewer
 

@@ -12,9 +12,13 @@ import {
   checkboxVariants,
   fieldStates,
   formActionAlignments,
+  mapControlVariants,
+  mapLegendVariants,
+  mapMarkerVariants,
   navigationItemVariants,
   panelVariants,
   paginationVariants,
+  routeMapVariants,
   selectVariants,
   segmentedControlVariants,
   shellVariants,
@@ -84,6 +88,33 @@ describe("ui contracts", () => {
       "audit",
       "telemetry",
       "stopProgress",
+    ]);
+  });
+
+  it("defines shared route map composition variants", () => {
+    expect(routeMapVariants).toEqual([
+      "customerPreview",
+      "operationsOverview",
+      "shipmentDetail",
+      "mobileRouteStrip",
+    ]);
+    expect(mapMarkerVariants).toEqual([
+      "depot",
+      "customer",
+      "checkpoint",
+      "driver",
+      "exception",
+      "completed",
+      "current",
+      "pending",
+    ]);
+    expect(mapLegendVariants).toEqual(["customer", "operations", "routeDetail", "mobileCompact"]);
+    expect(mapControlVariants).toEqual([
+      "zoom",
+      "currentLocation",
+      "layers",
+      "fullscreen",
+      "settings",
     ]);
   });
 });

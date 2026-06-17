@@ -12,11 +12,15 @@ import {
   FormActions,
   IconButton,
   LoadingState,
+  MapControls,
+  MapLegend,
+  MapMarker,
   MetricCard,
   MetricStrip,
   Pagination,
   Panel,
   RecordList,
+  RouteMapFrame,
   SectionHeader,
   SegmentedControl,
   SideNav,
@@ -144,6 +148,68 @@ export function ComponentGallery(): ReactNode {
             },
           ]}
         />
+      </Panel>
+      <Panel
+        header={
+          <SectionHeader
+            description="Shared map shell primitives without product-specific route projection."
+            title="Route map primitives"
+          />
+        }
+      >
+        <RouteMapFrame
+          controls={
+            <MapControls
+              controls={[
+                { icon: "plus", label: "Zoom route", variant: "zoom" },
+                { active: true, icon: "layers", label: "Toggle route layers", variant: "layers" },
+                { icon: "maximize", label: "Open full map", variant: "fullscreen" },
+              ]}
+              label="Gallery map controls"
+            />
+          }
+          label="Gallery operations route map"
+          legend={
+            <MapLegend
+              items={[
+                { id: "driver", label: "Driver", marker: "driver", tone: "primary", value: "1" },
+                {
+                  id: "checkpoint",
+                  label: "Checkpoint",
+                  marker: "checkpoint",
+                  tone: "info",
+                  value: "3",
+                },
+                {
+                  id: "exception",
+                  label: "Exception",
+                  marker: "exception",
+                  tone: "danger",
+                  value: "1",
+                },
+              ]}
+              label="Gallery route legend"
+              variant="operations"
+            />
+          }
+          state="live"
+          variant="operationsOverview"
+        >
+          <MapMarker label="Cape Town depot" meta="Origin" tone="success" variant="depot" />
+          <MapMarker label="Maya driver" meta="12 km away" selected variant="driver" />
+          <MapMarker
+            label="Temperature alert"
+            meta="High severity"
+            tone="danger"
+            variant="exception"
+          />
+          <MapMarker
+            label="Stellenbosch customer"
+            meta="ETA 14:20"
+            tone="success"
+            variant="customer"
+          />
+        </RouteMapFrame>
       </Panel>
       <Panel
         header={
