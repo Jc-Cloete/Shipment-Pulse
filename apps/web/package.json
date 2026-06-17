@@ -15,7 +15,7 @@
     "lighthouse": "../../scripts/start && lhci autorun --config=./lighthouserc.cjs"
   },
   "dependencies": {
-    "@clerk/clerk-react": "5.61.6",
+    "@clerk/clerk-react": "5.61.8",
     "@hookform/resolvers": "5.4.0",
     "@starter/core": "workspace:*",
     "@starter/dev-only": "workspace:*",
