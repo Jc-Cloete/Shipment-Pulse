@@ -699,6 +699,9 @@ Source notes:
   `StopList`, `IssueReportCard`, `ProofOfDeliveryCard`, `BottomTabBar`.
 - Variants: ready, loading, no assignment, issue reported, POD submitted, offline queued.
 - States: checkpoint pending, issue pending, POD pending, synced, offline.
+- Implementation: `apps/mobile/src/features/driver/DriverShipmentDetail.tsx` composes
+  `HeroHeader`, `ActionCard`, `WorkflowList`, `Panel`, and the driver workflow forms; mobile route
+  shells own header/tab placement.
 
 #### `NextActionCard`
 
@@ -707,6 +710,8 @@ Source notes:
 - Variants: complete checkpoint, submit proof, report issue, call dispatch.
 - States: available, pending, disabled, completed.
 - Motion: action completion should feel substantial: button progress, check flash, stop list update.
+- Implementation: driver detail uses shared `ActionCard` for the next checkpoint action and keeps
+  checkpoint mutation wiring in the product feature.
 
 #### `StopList`
 
@@ -725,6 +730,9 @@ Source notes:
 - Anatomy: collapsible header, kind select, severity select, note input, submit action.
 - Variants: expanded, collapsed, pending, submitted.
 - States: severity high/medium/low, invalid note, offline queued.
+- Implementation: `IssueReportForm` is a mobile product form composed from `Panel`, `SectionHeader`,
+  `SelectField`, `TextArea`, `FormActions`, and `Button`; domain validation stays in the driver
+  feature.
 
 #### `ProofOfDeliveryCard`
 
@@ -732,6 +740,9 @@ Source notes:
 - Anatomy: collapsible header, recipient field, confirmation type select, submit action.
 - Variants: expanded, collapsed, pending, submitted, read-only received.
 - States: invalid recipient, offline queued, success.
+- Implementation: `ProofOfDeliveryForm` is a mobile product form composed from `Panel`,
+  `SectionHeader`, `TextInput`, `SelectField`, `FormActions`, and `Button`; camera/photo/location
+  capture remains intentionally out of v0.
 
 ## State Matrix
 

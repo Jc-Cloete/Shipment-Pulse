@@ -23,8 +23,17 @@ describe("DriverShipmentDetail", () => {
     await detail.rerender(
       <DriverShipmentDetail {...props} detail={shipmentDetail} state="ready" />,
     );
-    expect(detail.getByText("SP-DRIVER-1")).toBeTruthy();
-    expect(detail.getByText("Next action: Complete Stellenbosch Store")).toBeTruthy();
+    expect(detail.getByLabelText("SP-DRIVER-1")).toBeTruthy();
+    expect(detail.getByLabelText("Driver shipment metadata")).toBeTruthy();
+    expect(detail.getByLabelText(/Next action, Complete Stellenbosch Store/u)).toBeTruthy();
+    expect(detail.getByLabelText("Driver stop list")).toBeTruthy();
+    expect(
+      detail.getByLabelText(/Stellenbosch Store, ETA .* Current, Pending/u).props[
+        "accessibilityState"
+      ],
+    ).toMatchObject({
+      selected: true,
+    });
   });
 
   it("submits checkpoint completion and shows pending/success states", async () => {
@@ -76,7 +85,7 @@ describe("DriverShipmentDetail", () => {
       await fireEvent.changeText(getByLabelText("Issue note"), "Traffic delay near N2 checkpoint.");
     });
     await act(async () => {
-      await fireEvent.press(getByLabelText("Report issue"));
+      await fireEvent.press(getByTestId(testIds.driver.reportIssueButton));
     });
 
     expect(reportedIssues).toEqual([
@@ -86,6 +95,9 @@ describe("DriverShipmentDetail", () => {
         severity: "medium",
       },
     ]);
+    expect(getByLabelText("Traffic delay").props["accessibilityState"]).toMatchObject({
+      selected: true,
+    });
   });
 
   it("validates and submits proof of delivery recipient details", async () => {
@@ -119,6 +131,9 @@ describe("DriverShipmentDetail", () => {
       },
     ]);
     expect(getByLabelText("Recipient name")).toBeTruthy();
+    expect(getByLabelText("Signature on file").props["accessibilityState"]).toMatchObject({
+      selected: true,
+    });
   });
 });
 

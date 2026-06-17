@@ -114,6 +114,8 @@ Customer shipment tracking is intentionally out of scope for mobile v0. Checkpoi
 - The driver issue form defaults to `traffic_delay` / `medium` and validates safe note text before submitting.
 - The proof-of-delivery form captures a recipient name and signature-on-file confirmation only. v0 does not request camera, location, microphone, or photo-library permissions.
 - Mobile local/test auth defaults to `test-driver`, keeping the driver app focused on field workflows. Customer tracking remains web-only for v0.
+- The driver detail surface composes shared primitives for the shipment hero, next action,
+  stop/checkpoint workflow list, issue report, and proof-of-delivery workflows.
 
 The mobile app exposes the driver companion, profile diagnostics, home screen, demo access tab when enabled, and local/test component gallery under the protected app shell.
 

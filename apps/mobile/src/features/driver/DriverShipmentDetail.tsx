@@ -1,10 +1,23 @@
 import { formatDateTime, testIds } from "@starter/core";
-import { Button, EmptyState, ErrorState, LoadingState, Stack } from "@starter/ui-mobile";
+import {
+  ActionCard,
+  Badge,
+  Button,
+  EmptyState,
+  ErrorState,
+  HeroHeader,
+  LoadingState,
+  MetadataStrip,
+  Panel,
+  SectionHeader,
+  Stack,
+  WorkflowList,
+} from "@starter/ui-mobile";
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
 import { IssueReportForm } from "./IssueReportForm";
 import { ProofOfDeliveryForm } from "./ProofOfDeliveryForm";
 import type {
+  DriverCheckpoint,
   DriverPendingAction,
   DriverShipmentDetailView,
   DriverShipmentState,
@@ -46,58 +59,157 @@ export function DriverShipmentDetail({
   }
 
   const nextCheckpoint = detail.checkpoints.find((checkpoint) => checkpoint.status !== "completed");
+  const nextActionLabel =
+    nextCheckpoint === undefined ? "Submit proof of delivery" : `Complete ${nextCheckpoint.label}`;
 
   return (
     <Stack gap="lg">
-      <View>
-        <Text>{detail.referenceCode}</Text>
-        <Text>{detail.laneLabel}</Text>
-        <Text>
-          {detail.originName} to {detail.destinationName}
-        </Text>
-        <Text>ETA {formatDateTime(detail.currentEta)}</Text>
-        <Text>
-          {detail.status} · Risk {detail.riskLevel}
-        </Text>
-      </View>
-      {actionMessage === undefined ? null : <Text>{actionMessage}</Text>}
-      <View>
-        <Text>
-          Next action:{" "}
-          {nextCheckpoint === undefined
-            ? "Submit proof of delivery"
-            : `Complete ${nextCheckpoint.label}`}
-        </Text>
-        <Button
-          accessibilityLabel="Complete checkpoint"
-          disabled={nextCheckpoint === undefined}
-          loading={pendingAction === "checkpoint"}
-          onPress={() => {
-            if (nextCheckpoint !== undefined) {
-              void onCompleteCheckpoint(nextCheckpoint.id);
-            }
-          }}
-          testID={testIds.driver.completeCheckpointButton}
-        >
-          Complete checkpoint
-        </Button>
-      </View>
-      <View>
-        <Text>Stops</Text>
-        {detail.checkpoints.map((checkpoint) => (
-          <Text key={checkpoint.id}>
-            {checkpoint.label} · {checkpoint.status} · {formatDateTime(checkpoint.plannedTime)}
-          </Text>
-        ))}
-      </View>
-      <View>
-        <Text>Report issue</Text>
-        <IssueReportForm onSubmit={onReportIssue} pending={pendingAction === "issue"} />
-      </View>
-      <View>
-        <Text>Proof of delivery</Text>
-        <ProofOfDeliveryForm onSubmit={onSubmitProofOfDelivery} pending={pendingAction === "pod"} />
-      </View>
+      <HeroHeader
+        badges={
+          <>
+            <Badge tone={statusTone(detail.status)}>{formatLabel(detail.status)}</Badge>
+            <Badge tone={riskTone(detail.riskLevel)}>Risk {formatLabel(detail.riskLevel)}</Badge>
+          </>
+        }
+        eyebrow="Active shipment"
+        metadata={
+          <MetadataStrip
+            items={[
+              { id: "eta", label: "ETA", value: formatDateTime(detail.currentEta) },
+              { id: "origin", label: "Origin", value: detail.originName },
+              { id: "destination", label: "Destination", value: detail.destinationName },
+            ]}
+            label="Driver shipment metadata"
+            variant="mobile"
+          />
+        }
+        subtitle={detail.laneLabel}
+        title={detail.referenceCode}
+        variant="mobile"
+      />
+      {actionMessage === undefined ? null : <Badge tone="success">{actionMessage}</Badge>}
+      <ActionCard
+        action={
+          <Button
+            accessibilityLabel="Complete checkpoint"
+            disabled={nextCheckpoint === undefined}
+            loading={pendingAction === "checkpoint"}
+            onPress={() => {
+              if (nextCheckpoint !== undefined) {
+                void onCompleteCheckpoint(nextCheckpoint.id);
+              }
+            }}
+            testID={testIds.driver.completeCheckpointButton}
+          >
+            Complete checkpoint
+          </Button>
+        }
+        description={nextActionLabel}
+        icon={nextCheckpoint === undefined ? "check" : "flag"}
+        meta={
+          nextCheckpoint === undefined
+            ? "All checkpoints complete"
+            : `ETA ${formatDateTime(nextCheckpoint.plannedTime)}`
+        }
+        state={pendingAction === "checkpoint" ? "pending" : "default"}
+        title="Next action"
+        tone={nextCheckpoint === undefined ? "success" : "primary"}
+        variant="workflow"
+      />
+      <Panel
+        header={<SectionHeader badge={<Badge>{detail.checkpoints.length}</Badge>} title="Stops" />}
+      >
+        <WorkflowList
+          label="Driver stop list"
+          steps={detail.checkpoints.map((checkpoint) =>
+            checkpointStep(checkpoint, nextCheckpoint?.id),
+          )}
+          variant="stopList"
+        />
+      </Panel>
+      <IssueReportForm onSubmit={onReportIssue} pending={pendingAction === "issue"} />
+      <ProofOfDeliveryForm onSubmit={onSubmitProofOfDelivery} pending={pendingAction === "pod"} />
     </Stack>
   );
+}
+
+function checkpointStep(
+  checkpoint: DriverCheckpoint,
+  currentCheckpointId: string | undefined,
+): {
+  readonly id: string;
+  readonly meta: string;
+  readonly selected: boolean;
+  readonly status: "completed" | "current" | "pending" | "exception" | "delayed";
+  readonly title: string;
+  readonly trailing: string;
+} {
+  const selected = checkpoint.id === currentCheckpointId;
+
+  return {
+    id: checkpoint.id,
+    meta: `${checkpoint.status === "completed" ? "Completed" : "ETA"} ${formatDateTime(
+      checkpoint.plannedTime,
+    )}`,
+    selected,
+    status: checkpointWorkflowStatus(checkpoint, selected),
+    title: checkpoint.label,
+    trailing: formatLabel(checkpoint.status),
+  };
+}
+
+function checkpointWorkflowStatus(
+  checkpoint: DriverCheckpoint,
+  selected: boolean,
+): "completed" | "current" | "pending" | "exception" | "delayed" {
+  if (checkpoint.status === "completed") {
+    return "completed";
+  }
+  if (checkpoint.status === "missed") {
+    return "exception";
+  }
+  if (selected || checkpoint.status === "arrived") {
+    return "current";
+  }
+  return "pending";
+}
+
+function statusTone(
+  status: DriverShipmentDetailView["status"],
+): "neutral" | "primary" | "success" | "warning" | "danger" {
+  if (status === "delivered") {
+    return "success";
+  }
+  if (status === "delayed") {
+    return "warning";
+  }
+  if (status === "exception") {
+    return "danger";
+  }
+  if (status === "in_transit" || status === "assigned") {
+    return "primary";
+  }
+  return "neutral";
+}
+
+function riskTone(
+  riskLevel: DriverShipmentDetailView["riskLevel"],
+): "neutral" | "success" | "warning" | "danger" {
+  if (riskLevel === "high") {
+    return "danger";
+  }
+  if (riskLevel === "medium") {
+    return "warning";
+  }
+  if (riskLevel === "low") {
+    return "success";
+  }
+  return "neutral";
+}
+
+function formatLabel(value: string): string {
+  return value
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
 }
