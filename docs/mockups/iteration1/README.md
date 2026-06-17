@@ -12,6 +12,7 @@ These image files are checked-in design artifacts:
 Working inventory:
 
 - `coverage-and-components.md`
+- `component-index.md`
 
 ## Screen Selection
 
