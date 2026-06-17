@@ -1,6 +1,7 @@
 # Product Specs
 
-Status: Phase 7 seed app baseline
-Last reviewed: 2026-06-15
+Status: Shipment Pulse draft baseline
+Last reviewed: 2026-06-17
 
 - `seed-app.md`
+- `shipment-pulse.md`
