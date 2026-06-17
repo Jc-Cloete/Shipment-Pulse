@@ -57,6 +57,8 @@ Clerk and Convex stay out of the root public shell. `apps/web/src/auth/WebAuthPr
 
 Protected `/app/...` routes render through `ProtectedShell`, which waits for Convex auth readiness and the `users.ensureCurrentUser` bootstrap mutation before rendering product content.
 
+The protected app route tree also owns the route error boundary in `apps/web/src/routes/app/AccessDeniedRouteFallback.tsx`. Known Convex auth and membership failures render an `Access denied` state with a `Go back` action and an `/app/shipments` fallback link instead of TanStack Router's raw error page. Unrecognized route failures remain generic so product bugs are still visible during development.
+
 ## Shipment Pulse Product Surface
 
 Shipment Pulse is planned around exactly four portfolio-facing web routes:

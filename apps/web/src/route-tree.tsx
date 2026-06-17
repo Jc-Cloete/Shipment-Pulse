@@ -29,6 +29,10 @@ const appRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "app",
   component: lazyRouteComponent(() => import("./routes/app/layout.js"), "AppLayoutRoute"),
+  errorComponent: lazyRouteComponent(
+    () => import("./routes/app/AccessDeniedRouteFallback.js"),
+    "AccessDeniedRouteErrorComponent",
+  ),
 });
 
 const appIndexRoute = createRoute({

@@ -32,6 +32,8 @@ Application code must not treat provider IDs as domain ownership IDs. Clerk and 
 
 Shipment Pulse role authorization is enforced through Convex memberships and model helpers. Customer access resolves a `customer` membership before reading organization-owned shipments, admin actions require an `admin` membership, and driver actions require the shipment assignment to match the internal driver user ID. UI role labels and route visibility are not authorization controls.
 
+The web access-denied route fallback is a usability boundary only. It catches known auth and membership errors after Convex rejects a protected route query, then offers a `Go back` action; it must never replace backend membership checks.
+
 ## Customer Shipment View Boundary
 
 The customer web routes are safe-view routes, not internal operations consoles.
