@@ -22,6 +22,12 @@ export function AppLayoutRoute(): ReactNode {
                 <Link className={styles["navLink"]} to="/app/projects">
                   Projects
                 </Link>
+                <Link className={styles["navLink"]} to="/app/shipments">
+                  Shipments
+                </Link>
+                <Link className={styles["navLink"]} to="/app/admin/operations">
+                  Operations
+                </Link>
                 <Link className={styles["navLink"]} to="/app/profile">
                   Profile
                 </Link>

@@ -27,6 +27,6 @@ console.log(`exp+agent-starter://expo-development-client/?url=${encodeURICompone
 NODE
 )"
 
-MAESTRO_CLI_NO_ANALYTICS=1 \
+  MAESTRO_CLI_NO_ANALYTICS=1 \
   MAESTRO_DEV_CLIENT_URL="${DEV_CLIENT_URL}" \
-  maestro test --platform "${PLATFORM}" "apps/mobile/maestro/${PLATFORM}-projects-smoke.yaml"
+  maestro test --platform "${PLATFORM}" "apps/mobile/maestro/${PLATFORM}-driver-smoke.yaml"

@@ -187,13 +187,13 @@ pnpm test:e2e:mobile:ios
 pnpm test:e2e:mobile:android
 ```
 
-The project scripts start the local loop in LAN mode, read the generated Expo dev-client URL from `.local/generated/local-services.json`, pin Maestro to the requested platform, and set `MAESTRO_CLI_NO_ANALYTICS=1`.
+The project scripts start the local loop in LAN mode, read the generated Expo dev-client URL from `.local/generated/local-services.json`, pin Maestro to the requested platform, set `MAESTRO_CLI_NO_ANALYTICS=1`, and run the platform driver smoke file.
 
 The startup smoke threshold for mobile is five minutes to reach the first stable app UI from a clean development-client launch. Individual in-app assertions should use shorter waits, usually 30-60 seconds, once the app shell is visible.
 
 Android development builds show Expo dev-client first-run sheets from a clean app state. The Android smoke flow owns those dismissals before asserting application UI so local runs and future CI jobs do not depend on prior emulator state.
 
-Last local simulator verification: 2026-06-14. `./scripts/maestro-mobile ios` passed on iPhone 17 Pro with iOS 26.1, and `./scripts/maestro-mobile android` passed on the `agent-starter-api36` emulator.
+Last local simulator verification for the legacy project smoke flows: 2026-06-14. `./scripts/maestro-mobile ios` passed on iPhone 17 Pro with iOS 26.1, and `./scripts/maestro-mobile android` passed on the `agent-starter-api36` emulator. The runner now targets the Shipment Pulse driver smoke files; those will need fresh simulator verification after the driver workflow is live.
 
 ## Web E2E And Accessibility
 

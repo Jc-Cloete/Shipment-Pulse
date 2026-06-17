@@ -1,0 +1,17 @@
+appId: com.agentstarter.mobile
+env:
+  DEV_CLIENT_URL: ${MAESTRO_DEV_CLIENT_URL || ""}
+---
+- launchApp
+- runFlow:
+    when:
+      true: ${DEV_CLIENT_URL != ""}
+    commands:
+      - openLink: ${DEV_CLIENT_URL}
+- extendedWaitUntil:
+    visible: "Convex live queries and deterministic auth are wired for mobile."
+    timeout: 60000
+- tapOn:
+    id: "navigation.driverTab"
+- assertVisible:
+    id: "driver.todayList"

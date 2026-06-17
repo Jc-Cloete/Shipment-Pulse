@@ -9,8 +9,8 @@ const mobileRoutes = [
   "apps/mobile/app/(auth)/sign-up.tsx",
   "apps/mobile/app/(app)/_layout.tsx",
   "apps/mobile/app/(app)/home.tsx",
-  "apps/mobile/app/(app)/projects/index.tsx",
-  "apps/mobile/app/(app)/projects/[projectId].tsx",
+  "apps/mobile/app/(app)/driver/index.tsx",
+  "apps/mobile/app/(app)/driver/[shipmentId].tsx",
   "apps/mobile/app/(app)/profile.tsx",
   "apps/mobile/app/(app)/dev/components.tsx",
 ] as const;
@@ -34,12 +34,14 @@ const requiredMobileUiPrimitives = [
 ] as const;
 
 const requiredTestIds = [
-  "testIds.projects.nameInput",
-  "testIds.projects.descriptionInput",
-  "testIds.projects.submitButton",
-  "testIds.projects.archiveButton",
-  "testIds.projects.list",
-  "testIds.profile.diagnosticsPanel",
+  "adminOperations.exceptionQueue",
+  "driver.completeCheckpointButton",
+  "driver.reportIssueButton",
+  "driver.submitPodButton",
+  "driver.todayList",
+  "shipments.list",
+  "shipments.map",
+  "shipments.timeline",
 ] as const;
 
 export function checkParity(root: string): readonly CheckResult[] {
@@ -50,7 +52,7 @@ export function checkParity(root: string): readonly CheckResult[] {
     missingRoutes.length === 0
       ? passingCheck(
           "parity",
-          "mobile route manifest covers auth, app, project, profile, and dev screens",
+          "mobile route manifest covers auth, app, driver, profile, and dev screens",
         )
       : failingCheck("parity", `mobile routes missing: ${missingRoutes.join(", ")}`),
   );
@@ -65,44 +67,53 @@ export function checkParity(root: string): readonly CheckResult[] {
       : failingCheck("parity", `mobile UI primitives missing: ${missingPrimitives.join(", ")}`),
   );
 
-  const mobileProjectForm = readExistingFile(
-    root,
-    "apps/mobile/src/features/projects/ProjectForm.tsx",
-  );
+  const coreTestIds = readExistingFile(root, "packages/core/src/test-ids.ts");
+  const missingTestIds = requiredTestIds.filter((testId) => !coreTestIds.includes(testId));
   checks.push(
-    mobileProjectForm.includes('name="name"') && mobileProjectForm.includes('name="description"')
-      ? passingCheck("parity", "mobile project form uses shared project field names")
-      : failingCheck("parity", "mobile project form must use name and description fields"),
+    missingTestIds.length === 0
+      ? passingCheck("parity", "shared test IDs cover shipment, admin, and driver surfaces")
+      : failingCheck("parity", `shared test IDs missing: ${missingTestIds.join(", ")}`),
   );
 
-  const mobileProjectFiles = [
-    "apps/mobile/src/features/projects/ProjectForm.tsx",
-    "apps/mobile/src/features/projects/ProjectList.tsx",
-    "apps/mobile/src/features/projects/ProjectListScreen.tsx",
-    "apps/mobile/src/features/projects/ProjectDetailScreen.tsx",
-    "apps/mobile/src/features/profile/ProfileDiagnostics.tsx",
+  const mobileDriverFiles = [
+    "apps/mobile/src/features/driver/DriverShipmentList.tsx",
+    "apps/mobile/src/features/driver/DriverShipmentDetail.tsx",
   ]
     .map((file) => readExistingFile(root, file))
     .join("\n");
-  const missingTestIds = requiredTestIds.filter((testId) => !mobileProjectFiles.includes(testId));
-  checks.push(
-    missingTestIds.length === 0
-      ? passingCheck("parity", "mobile project and profile surfaces use shared test IDs")
-      : failingCheck("parity", `shared test IDs missing from mobile: ${missingTestIds.join(", ")}`),
+  const requiredDriverTestIds = [
+    "testIds.driver.completeCheckpointButton",
+    "testIds.driver.reportIssueButton",
+    "testIds.driver.submitPodButton",
+    "testIds.driver.todayList",
+  ] as const;
+  const missingDriverTestIds = requiredDriverTestIds.filter(
+    (testId) => !mobileDriverFiles.includes(testId),
   );
   checks.push(
-    ["createProject", "updateProject", "archiveProject"].every((marker) =>
-      mobileProjectFiles.includes(marker),
+    missingDriverTestIds.length === 0
+      ? passingCheck("parity", "mobile driver surfaces use shared driver test IDs")
+      : failingCheck(
+          "parity",
+          `shared driver test IDs missing from mobile: ${missingDriverTestIds.join(", ")}`,
+        ),
+  );
+  checks.push(
+    ["driverToday", "completeCheckpoint", "reportException", "submitProofOfDelivery"].every(
+      (marker) => mobileDriverFiles.includes(marker),
     )
-      ? passingCheck("parity", "mobile projects implement create, edit, and archive actions")
-      : failingCheck("parity", "mobile projects must implement create, edit, and archive actions"),
+      ? passingCheck("parity", "mobile driver surfaces expose shipment workflow actions")
+      : failingCheck(
+          "parity",
+          "mobile driver surfaces must expose list, checkpoint, issue, and POD actions",
+        ),
   );
   checks.push(
     ["LoadingState", "EmptyState", "ErrorState"].every((marker) =>
-      mobileProjectFiles.includes(marker),
+      mobileDriverFiles.includes(marker),
     )
-      ? passingCheck("parity", "mobile project slice renders loading, empty, and error states")
-      : failingCheck("parity", "mobile project slice must render loading, empty, and error states"),
+      ? passingCheck("parity", "mobile driver slice renders loading, empty, and error states")
+      : failingCheck("parity", "mobile driver slice must render loading, empty, and error states"),
   );
 
   const mobileLayout = readExistingFile(root, "apps/mobile/app/(app)/_layout.tsx");

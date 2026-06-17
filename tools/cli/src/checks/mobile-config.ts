@@ -63,10 +63,10 @@ export function checkMobileConfig(root: string): readonly CheckResult[] {
       : passingCheck("mobile-config", "generated native folders are absent"),
   );
   checks.push(
-    pathExists(root, "apps/mobile/maestro/ios-projects-smoke.yaml") &&
-      pathExists(root, "apps/mobile/maestro/android-projects-smoke.yaml")
-      ? passingCheck("mobile-config", "Maestro smoke flows exist for iOS and Android")
-      : failingCheck("mobile-config", "Maestro smoke flows must exist for iOS and Android"),
+    pathExists(root, "apps/mobile/maestro/ios-driver-smoke.yaml") &&
+      pathExists(root, "apps/mobile/maestro/android-driver-smoke.yaml")
+      ? passingCheck("mobile-config", "Maestro driver smoke flows exist for iOS and Android")
+      : failingCheck("mobile-config", "Maestro driver smoke flows must exist for iOS and Android"),
   );
   checks.push(
     readFile(root, "docs/TESTING.md").includes("startup smoke threshold")

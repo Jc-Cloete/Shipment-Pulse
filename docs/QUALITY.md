@@ -1,6 +1,6 @@
 # Quality
 
-Status: Shipment Pulse checkpoint 1 baseline
+Status: Shipment Pulse checkpoint 6 route and parity guardrail baseline
 Last reviewed: 2026-06-17
 
 Quality is enforced through strict TypeScript, linting, tests, boundary checks, docs checks, and verification scripts.
@@ -25,7 +25,7 @@ Quality is enforced through strict TypeScript, linting, tests, boundary checks, 
 - `@starter/ui-mobile` mirrors the common control set from `@starter/ui-web`.
 - `apps/mobile` uses Expo development builds, not Expo Go.
 - Expo config is typed through `app.config.ts` and `mobile-env.ts`.
-- `tools/cli` currently verifies the mobile route manifest, shared controls, project fields, shared test IDs, state components, shell controls, telemetry declarations, SecureStore wrapper, Lucide wrapper, and absence of committed native folders. Shipment Pulse will migrate these checks to driver routes, shipment/admin/driver test IDs, and driver smoke flows.
+- `tools/cli` verifies the mobile route manifest, shared controls, driver workflow test IDs, shipment/admin/driver shared test IDs, state components, shell controls, telemetry declarations, SecureStore wrapper, Lucide wrapper, driver Maestro smoke flows, and absence of committed native folders.
 - Jest Expo and React Native Testing Library cover mobile component behavior.
 - Expo prebuild runs in ignored generated output and verifies `ios/` and `android/` generation without committing those folders.
 
@@ -46,8 +46,8 @@ Quality is enforced through strict TypeScript, linting, tests, boundary checks, 
 - Default verification includes dependency inventory drift, license policy, forbidden direct dependencies, branch/environment policy, web performance policy, mobile scorecard policy, and a gitleaks git scan.
 - CI/public-release modes add bounded runtime dependency audit; public-release mode adds bounded gitleaks, reachable-history, and current-tree publish-safety scans.
 - The local trace viewer and component gallery are registered only in local/test route trees and must not be reachable in staging/production.
-- Web performance policy blocks eager Clerk/Convex root-shell imports and static imports of non-public route modules from the route tree.
-- Mobile scorecard checks cover typed Expo config, Hermes, zero sensitive permissions, deterministic prebuild, iOS/Android Maestro flow wiring, SecureStore wrapper isolation, Lucide wrapper use, and absence of warning allowlists.
+- Web performance policy blocks eager Clerk/Convex root-shell imports and static imports of shipment/admin/profile/local non-public route modules from the route tree.
+- Mobile scorecard checks cover typed Expo config, Hermes, zero sensitive permissions, deterministic prebuild, iOS/Android driver Maestro flow wiring, SecureStore wrapper isolation, Lucide wrapper use, and absence of warning allowlists.
 
 ## Phase 8 Provisioning Baseline
 
@@ -60,4 +60,4 @@ Quality is enforced through strict TypeScript, linting, tests, boundary checks, 
 ## Current Known Debt
 
 - Precise web byte budgets remain a future specialization. The current enforced starter baseline includes Lighthouse 100, lazy web loading-boundary checks, and forbidden dependency checks.
-- Shipment Pulse route, parity, telemetry, and mobile smoke checks are not yet fully migrated. Checkpoint 6 of the active implementation plan owns that enforcement change.
+- Shipment Pulse customer/admin/driver routes currently render placeholders. Later UI checkpoints must replace those placeholders with live Convex-backed surfaces without weakening the route, parity, telemetry, or smoke-flow checks.

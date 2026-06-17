@@ -100,7 +100,7 @@ Mobile is scoped to drivers and field operators only. The v0 target is:
 - profile diagnostics with safe account/build/environment fields only
 - typed operational telemetry for route views, checkpoint completion, issue reporting, and proof-of-delivery submission
 
-Customer shipment tracking is intentionally out of scope for mobile v0. The seed mobile `projects` slice still exists at checkpoint 1 and will be replaced by the driver companion in the planned mobile checkpoint.
+Customer shipment tracking is intentionally out of scope for mobile v0. Checkpoint 6 adds driver route placeholders and driver smoke files so parity/mobile guardrails can enforce the target surface. The seed mobile `projects` slice remains temporarily until the planned cleanup checkpoint removes it.
 
 ## Native Output
 
@@ -127,4 +127,4 @@ The Android smoke flow clears app state and handles Expo dev-client first-run sh
 
 Last local simulator verification: 2026-06-14. Both iOS and Android Maestro flows passed against installed Expo development builds.
 
-Shipment Pulse will replace the project smokes with driver flows that open today's assigned shipment, complete a checkpoint, report a safe issue, and assert the updated detail state.
+Shipment Pulse driver smoke files now exist and the runner targets them. They currently assert the driver tab placeholder; the full mobile workflow checkpoint will expand them to open today's assigned shipment, complete a checkpoint, report a safe issue, submit proof of delivery, and assert the updated detail state.

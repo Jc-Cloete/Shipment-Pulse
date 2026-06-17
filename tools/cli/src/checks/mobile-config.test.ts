@@ -1,0 +1,38 @@
+import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { checkMobileConfig } from "./mobile-config.js";
+
+describe("checkMobileConfig", () => {
+  it("requires Shipment Pulse driver Maestro smokes", () => {
+    const root = mkdtempSync(join(tmpdir(), "starter-mobile-config-"));
+
+    writeFixtureFile(
+      root,
+      "apps/mobile/app.config.ts",
+      'const config = { readMobilePublicConfig, permissions: [], jsEngine: "hermes" };\n',
+    );
+    writeFixtureFile(
+      root,
+      "apps/mobile/src/config/mobile-env.ts",
+      'export const scheme = "agentstarter";\n',
+    );
+    writeFixtureFile(
+      root,
+      "apps/mobile/src/storage/secure-storage.ts",
+      "export const secure = true;\n",
+    );
+    writeFixtureFile(root, "apps/mobile/maestro/ios-driver-smoke.yaml", "appId: demo\n");
+    writeFixtureFile(root, "apps/mobile/maestro/android-driver-smoke.yaml", "appId: demo\n");
+    writeFixtureFile(root, "docs/TESTING.md", "The startup smoke threshold is documented.\n");
+
+    expect(checkMobileConfig(root).filter((check) => !check.ok)).toEqual([]);
+  });
+});
+
+function writeFixtureFile(root: string, relativePath: string, source: string): void {
+  const absolutePath = join(root, relativePath);
+  mkdirSync(dirname(absolutePath), { recursive: true });
+  writeFileSync(absolutePath, source);
+}

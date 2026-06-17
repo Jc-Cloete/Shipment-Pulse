@@ -43,6 +43,17 @@ export default function AppLayout(): ReactNode {
           }}
         />
         <Tabs.Screen
+          name="driver/index"
+          options={{
+            tabBarAccessibilityLabel: "Driver",
+            tabBarButtonTestID: testIds.navigation.driverTab,
+            tabBarIcon: ({ color, size }) => (
+              <Icon color={iconColor(color)} name="check" size={size} />
+            ),
+            title: "Driver",
+          }}
+        />
+        <Tabs.Screen
           name="profile"
           options={{
             tabBarAccessibilityLabel: "Profile",
@@ -54,6 +65,10 @@ export default function AppLayout(): ReactNode {
           }}
         />
         <Tabs.Screen name="projects/[projectId]" options={{ href: null, title: "Project" }} />
+        <Tabs.Screen
+          name="driver/[shipmentId]"
+          options={{ href: null, title: "Driver shipment" }}
+        />
         <Tabs.Screen name="dev/components" options={{ href: null, title: "Components" }} />
       </Tabs>
     </ProtectedShell>

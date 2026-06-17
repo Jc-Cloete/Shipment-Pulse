@@ -55,6 +55,42 @@ const projectDetailRoute = createRoute({
   ),
 });
 
+const shipmentsIndexRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "shipments",
+  component: lazyRouteComponent(
+    () => import("./routes/app/shipments/index.js"),
+    "ShipmentsIndexRoute",
+  ),
+});
+
+const shipmentDetailRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "shipments/$shipmentId",
+  component: lazyRouteComponent(
+    () => import("./routes/app/shipments/detail.js"),
+    "ShipmentDetailRoute",
+  ),
+});
+
+const adminOperationsRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "admin/operations",
+  component: lazyRouteComponent(
+    () => import("./routes/app/admin/operations.js"),
+    "AdminOperationsRoute",
+  ),
+});
+
+const adminShipmentDetailRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "admin/shipments/$shipmentId",
+  component: lazyRouteComponent(
+    () => import("./routes/app/admin/shipments/detail.js"),
+    "AdminShipmentDetailRoute",
+  ),
+});
+
 const profileRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "profile",
@@ -89,6 +125,10 @@ export const routeTree = rootRoute.addChildren([
     appIndexRoute,
     projectsIndexRoute,
     projectDetailRoute,
+    shipmentsIndexRoute,
+    shipmentDetailRoute,
+    adminOperationsRoute,
+    adminShipmentDetailRoute,
     profileRoute,
     ...localOnlyRoutes,
   ]),

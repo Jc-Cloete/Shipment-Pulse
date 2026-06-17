@@ -1,6 +1,6 @@
 # Frontend
 
-Status: Shipment Pulse checkpoint 1 baseline
+Status: Shipment Pulse checkpoint 6 route placeholder baseline
 Last reviewed: 2026-06-17
 
 The web app uses Vite, React, TanStack Router, Clerk, Convex, and in-house UI primitives. The mobile app uses Expo development builds, Expo Router, Clerk Expo, Convex, React Native, and in-house mobile UI primitives.
@@ -68,7 +68,7 @@ Shipment Pulse is planned around exactly four portfolio-facing web routes:
 
 The driver-only mobile baseline will live under `apps/mobile/src/features/driver/` and Expo Router driver screens. Customer mobile tracking is out of scope for v0.
 
-Checkpoint 1 has only introduced shared shipment domain/core contracts. The seed `projects` web and mobile slices remain temporarily until the planned route and backend migration checkpoints replace them.
+Checkpoint 6 adds lazy-loaded placeholder routes for the customer shipment portal/detail and admin operations/console so route guardrails can enforce the Shipment Pulse surface before the full UI is built. The seed `projects` web and mobile slices remain temporarily until the planned cleanup checkpoint removes them.
 
 ## Visual Direction
 

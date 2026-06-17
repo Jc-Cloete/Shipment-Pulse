@@ -989,12 +989,30 @@ git commit -m "feat: add shipment telemetry contracts"
 - Modify: `tools/cli/src/checks/mobile-config.ts`
 - Modify: `tools/cli/src/checks/web-performance.ts`
 - Modify: `tools/cli/src/checks/web-performance.test.ts`
+- Create: `tools/cli/src/checks/parity.test.ts`
+- Create: `tools/cli/src/checks/mobile-config.test.ts`
+- Create: `apps/web/src/routes/app/shipments/index.tsx`
+- Create: `apps/web/src/routes/app/shipments/detail.tsx`
+- Create: `apps/web/src/routes/app/admin/operations.tsx`
+- Create: `apps/web/src/routes/app/admin/shipments/detail.tsx`
+- Create: `apps/mobile/src/features/driver/DriverShipmentList.tsx`
+- Create: `apps/mobile/src/features/driver/DriverShipmentDetail.tsx`
+- Create: `apps/mobile/app/(app)/driver/index.tsx`
+- Create: `apps/mobile/app/(app)/driver/[shipmentId].tsx`
+- Create: `apps/mobile/maestro/ios-driver-smoke.yaml`
+- Create: `apps/mobile/maestro/android-driver-smoke.yaml`
+- Modify: `apps/web/src/route-tree.tsx`
+- Modify: `apps/web/src/routes/app/layout.tsx`
+- Modify: `apps/mobile/app/(app)/_layout.tsx`
+- Modify: `scripts/maestro-mobile`
 - Modify: `docs/generated/route-map.md`
 - Modify: `docs/generated/parity-report.md`
+- Modify: `docs/FRONTEND.md`
+- Modify: `docs/MOBILE.md`
 - Modify: `docs/QUALITY.md`
 - Modify: `docs/TESTING.md`
 
-- [ ] **Step 1: Write failing tooling tests**
+- [x] **Step 1: Write failing tooling tests**
 
 Update tests to require:
 
@@ -1003,7 +1021,7 @@ Update tests to require:
 - Maestro smoke files `ios-driver-smoke.yaml` and `android-driver-smoke.yaml`.
 - test IDs under `testIds.shipments`, `testIds.adminOperations`, and `testIds.driver`.
 
-- [ ] **Step 2: Run the failing tooling tests**
+- [x] **Step 2: Run the failing tooling tests**
 
 Run:
 
@@ -1014,7 +1032,7 @@ mise exec -- pnpm vitest run tools/cli/src/checks/verification-mode.test.ts
 
 Expected: tests fail until check implementations are updated.
 
-- [ ] **Step 3: Update check implementations**
+- [x] **Step 3: Update check implementations**
 
 Update `routeTreeKeepsNonPublicRoutesLazy` expected modules:
 
@@ -1034,7 +1052,7 @@ Update parity/mobile config checks from project routes/files to driver routes/fi
 "apps/mobile/src/features/driver/DriverShipmentDetail.tsx";
 ```
 
-- [ ] **Step 4: Update generated docs before committing**
+- [x] **Step 4: Update generated docs before committing**
 
 Update `docs/generated/route-map.md` with:
 
@@ -1049,7 +1067,9 @@ Update `docs/generated/parity-report.md` so the parity rows describe Shipment Pu
 
 Update `docs/QUALITY.md` and `docs/TESTING.md` with the new enforced check language.
 
-- [ ] **Step 5: Verify and commit**
+Checkpoint note: minimal web shipment/admin and mobile driver placeholders were added in this checkpoint so the stricter guardrails pass on the real repo immediately. Later UI checkpoints must replace the placeholder content without weakening the checks.
+
+- [x] **Step 5: Verify and commit**
 
 Run:
 
@@ -1544,14 +1564,15 @@ Use sequential execution for Checkpoints 1-6 because they establish shared contr
 
 ## Progress Log
 
-| Date       | Checkpoint    | Status   | Notes                                                                           |
-| ---------- | ------------- | -------- | ------------------------------------------------------------------------------- |
-| 2026-06-17 | Plan creation | Complete | Active implementation plan created from `docs/product-specs/shipment-pulse.md`. |
-| 2026-06-17 | Checkpoint 1  | Complete | Added shipment domain/core contracts and updated baseline product docs.         |
-| 2026-06-17 | Checkpoint 2  | Complete | Replaced local/test users with customer, admin, and driver role fixtures.       |
-| 2026-06-17 | Checkpoint 3  | Complete | Added logistics schema tables, shipment model helpers, and derived-state tests. |
-| 2026-06-17 | Checkpoint 4  | Complete | Exposed public shipment APIs, logistics seed data, and web/mobile API wrappers. |
-| 2026-06-17 | Checkpoint 5  | Complete | Added shipment telemetry builders, safe snapshots, and collector trace support. |
+| Date       | Checkpoint    | Status   | Notes                                                                             |
+| ---------- | ------------- | -------- | --------------------------------------------------------------------------------- |
+| 2026-06-17 | Plan creation | Complete | Active implementation plan created from `docs/product-specs/shipment-pulse.md`.   |
+| 2026-06-17 | Checkpoint 1  | Complete | Added shipment domain/core contracts and updated baseline product docs.           |
+| 2026-06-17 | Checkpoint 2  | Complete | Replaced local/test users with customer, admin, and driver role fixtures.         |
+| 2026-06-17 | Checkpoint 3  | Complete | Added logistics schema tables, shipment model helpers, and derived-state tests.   |
+| 2026-06-17 | Checkpoint 4  | Complete | Exposed public shipment APIs, logistics seed data, and web/mobile API wrappers.   |
+| 2026-06-17 | Checkpoint 5  | Complete | Added shipment telemetry builders, safe snapshots, and collector trace support.   |
+| 2026-06-17 | Checkpoint 6  | Complete | Enforced shipment/admin/driver route checks and added placeholder route surfaces. |
 
 ## Risks And Mitigations
 

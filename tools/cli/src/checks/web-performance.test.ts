@@ -46,11 +46,17 @@ const appRoute = createRoute({
 const appIndexRoute = createRoute({
   component: lazyRouteComponent(() => import("./routes/app/index.js"), "AppIndexRoute"),
 });
-const projectsIndexRoute = createRoute({
-  component: lazyRouteComponent(() => import("./routes/app/projects/index.js"), "ProjectsIndexRoute"),
+const shipmentsIndexRoute = createRoute({
+  component: lazyRouteComponent(() => import("./routes/app/shipments/index.js"), "ShipmentsIndexRoute"),
 });
-const projectDetailRoute = createRoute({
-  component: lazyRouteComponent(() => import("./routes/app/projects/detail.js"), "ProjectDetailRoute"),
+const shipmentDetailRoute = createRoute({
+  component: lazyRouteComponent(() => import("./routes/app/shipments/detail.js"), "ShipmentDetailRoute"),
+});
+const adminOperationsRoute = createRoute({
+  component: lazyRouteComponent(() => import("./routes/app/admin/operations.js"), "AdminOperationsRoute"),
+});
+const adminShipmentDetailRoute = createRoute({
+  component: lazyRouteComponent(() => import("./routes/app/admin/shipments/detail.js"), "AdminShipmentDetailRoute"),
 });
 const profileRoute = createRoute({
   component: lazyRouteComponent(() => import("./routes/app/profile.js"), "ProfileRoute"),
