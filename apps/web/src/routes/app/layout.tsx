@@ -19,9 +19,6 @@ export function AppLayoutRoute(): ReactNode {
             <div className={styles["pageHeader"]}>
               <h1>Workspace</h1>
               <nav aria-label="Workspace" className={styles["nav"]}>
-                <Link className={styles["navLink"]} to="/app/projects">
-                  Projects
-                </Link>
                 <Link className={styles["navLink"]} to="/app/shipments">
                   Shipments
                 </Link>

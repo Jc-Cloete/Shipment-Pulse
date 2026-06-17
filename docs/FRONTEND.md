@@ -1,6 +1,6 @@
 # Frontend
 
-Status: Shipment Pulse checkpoint 6 route placeholder baseline
+Status: Shipment Pulse checkpoint 7 web visual foundation
 Last reviewed: 2026-06-17
 
 The web app uses Vite, React, TanStack Router, Clerk, Convex, and in-house UI primitives. The mobile app uses Expo development builds, Expo Router, Clerk Expo, Convex, React Native, and in-house mobile UI primitives.
@@ -68,7 +68,7 @@ Shipment Pulse is planned around exactly four portfolio-facing web routes:
 
 The driver-only mobile baseline will live under `apps/mobile/src/features/driver/` and Expo Router driver screens. Customer mobile tracking is out of scope for v0.
 
-Checkpoint 6 adds lazy-loaded placeholder routes for the customer shipment portal/detail and admin operations/console so route guardrails can enforce the Shipment Pulse surface before the full UI is built. The seed `projects` web and mobile slices remain temporarily until the planned cleanup checkpoint removes them.
+Checkpoint 7 adds the shared shipment visual foundation under `apps/web/src/features/shipments/`: deterministic SVG route maps, CSS metric/chart panels, separated customer/internal timelines, and a validated shipment form. The route shells now render those components with deterministic fixture data before the customer/admin live-data checkpoints replace the fixtures. The seed `projects` web and mobile slices remain temporarily until the planned cleanup checkpoint removes them.
 
 ## Visual Direction
 
@@ -81,6 +81,8 @@ Shipment Pulse visual modules should feel operational and deterministic:
 - Lightweight CSS/SVG charts for exception mix, on-time rate, active shipment status, and SLA risk.
 
 Do not add an external map provider for v0. MapLibre/Mapbox can be evaluated only after the deterministic local renderer is working and the dependency/privacy tradeoffs are documented.
+
+The current map and chart components use only SVG, CSS, and shared UI tokens. They must remain dependency-light unless a future design document explicitly accepts a mapping/charting dependency and privacy/runtime tradeoff.
 
 ## Telemetry And Trace Viewer
 

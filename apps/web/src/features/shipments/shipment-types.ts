@@ -1,0 +1,56 @@
+import type {
+  ShipmentCheckpointStatus,
+  ShipmentPriority,
+  ShipmentRiskLevel,
+  ShipmentStatus,
+} from "@starter/domain";
+
+export type ShipmentCoordinate = {
+  readonly latitude: number;
+  readonly longitude: number;
+};
+
+export type ShipmentMapCheckpoint = {
+  readonly coordinates: ShipmentCoordinate;
+  readonly label: string;
+  readonly status: ShipmentCheckpointStatus;
+};
+
+export type ShipmentMapExceptionMarker = ShipmentCoordinate & {
+  readonly label: string;
+};
+
+export type ShipmentMetricSummary = {
+  readonly activeCount: number;
+  readonly atRiskCount: number;
+  readonly deliveredThisWeekCount: number;
+  readonly inTransitCount: number;
+  readonly onTimeRate: number;
+};
+
+export type ShipmentChartTone = "danger" | "info" | "neutral" | "success" | "warning";
+
+export type ShipmentChartDatum = {
+  readonly count: number;
+  readonly label: string;
+  readonly tone: ShipmentChartTone;
+};
+
+export type ShipmentTimelineEvent = {
+  readonly createdAt: number;
+  readonly description: string;
+  readonly label: string;
+  readonly visibility: "customer" | "internal";
+};
+
+export type ShipmentFormInitialValues = {
+  readonly contactReference?: string | undefined;
+  readonly deliveryWindowEnd: string;
+  readonly deliveryWindowStart: string;
+  readonly destinationName: string;
+  readonly originName: string;
+  readonly priority: ShipmentPriority;
+};
+
+export type ShipmentStatusView = ShipmentStatus;
+export type ShipmentRiskView = ShipmentRiskLevel;

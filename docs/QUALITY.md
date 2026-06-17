@@ -1,6 +1,6 @@
 # Quality
 
-Status: Shipment Pulse checkpoint 6 route and parity guardrail baseline
+Status: Shipment Pulse checkpoint 7 web visual foundation
 Last reviewed: 2026-06-17
 
 Quality is enforced through strict TypeScript, linting, tests, boundary checks, docs checks, and verification scripts.
@@ -18,6 +18,7 @@ Quality is enforced through strict TypeScript, linting, tests, boundary checks, 
 - Lighthouse category scores for the deterministic local built preview must remain `1.0` for performance, accessibility, best practices, and SEO.
 - Lighthouse and Playwright reports are generated only under ignored local artifact directories.
 - The root web shell must keep Clerk, Convex, and non-public route modules behind lazy route boundaries.
+- Shipment visual components are covered by focused component tests for deterministic maps, metrics/charts, customer/internal timelines, and shipment form validation.
 - Vite chunk-size warnings are tracked as a performance signal. Precise route-level byte budgets may be added later if the app grows past the starter baseline.
 
 ## Phase 5 Mobile Baseline
@@ -60,4 +61,4 @@ Quality is enforced through strict TypeScript, linting, tests, boundary checks, 
 ## Current Known Debt
 
 - Precise web byte budgets remain a future specialization. The current enforced starter baseline includes Lighthouse 100, lazy web loading-boundary checks, and forbidden dependency checks.
-- Shipment Pulse customer/admin/driver routes currently render placeholders. Later UI checkpoints must replace those placeholders with live Convex-backed surfaces without weakening the route, parity, telemetry, or smoke-flow checks.
+- Shipment Pulse customer/admin/driver routes currently render deterministic visual shells or mobile placeholders. Later UI checkpoints must replace fixture data with live Convex-backed surfaces without weakening the route, parity, telemetry, visual component, or smoke-flow checks.

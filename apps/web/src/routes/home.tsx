@@ -11,11 +11,12 @@ export function HomeRoute(): ReactNode {
         <Stack gap="lg">
           <h1>{copy.appName}</h1>
           <p className={styles["muted"]}>
-            A local-first web starter with Convex live data and deterministic auth.
+            Shipment Pulse brings customer shipment visibility, dispatch operations, and driver
+            updates into one deterministic local demo.
           </p>
           <div className={styles["toolbar"]}>
-            <Link to="/app/projects">
-              <Button>Open projects</Button>
+            <Link to="/app/shipments">
+              <Button>Open shipments</Button>
             </Link>
             <Link to="/sign-in">
               <Button variant="secondary">Sign in</Button>

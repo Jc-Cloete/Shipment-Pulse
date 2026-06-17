@@ -18,8 +18,8 @@ export function RootLayout(): ReactNode {
               {copy.appName}
             </Link>
             <nav aria-label="Primary" className={styles["nav"]}>
-              <Link className={styles["navLink"]} to="/app/projects">
-                Projects
+              <Link className={styles["navLink"]} to="/app/shipments">
+                Shipments
               </Link>
               <Link className={styles["navLink"]} to="/app/profile">
                 Profile

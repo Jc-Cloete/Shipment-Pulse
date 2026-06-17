@@ -12,7 +12,7 @@ export function SignInSurface(): ReactNode {
         <EmptyState
           title="Local sign in"
           description="Deterministic local auth is active for this environment."
-          action={<RouteActionLink to="/app/projects">Continue to projects</RouteActionLink>}
+          action={<RouteActionLink to="/app/shipments">Continue to shipments</RouteActionLink>}
         />
         <LocalUserSwitcher />
       </Container>

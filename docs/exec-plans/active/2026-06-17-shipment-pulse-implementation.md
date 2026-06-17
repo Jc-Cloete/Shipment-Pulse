@@ -1099,7 +1099,7 @@ git commit -m "chore: enforce shipment route checks"
 - Modify: `docs/FRONTEND.md`
 - Modify: `docs/QUALITY.md`
 
-- [ ] **Step 1: Write component tests**
+- [x] **Step 1: Write component tests**
 
 Tests must cover:
 
@@ -1109,7 +1109,7 @@ Tests must cover:
 - `ShipmentTimeline` separates customer-visible and internal events when given both.
 - `ShipmentForm` validates origin, destination, delivery window, priority, and contact reference.
 
-- [ ] **Step 2: Run failing component tests**
+- [x] **Step 2: Run failing component tests**
 
 Run:
 
@@ -1119,7 +1119,7 @@ mise exec -- pnpm --filter @starter/web test -- ShipmentMap ShipmentMetrics Ship
 
 Expected: tests fail until components exist.
 
-- [ ] **Step 3: Implement deterministic visual components**
+- [x] **Step 3: Implement deterministic visual components**
 
 Implement `ShipmentMap` using SVG/CSS only. It must:
 
@@ -1131,18 +1131,18 @@ Implement `ShipmentMap` using SVG/CSS only. It must:
 
 Implement charts with CSS/SVG bars only. Do not add chart dependencies for v0.
 
-- [ ] **Step 4: Add route placeholders behind lazy route boundaries**
+- [x] **Step 4: Add route placeholders behind lazy route boundaries**
 
 Create route modules for the four web routes with temporary component imports only from the new shipment/admin feature modules. Placeholder route modules must render loading/empty/product shell states that compile and are testable; they must not preserve `/app/projects` links.
 
-- [ ] **Step 5: Update docs before committing**
+- [x] **Step 5: Update docs before committing**
 
 Update:
 
 - `docs/FRONTEND.md`: deterministic map/chart policy and four route modules.
 - `docs/QUALITY.md`: visual components are dependency-light and tested.
 
-- [ ] **Step 6: Verify and commit**
+- [x] **Step 6: Verify and commit**
 
 Run:
 
@@ -1573,6 +1573,7 @@ Use sequential execution for Checkpoints 1-6 because they establish shared contr
 | 2026-06-17 | Checkpoint 4  | Complete | Exposed public shipment APIs, logistics seed data, and web/mobile API wrappers.   |
 | 2026-06-17 | Checkpoint 5  | Complete | Added shipment telemetry builders, safe snapshots, and collector trace support.   |
 | 2026-06-17 | Checkpoint 6  | Complete | Enforced shipment/admin/driver route checks and added placeholder route surfaces. |
+| 2026-06-17 | Checkpoint 7  | Complete | Added tested web shipment map, metrics, timeline, and form visual foundation.     |
 
 ## Risks And Mitigations
 

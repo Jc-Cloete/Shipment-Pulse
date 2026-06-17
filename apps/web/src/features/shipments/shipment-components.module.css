@@ -1,0 +1,168 @@
+.section {
+  display: grid;
+  gap: var(--ui-space-lg);
+}
+
+.panel {
+  display: grid;
+  gap: var(--ui-space-md);
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-raised);
+  padding: var(--ui-space-lg);
+}
+
+.mapShell {
+  display: grid;
+  gap: var(--ui-space-sm);
+}
+
+.mapSvg {
+  width: 100%;
+  min-height: 260px;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface);
+}
+
+.mapLabel {
+  fill: var(--ui-color-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.metricsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ui-space-sm);
+}
+
+.metric {
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface);
+  padding: var(--ui-space-md);
+}
+
+.metricValue {
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+.metricLabel,
+.chartMeta,
+.timelineMeta {
+  color: var(--ui-color-text-muted);
+  font-size: 0.875rem;
+}
+
+.chartGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-md);
+}
+
+.chart {
+  display: grid;
+  gap: var(--ui-space-sm);
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: minmax(88px, 1fr) minmax(0, 2fr) 42px;
+  gap: var(--ui-space-sm);
+  align-items: center;
+}
+
+.barTrack {
+  overflow: hidden;
+  height: 10px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-surface);
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: var(--ui-radius-sm);
+}
+
+.toneDanger {
+  background: var(--ui-color-danger);
+}
+
+.toneInfo {
+  background: var(--ui-color-accent);
+}
+
+.toneNeutral {
+  background: var(--ui-color-border-strong);
+}
+
+.toneSuccess {
+  background: var(--ui-color-accent);
+}
+
+.toneWarning {
+  background: var(--ui-color-border-strong);
+}
+
+.timelineGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-md);
+}
+
+.timelineList {
+  display: grid;
+  gap: var(--ui-space-sm);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.timelineItem {
+  display: grid;
+  gap: 2px;
+  border-left: 3px solid var(--ui-color-accent);
+  padding-left: var(--ui-space-sm);
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-sm);
+  align-items: center;
+}
+
+.fieldLabel {
+  display: grid;
+  gap: 6px;
+  color: var(--ui-color-text);
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.select {
+  min-height: 42px;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-surface);
+  color: var(--ui-color-text);
+  padding: 0 var(--ui-space-sm);
+}
+
+@media (max-width: 700px) {
+  .chartGrid,
+  .metricsGrid,
+  .timelineGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .barRow {
+    grid-template-columns: 1fr;
+  }
+}
