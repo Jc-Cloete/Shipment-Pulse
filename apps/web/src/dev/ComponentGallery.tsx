@@ -34,6 +34,7 @@ import {
   TextInput,
   Timeline,
   TopBar,
+  WorkflowList,
 } from "@starter/ui-web";
 import { ChartPanel, DoughnutChart, Sparkline, StackedBarChart } from "@starter/ui-web/charts";
 import type { ReactNode } from "react";
@@ -122,6 +123,64 @@ export function ComponentGallery(): ReactNode {
         tone="primary"
         variant="workflow"
       />
+      <Panel
+        header={
+          <SectionHeader
+            description="Shared stop, checkpoint, and workflow row patterns with status markers and selected rails."
+            title="Workflow lists"
+          />
+        }
+      >
+        <WorkflowList
+          label="Gallery driver stop list"
+          onStepSelect={() => undefined}
+          steps={[
+            {
+              id: "origin",
+              meta: "Completed 08:42",
+              status: "completed",
+              title: "Cape Town depot",
+              trailing: "0 km",
+            },
+            {
+              id: "checkpoint",
+              meta: "ETA 10:20",
+              selected: true,
+              status: "current",
+              title: "Temperature checkpoint",
+              trailing: "12 km",
+            },
+            {
+              id: "store",
+              meta: "POD required",
+              status: "pending",
+              title: "Stellenbosch store",
+              trailing: "34 km",
+            },
+          ]}
+          variant="stopList"
+        />
+        <WorkflowList
+          label="Gallery checkpoint queue"
+          steps={[
+            {
+              id: "reroute",
+              meta: "Dispatcher review",
+              status: "delayed",
+              title: "Reroute approval",
+              trailing: "8 min",
+            },
+            {
+              id: "cold-chain",
+              meta: "Sensor breach",
+              status: "exception",
+              title: "Cold-chain check",
+              trailing: "High",
+            },
+          ]}
+          variant="auditQueue"
+        />
+      </Panel>
       <Panel
         header={
           <SectionHeader

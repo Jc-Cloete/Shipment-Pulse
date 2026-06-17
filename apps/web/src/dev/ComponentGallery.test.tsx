@@ -47,6 +47,16 @@ describe("ComponentGallery", () => {
     expect(screen.getByRole("group", { name: "Next action" })).toHaveAccessibleDescription(
       "Temperature checkpoint 12 km away",
     );
+    expect(screen.getByText("Workflow lists")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Gallery driver stop list" })).toHaveAttribute(
+      "data-variant",
+      "stopList",
+    );
+    expect(screen.getByRole("listitem", { name: /Temperature checkpoint/u })).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
+    expect(screen.getByRole("list", { name: "Gallery checkpoint queue" })).toBeInTheDocument();
     expect(screen.getByLabelText("Shipment reference")).toHaveValue("SP-1046");
     expect(screen.getByLabelText(/Internal resolution note/)).toHaveAccessibleDescription(
       "Visible to operations only. 45 / 280",

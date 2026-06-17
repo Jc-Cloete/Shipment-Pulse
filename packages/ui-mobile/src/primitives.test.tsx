@@ -31,6 +31,7 @@ import {
   TextInput,
   ThemeControl,
   Timeline,
+  WorkflowList,
   lightMobileTheme,
 } from "./index";
 
@@ -276,6 +277,60 @@ describe("mobile UI primitives", () => {
       selected: true,
     });
     expect(getByText("1-4 of 11")).toBeTruthy();
+  });
+
+  it("renders mobile workflow lists for stops and checkpoints", async () => {
+    const onStepSelect = jest.fn();
+
+    const { getByLabelText, getByText } = await render(
+      <WorkflowList
+        label="Driver stop list"
+        onStepSelect={onStepSelect}
+        steps={[
+          {
+            id: "origin",
+            meta: "Completed 08:42",
+            status: "completed",
+            title: "Cape Town depot",
+            trailing: "0 km",
+          },
+          {
+            id: "checkpoint",
+            meta: "ETA 10:20",
+            selected: true,
+            status: "current",
+            title: "Temperature checkpoint",
+            trailing: "12 km",
+          },
+          {
+            disabled: true,
+            id: "store",
+            meta: "Pending proof",
+            status: "pending",
+            title: "Stellenbosch store",
+          },
+        ]}
+        variant="stopList"
+      />,
+    );
+
+    expect(getByLabelText("Driver stop list")).toBeTruthy();
+    expect(getByText("Completed")).toBeTruthy();
+    expect(getByText("Current")).toBeTruthy();
+    expect(getByLabelText(/Temperature checkpoint/u).props["accessibilityState"]).toMatchObject({
+      selected: true,
+    });
+    expect(getByLabelText(/Stellenbosch store/u).props["accessibilityState"]).toMatchObject({
+      disabled: true,
+    });
+
+    await act(async () => {
+      await fireEvent.press(getByLabelText(/Temperature checkpoint/u));
+    });
+
+    expect(onStepSelect).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "checkpoint", status: "current" }),
+    );
   });
 
   it("renders mobile route map frame, markers, legend, and controls", async () => {

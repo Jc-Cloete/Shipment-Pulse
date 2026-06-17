@@ -41,6 +41,7 @@ import {
   ThemeControl,
   Timeline,
   TopBar,
+  WorkflowList,
 } from "./index.js";
 
 beforeAll(() => {
@@ -511,6 +512,61 @@ describe("web primitives", () => {
     );
     expect(screen.getByText("Customer-visible")).toBeInTheDocument();
     expect(screen.getByText("1.86s")).toBeInTheDocument();
+  });
+
+  it("renders selectable workflow lists for stops and checkpoints", () => {
+    const onStepSelect = vi.fn();
+
+    render(
+      <Screen mode="dark">
+        <WorkflowList
+          label="Driver stop list"
+          onStepSelect={onStepSelect}
+          steps={[
+            {
+              id: "origin",
+              meta: "Completed 08:42",
+              status: "completed",
+              title: "Cape Town depot",
+              trailing: "0 km",
+            },
+            {
+              id: "checkpoint",
+              meta: "ETA 10:20",
+              selected: true,
+              status: "current",
+              title: "Temperature checkpoint",
+              trailing: "12 km",
+            },
+            {
+              id: "store",
+              disabled: true,
+              meta: "Pending proof",
+              status: "pending",
+              title: "Stellenbosch store",
+            },
+          ]}
+          variant="stopList"
+        />
+      </Screen>,
+    );
+
+    expect(screen.getByRole("list", { name: "Driver stop list" })).toHaveAttribute(
+      "data-variant",
+      "stopList",
+    );
+    expect(screen.getByRole("listitem", { name: /Temperature checkpoint/u })).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
+    expect(screen.getByText("Completed")).toBeInTheDocument();
+    expect(screen.getByText("Current")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Stellenbosch store/u })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: /Temperature checkpoint/u }));
+    expect(onStepSelect).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "checkpoint", status: "current" }),
+    );
   });
 
   it("passes axe checks for the primitive gallery fixture", async () => {

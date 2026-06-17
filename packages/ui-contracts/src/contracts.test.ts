@@ -27,6 +27,8 @@ import {
   shellVariants,
   textAreaVariants,
   timelineVariants,
+  workflowListVariants,
+  workflowStepStatuses,
 } from "./index.js";
 
 describe("ui contracts", () => {
@@ -97,6 +99,17 @@ describe("ui contracts", () => {
       "audit",
       "telemetry",
       "stopProgress",
+    ]);
+  });
+
+  it("defines shared workflow list variants and step statuses", () => {
+    expect(workflowListVariants).toEqual(["stopList", "checkpointList", "auditQueue", "compact"]);
+    expect(workflowStepStatuses).toEqual([
+      "completed",
+      "current",
+      "pending",
+      "exception",
+      "delayed",
     ]);
   });
 

@@ -59,6 +59,9 @@ import type {
   TextAreaContract,
   TimelineEventContract,
   TimelineVariant,
+  WorkflowListContract,
+  WorkflowListVariant,
+  WorkflowStepContract,
 } from "@starter/ui-contracts";
 import {
   darkTheme,
@@ -1369,6 +1372,115 @@ export function Timeline({ events, label, testID }: TimelineProps): ReactNode {
   );
 }
 
+export type WorkflowStep = WorkflowStepContract;
+
+export type WorkflowListProps = Omit<WorkflowListContract, "steps"> & {
+  readonly onStepSelect?: ((step: WorkflowStep) => void) | undefined;
+  readonly steps: readonly WorkflowStep[];
+  readonly testID?: string | undefined;
+};
+
+export function WorkflowList({
+  label,
+  onStepSelect,
+  steps,
+  testID,
+  variant = "checkpointList",
+}: WorkflowListProps): ReactNode {
+  return (
+    <View
+      accessibilityLabel={label}
+      style={[styles.workflowList, workflowListVariantStyle(variant)]}
+      testID={testID}
+    >
+      {steps.map((step) => {
+        const status = step.status ?? "pending";
+        const tone = step.tone ?? workflowStepTone(status);
+        const selected = step.selected === true || status === "current";
+        const disabled = step.disabled === true;
+        const labelText = workflowStepLabel(step);
+        const rowStyles: StyleProp<ViewStyle> = [
+          styles.workflowStep,
+          toneSurfaceStyle(tone),
+          selected ? styles.workflowStepSelected : undefined,
+          disabled ? styles.disabled : undefined,
+        ];
+        const content = (
+          <>
+            <View style={styles.workflowMarkerSlot}>
+              <View
+                style={[
+                  styles.workflowMarker,
+                  {
+                    backgroundColor:
+                      status === "pending"
+                        ? lightMobileTheme.color.surfaceRaised
+                        : toneColor(lightMobileTheme, tone),
+                    borderColor: lightMobileTheme.color.surfacePanel,
+                  },
+                ]}
+              >
+                {status === "completed" ? (
+                  <Icon color={toneTextColor(lightMobileTheme, tone)} name="check" size={11} />
+                ) : status === "exception" ? (
+                  <Icon color={toneTextColor(lightMobileTheme, tone)} name="alert" size={11} />
+                ) : null}
+              </View>
+            </View>
+            <View style={styles.workflowBody}>
+              <Text style={styles.workflowTitle}>{step.title}</Text>
+              {step.meta === undefined ? null : (
+                <Text style={styles.workflowMeta}>{step.meta}</Text>
+              )}
+            </View>
+            <View style={styles.workflowAside}>
+              <Text style={[styles.workflowStatus, { color: toneColor(lightMobileTheme, tone) }]}>
+                {workflowStatusLabel(status)}
+              </Text>
+              {step.trailing === undefined ? null : (
+                <Text style={styles.workflowTrailing}>{step.trailing}</Text>
+              )}
+            </View>
+            {onStepSelect === undefined ? null : (
+              <Icon color={lightMobileTheme.color.textMuted} name="chevronRight" size={16} />
+            )}
+          </>
+        );
+
+        if (onStepSelect === undefined) {
+          return (
+            <View
+              accessible
+              accessibilityLabel={labelText}
+              accessibilityState={{ disabled, selected }}
+              key={step.id}
+              style={rowStyles}
+            >
+              {content}
+            </View>
+          );
+        }
+
+        return (
+          <Pressable
+            accessibilityLabel={labelText}
+            accessibilityRole="button"
+            accessibilityState={{ disabled, selected }}
+            disabled={disabled}
+            key={step.id}
+            onPress={() => {
+              onStepSelect(step);
+            }}
+            style={({ pressed }) => [rowStyles, pressed && !disabled ? styles.pressed : undefined]}
+          >
+            {content}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
 export type IconProps = {
   readonly color?: string | undefined;
   readonly name: IconName;
@@ -1674,6 +1786,54 @@ function bottomTabLabel(item: BottomTabBarItem): string {
     return `${item.label} tab`;
   }
   return `${item.label} tab, ${item.badge} updates`;
+}
+
+function workflowListVariantStyle(variant: WorkflowListVariant): StyleProp<ViewStyle> {
+  if (variant === "compact") {
+    return styles.workflowListCompact;
+  }
+  if (variant === "stopList") {
+    return styles.workflowListStop;
+  }
+  return undefined;
+}
+
+function workflowStepLabel(step: WorkflowStep): string {
+  return [step.title, step.meta, workflowStatusLabel(step.status ?? "pending"), step.trailing]
+    .filter((value): value is string => value !== undefined && value.length > 0)
+    .join(", ");
+}
+
+function workflowStepTone(status: NonNullable<WorkflowStep["status"]>): ComponentTone {
+  if (status === "completed") {
+    return "success";
+  }
+  if (status === "current") {
+    return "primary";
+  }
+  if (status === "exception") {
+    return "danger";
+  }
+  if (status === "delayed") {
+    return "warning";
+  }
+  return "neutral";
+}
+
+function workflowStatusLabel(status: NonNullable<WorkflowStep["status"]>): string {
+  if (status === "completed") {
+    return "Completed";
+  }
+  if (status === "current") {
+    return "Current";
+  }
+  if (status === "exception") {
+    return "Exception";
+  }
+  if (status === "delayed") {
+    return "Delayed";
+  }
+  return "Pending";
 }
 
 function timelineEventLabel(event: TimelineEvent): string {
@@ -2859,6 +3019,78 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "700",
     textTransform: "uppercase",
+  },
+  workflowAside: {
+    alignItems: "flex-end",
+    gap: 2,
+  },
+  workflowBody: {
+    flex: 1,
+    gap: 2,
+    minWidth: 0,
+  },
+  workflowList: {
+    gap: lightMobileTheme.space.sm,
+    width: "100%",
+  },
+  workflowListCompact: {
+    gap: lightMobileTheme.space.xs,
+  },
+  workflowListStop: {
+    gap: lightMobileTheme.space.sm,
+  },
+  workflowMarker: {
+    alignItems: "center",
+    borderRadius: lightMobileTheme.radius.full,
+    borderWidth: 2,
+    height: 18,
+    justifyContent: "center",
+    width: 18,
+  },
+  workflowMarkerSlot: {
+    alignItems: "center",
+    justifyContent: "center",
+    width: 24,
+  },
+  workflowMeta: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  workflowStatus: {
+    ...textBase,
+    backgroundColor: lightMobileTheme.color.surfaceRaised,
+    borderRadius: lightMobileTheme.radius.full,
+    fontSize: 12,
+    fontWeight: "800",
+    overflow: "hidden",
+    paddingHorizontal: lightMobileTheme.space.sm,
+    paddingVertical: 2,
+  },
+  workflowStep: {
+    alignItems: "center",
+    borderRadius: Math.min(lightMobileTheme.radius.md, 8),
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: "row",
+    gap: lightMobileTheme.space.md,
+    minHeight: 56,
+    paddingHorizontal: lightMobileTheme.space.md,
+    paddingVertical: lightMobileTheme.space.sm,
+  },
+  workflowStepSelected: {
+    borderLeftWidth: 3,
+  },
+  workflowTitle: {
+    ...textBase,
+    fontSize: 14,
+    fontWeight: "800",
+  },
+  workflowTrailing: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "700",
   },
   validationMessage: {
     ...textBase,

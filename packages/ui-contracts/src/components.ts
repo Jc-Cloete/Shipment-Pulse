@@ -69,6 +69,19 @@ export const timelineVariants = [
   "telemetry",
   "stopProgress",
 ] as const;
+export const workflowListVariants = [
+  "stopList",
+  "checkpointList",
+  "auditQueue",
+  "compact",
+] as const;
+export const workflowStepStatuses = [
+  "completed",
+  "current",
+  "pending",
+  "exception",
+  "delayed",
+] as const;
 export const dataColumnAlignments = ["start", "center", "end"] as const;
 export const badgeVariants = [
   "status",
@@ -102,6 +115,8 @@ export type MapMarkerVariant = (typeof mapMarkerVariants)[number];
 export type MapLegendVariant = (typeof mapLegendVariants)[number];
 export type MapControlVariant = (typeof mapControlVariants)[number];
 export type TimelineVariant = (typeof timelineVariants)[number];
+export type WorkflowListVariant = (typeof workflowListVariants)[number];
+export type WorkflowStepStatus = (typeof workflowStepStatuses)[number];
 export type DataColumnAlignment = (typeof dataColumnAlignments)[number];
 export type BadgeVariant = (typeof badgeVariants)[number];
 export type MetricTrendDirection = (typeof metricTrendDirections)[number];
@@ -266,4 +281,21 @@ export type TimelineEventContract = {
   readonly title: string;
   readonly tone?: ComponentTone | undefined;
   readonly visibility?: string | undefined;
+};
+
+export type WorkflowStepContract = {
+  readonly disabled?: boolean | undefined;
+  readonly id: string;
+  readonly meta?: string | undefined;
+  readonly selected?: boolean | undefined;
+  readonly status?: WorkflowStepStatus | undefined;
+  readonly title: string;
+  readonly tone?: ComponentTone | undefined;
+  readonly trailing?: string | undefined;
+};
+
+export type WorkflowListContract = {
+  readonly label: string;
+  readonly steps: readonly WorkflowStepContract[];
+  readonly variant?: WorkflowListVariant | undefined;
 };

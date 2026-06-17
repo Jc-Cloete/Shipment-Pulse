@@ -24,6 +24,7 @@ import {
   Stack,
   TextArea,
   Timeline,
+  WorkflowList,
 } from "@starter/ui-mobile";
 import type { ReactNode } from "react";
 import { Text } from "react-native";
@@ -183,6 +184,35 @@ export function ComponentGallery(): ReactNode {
               value="current"
             />
             <CapacityBar label="Stop progress" max={4} tone="success" value={3} />
+            <WorkflowList
+              label="Gallery driver stop list"
+              onStepSelect={() => undefined}
+              steps={[
+                {
+                  id: "origin",
+                  meta: "Completed 08:42",
+                  status: "completed",
+                  title: "Cape Town depot",
+                  trailing: "0 km",
+                },
+                {
+                  id: "checkpoint",
+                  meta: "ETA 10:20",
+                  selected: true,
+                  status: "current",
+                  title: "Temperature checkpoint",
+                  trailing: "12 km",
+                },
+                {
+                  id: "store",
+                  meta: "POD required",
+                  status: "pending",
+                  title: "Stellenbosch store",
+                  trailing: "34 km",
+                },
+              ]}
+              variant="stopList"
+            />
             <Timeline
               events={[
                 {

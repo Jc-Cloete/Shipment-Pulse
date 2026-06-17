@@ -62,6 +62,8 @@ import type {
   TextAreaContract,
   TimelineEventContract,
   TimelineVariant,
+  WorkflowListContract,
+  WorkflowStepContract,
 } from "@starter/ui-contracts";
 import {
   darkTheme,
@@ -1410,6 +1412,93 @@ export function Timeline({
   );
 }
 
+export type WorkflowStep = WorkflowStepContract;
+
+export type WorkflowListProps = Omit<HTMLAttributes<HTMLOListElement>, "children" | "onSelect"> &
+  Omit<WorkflowListContract, "steps"> & {
+    readonly onStepSelect?: ((step: WorkflowStep) => void) | undefined;
+    readonly steps: readonly WorkflowStep[];
+  };
+
+export function WorkflowList({
+  className,
+  label,
+  onStepSelect,
+  steps,
+  variant = "checkpointList",
+  ...props
+}: WorkflowListProps): ReactNode {
+  return (
+    <ol
+      aria-label={label}
+      className={classNames(css("workflowList"), css(`workflowList-${variant}`), className)}
+      data-variant={variant}
+      {...props}
+    >
+      {steps.map((step) => {
+        const status = step.status ?? "pending";
+        const tone = step.tone ?? workflowStepTone(status);
+        const selected = step.selected === true || status === "current";
+        const labelText = workflowStepLabel(step);
+        const content = (
+          <>
+            <span aria-hidden="true" className={css("workflowMarkerSlot")}>
+              <span className={css("workflowMarker")}>
+                {status === "completed" ? (
+                  <Icon aria-hidden="true" name="check" size={11} />
+                ) : status === "exception" ? (
+                  <Icon aria-hidden="true" name="alert" size={11} />
+                ) : null}
+              </span>
+            </span>
+            <span className={css("workflowBody")}>
+              <span className={css("workflowTitle")}>{step.title}</span>
+              {step.meta === undefined ? null : (
+                <span className={css("workflowMeta")}>{step.meta}</span>
+              )}
+            </span>
+            <span className={css("workflowStatus")}>{workflowStatusLabel(status)}</span>
+            {step.trailing === undefined ? null : (
+              <span className={css("workflowTrailing")}>{step.trailing}</span>
+            )}
+            {onStepSelect === undefined ? null : (
+              <Icon aria-hidden="true" className={css("workflowChevron")} name="chevronRight" />
+            )}
+          </>
+        );
+
+        return (
+          <li
+            aria-current={selected ? "step" : undefined}
+            aria-label={labelText}
+            className={classNames(css("workflowStep"), css(`tone-${tone}`))}
+            data-disabled={step.disabled === true ? "true" : "false"}
+            data-selected={selected ? "true" : "false"}
+            data-status={status}
+            key={step.id}
+          >
+            {onStepSelect === undefined ? (
+              <div className={css("workflowStepFrame")}>{content}</div>
+            ) : (
+              <button
+                aria-label={labelText}
+                className={css("workflowStepFrame")}
+                disabled={step.disabled === true}
+                onClick={() => {
+                  onStepSelect(step);
+                }}
+                type="button"
+              >
+                {content}
+              </button>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export type IconProps = {
   readonly "aria-hidden"?: "true";
   readonly className?: string | undefined;
@@ -1558,6 +1647,44 @@ function timelineEventLabel(event: TimelineEvent): string {
   ]
     .filter((value): value is string => value !== undefined && value.length > 0)
     .join(" ");
+}
+
+function workflowStepLabel(step: WorkflowStep): string {
+  return [step.title, step.meta, workflowStatusLabel(step.status ?? "pending"), step.trailing]
+    .filter((value): value is string => value !== undefined && value.length > 0)
+    .join(" ");
+}
+
+function workflowStepTone(status: NonNullable<WorkflowStep["status"]>): ComponentTone {
+  if (status === "completed") {
+    return "success";
+  }
+  if (status === "current") {
+    return "primary";
+  }
+  if (status === "exception") {
+    return "danger";
+  }
+  if (status === "delayed") {
+    return "warning";
+  }
+  return "neutral";
+}
+
+function workflowStatusLabel(status: NonNullable<WorkflowStep["status"]>): string {
+  if (status === "completed") {
+    return "Completed";
+  }
+  if (status === "current") {
+    return "Current";
+  }
+  if (status === "exception") {
+    return "Exception";
+  }
+  if (status === "delayed") {
+    return "Delayed";
+  }
+  return "Pending";
 }
 
 function formatDuration(durationMs: number): string {

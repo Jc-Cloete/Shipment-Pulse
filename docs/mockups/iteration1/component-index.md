@@ -715,6 +715,9 @@ Source notes:
   chevron, active rail.
 - Variants: compact mobile list, desktop checkpoint list.
 - States: completed, current, pending, exception, selected, delayed.
+- Implementation: shared `WorkflowList`/`WorkflowStep` primitive in `@starter/ui-contracts`,
+  `@starter/ui-web`, and `@starter/ui-mobile`; product routes pass stop/checkpoint data and own
+  domain-specific actions.
 
 #### `IssueReportCard`
 
@@ -774,7 +777,7 @@ Source notes:
 - Start by expanding token contracts before replacing current visuals.
 - Shared operational primitives now cover shell/navigation, panels, badges/status, metric/list
   surfaces, data tables/pagination, timelines, chart wrappers, route map frames/markers/legends/
-  controls, hero/action summaries, and form fields/actions.
+  controls, workflow stop/checkpoint lists, hero/action summaries, and form fields/actions.
 - Add new primitives before product components only when two or more product surfaces need them.
 - Keep existing deterministic maps until a separate map dependency decision is accepted.
 - Route-complete mockups should compose the components in this index instead of prompting each
