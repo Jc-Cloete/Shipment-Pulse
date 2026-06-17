@@ -32,7 +32,7 @@ Application code must not treat provider IDs as domain ownership IDs. Clerk and 
 
 Shipment Pulse role authorization is enforced through Convex memberships and model helpers. Customer access resolves a `customer` membership before reading organization-owned shipments, admin actions require an `admin` membership, and driver actions require the shipment assignment to match the internal driver user ID. UI role labels and route visibility are not authorization controls.
 
-The web access-denied route fallback is a usability boundary only. It catches known auth and membership errors after Convex rejects a protected route query, then offers a `Go back` action; it must never replace backend membership checks.
+The web and mobile access-denied route fallbacks are usability boundaries only. They catch known auth and membership errors after Convex rejects a protected route query, then offer recovery actions such as `Go back`, `/app/shipments`, or `Open driver work`; they must never replace backend membership checks.
 
 ## Customer Shipment View Boundary
 
@@ -101,6 +101,8 @@ Do not store auth tokens, profile caches, domain records, or telemetry payloads 
 ## Mobile Auth And Storage
 
 Real mobile auth uses Clerk Expo `ClerkProvider` and native `AuthView`. Local/test mobile auth uses deterministic local tokens from the same local auth issuer and a visible local user switcher.
+
+Mobile protected routes run under `ProtectedShell`, which wraps authenticated route children with `MobileProtectedRouteBoundary`. The boundary renders native access-denied recovery for known Convex auth and membership errors; Convex membership checks remain the only enforcement layer.
 
 Mobile code must access secure token storage only through `apps/mobile/src/storage/secure-storage.ts`. The current baseline isolates direct `expo-secure-store` imports to that wrapper and uses preference storage only for non-sensitive UI choices.
 

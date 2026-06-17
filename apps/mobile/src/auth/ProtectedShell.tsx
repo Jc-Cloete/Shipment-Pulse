@@ -4,6 +4,7 @@ import { Redirect } from "expo-router";
 import { useConvexAuth, useMutation } from "convex/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { mobileApi } from "../convex/api";
+import { MobileProtectedRouteBoundary } from "./AccessDeniedFallback";
 
 type BootstrapState = "idle" | "loading" | "ready" | "error";
 
@@ -58,5 +59,5 @@ export function ProtectedShell({ children }: { readonly children: ReactNode }): 
     return <LoadingState title={copy.errors.authRequired} description="Preparing user state." />;
   }
 
-  return children;
+  return <MobileProtectedRouteBoundary>{children}</MobileProtectedRouteBoundary>;
 }

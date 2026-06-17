@@ -70,6 +70,8 @@ Local/test auth uses deterministic users and the local JWT issuer. Staging/produ
 
 Demo mode exposes the protected `/(app)/demo` tab. The tab grants customer, dispatcher/admin, driver, or all demo memberships to the currently signed-in Clerk account through `users.assignDemoRoles`; shipment APIs still enforce the normal Convex membership checks.
 
+Authenticated mobile routes are wrapped by `MobileProtectedRouteBoundary` inside `ProtectedShell`. Known Convex auth and membership errors render a native `Access denied` state with `Go back` and `Open driver work` actions instead of a raw route error. Unrelated route failures render a generic `Route unavailable` state.
+
 Secure storage is wrapped in `apps/mobile/src/storage/secure-storage.ts`. App code must not import `expo-secure-store` directly. General preferences use `preferences-storage.ts`; SecureStore is only for small sensitive session/auth-adjacent values.
 
 ## UI Boundary
