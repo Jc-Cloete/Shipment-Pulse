@@ -1,7 +1,7 @@
 # Frontend
 
 Status: Shipment Pulse checkpoint 11 route migration
-Last reviewed: 2026-06-17
+Last reviewed: 2026-06-18
 
 The web app uses Vite, React, TanStack Router, Clerk, Convex, and in-house UI primitives. The mobile app uses Expo development builds, Expo Router, Clerk Expo, Convex, React Native, and in-house mobile UI primitives.
 
@@ -18,7 +18,7 @@ The web app uses Vite, React, TanStack Router, Clerk, Convex, and in-house UI pr
 `@starter/ui-web` owns common React web controls:
 
 - buttons and icon buttons
-- text inputs and form field wrappers
+- text inputs, text areas, selects, checkboxes, form action rows, and form field wrappers
 - panels, section headers, badges, status dots, metric cards, metric strips, and record lists
 - brand lockups, avatars, command hints, top bars, and side navigation
 - segmented controls, data tables, pagination, capacity bars, and timeline/waterfall lists
@@ -38,7 +38,7 @@ The package uses shared semantic tokens from `@starter/tokens` and contracts fro
 `@starter/ui-mobile` owns the React Native implementation of the same common controls:
 
 - buttons and icon buttons
-- text inputs and form field wrappers
+- text inputs, text areas, selects, checkboxes, form action rows, and form field wrappers
 - panels, section headers, badges, status dots, metric cards, metric strips, and record lists
 - brand lockups, avatars, command hints, mobile app headers, and bottom tab bars
 - segmented controls, compact pagination, capacity bars, and mobile timeline/stop-progress lists

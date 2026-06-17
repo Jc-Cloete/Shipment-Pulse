@@ -6,8 +6,10 @@ import {
   BrandLockup,
   Button,
   CapacityBar,
+  CheckboxField,
   CommandHint,
   EnvironmentBadge,
+  FormActions,
   MetricCard,
   MetricStrip,
   MobileAppHeader,
@@ -15,8 +17,10 @@ import {
   Panel,
   RecordList,
   SectionHeader,
+  SelectField,
   SegmentedControl,
   StatusDot,
+  TextArea,
   TextInput,
   ThemeControl,
   Timeline,
@@ -48,6 +52,59 @@ describe("mobile UI primitives", () => {
 
     expect(getByLabelText("Project name")).toBeTruthy();
     expect(getByText("Project name is required").props["accessibilityRole"]).toBe("alert");
+  });
+
+  it("renders mobile textarea, select, checkbox, and form actions", async () => {
+    const onSelectChange = jest.fn();
+    const onCheckedChange = jest.fn();
+
+    const { getByLabelText, getByRole, getByText } = await render(
+      <>
+        <TextArea
+          error="Issue note is required"
+          helpText="Keep notes safe for dispatch."
+          id="issue-note"
+          label="Issue note"
+          maxLength={160}
+          value="Traffic queue"
+        />
+        <SelectField
+          helpText="Choose the safest issue kind."
+          id="issue-kind"
+          label="Issue kind"
+          onValueChange={onSelectChange}
+          options={[
+            { label: "Traffic delay", value: "traffic_delay" },
+            { label: "Temperature alert", value: "temperature_alert" },
+          ]}
+          value="traffic_delay"
+        />
+        <CheckboxField
+          checked
+          helpText="Queue this update for customer-safe status copy."
+          id="customer-update"
+          label="Send customer update"
+          onCheckedChange={onCheckedChange}
+        />
+        <FormActions label="Driver issue actions">
+          <Button variant="danger">Submit issue</Button>
+        </FormActions>
+      </>,
+    );
+
+    expect(getByLabelText("Issue note")).toBeTruthy();
+    expect(getByText("13 / 160")).toBeTruthy();
+    expect(getByText("Issue note is required").props["accessibilityRole"]).toBe("alert");
+
+    await act(async () => {
+      await fireEvent.press(getByLabelText("Temperature alert"));
+      await fireEvent.press(getByRole("checkbox", { name: "Send customer update" }));
+    });
+
+    expect(onSelectChange).toHaveBeenCalledWith("temperature_alert");
+    expect(onCheckedChange).toHaveBeenCalledWith(false);
+    expect(getByLabelText("Driver issue actions")).toBeTruthy();
+    expect(getByText("Submit issue")).toBeTruthy();
   });
 
   it("hides production environment badge and renders non-production badges", async () => {

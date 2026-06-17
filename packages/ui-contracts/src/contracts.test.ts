@@ -9,12 +9,16 @@ import {
   componentStates,
   componentTones,
   dataTableVariants,
+  checkboxVariants,
   fieldStates,
+  formActionAlignments,
   navigationItemVariants,
   panelVariants,
   paginationVariants,
+  selectVariants,
   segmentedControlVariants,
   shellVariants,
+  textAreaVariants,
   timelineVariants,
 } from "./index.js";
 
@@ -26,6 +30,13 @@ describe("ui contracts", () => {
 
   it("defines field states", () => {
     expect(fieldStates).toEqual(["default", "error", "success"]);
+  });
+
+  it("defines shared form control variants", () => {
+    expect(textAreaVariants).toEqual(["note", "operational", "customer"]);
+    expect(selectVariants).toEqual(["inline", "form", "toolbar", "danger"]);
+    expect(checkboxVariants).toEqual(["default", "confirmation"]);
+    expect(formActionAlignments).toEqual(["start", "end", "stretch"]);
   });
 
   it("defines shared operational component variants and states", () => {

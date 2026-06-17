@@ -4,10 +4,12 @@ import {
   BrandLockup,
   Button,
   CapacityBar,
+  CheckboxField,
   CommandHint,
   DataTable,
   EmptyState,
   ErrorState,
+  FormActions,
   IconButton,
   LoadingState,
   MetricCard,
@@ -20,6 +22,8 @@ import {
   SideNav,
   Stack,
   StatusDot,
+  SelectField,
+  TextArea,
   TextInput,
   Timeline,
   TopBar,
@@ -77,7 +81,52 @@ export function ComponentGallery(): ReactNode {
         <Button loading>Saving</Button>
         <IconButton icon="archive" label="Archive item" variant="secondary" />
       </Stack>
-      <TextInput id="gallery-name" label="Project name" helpText="Shared text input fixture." />
+      <Panel
+        header={
+          <SectionHeader
+            description="Shared field wrappers for dispatcher and customer-safe workflows."
+            title="Forms and workflow actions"
+          />
+        }
+      >
+        <TextInput
+          defaultValue="SP-1046"
+          helpText="Shared text input fixture."
+          id="gallery-reference"
+          label="Shipment reference"
+        />
+        <TextArea
+          helpText="Visible to operations only."
+          id="gallery-resolution-note"
+          label="Internal resolution note"
+          maxLength={280}
+          required
+          value="Temperature alert acknowledged at checkpoint."
+          variant="operational"
+        />
+        <SelectField
+          id="gallery-driver"
+          label="Assign driver"
+          onValueChange={() => undefined}
+          options={[
+            { label: "Maya Naidoo", value: "driver-maya" },
+            { label: "Leo Smith", value: "driver-leo" },
+          ]}
+          value="driver-maya"
+        />
+        <CheckboxField
+          checked
+          helpText="Queues a customer-visible update after resolution."
+          id="gallery-customer-update"
+          label="Send customer update"
+          onCheckedChange={() => undefined}
+          variant="confirmation"
+        />
+        <FormActions align="end" label="Gallery workflow actions">
+          <Button variant="secondary">Acknowledge</Button>
+          <Button tone="danger">Resolve exception</Button>
+        </FormActions>
+      </Panel>
       <Panel
         header={<SectionHeader badge={<Badge tone="danger">14</Badge>} title="Open exceptions" />}
       >

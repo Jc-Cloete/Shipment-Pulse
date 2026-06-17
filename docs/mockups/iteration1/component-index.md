@@ -1,7 +1,7 @@
 # Shipment Pulse Component Index
 
 Status: Working component inventory
-Last reviewed: 2026-06-17
+Last reviewed: 2026-06-18
 Source mockups: `customer-shipment-portal.png`, `admin-operations-board.png`,
 `admin-shipment-console.png`, `driver-active-shipment.png`
 
@@ -21,7 +21,7 @@ before relying on color or decorative effects.
 | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------- |
 | The first four mockups define the primary product vocabulary.                               | `docs/mockups/iteration1/*.png`                                                                                                         | High       | The same app shell, panels, maps, badges, controls, and route-state language repeat across all four images. |
 | Web and native mobile need separate component implementations with shared names and tokens. | Desktop web mockups plus `driver-active-shipment.png`; current `packages/ui-web`, `packages/ui-mobile`, and `packages/tokens` packages. | High       | The visual grammar is shared, but layout, gestures, and hit targets differ materially.                      |
-| A chart dependency is now worth evaluating for web dashboards.                              | Current docs still say v0 charts are CSS/SVG only; mockups show several dashboard charts and future telemetry waterfall needs.          | Medium     | This document records a recommendation, not an installed package.                                           |
+| A chart dependency is now worth evaluating for web dashboards.                              | Current docs still say v0 charts are CSS/SVG only; mockups show several dashboard charts and future telemetry waterfall needs.          | Medium     | Recharts is installed behind `@starter/ui-web/charts`; heavier telemetry charting remains an escalation.    |
 | Route maps remain product-specific visual components, not generic chart components.         | All four mockups make maps and route progress central to the workflow.                                                                  | High       | Maps require domain semantics: depot, customer, checkpoint, driver, exception, route progress.              |
 
 ## Composition Principles
@@ -266,16 +266,16 @@ Source notes:
 
 ## Ownership Layers
 
-| Layer                                    | Owns                                                                                                        | Should not own                                                 |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `packages/tokens`                        | Color, typography, spacing, radius, elevation, motion, status semantics.                                    | Product-specific copy or route-specific layout.                |
-| `packages/ui-contracts`                  | Shared component names, prop contracts, state names, accessibility expectations.                            | DOM or React Native implementation details.                    |
-| `packages/ui-web`                        | Web primitives: buttons, inputs, panels, badges, shell pieces, data table primitives, chart shell wrappers. | Shipment-specific data transforms.                             |
-| `packages/ui-mobile`                     | React Native primitives: buttons, inputs, panels, badges, mobile shell pieces, stop-list primitives.        | Web-only dense tables or browser chart wrappers.               |
-| `apps/web/src/features/shipments`        | Customer shipment portal/detail components, shipment table, customer route preview, customer timeline.      | Admin-only controls or raw primitive tokens.                   |
-| `apps/web/src/features/admin-operations` | Operations board, admin console panels, exception queue, workload board, assignment/resolution workflows.   | Customer-safe timeline visibility rules unless passed as data. |
-| `apps/mobile/src/features/driver`        | Driver worklist, active shipment, stop progression, issue report, POD workflow.                             | Customer/admin web workflows.                                  |
-| `apps/web/src/routes/app/telemetry.tsx`  | Trace viewer and telemetry waterfall composition.                                                           | Generic product chart styling.                                 |
+| Layer                                    | Owns                                                                                                                     | Should not own                                                 |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| `packages/tokens`                        | Color, typography, spacing, radius, elevation, motion, status semantics.                                                 | Product-specific copy or route-specific layout.                |
+| `packages/ui-contracts`                  | Shared component names, prop contracts, state names, accessibility expectations.                                         | DOM or React Native implementation details.                    |
+| `packages/ui-web`                        | Web primitives: buttons, form fields/actions, panels, badges, shell pieces, data table primitives, chart shell wrappers. | Shipment-specific data transforms.                             |
+| `packages/ui-mobile`                     | React Native primitives: buttons, form fields/actions, panels, badges, mobile shell pieces, stop-list primitives.        | Web-only dense tables or browser chart wrappers.               |
+| `apps/web/src/features/shipments`        | Customer shipment portal/detail components, shipment table, customer route preview, customer timeline.                   | Admin-only controls or raw primitive tokens.                   |
+| `apps/web/src/features/admin-operations` | Operations board, admin console panels, exception queue, workload board, assignment/resolution workflows.                | Customer-safe timeline visibility rules unless passed as data. |
+| `apps/mobile/src/features/driver`        | Driver worklist, active shipment, stop progression, issue report, POD workflow.                                          | Customer/admin web workflows.                                  |
+| `apps/web/src/routes/app/telemetry.tsx`  | Trace viewer and telemetry waterfall composition.                                                                        | Generic product chart styling.                                 |
 
 ## Component Inventory
 
@@ -769,7 +769,9 @@ Source notes:
 ## Implementation Notes
 
 - Start by expanding token contracts before replacing current visuals.
-- Add primitives before product components only when two or more product surfaces need them.
+- Shared operational primitives now cover shell/navigation, panels, badges/status, metric/list
+  surfaces, data tables/pagination, timelines, chart wrappers, and form fields/actions.
+- Add new primitives before product components only when two or more product surfaces need them.
 - Keep existing deterministic maps until a separate map dependency decision is accepted.
 - Route-complete mockups should compose the components in this index instead of prompting each
   route from scratch.

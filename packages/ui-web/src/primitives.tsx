@@ -33,19 +33,23 @@ import type {
   ButtonSize,
   ButtonVariant,
   CapacityBarContract,
+  CheckboxContract,
   ComponentTone,
   DataTableColumnContract,
   DataTableRowContract,
   DataTableVariant,
   FieldContract,
+  FormActionAlignment,
   MetricCardContract,
   MetricTrendContract,
   NavigationItemContract,
   PaginationContract,
   PanelContract,
+  SelectContract,
   SegmentedControlOptionContract,
   SegmentedControlVariant,
   ShellVariant,
+  TextAreaContract,
   TimelineEventContract,
   TimelineVariant,
 } from "@starter/ui-contracts";
@@ -60,12 +64,16 @@ import {
   cloneElement,
   isValidElement,
   useId,
+  useEffect,
+  useRef,
   type ButtonHTMLAttributes,
   type CSSProperties,
   type HTMLAttributes,
   type InputHTMLAttributes,
   type ReactElement,
   type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
 } from "react";
 import styles from "./primitives.module.css";
 
@@ -173,6 +181,195 @@ export function TextInput({
         {...props}
       />
     </FormField>
+  );
+}
+
+export type TextAreaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "id"> &
+  Pick<FieldContract, "id" | "error" | "helpText" | "label" | "required"> &
+  Partial<Pick<TextAreaContract, "variant">>;
+
+export function TextArea({
+  error,
+  helpText,
+  id,
+  label,
+  maxLength,
+  readOnly,
+  required = false,
+  variant = "note",
+  value,
+  ...props
+}: TextAreaProps): ReactNode {
+  const helpId = helpText === undefined ? undefined : `${id}-help`;
+  const errorId = error === undefined ? undefined : `${id}-error`;
+  const counterId = maxLength === undefined ? undefined : `${id}-counter`;
+  const currentLength = fieldValueLength(value ?? props.defaultValue);
+
+  return (
+    <FormField error={error} helpText={helpText} id={id} label={label} required={required}>
+      <textarea
+        aria-describedby={[helpId, errorId, counterId].filter(Boolean).join(" ") || undefined}
+        aria-invalid={error === undefined ? undefined : true}
+        className={classNames(css("input"), css("textArea"), css(`textArea-${variant}`))}
+        id={id}
+        maxLength={maxLength}
+        readOnly={readOnly ?? (value !== undefined && props.onChange === undefined)}
+        required={required}
+        value={value}
+        {...props}
+      />
+      {maxLength === undefined ? null : (
+        <p className={css("fieldCounter")} id={counterId}>
+          {currentLength} / {maxLength}
+        </p>
+      )}
+    </FormField>
+  );
+}
+
+export type SelectOption = SelectContract["options"][number];
+
+export type SelectFieldProps = Omit<
+  SelectHTMLAttributes<HTMLSelectElement>,
+  "children" | "id" | "onChange" | "value"
+> &
+  Pick<FieldContract, "id" | "error" | "helpText" | "label" | "required"> & {
+    readonly onValueChange?: ((value: string) => void) | undefined;
+    readonly options: readonly SelectOption[];
+    readonly value: string;
+    readonly variant?: SelectContract["variant"] | undefined;
+  };
+
+export function SelectField({
+  error,
+  helpText,
+  id,
+  label,
+  onValueChange,
+  options,
+  required = false,
+  value,
+  variant = "form",
+  ...props
+}: SelectFieldProps): ReactNode {
+  const helpId = helpText === undefined ? undefined : `${id}-help`;
+  const errorId = error === undefined ? undefined : `${id}-error`;
+
+  return (
+    <FormField error={error} helpText={helpText} id={id} label={label} required={required}>
+      <select
+        aria-describedby={[helpId, errorId].filter(Boolean).join(" ") || undefined}
+        aria-invalid={error === undefined ? undefined : true}
+        className={classNames(css("input"), css("select"), css(`select-${variant}`))}
+        id={id}
+        onChange={(event) => {
+          onValueChange?.(event.currentTarget.value);
+        }}
+        required={required}
+        value={value}
+        {...props}
+      >
+        {options.map((option) => (
+          <option disabled={option.disabled === true} key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </FormField>
+  );
+}
+
+export type CheckboxFieldProps = Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "checked" | "id" | "onChange" | "type"
+> &
+  Pick<FieldContract, "id" | "error" | "helpText" | "label" | "required"> &
+  Partial<Pick<CheckboxContract, "indeterminate" | "variant">> & {
+    readonly checked: boolean;
+    readonly onCheckedChange?: ((checked: boolean) => void) | undefined;
+  };
+
+export function CheckboxField({
+  checked,
+  className,
+  error,
+  helpText,
+  id,
+  indeterminate = false,
+  label,
+  onCheckedChange,
+  required = false,
+  variant = "default",
+  ...props
+}: CheckboxFieldProps): ReactNode {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const helpId = helpText === undefined ? undefined : `${id}-help`;
+  const errorId = error === undefined ? undefined : `${id}-error`;
+
+  useEffect(() => {
+    if (inputRef.current !== null) {
+      inputRef.current.indeterminate = indeterminate;
+    }
+  }, [indeterminate]);
+
+  return (
+    <div
+      className={classNames(css("formField"), css("checkboxField"), className)}
+      data-state={error === undefined ? "default" : "error"}
+      data-variant={variant}
+    >
+      <label className={css("checkboxLabel")} htmlFor={id}>
+        <input
+          aria-describedby={[helpId, errorId].filter(Boolean).join(" ") || undefined}
+          aria-invalid={error === undefined ? undefined : true}
+          checked={checked}
+          className={css("checkboxInput")}
+          id={id}
+          onChange={(event) => {
+            onCheckedChange?.(event.currentTarget.checked);
+          }}
+          ref={inputRef}
+          required={required}
+          type="checkbox"
+          {...props}
+        />
+        <span aria-hidden="true" className={css("checkboxBox")}>
+          {indeterminate ? "-" : checked ? "✓" : null}
+        </span>
+        <span className={css("checkboxText")}>{label}</span>
+      </label>
+      {helpText === undefined ? null : (
+        <p className={css("helpText")} id={helpId}>
+          {helpText}
+        </p>
+      )}
+      <ValidationMessage id={`${id}-error`}>{error}</ValidationMessage>
+    </div>
+  );
+}
+
+export type FormActionsProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  readonly align?: FormActionAlignment | undefined;
+  readonly children: ReactNode;
+  readonly label: string;
+};
+
+export function FormActions({
+  align = "end",
+  children,
+  className,
+  label,
+  ...props
+}: FormActionsProps): ReactNode {
+  return (
+    <div
+      aria-label={label}
+      className={classNames(css("formActions"), css(`formActions-${align}`), className)}
+      role="group"
+      {...props}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -1073,6 +1270,19 @@ function nodeText(node: ReactNode): string | undefined {
     return String(node);
   }
   return undefined;
+}
+
+function fieldValueLength(value: string | number | readonly string[] | undefined): number {
+  if (typeof value === "string") {
+    return value.length;
+  }
+  if (typeof value === "number") {
+    return value.toString().length;
+  }
+  if (Array.isArray(value)) {
+    return value.join("").length;
+  }
+  return 0;
 }
 
 function themeStyle(theme: SemanticTheme): CSSProperties {

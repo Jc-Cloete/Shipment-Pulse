@@ -2,16 +2,20 @@ import {
   Badge,
   Button,
   CapacityBar,
+  CheckboxField,
   Container,
   EmptyState,
   ErrorState,
+  FormActions,
   LoadingState,
   Pagination,
   Panel,
   SectionHeader,
   SegmentedControl,
+  SelectField,
   Screen,
   Stack,
+  TextArea,
   Timeline,
 } from "@starter/ui-mobile";
 import type { ReactNode } from "react";
@@ -38,6 +42,55 @@ export function ComponentGallery(): ReactNode {
         <Stack gap="lg">
           <Text>Mobile components</Text>
           <Button>Primary action</Button>
+          <Panel
+            header={
+              <SectionHeader
+                badge={<Badge tone="danger">Issue</Badge>}
+                title="Driver form controls"
+              />
+            }
+          >
+            <SelectField
+              id="gallery-issue-kind"
+              label="Issue kind"
+              onValueChange={() => undefined}
+              options={[
+                { label: "Traffic delay", value: "traffic_delay" },
+                { label: "Temperature alert", value: "temperature_alert" },
+              ]}
+              value="traffic_delay"
+            />
+            <SelectField
+              id="gallery-severity"
+              label="Severity"
+              onValueChange={() => undefined}
+              options={[
+                { label: "Medium", value: "medium" },
+                { label: "High", value: "high" },
+              ]}
+              value="high"
+              variant="danger"
+            />
+            <TextArea
+              helpText="Keep notes safe for dispatcher review."
+              id="gallery-issue-note"
+              label="Issue note"
+              maxLength={160}
+              value="Traffic queue near checkpoint."
+              variant="operational"
+            />
+            <CheckboxField
+              checked
+              helpText="Updates sync after connectivity returns."
+              id="gallery-queue-customer-update"
+              label="Queue customer update"
+              onCheckedChange={() => undefined}
+              variant="confirmation"
+            />
+            <FormActions label="Gallery driver issue actions">
+              <Button variant="danger">Submit issue</Button>
+            </FormActions>
+          </Panel>
           <Panel
             header={
               <SectionHeader

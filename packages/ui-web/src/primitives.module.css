@@ -63,6 +63,7 @@
 
 .button:focus-visible,
 .input:focus-visible,
+.checkboxInput:focus-visible + .checkboxBox,
 .segment:focus-visible,
 .paginationButton:focus-visible {
   outline: 2px solid var(--ui-color-focus);
@@ -227,6 +228,125 @@
 
 .input[aria-invalid="true"] {
   border-color: var(--ui-color-danger);
+}
+
+.textArea {
+  min-height: 112px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.textArea-operational {
+  min-height: 144px;
+}
+
+.textArea-customer {
+  border-color: color-mix(in srgb, var(--ui-color-info) 44%, var(--ui-color-border));
+}
+
+.select {
+  padding-right: 34px;
+}
+
+.select-toolbar {
+  min-height: 34px;
+  font-size: var(--ui-font-size-eyebrow);
+}
+
+.select-danger {
+  border-color: var(--ui-color-danger);
+}
+
+.fieldCounter {
+  justify-self: end;
+  margin: 0;
+  color: var(--ui-color-text-muted);
+  font-family: var(--ui-font-family-mono);
+  font-size: var(--ui-font-size-eyebrow);
+  font-weight: 700;
+}
+
+.checkboxField {
+  gap: var(--ui-space-xs);
+}
+
+.checkboxLabel {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--ui-space-sm);
+  color: var(--ui-color-text);
+  cursor: pointer;
+  font-size: var(--ui-font-size-body);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.checkboxInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.checkboxBox {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--ui-color-border-strong, var(--ui-color-border));
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-surface);
+  color: var(--ui-color-primary-text);
+  font-size: var(--ui-font-size-eyebrow);
+  font-weight: 800;
+  transition:
+    background-color var(--ui-motion-fast) var(--ui-motion-easing-standard),
+    border-color var(--ui-motion-fast) var(--ui-motion-easing-standard),
+    transform var(--ui-motion-instant) var(--ui-motion-easing-standard);
+}
+
+.checkboxInput:checked + .checkboxBox {
+  border-color: var(--ui-color-primary);
+  background: var(--ui-color-primary);
+}
+
+.checkboxInput:disabled + .checkboxBox,
+.checkboxInput:disabled ~ .checkboxText {
+  cursor: not-allowed;
+  opacity: var(--ui-opacity-disabled);
+}
+
+.checkboxLabel:active .checkboxBox {
+  transform: scale(0.96);
+}
+
+.checkboxText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-sm);
+  align-items: center;
+}
+
+.formActions-start {
+  justify-content: flex-start;
+}
+
+.formActions-end {
+  justify-content: flex-end;
+}
+
+.formActions-stretch > * {
+  flex: 1 1 180px;
 }
 
 .helpText,
@@ -1174,6 +1294,7 @@
   .panel,
   .metricCard,
   .recordItem,
+  .checkboxBox,
   .capacityFill,
   .dataTableRow,
   .timelineItem,

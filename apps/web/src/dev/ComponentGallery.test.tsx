@@ -41,6 +41,14 @@ describe("ComponentGallery", () => {
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Gallery navigation" })).toBeInTheDocument();
     expect(screen.getByText("Operations")).toBeInTheDocument();
+    expect(screen.getByText("Forms and workflow actions")).toBeInTheDocument();
+    expect(screen.getByLabelText("Shipment reference")).toHaveValue("SP-1046");
+    expect(screen.getByLabelText(/Internal resolution note/)).toHaveAccessibleDescription(
+      "Visible to operations only. 45 / 280",
+    );
+    expect(screen.getByLabelText("Assign driver")).toHaveValue("driver-maya");
+    expect(screen.getByRole("checkbox", { name: "Send customer update" })).toBeChecked();
+    expect(screen.getByRole("group", { name: "Gallery workflow actions" })).toBeInTheDocument();
     expect(screen.getAllByText("Open exceptions")).toHaveLength(2);
     expect(screen.getByText("SP-1046 Temperature alert")).toBeInTheDocument();
     expect(screen.getByText("Data, charts, and timelines")).toBeInTheDocument();

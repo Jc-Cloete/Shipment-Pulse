@@ -33,15 +33,20 @@ import type {
   ButtonSize,
   ButtonVariant,
   CapacityBarContract,
+  CheckboxContract,
   ComponentTone,
   FieldContract,
+  FormActionAlignment,
   MetricCardContract,
   MetricTrendContract,
   NavigationItemContract,
   PaginationContract,
   PanelContract,
+  SelectContract,
   SegmentedControlOptionContract,
   SegmentedControlVariant,
+  SelectOptionContract,
+  TextAreaContract,
   TimelineEventContract,
   TimelineVariant,
 } from "@starter/ui-contracts";
@@ -189,6 +194,198 @@ export function TextInput({
         {...props}
       />
     </FormField>
+  );
+}
+
+export type TextAreaProps = Omit<NativeTextInputProps, "accessibilityLabel" | "multiline"> &
+  Pick<FieldContract, "id" | "error" | "helpText" | "label" | "required"> &
+  Partial<Pick<TextAreaContract, "variant">>;
+
+export function TextArea({
+  error,
+  helpText,
+  id,
+  label,
+  maxLength,
+  required = false,
+  value,
+  variant = "note",
+  ...props
+}: TextAreaProps): ReactNode {
+  return (
+    <FormField error={error} helpText={helpText} id={id} label={label} required={required}>
+      <NativeTextInput
+        accessibilityLabel={label}
+        accessibilityState={{ disabled: props.editable === false }}
+        maxLength={maxLength}
+        multiline
+        style={[
+          styles.input,
+          styles.textArea,
+          textAreaVariantStyle(variant),
+          error === undefined ? undefined : styles.inputError,
+        ]}
+        testID={props.testID ?? id}
+        textAlignVertical="top"
+        value={value}
+        {...props}
+      />
+      {maxLength === undefined ? null : (
+        <Text style={styles.fieldCounter}>
+          {fieldValueLength(value ?? props.defaultValue)} / {maxLength}
+        </Text>
+      )}
+    </FormField>
+  );
+}
+
+export type SelectOption = SelectOptionContract;
+
+export type SelectFieldProps = Pick<
+  FieldContract,
+  "id" | "error" | "helpText" | "label" | "required"
+> & {
+  readonly onValueChange?: ((value: string) => void) | undefined;
+  readonly options: readonly SelectOption[];
+  readonly testID?: string | undefined;
+  readonly value: string;
+  readonly variant?: SelectContract["variant"] | undefined;
+};
+
+export function SelectField({
+  error,
+  helpText,
+  id,
+  label,
+  onValueChange,
+  options,
+  required = false,
+  testID,
+  value,
+  variant = "form",
+}: SelectFieldProps): ReactNode {
+  return (
+    <FormField error={error} helpText={helpText} id={id} label={label} required={required}>
+      <View
+        accessibilityLabel={label}
+        accessibilityRole="radiogroup"
+        style={[styles.selectField, selectVariantStyle(variant)]}
+        testID={testID ?? id}
+      >
+        {options.map((option) => (
+          <Pressable
+            accessibilityLabel={option.label}
+            accessibilityRole="button"
+            accessibilityState={{
+              disabled: option.disabled === true,
+              selected: option.value === value,
+            }}
+            disabled={option.disabled === true}
+            key={option.value}
+            onPress={() => {
+              onValueChange?.(option.value);
+            }}
+            style={({ pressed }) => [
+              styles.selectOption,
+              option.value === value ? styles.selectOptionSelected : undefined,
+              option.disabled === true ? styles.disabled : undefined,
+              pressed && option.disabled !== true ? styles.pressed : undefined,
+            ]}
+          >
+            <Text
+              style={[
+                styles.selectOptionText,
+                option.value === value ? styles.selectOptionTextSelected : undefined,
+              ]}
+            >
+              {option.label}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+    </FormField>
+  );
+}
+
+export type CheckboxFieldProps = Pick<
+  FieldContract,
+  "id" | "error" | "helpText" | "label" | "required"
+> &
+  Partial<Pick<CheckboxContract, "indeterminate" | "variant">> & {
+    readonly checked: boolean;
+    readonly onCheckedChange?: ((checked: boolean) => void) | undefined;
+    readonly testID?: string | undefined;
+  };
+
+export function CheckboxField({
+  checked,
+  error,
+  helpText,
+  id,
+  indeterminate = false,
+  label,
+  onCheckedChange,
+  required = false,
+  testID,
+  variant = "default",
+}: CheckboxFieldProps): ReactNode {
+  return (
+    <View style={styles.formField} testID={`${id}-field`}>
+      <Pressable
+        accessibilityLabel={label}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked, disabled: false }}
+        onPress={() => {
+          onCheckedChange?.(!checked);
+        }}
+        style={({ pressed }) => [
+          styles.checkboxLabel,
+          checkboxVariantStyle(variant),
+          pressed ? styles.pressed : undefined,
+        ]}
+        testID={testID ?? id}
+      >
+        <View
+          style={[
+            styles.checkboxBox,
+            checked || indeterminate ? styles.checkboxBoxChecked : undefined,
+          ]}
+        >
+          <Text style={styles.checkboxGlyph}>{indeterminate ? "-" : checked ? "✓" : ""}</Text>
+        </View>
+        <Text style={styles.checkboxText}>
+          {label}
+          {required ? " *" : ""}
+        </Text>
+      </Pressable>
+      {helpText === undefined ? null : <Text style={styles.helpText}>{helpText}</Text>}
+      <ValidationMessage>{error}</ValidationMessage>
+    </View>
+  );
+}
+
+export type FormActionsProps = {
+  readonly align?: FormActionAlignment | undefined;
+  readonly children: ReactNode;
+  readonly label: string;
+  readonly testID?: string | undefined;
+};
+
+export function FormActions({
+  align = "stretch",
+  children,
+  label,
+  testID,
+}: FormActionsProps): ReactNode {
+  return (
+    <View
+      accessible
+      accessibilityLabel={label}
+      style={[styles.formActions, formActionsAlignmentStyle(align)]}
+      testID={testID}
+    >
+      {children}
+    </View>
   );
 }
 
@@ -980,6 +1177,47 @@ function containerStyle(size: "narrow" | "default" | "wide"): StyleProp<ViewStyl
   return styles.containerDefault;
 }
 
+function textAreaVariantStyle(
+  variant: NonNullable<TextAreaContract["variant"]>,
+): StyleProp<ViewStyle> {
+  if (variant === "operational") {
+    return styles.textAreaOperational;
+  }
+  if (variant === "customer") {
+    return styles.textAreaCustomer;
+  }
+  return undefined;
+}
+
+function selectVariantStyle(variant: NonNullable<SelectContract["variant"]>): StyleProp<ViewStyle> {
+  if (variant === "toolbar" || variant === "inline") {
+    return styles.selectFieldCompact;
+  }
+  if (variant === "danger") {
+    return styles.selectFieldDanger;
+  }
+  return undefined;
+}
+
+function checkboxVariantStyle(
+  variant: NonNullable<CheckboxContract["variant"]>,
+): StyleProp<ViewStyle> {
+  if (variant === "confirmation") {
+    return styles.checkboxConfirmation;
+  }
+  return undefined;
+}
+
+function formActionsAlignmentStyle(align: FormActionAlignment): StyleProp<ViewStyle> {
+  if (align === "start") {
+    return styles.formActionsStart;
+  }
+  if (align === "end") {
+    return styles.formActionsEnd;
+  }
+  return styles.formActionsStretch;
+}
+
 function stateToneStyle(theme: SemanticTheme, tone: ComponentTone): StyleProp<ViewStyle> {
   return {
     borderColor: tone === "neutral" ? theme.color.border : toneColor(theme, tone),
@@ -1029,6 +1267,13 @@ function nodeText(node: ReactNode): string | undefined {
     return String(node);
   }
   return undefined;
+}
+
+function fieldValueLength(value: string | undefined): number {
+  if (typeof value === "string") {
+    return value.length;
+  }
+  return 0;
 }
 
 function bottomTabLabel(item: BottomTabBarItem): string {
@@ -1348,6 +1593,47 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "700",
   },
+  checkboxBox: {
+    alignItems: "center",
+    backgroundColor: lightMobileTheme.color.surface,
+    borderColor: lightMobileTheme.color.borderStrong,
+    borderRadius: Math.min(lightMobileTheme.radius.sm, 8),
+    borderWidth: StyleSheet.hairlineWidth,
+    height: 24,
+    justifyContent: "center",
+    width: 24,
+  },
+  checkboxBoxChecked: {
+    backgroundColor: lightMobileTheme.color.primary,
+    borderColor: lightMobileTheme.color.primary,
+  },
+  checkboxConfirmation: {
+    borderColor: lightMobileTheme.color.info,
+  },
+  checkboxGlyph: {
+    color: lightMobileTheme.color.primaryText,
+    fontSize: 14,
+    fontWeight: "800",
+    lineHeight: 18,
+  },
+  checkboxLabel: {
+    alignItems: "center",
+    alignSelf: "flex-start",
+    borderColor: lightMobileTheme.color.borderSubtle,
+    borderRadius: Math.min(lightMobileTheme.radius.md, 8),
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: "row",
+    gap: lightMobileTheme.space.sm,
+    minHeight: 44,
+    paddingHorizontal: lightMobileTheme.space.md,
+    paddingVertical: lightMobileTheme.space.sm,
+  },
+  checkboxText: {
+    ...textBase,
+    flexShrink: 1,
+    fontSize: 14,
+    fontWeight: "700",
+  },
   capacityBar: {
     gap: lightMobileTheme.space.xs,
     width: "100%",
@@ -1414,6 +1700,28 @@ const styles = StyleSheet.create({
   formField: {
     gap: lightMobileTheme.space.xs,
   },
+  fieldCounter: {
+    ...textBase,
+    alignSelf: "flex-end",
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  formActions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: lightMobileTheme.space.sm,
+    width: "100%",
+  },
+  formActionsEnd: {
+    justifyContent: "flex-end",
+  },
+  formActionsStart: {
+    justifyContent: "flex-start",
+  },
+  formActionsStretch: {
+    alignItems: "stretch",
+  },
   helpText: {
     ...textBase,
     color: lightMobileTheme.color.textMuted,
@@ -1432,6 +1740,40 @@ const styles = StyleSheet.create({
   },
   inputError: {
     borderColor: lightMobileTheme.color.danger,
+  },
+  selectField: {
+    borderColor: lightMobileTheme.color.border,
+    borderRadius: Math.min(lightMobileTheme.radius.md, 8),
+    borderWidth: StyleSheet.hairlineWidth,
+    gap: lightMobileTheme.space.xs,
+    padding: lightMobileTheme.space.xs,
+    width: "100%",
+  },
+  selectFieldCompact: {
+    alignSelf: "flex-start",
+    width: undefined,
+  },
+  selectFieldDanger: {
+    borderColor: lightMobileTheme.color.danger,
+  },
+  selectOption: {
+    borderRadius: Math.min(lightMobileTheme.radius.sm, 8),
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: lightMobileTheme.space.md,
+    paddingVertical: lightMobileTheme.space.sm,
+  },
+  selectOptionSelected: {
+    backgroundColor: lightMobileTheme.color.primarySoft,
+  },
+  selectOptionText: {
+    ...textBase,
+    color: lightMobileTheme.color.textSecondary,
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  selectOptionTextSelected: {
+    color: lightMobileTheme.color.primary,
   },
   label: {
     ...textBase,
@@ -1743,6 +2085,16 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "700",
     textAlign: "center",
+  },
+  textArea: {
+    minHeight: 112,
+    paddingTop: lightMobileTheme.space.md,
+  },
+  textAreaCustomer: {
+    borderColor: lightMobileTheme.color.info,
+  },
+  textAreaOperational: {
+    minHeight: 144,
   },
   timeline: {
     gap: lightMobileTheme.space.sm,

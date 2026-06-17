@@ -14,6 +14,8 @@ import {
   EmptyState,
   EnvironmentBadge,
   ErrorState,
+  CheckboxField,
+  FormActions,
   IconButton,
   LoadingState,
   MetricCard,
@@ -26,6 +28,8 @@ import {
   SideNav,
   Screen,
   StatusDot,
+  SelectField,
+  TextArea,
   TextInput,
   ThemeControl,
   Timeline,
@@ -90,6 +94,67 @@ describe("web primitives", () => {
     const input = screen.getByRole("textbox", { name: /Project name/u });
     expect(input).toHaveAccessibleDescription("Use a short recognizable name. Name is required");
     expect(input).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("renders textarea, select, checkbox, and form action primitives", () => {
+    const onSelectChange = vi.fn();
+    const onCheckboxChange = vi.fn();
+
+    render(
+      <Screen>
+        <TextArea
+          error="Resolution note is required"
+          helpText="Visible to operations only."
+          id="resolution-note"
+          label="Internal resolution note"
+          maxLength={280}
+          required
+          value="Check seals."
+        />
+        <SelectField
+          helpText="Assign the closest available driver."
+          id="driver-select"
+          label="Driver"
+          onValueChange={onSelectChange}
+          options={[
+            { label: "Maya Driver", value: "driver-1" },
+            { label: "Noah Driver", value: "driver-2" },
+          ]}
+          value="driver-1"
+        />
+        <CheckboxField
+          checked
+          helpText="Send safe status copy to the customer portal."
+          id="customer-update"
+          label="Send customer update"
+          onCheckedChange={onCheckboxChange}
+        />
+        <FormActions label="Resolution actions">
+          <Button variant="secondary">Acknowledge</Button>
+          <Button variant="danger">Resolve exception</Button>
+        </FormActions>
+      </Screen>,
+    );
+
+    const textarea = screen.getByRole("textbox", { name: /Internal resolution note/u });
+    expect(textarea).toHaveAccessibleDescription(
+      "Visible to operations only. Resolution note is required 12 / 280",
+    );
+    expect(textarea).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByText("12 / 280")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole("combobox", { name: "Driver" }), {
+      target: { value: "driver-2" },
+    });
+    expect(onSelectChange).toHaveBeenCalledWith("driver-2");
+
+    const checkbox = screen.getByRole("checkbox", { name: /Send customer update/u });
+    expect(checkbox).toBeChecked();
+    fireEvent.click(checkbox);
+    expect(onCheckboxChange).toHaveBeenCalledWith(false);
+
+    expect(screen.getByRole("group", { name: "Resolution actions" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Resolve exception" })).toBeInTheDocument();
   });
 
   it("hides production environment badge and shows non-production badges", () => {
