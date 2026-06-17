@@ -10,6 +10,8 @@ The web app uses Vite, React, TanStack Router, Clerk, Convex, and in-house UI pr
 - `@starter/tokens` owns semantic light/dark themes.
 - `@starter/ui-contracts` owns shared component variants and field contracts.
 - Web and mobile implementations must consume these contracts instead of inventing local variants.
+- The mockup-derived operational foundation now includes shared tones, panel variants, status
+  states, motion tokens, and control sizing for both desktop web and native mobile.
 
 ## Web UI Boundary
 
@@ -17,6 +19,7 @@ The web app uses Vite, React, TanStack Router, Clerk, Convex, and in-house UI pr
 
 - buttons and icon buttons
 - text inputs and form field wrappers
+- panels, section headers, badges, status dots, metric cards, metric strips, and record lists
 - layout containers and stacks
 - loading, empty, and error states
 - environment badge
@@ -33,6 +36,7 @@ The package uses shared semantic tokens from `@starter/tokens` and contracts fro
 
 - buttons and icon buttons
 - text inputs and form field wrappers
+- panels, section headers, badges, status dots, metric cards, metric strips, and record lists
 - layout containers and stacks
 - loading, empty, and error states
 - environment badge
@@ -94,11 +98,15 @@ Shipment Pulse visual modules should feel operational and deterministic:
 - SLA/risk summaries for delayed, at-risk, on-time, and exception counts.
 - Exception queues with severity, age, route lane, assigned driver, and next action.
 - Timeline/waterfall components that distinguish customer-visible events from internal operational events.
-- Lightweight CSS/SVG charts for exception mix, on-time rate, active shipment status, and SLA risk.
+- Lightweight chart wrappers for exception mix, on-time rate, active shipment status, SLA risk, and
+  telemetry timelines.
 
 Do not add an external map provider for v0. MapLibre/Mapbox can be evaluated only after the deterministic local renderer is working and the dependency/privacy tradeoffs are documented.
 
-The current map and chart components use only SVG, CSS, and shared UI tokens. They must remain dependency-light unless a future design document explicitly accepts a mapping/charting dependency and privacy/runtime tradeoff.
+Route maps remain deterministic SVG/CSS/native visualizations for v0. The mockup component index
+accepts `recharts` as the first web chart dependency when product chart wrappers are implemented;
+keep chart imports isolated to lazy product/tooling routes and continue treating heavier charting
+or mapping libraries as explicit design decisions.
 
 ## Telemetry And Trace Viewer
 

@@ -1,23 +1,41 @@
 import {
   AlertCircle,
   Archive,
+  Bell,
+  Calendar,
+  Camera,
   Check,
   ChevronRight,
   CircleHelp,
+  Cloud,
+  Filter,
+  Flag,
+  Gauge,
   LoaderCircle,
+  Map,
+  MoreHorizontal,
   Moon,
   Plus,
   RefreshCw,
+  Route,
+  Search,
+  Settings,
   Sun,
+  Truck,
   User,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import type {
+  BadgeContract,
   ButtonContract,
   ButtonSize,
   ButtonVariant,
   ComponentTone,
   FieldContract,
+  MetricCardContract,
+  MetricTrendContract,
+  PanelContract,
 } from "@starter/ui-contracts";
 import {
   darkTheme,
@@ -26,21 +44,45 @@ import {
   type SemanticTheme,
   type ThemeMode,
 } from "@starter/tokens";
-import type { ButtonHTMLAttributes, CSSProperties, InputHTMLAttributes, ReactNode } from "react";
+import {
+  cloneElement,
+  isValidElement,
+  useId,
+  type ButtonHTMLAttributes,
+  type CSSProperties,
+  type HTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import styles from "./primitives.module.css";
 
 const iconMap = {
   alert: AlertCircle,
   archive: Archive,
+  bell: Bell,
+  calendar: Calendar,
+  camera: Camera,
   check: Check,
   chevronRight: ChevronRight,
+  cloud: Cloud,
+  filter: Filter,
+  flag: Flag,
+  gauge: Gauge,
   help: CircleHelp,
   loader: LoaderCircle,
+  map: Map,
+  more: MoreHorizontal,
   moon: Moon,
   plus: Plus,
   refresh: RefreshCw,
+  route: Route,
+  search: Search,
+  settings: Settings,
   sun: Sun,
+  truck: Truck,
   user: User,
+  users: Users,
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof iconMap;
@@ -298,6 +340,182 @@ export function ThemeControl({ mode, onModeChange }: ThemeControlProps): ReactNo
   );
 }
 
+export type PanelProps = Omit<HTMLAttributes<HTMLElement>, "children"> &
+  Partial<PanelContract> & {
+    readonly children: ReactNode;
+    readonly footer?: ReactNode | undefined;
+    readonly header?: ReactNode | undefined;
+  };
+
+export function Panel({
+  children,
+  className,
+  footer,
+  header,
+  state = "default",
+  variant = "standard",
+  ...props
+}: PanelProps): ReactNode {
+  const generatedHeaderId = useId();
+  const { labelledBy, node: headerNode } = panelHeaderNode(header, generatedHeaderId);
+
+  return (
+    <section
+      aria-labelledby={props["aria-label"] === undefined ? labelledBy : undefined}
+      className={classNames(css("panel"), css(`panel-${variant}`), className)}
+      data-state={state}
+      role="region"
+      {...props}
+    >
+      {headerNode === undefined ? null : <div className={css("panelHeader")}>{headerNode}</div>}
+      <div className={css("panelBody")}>{children}</div>
+      {footer === undefined ? null : <div className={css("panelFooter")}>{footer}</div>}
+    </section>
+  );
+}
+
+export type SectionHeaderProps = {
+  readonly actions?: ReactNode | undefined;
+  readonly badge?: ReactNode | undefined;
+  readonly description?: ReactNode | undefined;
+  readonly id?: string | undefined;
+  readonly title: ReactNode;
+};
+
+export function SectionHeader({
+  actions,
+  badge,
+  description,
+  id,
+  title,
+}: SectionHeaderProps): ReactNode {
+  return (
+    <div className={css("sectionHeader")}>
+      <div className={css("sectionHeaderText")}>
+        <div className={css("sectionHeaderTitleRow")}>
+          <h2 className={css("sectionTitle")} id={id}>
+            {title}
+          </h2>
+          {badge === undefined ? null : badge}
+        </div>
+        {description === undefined ? null : (
+          <p className={css("sectionDescription")}>{description}</p>
+        )}
+      </div>
+      {actions === undefined ? null : <div className={css("sectionActions")}>{actions}</div>}
+    </div>
+  );
+}
+
+export type BadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> &
+  Partial<BadgeContract> & {
+    readonly children: ReactNode;
+  };
+
+export function Badge({
+  children,
+  className,
+  tone = "neutral",
+  variant = "status",
+  ...props
+}: BadgeProps): ReactNode {
+  return (
+    <span
+      className={classNames(css("badge"), css(`badge-${variant}`), css(`tone-${tone}`), className)}
+      {...props}
+    >
+      {children}
+    </span>
+  );
+}
+
+export type StatusDotProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
+  readonly label: ReactNode;
+  readonly tone?: ComponentTone | undefined;
+};
+
+export function StatusDot({
+  className,
+  label,
+  tone = "neutral",
+  ...props
+}: StatusDotProps): ReactNode {
+  return (
+    <span className={classNames(css("statusDot"), css(`tone-${tone}`), className)} {...props}>
+      <span aria-hidden="true" className={css("statusDotGlyph")} />
+      <span className={css("statusDotLabel")}>{label}</span>
+    </span>
+  );
+}
+
+export type MetricCardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> &
+  Omit<MetricCardContract, "tone"> &
+  Partial<Pick<MetricCardContract, "tone">>;
+
+export function MetricCard({
+  className,
+  label,
+  tone = "neutral",
+  trend,
+  value,
+  ...props
+}: MetricCardProps): ReactNode {
+  return (
+    <div className={classNames(css("metricCard"), css(`tone-${tone}`), className)} {...props}>
+      <span className={css("metricLabel")}>{label}</span>
+      <span className={css("metricValue")}>{value}</span>
+      {trend === undefined ? null : <MetricTrend trend={trend} />}
+    </div>
+  );
+}
+
+export type MetricStripProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  readonly children: ReactNode;
+};
+
+export function MetricStrip({ children, className, ...props }: MetricStripProps): ReactNode {
+  return (
+    <div className={classNames(css("metricStrip"), className)} {...props}>
+      {children}
+    </div>
+  );
+}
+
+export type RecordListItem = {
+  readonly action?: ReactNode | undefined;
+  readonly id: string;
+  readonly meta?: ReactNode | undefined;
+  readonly status?: ReactNode | undefined;
+  readonly title: ReactNode;
+};
+
+export type RecordListProps = Omit<HTMLAttributes<HTMLUListElement>, "children"> & {
+  readonly items: readonly RecordListItem[];
+};
+
+export function RecordList({ className, items, ...props }: RecordListProps): ReactNode {
+  return (
+    <ul className={classNames(css("recordList"), className)} {...props}>
+      {items.map((item) => (
+        <li aria-label={recordItemLabel(item)} className={css("recordItem")} key={item.id}>
+          {item.status === undefined ? null : (
+            <div className={css("recordStatus")}>{item.status}</div>
+          )}
+          <div className={css("recordBody")}>
+            <span className={css("recordTitle")}>{item.title}</span>
+            {item.meta === undefined ? null : (
+              <span className={css("recordMeta")}>{item.meta}</span>
+            )}
+          </div>
+          {item.action === undefined ? null : (
+            <div className={css("recordAction")}>{item.action}</div>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export type IconProps = {
   readonly "aria-hidden"?: "true";
   readonly className?: string | undefined;
@@ -343,26 +561,107 @@ function StateFrame({
   );
 }
 
+function MetricTrend({ trend }: { readonly trend: MetricTrendContract }): ReactNode {
+  return (
+    <span className={css("metricTrend")} data-direction={trend.direction}>
+      <span className={css("metricTrendDirection")}>{trend.direction}</span>
+      <span>{trend.label}</span>
+    </span>
+  );
+}
+
+function panelHeaderNode(
+  header: ReactNode | undefined,
+  generatedHeaderId: string,
+): { readonly labelledBy?: string | undefined; readonly node?: ReactNode | undefined } {
+  if (!isValidElement(header) || header.type !== SectionHeader) {
+    return { node: header };
+  }
+
+  const sectionHeader = header as ReactElement<SectionHeaderProps>;
+  const headerId = sectionHeader.props.id ?? generatedHeaderId;
+  return {
+    labelledBy: headerId,
+    node: cloneElement(sectionHeader, { id: headerId }),
+  };
+}
+
+function recordItemLabel(item: RecordListItem): string | undefined {
+  const labelParts = [nodeText(item.title), nodeText(item.meta)].filter(
+    (value): value is string => value !== undefined && value.length > 0,
+  );
+  return labelParts.length === 0 ? undefined : labelParts.join(" ");
+}
+
+function nodeText(node: ReactNode): string | undefined {
+  if (typeof node === "string" || typeof node === "number") {
+    return String(node);
+  }
+  return undefined;
+}
+
 function themeStyle(theme: SemanticTheme): CSSProperties {
   return {
+    "--ui-color-surface-canvas": theme.color.surfaceCanvas,
+    "--ui-color-surface-shell": theme.color.surfaceShell,
+    "--ui-color-surface-panel": theme.color.surfacePanel,
+    "--ui-color-surface-panel-raised": theme.color.surfacePanelRaised,
+    "--ui-color-surface-panel-glass": theme.color.surfacePanelGlass,
     "--ui-color-surface": theme.color.surface,
     "--ui-color-surface-raised": theme.color.surfaceRaised,
     "--ui-color-text": theme.color.text,
+    "--ui-color-text-secondary": theme.color.textSecondary,
     "--ui-color-text-muted": theme.color.textMuted,
+    "--ui-color-text-disabled": theme.color.textDisabled,
     "--ui-color-border": theme.color.border,
+    "--ui-color-border-subtle": theme.color.borderSubtle,
+    "--ui-color-border-strong": theme.color.borderStrong,
     "--ui-color-primary": theme.color.primary,
+    "--ui-color-primary-strong": theme.color.primaryStrong,
+    "--ui-color-primary-soft": theme.color.primarySoft,
     "--ui-color-primary-text": theme.color.primaryText,
+    "--ui-color-info": theme.color.info,
+    "--ui-color-info-text": theme.color.infoText,
+    "--ui-color-success": theme.color.success,
+    "--ui-color-success-text": theme.color.successText,
+    "--ui-color-warning": theme.color.warning,
+    "--ui-color-warning-text": theme.color.warningText,
     "--ui-color-danger": theme.color.danger,
     "--ui-color-danger-text": theme.color.dangerText,
+    "--ui-color-neutral": theme.color.neutral,
+    "--ui-color-neutral-text": theme.color.neutralText,
     "--ui-color-focus": theme.color.focus,
+    "--ui-font-family-primary": theme.font.family.primary,
+    "--ui-font-family-mono": theme.font.family.mono,
+    "--ui-font-size-eyebrow": toPx(theme.font.size.eyebrow),
+    "--ui-font-size-body": toPx(theme.font.size.body),
+    "--ui-font-size-body-large": toPx(theme.font.size.bodyLarge),
+    "--ui-font-size-section-title": toPx(theme.font.size.sectionTitle),
+    "--ui-font-size-metric": toPx(theme.font.size.metricDesktop),
     "--ui-space-xs": toPx(theme.space.xs),
     "--ui-space-sm": toPx(theme.space.sm),
     "--ui-space-md": toPx(theme.space.md),
     "--ui-space-lg": toPx(theme.space.lg),
     "--ui-space-xl": toPx(theme.space.xl),
+    "--ui-space-xxl": toPx(theme.space.xxl),
     "--ui-radius-sm": toPx(Math.min(theme.radius.sm, 8)),
     "--ui-radius-md": toPx(Math.min(theme.radius.md, 8)),
     "--ui-radius-lg": toPx(Math.min(theme.radius.lg, 8)),
+    "--ui-radius-full": toPx(theme.radius.full),
+    "--ui-control-min-desktop": toPx(theme.size.controlMinDesktop),
+    "--ui-control-min-mobile": toPx(theme.size.controlMinMobile),
+    "--ui-icon-button-desktop": toPx(theme.size.iconButtonDesktop),
+    "--ui-icon-button-mobile": toPx(theme.size.iconButtonMobile),
+    "--ui-shadow-panel": theme.shadow.panel,
+    "--ui-shadow-glow-primary": theme.shadow.glowPrimary,
+    "--ui-shadow-glow-danger": theme.shadow.glowDanger,
+    "--ui-opacity-disabled": String(theme.opacity.disabled),
+    "--ui-motion-instant": `${String(theme.motion.duration.instant)}ms`,
+    "--ui-motion-fast": `${String(theme.motion.duration.fast)}ms`,
+    "--ui-motion-base": `${String(theme.motion.duration.base)}ms`,
+    "--ui-motion-slow": `${String(theme.motion.duration.slow)}ms`,
+    "--ui-motion-easing-standard": theme.motion.easing.standard,
+    "--ui-motion-easing-emphasized": theme.motion.easing.emphasized,
   } as CSSProperties;
 }
 

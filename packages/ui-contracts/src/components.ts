@@ -1,10 +1,45 @@
-export const buttonVariants = ["primary", "secondary", "ghost"] as const;
+export const buttonVariants = ["primary", "secondary", "ghost", "danger", "success"] as const;
 export const buttonSizes = ["sm", "md", "lg"] as const;
-export const componentTones = ["neutral", "danger"] as const;
+export const componentTones = [
+  "neutral",
+  "primary",
+  "info",
+  "success",
+  "warning",
+  "danger",
+] as const;
+export const componentStates = [
+  "default",
+  "loading",
+  "empty",
+  "error",
+  "disabled",
+  "pending",
+  "selected",
+  "live",
+  "stale",
+  "success",
+  "danger",
+] as const;
+export const panelVariants = ["standard", "raised", "glass", "map", "workflow"] as const;
+export const badgeVariants = [
+  "status",
+  "severity",
+  "risk",
+  "priority",
+  "count",
+  "route",
+  "environment",
+] as const;
+export const metricTrendDirections = ["up", "down", "flat"] as const;
 
 export type ButtonVariant = (typeof buttonVariants)[number];
 export type ButtonSize = (typeof buttonSizes)[number];
 export type ComponentTone = (typeof componentTones)[number];
+export type ComponentState = (typeof componentStates)[number];
+export type PanelVariant = (typeof panelVariants)[number];
+export type BadgeVariant = (typeof badgeVariants)[number];
+export type MetricTrendDirection = (typeof metricTrendDirections)[number];
 
 export type ButtonContract = {
   readonly variant: ButtonVariant;
@@ -12,4 +47,26 @@ export type ButtonContract = {
   readonly tone: ComponentTone;
   readonly disabled?: boolean;
   readonly loading?: boolean;
+};
+
+export type PanelContract = {
+  readonly state?: ComponentState | undefined;
+  readonly variant: PanelVariant;
+};
+
+export type BadgeContract = {
+  readonly tone: ComponentTone;
+  readonly variant: BadgeVariant;
+};
+
+export type MetricTrendContract = {
+  readonly direction: MetricTrendDirection;
+  readonly label: string;
+};
+
+export type MetricCardContract = {
+  readonly label: string;
+  readonly tone: ComponentTone;
+  readonly trend?: MetricTrendContract | undefined;
+  readonly value: string;
 };

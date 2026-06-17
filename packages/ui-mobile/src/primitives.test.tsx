@@ -1,5 +1,18 @@
 import { act, fireEvent, render } from "@testing-library/react-native";
-import { Button, EnvironmentBadge, TextInput, ThemeControl, lightMobileTheme } from "./index";
+import {
+  Badge,
+  Button,
+  EnvironmentBadge,
+  MetricCard,
+  MetricStrip,
+  Panel,
+  RecordList,
+  SectionHeader,
+  StatusDot,
+  TextInput,
+  ThemeControl,
+  lightMobileTheme,
+} from "./index";
 
 describe("mobile UI primitives", () => {
   it("renders button role, label, disabled, and loading state", async () => {
@@ -53,5 +66,35 @@ describe("mobile UI primitives", () => {
 
   it("exports theme objects instead of raw component color constants", () => {
     expect(lightMobileTheme.color.surface).toBe("#ffffff");
+  });
+
+  it("renders composable operational panels, badges, metrics, and records", async () => {
+    const { getAllByText, getByLabelText, getByText } = await render(
+      <Panel
+        footer={<Button variant="secondary">View all</Button>}
+        header={<SectionHeader badge={<Badge tone="danger">14</Badge>} title="Open exceptions" />}
+        variant="raised"
+      >
+        <MetricStrip>
+          <MetricCard label="Open exceptions" tone="danger" value="14" />
+          <MetricCard label="On-time performance" tone="success" value="91%" />
+        </MetricStrip>
+        <RecordList
+          items={[
+            {
+              id: "sp-1046",
+              meta: "2h 17m",
+              status: <StatusDot label="High severity" tone="danger" />,
+              title: "SP-1046 Temperature alert",
+            },
+          ]}
+        />
+      </Panel>,
+    );
+
+    expect(getAllByText("Open exceptions")).toHaveLength(2);
+    expect(getByText("91%")).toBeTruthy();
+    expect(getByText("SP-1046 Temperature alert")).toBeTruthy();
+    expect(getByLabelText("High severity")).toBeTruthy();
   });
 });

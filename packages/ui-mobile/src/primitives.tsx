@@ -1,23 +1,41 @@
 import {
   AlertCircle,
   Archive,
+  Bell,
+  Calendar,
+  Camera,
   Check,
   ChevronRight,
   CircleHelp,
+  Cloud,
+  Filter,
+  Flag,
+  Gauge,
   LoaderCircle,
+  Map,
+  MoreHorizontal,
   Moon,
   Plus,
   RefreshCw,
+  Route,
+  Search,
+  Settings,
   Sun,
+  Truck,
   User,
+  Users,
   type LucideIcon,
 } from "lucide-react-native";
 import type {
+  BadgeContract,
   ButtonContract,
   ButtonSize,
   ButtonVariant,
   ComponentTone,
   FieldContract,
+  MetricCardContract,
+  MetricTrendContract,
+  PanelContract,
 } from "@starter/ui-contracts";
 import {
   darkTheme,
@@ -26,7 +44,7 @@ import {
   type SemanticTheme,
   type ThemeMode,
 } from "@starter/tokens";
-import type { ReactNode } from "react";
+import { isValidElement, type ReactElement, type ReactNode } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -43,15 +61,29 @@ import {
 const iconMap = {
   alert: AlertCircle,
   archive: Archive,
+  bell: Bell,
+  calendar: Calendar,
+  camera: Camera,
   check: Check,
   chevronRight: ChevronRight,
+  cloud: Cloud,
+  filter: Filter,
+  flag: Flag,
+  gauge: Gauge,
   help: CircleHelp,
   loader: LoaderCircle,
+  map: Map,
+  more: MoreHorizontal,
   moon: Moon,
   plus: Plus,
   refresh: RefreshCw,
+  route: Route,
+  search: Search,
+  settings: Settings,
   sun: Sun,
+  truck: Truck,
   user: User,
+  users: Users,
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof iconMap;
@@ -311,6 +343,163 @@ export function ThemeControl({ mode, onModeChange }: ThemeControlProps): ReactNo
   );
 }
 
+export type PanelProps = Partial<PanelContract> & {
+  readonly accessibilityLabel?: string | undefined;
+  readonly children: ReactNode;
+  readonly footer?: ReactNode | undefined;
+  readonly header?: ReactNode | undefined;
+  readonly testID?: string | undefined;
+};
+
+export function Panel({
+  accessibilityLabel,
+  children,
+  footer,
+  header,
+  state = "default",
+  testID,
+  variant = "standard",
+}: PanelProps): ReactNode {
+  return (
+    <View
+      accessibilityLabel={accessibilityLabel ?? panelAccessibilityLabel(header)}
+      accessibilityRole="summary"
+      style={[
+        styles.panel,
+        panelVariantStyle(variant),
+        state === "disabled" ? styles.disabled : undefined,
+      ]}
+      testID={testID}
+    >
+      {header === undefined ? null : <View style={styles.panelHeader}>{header}</View>}
+      <View style={styles.panelBody}>{children}</View>
+      {footer === undefined ? null : <View style={styles.panelFooter}>{footer}</View>}
+    </View>
+  );
+}
+
+export type SectionHeaderProps = {
+  readonly actions?: ReactNode | undefined;
+  readonly badge?: ReactNode | undefined;
+  readonly description?: ReactNode | undefined;
+  readonly title: ReactNode;
+};
+
+export function SectionHeader({
+  actions,
+  badge,
+  description,
+  title,
+}: SectionHeaderProps): ReactNode {
+  return (
+    <View style={styles.sectionHeader}>
+      <View style={styles.sectionHeaderText}>
+        <View style={styles.sectionHeaderTitleRow}>
+          <Text style={styles.sectionTitle}>{title}</Text>
+          {badge === undefined ? null : badge}
+        </View>
+        {description === undefined ? null : (
+          <Text style={styles.sectionDescription}>{description}</Text>
+        )}
+      </View>
+      {actions === undefined ? null : <View style={styles.sectionActions}>{actions}</View>}
+    </View>
+  );
+}
+
+export type BadgeProps = Partial<BadgeContract> & {
+  readonly children: ReactNode;
+  readonly testID?: string | undefined;
+};
+
+export function Badge({
+  children,
+  testID,
+  tone = "neutral",
+  variant = "status",
+}: BadgeProps): ReactNode {
+  return (
+    <View
+      style={[styles.badge, badgeVariantStyle(variant), toneSurfaceStyle(tone)]}
+      testID={testID}
+    >
+      <Text style={[styles.badgeText, { color: toneColor(lightMobileTheme, tone) }]}>
+        {children}
+      </Text>
+    </View>
+  );
+}
+
+export type StatusDotProps = {
+  readonly label: ReactNode;
+  readonly tone?: ComponentTone | undefined;
+};
+
+export function StatusDot({ label, tone = "neutral" }: StatusDotProps): ReactNode {
+  return (
+    <View accessible accessibilityLabel={nodeText(label)} style={styles.statusDot}>
+      <View
+        style={[styles.statusDotGlyph, { backgroundColor: toneColor(lightMobileTheme, tone) }]}
+      />
+      <Text style={styles.statusDotLabel}>{label}</Text>
+    </View>
+  );
+}
+
+export type MetricCardProps = Omit<MetricCardContract, "tone"> &
+  Partial<Pick<MetricCardContract, "tone">>;
+
+export function MetricCard({ label, tone = "neutral", trend, value }: MetricCardProps): ReactNode {
+  return (
+    <View style={[styles.metricCard, toneSurfaceStyle(tone)]}>
+      <Text style={styles.metricLabel}>{label}</Text>
+      <Text style={styles.metricValue}>{value}</Text>
+      {trend === undefined ? null : <MetricTrend trend={trend} />}
+    </View>
+  );
+}
+
+export type MetricStripProps = {
+  readonly children: ReactNode;
+};
+
+export function MetricStrip({ children }: MetricStripProps): ReactNode {
+  return <View style={styles.metricStrip}>{children}</View>;
+}
+
+export type RecordListItem = {
+  readonly action?: ReactNode | undefined;
+  readonly id: string;
+  readonly meta?: ReactNode | undefined;
+  readonly status?: ReactNode | undefined;
+  readonly title: ReactNode;
+};
+
+export type RecordListProps = {
+  readonly items: readonly RecordListItem[];
+};
+
+export function RecordList({ items }: RecordListProps): ReactNode {
+  return (
+    <View style={styles.recordList}>
+      {items.map((item) => (
+        <View key={item.id} style={styles.recordItem}>
+          {item.status === undefined ? null : (
+            <View style={styles.recordStatus}>{item.status}</View>
+          )}
+          <View style={styles.recordBody}>
+            <Text style={styles.recordTitle}>{item.title}</Text>
+            {item.meta === undefined ? null : <Text style={styles.recordMeta}>{item.meta}</Text>}
+          </View>
+          {item.action === undefined ? null : (
+            <View style={styles.recordAction}>{item.action}</View>
+          )}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export type IconProps = {
   readonly color?: string | undefined;
   readonly name: IconName;
@@ -372,12 +561,12 @@ function buttonVariantStyle(
   variant: ButtonVariant,
   tone: ComponentTone,
 ): StyleProp<ViewStyle> {
-  const toneColor = tone === "danger" ? theme.color.danger : theme.color.primary;
+  const activeColor = buttonVariantColor(theme, variant, tone);
 
   if (variant === "secondary") {
     return {
       backgroundColor: theme.color.surfaceRaised,
-      borderColor: toneColor,
+      borderColor: activeColor,
       borderWidth: StyleSheet.hairlineWidth,
     };
   }
@@ -391,8 +580,8 @@ function buttonVariantStyle(
   }
 
   return {
-    backgroundColor: toneColor,
-    borderColor: toneColor,
+    backgroundColor: activeColor,
+    borderColor: activeColor,
     borderWidth: StyleSheet.hairlineWidth,
   };
 }
@@ -402,10 +591,10 @@ function buttonTextColor(
   variant: ButtonVariant,
   tone: ComponentTone,
 ): string {
-  if (variant === "primary") {
-    return tone === "danger" ? theme.color.dangerText : theme.color.primaryText;
+  if (variant === "primary" || variant === "danger" || variant === "success") {
+    return buttonVariantTextColor(theme, variant, tone);
   }
-  return tone === "danger" ? theme.color.danger : theme.color.primary;
+  return buttonVariantColor(theme, variant, tone);
 }
 
 function containerStyle(size: "narrow" | "default" | "wide"): StyleProp<ViewStyle> {
@@ -420,12 +609,12 @@ function containerStyle(size: "narrow" | "default" | "wide"): StyleProp<ViewStyl
 
 function stateToneStyle(theme: SemanticTheme, tone: ComponentTone): StyleProp<ViewStyle> {
   return {
-    borderColor: tone === "danger" ? theme.color.danger : theme.color.border,
+    borderColor: tone === "neutral" ? theme.color.border : toneColor(theme, tone),
   };
 }
 
 function stateIconColor(theme: SemanticTheme, tone: ComponentTone): string {
-  return tone === "danger" ? theme.color.danger : theme.color.textMuted;
+  return tone === "neutral" ? theme.color.textMuted : toneColor(theme, tone);
 }
 
 function themedSurface(theme: SemanticTheme): StyleProp<ViewStyle> {
@@ -442,6 +631,137 @@ function themeModeIcon(themeMode: ThemeMode): IconName {
     return "moon";
   }
   return "help";
+}
+
+function MetricTrend({ trend }: { readonly trend: MetricTrendContract }): ReactNode {
+  return (
+    <View style={styles.metricTrend}>
+      <Text style={styles.metricTrendDirection}>{trend.direction}</Text>
+      <Text style={styles.metricTrendLabel}>{trend.label}</Text>
+    </View>
+  );
+}
+
+function panelAccessibilityLabel(header: ReactNode | undefined): string | undefined {
+  if (!isValidElement(header) || header.type !== SectionHeader) {
+    return undefined;
+  }
+
+  const sectionHeader = header as ReactElement<SectionHeaderProps>;
+  return nodeText(sectionHeader.props.title);
+}
+
+function nodeText(node: ReactNode): string | undefined {
+  if (typeof node === "string" || typeof node === "number") {
+    return String(node);
+  }
+  return undefined;
+}
+
+function panelVariantStyle(variant: PanelContract["variant"]): StyleProp<ViewStyle> {
+  if (variant === "raised") {
+    return styles.panelRaised;
+  }
+  if (variant === "glass") {
+    return styles.panelGlass;
+  }
+  if (variant === "map") {
+    return styles.panelMap;
+  }
+  if (variant === "workflow") {
+    return styles.panelWorkflow;
+  }
+  return undefined;
+}
+
+function badgeVariantStyle(variant: BadgeContract["variant"]): StyleProp<ViewStyle> {
+  if (variant === "environment") {
+    return styles.badgeEnvironment;
+  }
+  if (variant === "count") {
+    return styles.badgeCount;
+  }
+  return undefined;
+}
+
+function buttonVariantColor(
+  theme: SemanticTheme,
+  variant: ButtonVariant,
+  tone: ComponentTone,
+): string {
+  if (variant === "danger") {
+    return theme.color.danger;
+  }
+  if (variant === "success") {
+    return theme.color.success;
+  }
+  if (tone !== "neutral") {
+    return toneColor(theme, tone);
+  }
+  return theme.color.primary;
+}
+
+function buttonVariantTextColor(
+  theme: SemanticTheme,
+  variant: ButtonVariant,
+  tone: ComponentTone,
+): string {
+  if (variant === "danger") {
+    return theme.color.dangerText;
+  }
+  if (variant === "success") {
+    return theme.color.successText;
+  }
+  if (tone !== "neutral") {
+    return toneTextColor(theme, tone);
+  }
+  return theme.color.primaryText;
+}
+
+function toneColor(theme: SemanticTheme, tone: ComponentTone): string {
+  if (tone === "primary") {
+    return theme.color.primary;
+  }
+  if (tone === "info") {
+    return theme.color.info;
+  }
+  if (tone === "success") {
+    return theme.color.success;
+  }
+  if (tone === "warning") {
+    return theme.color.warning;
+  }
+  if (tone === "danger") {
+    return theme.color.danger;
+  }
+  return theme.color.neutral;
+}
+
+function toneTextColor(theme: SemanticTheme, tone: ComponentTone): string {
+  if (tone === "info") {
+    return theme.color.infoText;
+  }
+  if (tone === "success") {
+    return theme.color.successText;
+  }
+  if (tone === "warning") {
+    return theme.color.warningText;
+  }
+  if (tone === "danger") {
+    return theme.color.dangerText;
+  }
+  if (tone === "neutral") {
+    return theme.color.neutralText;
+  }
+  return theme.color.primaryText;
+}
+
+function toneSurfaceStyle(tone: ComponentTone): StyleProp<ViewStyle> {
+  const color = toneColor(lightMobileTheme, tone);
+  return {
+    backgroundColor: `${color}1f`,
+    borderColor: color,
+  };
 }
 
 const textBase: TextStyle = {
@@ -473,6 +793,27 @@ const styles = StyleSheet.create({
   buttonText: {
     fontSize: 16,
     fontWeight: "600",
+  },
+  badge: {
+    alignItems: "center",
+    alignSelf: "flex-start",
+    borderRadius: lightMobileTheme.radius.full,
+    borderWidth: StyleSheet.hairlineWidth,
+    justifyContent: "center",
+    minHeight: 24,
+    paddingHorizontal: lightMobileTheme.space.sm,
+    paddingVertical: lightMobileTheme.space.xs,
+  },
+  badgeCount: {
+    minWidth: 28,
+  },
+  badgeEnvironment: {
+    borderRadius: Math.min(lightMobileTheme.radius.sm, 8),
+  },
+  badgeText: {
+    fontSize: 12,
+    fontWeight: "700",
+    textTransform: "uppercase",
   },
   container: {
     alignSelf: "center",
@@ -530,8 +871,128 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "700",
   },
+  metricCard: {
+    borderRadius: Math.min(lightMobileTheme.radius.md, 8),
+    borderWidth: StyleSheet.hairlineWidth,
+    flex: 1,
+    gap: lightMobileTheme.space.sm,
+    minWidth: 144,
+    padding: lightMobileTheme.space.md,
+  },
+  metricLabel: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "700",
+    textTransform: "uppercase",
+  },
+  metricStrip: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: lightMobileTheme.space.md,
+    width: "100%",
+  },
+  metricTrend: {
+    alignItems: "center",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: lightMobileTheme.space.xs,
+  },
+  metricTrendDirection: {
+    ...textBase,
+    backgroundColor: lightMobileTheme.color.surfaceRaised,
+    borderRadius: Math.min(lightMobileTheme.radius.sm, 8),
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "700",
+    overflow: "hidden",
+    paddingHorizontal: lightMobileTheme.space.xs,
+    textTransform: "uppercase",
+  },
+  metricTrendLabel: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  metricValue: {
+    ...textBase,
+    fontSize: lightMobileTheme.font.size.metricMobile,
+    fontWeight: "700",
+  },
+  panel: {
+    backgroundColor: lightMobileTheme.color.surfacePanel,
+    borderColor: lightMobileTheme.color.borderSubtle,
+    borderRadius: Math.min(lightMobileTheme.radius.lg, 12),
+    borderWidth: StyleSheet.hairlineWidth,
+    gap: lightMobileTheme.space.lg,
+    padding: lightMobileTheme.space.lg,
+    width: "100%",
+  },
+  panelBody: {
+    gap: lightMobileTheme.space.lg,
+  },
+  panelFooter: {
+    alignItems: "flex-start",
+  },
+  panelGlass: {
+    backgroundColor: lightMobileTheme.color.surfacePanelGlass,
+  },
+  panelHeader: {
+    width: "100%",
+  },
+  panelMap: {
+    overflow: "hidden",
+    padding: 0,
+  },
+  panelRaised: {
+    backgroundColor: lightMobileTheme.color.surfacePanelRaised,
+    shadowColor: "#000000",
+    shadowOffset: { height: 8, width: 0 },
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
+  },
+  panelWorkflow: {
+    borderColor: lightMobileTheme.color.borderStrong,
+  },
   pressed: {
     opacity: 0.78,
+  },
+  recordAction: {
+    alignItems: "center",
+  },
+  recordBody: {
+    flex: 1,
+    gap: 2,
+    minWidth: 0,
+  },
+  recordItem: {
+    alignItems: "center",
+    backgroundColor: lightMobileTheme.color.surfacePanelRaised,
+    borderColor: lightMobileTheme.color.borderSubtle,
+    borderRadius: Math.min(lightMobileTheme.radius.md, 8),
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: "row",
+    gap: lightMobileTheme.space.md,
+    minHeight: 52,
+    paddingHorizontal: lightMobileTheme.space.md,
+    paddingVertical: lightMobileTheme.space.sm,
+  },
+  recordList: {
+    gap: lightMobileTheme.space.sm,
+  },
+  recordMeta: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+  },
+  recordStatus: {
+    alignItems: "center",
+  },
+  recordTitle: {
+    ...textBase,
+    fontSize: 14,
+    fontWeight: "700",
   },
   screen: {
     flex: 1,
@@ -562,8 +1023,55 @@ const styles = StyleSheet.create({
     gap: lightMobileTheme.space.xs,
     padding: lightMobileTheme.space.xs,
   },
+  sectionActions: {
+    alignItems: "center",
+  },
+  sectionDescription: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 14,
+  },
+  sectionHeader: {
+    alignItems: "flex-start",
+    flexDirection: "row",
+    gap: lightMobileTheme.space.md,
+    justifyContent: "space-between",
+    width: "100%",
+  },
+  sectionHeaderText: {
+    flex: 1,
+    gap: lightMobileTheme.space.xs,
+    minWidth: 0,
+  },
+  sectionHeaderTitleRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: lightMobileTheme.space.sm,
+  },
+  sectionTitle: {
+    ...textBase,
+    flexShrink: 1,
+    fontSize: lightMobileTheme.font.size.sectionTitle,
+    fontWeight: "700",
+  },
   stack: {
     width: "100%",
+  },
+  statusDot: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: lightMobileTheme.space.xs,
+  },
+  statusDotGlyph: {
+    borderRadius: lightMobileTheme.radius.full,
+    height: 8,
+    width: 8,
+  },
+  statusDotLabel: {
+    ...textBase,
+    color: lightMobileTheme.color.textSecondary,
+    fontSize: 14,
   },
   stateDescription: {
     ...textBase,
