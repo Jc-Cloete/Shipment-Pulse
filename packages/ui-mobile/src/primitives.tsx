@@ -28,6 +28,7 @@ import {
 } from "lucide-react-native";
 import type {
   BadgeContract,
+  BrandLockupContract,
   ButtonContract,
   ButtonSize,
   ButtonVariant,
@@ -35,6 +36,7 @@ import type {
   FieldContract,
   MetricCardContract,
   MetricTrendContract,
+  NavigationItemContract,
   PanelContract,
 } from "@starter/ui-contracts";
 import {
@@ -339,6 +341,162 @@ export function ThemeControl({ mode, onModeChange }: ThemeControlProps): ReactNo
           <Text style={styles.segmentText}>{themeMode}</Text>
         </Pressable>
       ))}
+    </View>
+  );
+}
+
+export type BrandLockupProps = Partial<BrandLockupContract> & {
+  readonly testID?: string | undefined;
+};
+
+export function BrandLockup({
+  name = "Shipment Pulse",
+  testID,
+  variant = "horizontal",
+}: BrandLockupProps): ReactNode {
+  return (
+    <View
+      style={[styles.brandLockup, variant === "compact" ? styles.brandLockupCompact : undefined]}
+      testID={testID}
+    >
+      <View style={styles.brandMark}>
+        <Text style={styles.brandMarkText}>SP</Text>
+      </View>
+      {variant === "mark" ? null : <Text style={styles.brandName}>{name}</Text>}
+    </View>
+  );
+}
+
+export type AvatarProps = {
+  readonly initials: string;
+  readonly label: string;
+  readonly meta?: ReactNode | undefined;
+  readonly testID?: string | undefined;
+};
+
+export function Avatar({ initials, label, meta, testID }: AvatarProps): ReactNode {
+  return (
+    <View accessible accessibilityLabel={label} style={styles.avatar} testID={testID}>
+      <Text style={styles.avatarInitials}>{initials}</Text>
+      {meta === undefined ? null : <Text style={styles.avatarMeta}>{meta}</Text>}
+    </View>
+  );
+}
+
+export type CommandHintProps = {
+  readonly children: ReactNode;
+  readonly testID?: string | undefined;
+};
+
+export function CommandHint({ children, testID }: CommandHintProps): ReactNode {
+  return (
+    <View style={styles.commandHint} testID={testID}>
+      <Text style={styles.commandHintText}>{children}</Text>
+    </View>
+  );
+}
+
+export type MobileAppHeaderProps = {
+  readonly actions?: ReactNode | undefined;
+  readonly brand?: ReactNode | undefined;
+  readonly syncStatus?: ReactNode | undefined;
+  readonly testID?: string | undefined;
+};
+
+export function MobileAppHeader({
+  actions,
+  brand = <BrandLockup variant="compact" />,
+  syncStatus,
+  testID,
+}: MobileAppHeaderProps): ReactNode {
+  return (
+    <View style={styles.mobileAppHeader} testID={testID}>
+      <View style={styles.mobileHeaderBrand}>{brand}</View>
+      <View style={styles.mobileHeaderActions}>
+        {syncStatus}
+        {actions}
+      </View>
+    </View>
+  );
+}
+
+export type BottomTabBarItem = Omit<NavigationItemContract, "icon"> & {
+  readonly icon?: IconName | undefined;
+  readonly onPress?: (() => void) | undefined;
+};
+
+export type BottomTabBarAction = {
+  readonly icon?: IconName | undefined;
+  readonly label: string;
+  readonly onPress?: (() => void) | undefined;
+};
+
+export type BottomTabBarProps = {
+  readonly accessibilityLabel?: string | undefined;
+  readonly centralAction?: BottomTabBarAction | undefined;
+  readonly items: readonly BottomTabBarItem[];
+  readonly testID?: string | undefined;
+};
+
+export function BottomTabBar({
+  accessibilityLabel = "Bottom navigation",
+  centralAction,
+  items,
+  testID,
+}: BottomTabBarProps): ReactNode {
+  return (
+    <View accessibilityLabel={accessibilityLabel} style={styles.bottomTabBar} testID={testID}>
+      {items.map((item) => (
+        <Pressable
+          accessibilityLabel={bottomTabLabel(item)}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: item.disabled === true, selected: item.active === true }}
+          disabled={item.disabled === true}
+          key={item.id}
+          onPress={item.onPress}
+          style={({ pressed }) => [
+            styles.bottomTabItem,
+            item.active === true ? styles.bottomTabItemActive : undefined,
+            pressed && item.disabled !== true ? styles.pressed : undefined,
+          ]}
+        >
+          {item.icon === undefined ? null : (
+            <Icon
+              color={
+                item.active === true
+                  ? lightMobileTheme.color.primary
+                  : lightMobileTheme.color.textMuted
+              }
+              name={item.icon}
+              size={20}
+            />
+          )}
+          <Text
+            style={[
+              styles.bottomTabLabel,
+              item.active === true ? styles.bottomTabLabelActive : undefined,
+            ]}
+          >
+            {item.label}
+          </Text>
+          {item.badge === undefined ? null : (
+            <Text style={styles.bottomTabBadge}>{item.badge}</Text>
+          )}
+        </Pressable>
+      ))}
+      {centralAction === undefined ? null : (
+        <Pressable
+          accessibilityLabel={centralAction.label}
+          accessibilityRole="button"
+          onPress={centralAction.onPress}
+          style={({ pressed }) => [styles.bottomTabAction, pressed ? styles.pressed : undefined]}
+        >
+          {centralAction.icon === undefined ? null : (
+            <Icon color={lightMobileTheme.color.primaryText} name={centralAction.icon} size={22} />
+          )}
+          <Text style={styles.bottomTabActionText}>{centralAction.label}</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -658,6 +816,13 @@ function nodeText(node: ReactNode): string | undefined {
   return undefined;
 }
 
+function bottomTabLabel(item: BottomTabBarItem): string {
+  if (item.badge === undefined) {
+    return `${item.label} tab`;
+  }
+  return `${item.label} tab, ${item.badge} updates`;
+}
+
 function panelVariantStyle(variant: PanelContract["variant"]): StyleProp<ViewStyle> {
   if (variant === "raised") {
     return styles.panelRaised;
@@ -815,6 +980,140 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     textTransform: "uppercase",
   },
+  avatar: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: lightMobileTheme.space.sm,
+  },
+  avatarInitials: {
+    ...textBase,
+    backgroundColor: lightMobileTheme.color.surfacePanelRaised,
+    borderColor: lightMobileTheme.color.borderStrong,
+    borderRadius: lightMobileTheme.radius.full,
+    borderWidth: StyleSheet.hairlineWidth,
+    color: lightMobileTheme.color.text,
+    fontSize: 12,
+    fontWeight: "700",
+    height: 34,
+    lineHeight: 34,
+    overflow: "hidden",
+    textAlign: "center",
+    width: 34,
+  },
+  avatarMeta: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  bottomTabAction: {
+    alignItems: "center",
+    alignSelf: "center",
+    backgroundColor: lightMobileTheme.color.primary,
+    borderRadius: lightMobileTheme.radius.full,
+    gap: lightMobileTheme.space.xs,
+    justifyContent: "center",
+    marginHorizontal: lightMobileTheme.space.xs,
+    minHeight: 58,
+    minWidth: 64,
+    paddingHorizontal: lightMobileTheme.space.md,
+    paddingVertical: lightMobileTheme.space.sm,
+  },
+  bottomTabActionText: {
+    color: lightMobileTheme.color.primaryText,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  bottomTabBadge: {
+    ...textBase,
+    backgroundColor: lightMobileTheme.color.danger,
+    borderRadius: lightMobileTheme.radius.full,
+    color: lightMobileTheme.color.dangerText,
+    fontSize: 11,
+    fontWeight: "700",
+    minWidth: 18,
+    overflow: "hidden",
+    paddingHorizontal: lightMobileTheme.space.xs,
+    textAlign: "center",
+  },
+  bottomTabBar: {
+    alignItems: "center",
+    backgroundColor: lightMobileTheme.color.surfaceShell,
+    borderColor: lightMobileTheme.color.borderSubtle,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    flexDirection: "row",
+    gap: lightMobileTheme.space.xs,
+    justifyContent: "space-around",
+    minHeight: lightMobileTheme.size.bottomNavMobile,
+    paddingHorizontal: lightMobileTheme.space.sm,
+    paddingVertical: lightMobileTheme.space.md,
+    width: "100%",
+  },
+  bottomTabItem: {
+    alignItems: "center",
+    borderRadius: Math.min(lightMobileTheme.radius.md, 8),
+    flex: 1,
+    gap: lightMobileTheme.space.xs,
+    justifyContent: "center",
+    minHeight: lightMobileTheme.size.controlMinMobile,
+    paddingHorizontal: lightMobileTheme.space.xs,
+    paddingVertical: lightMobileTheme.space.sm,
+  },
+  bottomTabItemActive: {
+    backgroundColor: lightMobileTheme.color.primarySoft,
+  },
+  bottomTabLabel: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  bottomTabLabelActive: {
+    color: lightMobileTheme.color.primary,
+  },
+  brandLockup: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: lightMobileTheme.space.sm,
+  },
+  brandLockupCompact: {
+    gap: lightMobileTheme.space.xs,
+  },
+  brandMark: {
+    alignItems: "center",
+    backgroundColor: lightMobileTheme.color.primarySoft,
+    borderColor: lightMobileTheme.color.primary,
+    borderRadius: Math.min(lightMobileTheme.radius.md, 8),
+    borderWidth: StyleSheet.hairlineWidth,
+    height: 32,
+    justifyContent: "center",
+    width: 32,
+  },
+  brandMarkText: {
+    color: lightMobileTheme.color.primary,
+    fontSize: 11,
+    fontWeight: "800",
+  },
+  brandName: {
+    ...textBase,
+    flexShrink: 1,
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  commandHint: {
+    alignSelf: "flex-start",
+    backgroundColor: lightMobileTheme.color.surfacePanelRaised,
+    borderColor: lightMobileTheme.color.borderSubtle,
+    borderRadius: Math.min(lightMobileTheme.radius.sm, 8),
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: lightMobileTheme.space.sm,
+    paddingVertical: lightMobileTheme.space.xs,
+  },
+  commandHintText: {
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "700",
+  },
   container: {
     alignSelf: "center",
     width: "100%",
@@ -919,6 +1218,28 @@ const styles = StyleSheet.create({
     ...textBase,
     fontSize: lightMobileTheme.font.size.metricMobile,
     fontWeight: "700",
+  },
+  mobileAppHeader: {
+    alignItems: "center",
+    backgroundColor: lightMobileTheme.color.surfaceShell,
+    borderBottomColor: lightMobileTheme.color.borderSubtle,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    flexDirection: "row",
+    gap: lightMobileTheme.space.md,
+    justifyContent: "space-between",
+    minHeight: lightMobileTheme.size.topbarDesktop,
+    paddingHorizontal: lightMobileTheme.space.lg,
+    paddingVertical: lightMobileTheme.space.md,
+    width: "100%",
+  },
+  mobileHeaderActions: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: lightMobileTheme.space.sm,
+    justifyContent: "flex-end",
+  },
+  mobileHeaderBrand: {
+    flexShrink: 1,
   },
   panel: {
     backgroundColor: lightMobileTheme.color.surfacePanel,

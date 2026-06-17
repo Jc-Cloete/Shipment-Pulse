@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import type {
   BadgeContract,
+  BrandLockupContract,
   ButtonContract,
   ButtonSize,
   ButtonVariant,
@@ -35,7 +36,9 @@ import type {
   FieldContract,
   MetricCardContract,
   MetricTrendContract,
+  NavigationItemContract,
   PanelContract,
+  ShellVariant,
 } from "@starter/ui-contracts";
 import {
   darkTheme,
@@ -340,6 +343,118 @@ export function ThemeControl({ mode, onModeChange }: ThemeControlProps): ReactNo
   );
 }
 
+export type BrandLockupProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> &
+  Partial<BrandLockupContract>;
+
+export function BrandLockup({
+  className,
+  name = "Shipment Pulse",
+  variant = "horizontal",
+  ...props
+}: BrandLockupProps): ReactNode {
+  return (
+    <span
+      className={classNames(css("brandLockup"), css(`brandLockup-${variant}`), className)}
+      {...props}
+    >
+      <span aria-hidden="true" className={css("brandMark")}>
+        SP
+      </span>
+      {variant === "mark" ? null : <span className={css("brandName")}>{name}</span>}
+    </span>
+  );
+}
+
+export type AvatarProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
+  readonly initials: string;
+  readonly label: string;
+  readonly meta?: ReactNode | undefined;
+};
+
+export function Avatar({ className, initials, label, meta, ...props }: AvatarProps): ReactNode {
+  return (
+    <span aria-label={label} className={classNames(css("avatar"), className)} role="img" {...props}>
+      <span aria-hidden="true" className={css("avatarInitials")}>
+        {initials}
+      </span>
+      {meta === undefined ? null : <span className={css("avatarMeta")}>{meta}</span>}
+    </span>
+  );
+}
+
+export type CommandHintProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
+  readonly children: ReactNode;
+};
+
+export function CommandHint({ children, className, ...props }: CommandHintProps): ReactNode {
+  return (
+    <span className={classNames(css("commandHint"), className)} {...props}>
+      {children}
+    </span>
+  );
+}
+
+export type TopBarProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
+  readonly actions?: ReactNode | undefined;
+  readonly brand?: ReactNode | undefined;
+  readonly center?: ReactNode | undefined;
+  readonly variant?: ShellVariant | undefined;
+};
+
+export function TopBar({
+  actions,
+  brand = <BrandLockup />,
+  center,
+  className,
+  variant = "customer",
+  ...props
+}: TopBarProps): ReactNode {
+  return (
+    <header className={classNames(css("topBar"), className)} data-variant={variant} {...props}>
+      <div className={css("topBarBrand")}>{brand}</div>
+      {center === undefined ? null : <div className={css("topBarCenter")}>{center}</div>}
+      {actions === undefined ? null : <div className={css("topBarActions")}>{actions}</div>}
+    </header>
+  );
+}
+
+export type ShellNavigationItem = Omit<NavigationItemContract, "icon"> & {
+  readonly href?: string | undefined;
+  readonly icon?: IconName | undefined;
+  readonly onSelect?: ((id: string) => void) | undefined;
+};
+
+export type SideNavProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
+  readonly collapsed?: boolean | undefined;
+  readonly items: readonly ShellNavigationItem[];
+  readonly variant?: ShellVariant | undefined;
+};
+
+export function SideNav({
+  className,
+  collapsed = false,
+  items,
+  variant = "customer",
+  ...props
+}: SideNavProps): ReactNode {
+  return (
+    <nav
+      className={classNames(css("sideNav"), className)}
+      data-collapsed={collapsed ? "true" : "false"}
+      data-variant={variant}
+      {...props}
+    >
+      <ul className={css("sideNavList")}>
+        {items.map((item) => (
+          <li className={css("sideNavListItem")} key={item.id}>
+            <SideNavItem collapsed={collapsed} item={item} />
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 export type PanelProps = Omit<HTMLAttributes<HTMLElement>, "children"> &
   Partial<PanelContract> & {
     readonly children: ReactNode;
@@ -561,6 +676,67 @@ function StateFrame({
   );
 }
 
+function SideNavItem({
+  collapsed,
+  item,
+}: {
+  readonly collapsed: boolean;
+  readonly item: ShellNavigationItem;
+}): ReactNode {
+  const content = (
+    <>
+      {item.icon === undefined ? null : <Icon aria-hidden="true" name={item.icon} size={18} />}
+      <span className={css("sideNavLabel")}>{item.label}</span>
+      {item.badge === undefined ? null : (
+        <Badge tone={item.active === true ? "primary" : "neutral"} variant="count">
+          {item.badge}
+        </Badge>
+      )}
+    </>
+  );
+  const className = classNames(css("sideNavItem"), css(`sideNavItem-${item.variant ?? "side"}`));
+  const label = collapsed ? item.label : undefined;
+
+  if (item.disabled === true) {
+    return (
+      <button aria-label={label} className={className} disabled type="button">
+        {content}
+      </button>
+    );
+  }
+
+  if (item.href !== undefined) {
+    return (
+      <a
+        aria-current={item.active === true ? "page" : undefined}
+        aria-label={label}
+        className={className}
+        data-active={item.active === true ? "true" : "false"}
+        href={item.href}
+        onClick={() => {
+          item.onSelect?.(item.id);
+        }}
+      >
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <button
+      aria-label={label}
+      className={className}
+      data-active={item.active === true ? "true" : "false"}
+      onClick={() => {
+        item.onSelect?.(item.id);
+      }}
+      type="button"
+    >
+      {content}
+    </button>
+  );
+}
+
 function MetricTrend({ trend }: { readonly trend: MetricTrendContract }): ReactNode {
   return (
     <span className={css("metricTrend")} data-direction={trend.direction}>
@@ -648,6 +824,9 @@ function themeStyle(theme: SemanticTheme): CSSProperties {
     "--ui-radius-md": toPx(Math.min(theme.radius.md, 8)),
     "--ui-radius-lg": toPx(Math.min(theme.radius.lg, 8)),
     "--ui-radius-full": toPx(theme.radius.full),
+    "--ui-topbar-desktop": toPx(theme.size.topbarDesktop),
+    "--ui-sidebar-expanded": toPx(theme.size.sidebarDesktopExpanded),
+    "--ui-sidebar-collapsed": toPx(theme.size.sidebarDesktopCollapsed),
     "--ui-control-min-desktop": toPx(theme.size.controlMinDesktop),
     "--ui-control-min-mobile": toPx(theme.size.controlMinMobile),
     "--ui-icon-button-desktop": toPx(theme.size.iconButtonDesktop),

@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import axe from "axe-core";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  Avatar,
   Badge,
+  BrandLockup,
   Button,
+  CommandHint,
   EmptyState,
   EnvironmentBadge,
   ErrorState,
@@ -16,11 +19,17 @@ import {
   Panel,
   RecordList,
   SectionHeader,
+  SideNav,
   Screen,
   StatusDot,
   TextInput,
   ThemeControl,
+  TopBar,
 } from "./index.js";
+
+afterEach(() => {
+  cleanup();
+});
 
 describe("web primitives", () => {
   it("renders button variants with disabled and loading states", () => {
@@ -156,9 +165,73 @@ describe("web primitives", () => {
     expect(screen.getByText("High severity")).toBeInTheDocument();
   });
 
+  it("renders composable desktop shell and navigation primitives", () => {
+    render(
+      <Screen mode="dark">
+        <TopBar
+          actions={
+            <>
+              <CommandHint>Cmd K</CommandHint>
+              <IconButton icon="bell" label="Notifications" variant="ghost" />
+              <Avatar initials="AD" label="Admin Dispatcher" meta="Ops" />
+            </>
+          }
+          brand={<BrandLockup />}
+          center={<StatusDot label="Live data" tone="success" />}
+        />
+        <SideNav
+          aria-label="Workspace"
+          items={[
+            {
+              active: true,
+              href: "#shipments",
+              icon: "truck",
+              id: "shipments",
+              label: "Shipments",
+            },
+            {
+              badge: "14",
+              href: "#exceptions",
+              icon: "alert",
+              id: "exceptions",
+              label: "Exceptions",
+            },
+            { disabled: true, icon: "settings", id: "settings", label: "Settings" },
+          ]}
+        />
+      </Screen>,
+    );
+
+    expect(screen.getByRole("banner")).toBeInTheDocument();
+    expect(screen.getByText("Shipment Pulse")).toBeInTheDocument();
+    expect(screen.getByText("Cmd K")).toBeInTheDocument();
+    expect(screen.getByLabelText("Admin Dispatcher")).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Workspace" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Shipments" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: /Exceptions/u })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Settings" })).toBeDisabled();
+  });
+
   it("passes axe checks for the primitive gallery fixture", async () => {
     const { container } = render(
       <Screen>
+        <TopBar
+          actions={<Avatar initials="RC" label="Riley Customer" />}
+          brand={<BrandLockup />}
+          center={<CommandHint>Cmd K</CommandHint>}
+        />
+        <SideNav
+          aria-label="Workspace"
+          items={[
+            {
+              active: true,
+              href: "#shipments",
+              icon: "truck",
+              id: "shipments",
+              label: "Shipments",
+            },
+          ]}
+        />
         <Button>Create shipment</Button>
         <IconButton icon="archive" label="Archive shipment" />
         <Badge tone="success">Delivered</Badge>

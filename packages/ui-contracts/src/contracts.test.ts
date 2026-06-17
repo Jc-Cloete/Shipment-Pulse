@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   badgeVariants,
+  brandLockupVariants,
   buttonSizes,
   buttonVariants,
   componentStates,
   componentTones,
   fieldStates,
+  navigationItemVariants,
   panelVariants,
+  shellVariants,
 } from "./index.js";
 
 describe("ui contracts", () => {
@@ -44,5 +47,11 @@ describe("ui contracts", () => {
       "route",
       "environment",
     ]);
+  });
+
+  it("defines shared shell and navigation variants", () => {
+    expect(shellVariants).toEqual(["customer", "admin", "driver", "local"]);
+    expect(brandLockupVariants).toEqual(["horizontal", "mark", "compact"]);
+    expect(navigationItemVariants).toEqual(["top", "side", "bottom"]);
   });
 });

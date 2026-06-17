@@ -1,10 +1,15 @@
 import { act, fireEvent, render } from "@testing-library/react-native";
 import {
+  Avatar,
   Badge,
+  BottomTabBar,
+  BrandLockup,
   Button,
+  CommandHint,
   EnvironmentBadge,
   MetricCard,
   MetricStrip,
+  MobileAppHeader,
   Panel,
   RecordList,
   SectionHeader,
@@ -96,5 +101,45 @@ describe("mobile UI primitives", () => {
     expect(getByText("91%")).toBeTruthy();
     expect(getByText("SP-1046 Temperature alert")).toBeTruthy();
     expect(getByLabelText("High severity")).toBeTruthy();
+  });
+
+  it("renders mobile shell header and bottom tab primitives", async () => {
+    const onScan = jest.fn();
+    const onMessages = jest.fn();
+
+    const { getByLabelText, getByRole, getByText } = await render(
+      <>
+        <MobileAppHeader
+          actions={
+            <>
+              <CommandHint>Synced</CommandHint>
+              <Avatar initials="MD" label="Maya Driver" />
+            </>
+          }
+          brand={<BrandLockup variant="compact" />}
+          syncStatus={<StatusDot label="Synced" tone="success" />}
+        />
+        <BottomTabBar
+          centralAction={{ icon: "camera", label: "Scan", onPress: onScan }}
+          items={[
+            { active: true, icon: "truck", id: "shipment", label: "Shipment" },
+            { badge: "2", icon: "bell", id: "messages", label: "Messages", onPress: onMessages },
+          ]}
+        />
+      </>,
+    );
+
+    expect(getByText("Shipment Pulse")).toBeTruthy();
+    expect(getByLabelText("Maya Driver")).toBeTruthy();
+    expect(getByLabelText("Shipment tab")).toBeTruthy();
+    expect(getByLabelText("Messages tab, 2 updates")).toBeTruthy();
+
+    await act(async () => {
+      await fireEvent.press(getByRole("button", { name: "Scan" }));
+      await fireEvent.press(getByLabelText("Messages tab, 2 updates"));
+    });
+
+    expect(onScan).toHaveBeenCalledTimes(1);
+    expect(onMessages).toHaveBeenCalledTimes(1);
   });
 });

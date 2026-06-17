@@ -22,6 +22,9 @@ export const componentStates = [
   "danger",
 ] as const;
 export const panelVariants = ["standard", "raised", "glass", "map", "workflow"] as const;
+export const shellVariants = ["customer", "admin", "driver", "local"] as const;
+export const brandLockupVariants = ["horizontal", "mark", "compact"] as const;
+export const navigationItemVariants = ["top", "side", "bottom"] as const;
 export const badgeVariants = [
   "status",
   "severity",
@@ -38,6 +41,9 @@ export type ButtonSize = (typeof buttonSizes)[number];
 export type ComponentTone = (typeof componentTones)[number];
 export type ComponentState = (typeof componentStates)[number];
 export type PanelVariant = (typeof panelVariants)[number];
+export type ShellVariant = (typeof shellVariants)[number];
+export type BrandLockupVariant = (typeof brandLockupVariants)[number];
+export type NavigationItemVariant = (typeof navigationItemVariants)[number];
 export type BadgeVariant = (typeof badgeVariants)[number];
 export type MetricTrendDirection = (typeof metricTrendDirections)[number];
 
@@ -69,4 +75,19 @@ export type MetricCardContract = {
   readonly tone: ComponentTone;
   readonly trend?: MetricTrendContract | undefined;
   readonly value: string;
+};
+
+export type BrandLockupContract = {
+  readonly name: string;
+  readonly variant: BrandLockupVariant;
+};
+
+export type NavigationItemContract = {
+  readonly active?: boolean | undefined;
+  readonly badge?: string | undefined;
+  readonly disabled?: boolean | undefined;
+  readonly icon?: string | undefined;
+  readonly id: string;
+  readonly label: string;
+  readonly variant?: NavigationItemVariant | undefined;
 };

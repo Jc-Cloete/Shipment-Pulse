@@ -20,6 +20,7 @@ The web app uses Vite, React, TanStack Router, Clerk, Convex, and in-house UI pr
 - buttons and icon buttons
 - text inputs and form field wrappers
 - panels, section headers, badges, status dots, metric cards, metric strips, and record lists
+- brand lockups, avatars, command hints, top bars, and side navigation
 - layout containers and stacks
 - loading, empty, and error states
 - environment badge
@@ -37,6 +38,7 @@ The package uses shared semantic tokens from `@starter/tokens` and contracts fro
 - buttons and icon buttons
 - text inputs and form field wrappers
 - panels, section headers, badges, status dots, metric cards, metric strips, and record lists
+- brand lockups, avatars, command hints, mobile app headers, and bottom tab bars
 - layout containers and stacks
 - loading, empty, and error states
 - environment badge
