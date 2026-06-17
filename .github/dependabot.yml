@@ -1,0 +1,70 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      convex-and-clerk:
+        patterns:
+          - "convex"
+          - "convex-test"
+          - "@clerk/*"
+      expo-and-react-native:
+        patterns:
+          - "expo"
+          - "expo-*"
+          - "react-native"
+          - "react-native-*"
+          - "@react-native/*"
+          - "jest-expo"
+      react-and-vite-web:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@vitejs/*"
+          - "vite"
+          - "vite-*"
+          - "@tanstack/react-router"
+          - "@tanstack/router-plugin"
+      testing-tools:
+        patterns:
+          - "vitest"
+          - "jest"
+          - "@testing-library/*"
+          - "@playwright/*"
+          - "playwright"
+          - "@axe-core/*"
+          - "axe-core"
+          - "@lhci/*"
+      linting-and-formatting:
+        patterns:
+          - "eslint"
+          - "@eslint/*"
+          - "typescript-eslint"
+          - "eslint-*"
+          - "prettier"
+          - "dependency-cruiser"
+      vercel-and-build-tooling:
+        patterns:
+          - "typescript"
+          - "tsx"
+          - "turbo"
+          - "lefthook"
+          - "lint-staged"
+      telemetry-collector-tooling:
+        patterns:
+          - "hono"
+          - "@hono/*"
+          - "better-sqlite3"
+          - "drizzle-orm"
+          - "@types/better-sqlite3"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "actions/*"
+          - "jdx/*"

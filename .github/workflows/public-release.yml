@@ -1,0 +1,19 @@
+name: public-release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["prod"]
+
+jobs:
+  public-release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: jdx/mise-action@v3
+      - run: brew install gitleaks
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: ./scripts/verify --public-release

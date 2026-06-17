@@ -1,0 +1,31 @@
+{
+  "name": "@starter/ui-mobile",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "jest",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@starter/tokens": "workspace:*",
+    "@starter/ui-contracts": "workspace:*",
+    "lucide-react-native": "1.18.0",
+    "react": "19.2.3",
+    "react-native": "0.85.3"
+  },
+  "jest": {
+    "moduleNameMapper": {
+      "^(\\.{1,2}/.*)\\.js$": "$1"
+    },
+    "preset": "jest-expo",
+    "testMatch": [
+      "<rootDir>/src/**/*.test.tsx"
+    ],
+    "watchman": false
+  }
+}

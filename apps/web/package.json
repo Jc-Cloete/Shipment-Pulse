@@ -1,0 +1,35 @@
+{
+  "name": "@starter/web",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "dev:lan": "vite --host 0.0.0.0 --port 5173",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "test": "vitest run --exclude 'e2e/**'",
+    "typecheck": "tsc -b",
+    "e2e": "../../scripts/start --fresh && playwright test",
+    "lighthouse": "../../scripts/start && lhci autorun --config=./lighthouserc.cjs"
+  },
+  "dependencies": {
+    "@clerk/clerk-react": "5.61.6",
+    "@hookform/resolvers": "5.4.0",
+    "@starter/core": "workspace:*",
+    "@starter/dev-only": "workspace:*",
+    "@starter/domain": "workspace:*",
+    "@starter/env": "workspace:*",
+    "@starter/feature-flags": "workspace:*",
+    "@starter/telemetry": "workspace:*",
+    "@starter/test": "workspace:*",
+    "@starter/tokens": "workspace:*",
+    "@starter/ui-web": "workspace:*",
+    "@tanstack/react-router": "1.170.15",
+    "convex": "1.41.0",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-hook-form": "7.78.0"
+  }
+}

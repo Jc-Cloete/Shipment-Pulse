@@ -1,0 +1,22 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./apps/mobile" },
+    { "path": "./apps/web" },
+    { "path": "./packages/core" },
+    { "path": "./packages/domain" },
+    { "path": "./packages/env" },
+    { "path": "./packages/tokens" },
+    { "path": "./packages/ui-contracts" },
+    { "path": "./packages/ui-web" },
+    { "path": "./packages/ui-mobile" },
+    { "path": "./packages/telemetry" },
+    { "path": "./packages/feature-flags" },
+    { "path": "./packages/dev-only" },
+    { "path": "./packages/test" },
+    { "path": "./convex" },
+    { "path": "./tools/local-auth" },
+    { "path": "./tools/telemetry-collector" },
+    { "path": "./tools/cli" }
+  ]
+}

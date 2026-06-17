@@ -1,0 +1,7 @@
+title = "agent-first-starter"
+
+[allowlist]
+description = "Template-safe example allowlist; never allowlist real secrets."
+paths = [
+  '''docs/superpowers/.*''',
+]

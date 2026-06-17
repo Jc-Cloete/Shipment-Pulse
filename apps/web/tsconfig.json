@@ -1,0 +1,22 @@
+{
+  "extends": "../../tsconfig.react.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "../../.local/tsc/apps-web",
+    "rootDir": "src",
+    "tsBuildInfoFile": "../../.local/tsc/apps-web.tsbuildinfo"
+  },
+  "references": [
+    { "path": "../../packages/core" },
+    { "path": "../../packages/dev-only" },
+    { "path": "../../packages/domain" },
+    { "path": "../../packages/env" },
+    { "path": "../../packages/feature-flags" },
+    { "path": "../../packages/telemetry" },
+    { "path": "../../packages/test" },
+    { "path": "../../packages/tokens" },
+    { "path": "../../packages/ui-web" },
+    { "path": "../../convex" }
+  ],
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
+}

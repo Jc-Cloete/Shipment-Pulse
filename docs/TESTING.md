@@ -1,0 +1,189 @@
+# Testing
+
+Status: Phase 8 hardened testing baseline
+Last reviewed: 2026-06-15
+
+Testing is layered. The current baseline verifies repository tooling, shared packages, Convex backend behavior, local auth, typed telemetry contracts, the local telemetry collector, generated documentation checks, web component behavior, mobile component behavior, web browser smokes, and Expo prebuild determinism.
+
+## Backend Unit And Integration Coverage
+
+Convex tests use `convex-test` and deterministic identities. Current coverage includes:
+
+- signed-out user behavior
+- internal user bootstrap
+- Clerk versus test provider identity mapping
+- project ownership isolation
+- active-only project listing
+- archive-only project removal
+- pagination shape
+- idempotent local/test seed data
+
+Run focused backend tests with:
+
+```bash
+mise exec -- pnpm vitest run convex
+```
+
+## Local Development Smoke
+
+Manual smoke for the current local loop:
+
+```bash
+./scripts/start
+./scripts/status --json
+convex run internal/seed:seedLocalData
+```
+
+Expected result:
+
+- local auth reports `http://127.0.0.1:4522`
+- telemetry collector reports `http://127.0.0.1:4510`
+- Convex local URL is recorded
+- seed state is recorded after `./scripts/start`
+- web reports `http://127.0.0.1:5173`
+- trace viewer reports `http://127.0.0.1:5173/app/telemetry`
+- mobile reports `http://localhost:8081`
+- LAN mode reports inactive by default and records web, trace viewer, mobile, local-auth, telemetry collector, and Convex client URLs after `./scripts/start --lan`
+- `./scripts/start --fresh` restarts owned local-auth, web, and Expo dev-client services before probing them; use it when tests must not reuse stale app-server state after dependency relinks.
+
+## Verification Gate
+
+Run before commits:
+
+```bash
+./scripts/verify
+```
+
+The shell verification gate includes docs structure, generated docs presence, schema summary drift, package boundaries, mobile config checks, web/mobile parity checks, forbidden generated/source file checks, raw env/browser-storage source policy, telemetry policy checks, dependency inventory, license policy, forbidden dependency policy, branch/environment policy, secret scanning, public-release checks when requested, format, lint, typecheck, unit/component tests, mobile prebuild check, web build, Playwright web smokes, axe checks, and Lighthouse.
+
+Verification modes:
+
+```bash
+./scripts/verify --fast
+./scripts/verify --changed
+./scripts/verify --ci
+./scripts/verify --public-release
+./scripts/verify --json
+```
+
+`--fast` is hook-friendly and limited to docs/source/forbidden-file boundaries. `--changed` is the pre-push gate. `--ci` adds bounded runtime dependency audit to the full local gate. `--public-release` adds bounded gitleaks, reachable-history, and current-tree publish-safety scans.
+
+Phase 8 provisioning/lifecycle smokes:
+
+```bash
+./scripts/customize --dry-run --json
+./scripts/provision --target local --dry-run --json
+./scripts/provision --target cloud-dev --dry-run --json
+./scripts/provision --target staging --dry-run --json
+./scripts/provision --target production --dry-run --json
+./scripts/seed --help
+./scripts/reset-local --help
+./scripts/stop --help
+```
+
+These checks must remain secret-safe and local/test guarded. They do not require real provider accounts in dry-run mode.
+
+## Telemetry Coverage
+
+Telemetry-focused tests run through:
+
+```bash
+pnpm --filter @starter/telemetry test
+pnpm --filter @starter/telemetry-collector test
+```
+
+Coverage includes:
+
+- trace/session ID shape
+- typed event builders
+- blocked telemetry attribute names
+- safe project snapshots using lengths instead of raw names
+- HTTP adapter behavior
+- collector ingestion into SQLite
+- collector rejection of unsafe attributes, unknown event names, and arbitrary raw payload fields
+
+The web and mobile seed flows emit operational telemetry through the shared providers. Functional smokes exercise those flows. Stricter trace-content assertions remain a future quality improvement if a product needs them.
+
+## Web Component Coverage
+
+The Phase 4 web slice includes focused component tests for:
+
+- project form valid, invalid, and pending-submit states
+- project list loading, empty, error, populated, archive pending, and load-more pending states
+- profile diagnostics safe-field rendering
+- local/test user switcher visibility rules
+
+## Mobile Component Coverage
+
+Mobile component tests run through Jest Expo and React Native Testing Library:
+
+```bash
+pnpm --filter @starter/mobile test
+pnpm --filter @starter/ui-mobile test
+```
+
+Coverage includes:
+
+- mobile UI button accessibility, disabled, and loading state
+- text input label/error behavior
+- environment badge visibility
+- theme control mode changes
+- project form validation and submit pending state
+- project list loading, empty, error, populated, and archive behavior
+- profile diagnostics safe-field rendering
+
+## Mobile Prebuild And Smokes
+
+Run the deterministic prebuild check with:
+
+```bash
+pnpm --filter @starter/mobile prebuild:check
+```
+
+The check runs Expo prebuild in `.local/generated/mobile-prebuild-check/` and must not leave committed native folders.
+
+Maestro CLI is required baseline tooling. Smoke flows remain manual/local until mobile CI is hardened because they require an installed development build on a simulator, emulator, or device:
+
+```bash
+pnpm test:e2e:mobile:ios
+pnpm test:e2e:mobile:android
+```
+
+The project scripts start the local loop in LAN mode, read the generated Expo dev-client URL from `.local/generated/local-services.json`, pin Maestro to the requested platform, and set `MAESTRO_CLI_NO_ANALYTICS=1`.
+
+The startup smoke threshold for mobile is five minutes to reach the first stable app UI from a clean development-client launch. Individual in-app assertions should use shorter waits, usually 30-60 seconds, once the app shell is visible.
+
+Android development builds show Expo dev-client first-run sheets from a clean app state. The Android smoke flow owns those dismissals before asserting application UI so local runs and future CI jobs do not depend on prior emulator state.
+
+Last local simulator verification: 2026-06-14. `./scripts/maestro-mobile ios` passed on iPhone 17 Pro with iOS 26.1, and `./scripts/maestro-mobile android` passed on the `agent-starter-api36` emulator.
+
+## Web E2E And Accessibility
+
+Web E2E lives in `apps/web/e2e/` and runs through:
+
+```bash
+pnpm --filter @starter/web e2e
+```
+
+The app-level script starts the deterministic local backend loop with `./scripts/start --fresh` before running Playwright. This restarts owned local-auth, web, and Expo dev-client services so browser tests do not reuse stale auth, Vite, or Metro state after dependency relinks.
+
+Coverage includes:
+
+- desktop Chromium
+- mobile Chromium
+- public root shell
+- local/test sign-in
+- project create, detail edit, and archive
+- local user B isolation and empty state
+- profile diagnostics visibility
+- axe checks on public, project, detail, and profile routes
+
+## Web Lighthouse
+
+Lighthouse runs through:
+
+```bash
+pnpm --filter @starter/web lighthouse
+```
+
+The app-level script starts local backend services, serves the built web app preview at `http://127.0.0.1:4173`, and writes Lighthouse output under ignored local state. Baseline category assertions require `1.0` for performance, accessibility, best practices, and SEO in deterministic desktop/no-throttling collection mode.

@@ -1,0 +1,866 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+LOCAL_DIR="${ROOT_DIR}/.local"
+LOCAL_GENERATED_DIR="${LOCAL_DIR}/generated"
+LOCAL_LOG_DIR="${LOCAL_DIR}/logs"
+LOCAL_PID_DIR="${LOCAL_DIR}/pids"
+LOCAL_AUTH_TMUX_SESSION="agent-starter-local-auth"
+TELEMETRY_TMUX_SESSION="agent-starter-telemetry"
+CONVEX_TMUX_SESSION="agent-starter-convex"
+WEB_TMUX_SESSION="agent-starter-web"
+MOBILE_TMUX_SESSION="agent-starter-mobile"
+
+LOCAL_AUTH_ISSUER="http://127.0.0.1:4522"
+LOCAL_AUTH_HEALTH_URL="${LOCAL_AUTH_ISSUER}/health"
+LOCAL_AUTH_JWKS_URL="${LOCAL_AUTH_ISSUER}/.well-known/jwks.json"
+LOCAL_AUTH_BIND_HOST="127.0.0.1"
+LOCAL_AUTH_MOBILE_URL=""
+TELEMETRY_PORT="4510"
+TELEMETRY_LOCAL_URL="http://127.0.0.1:${TELEMETRY_PORT}"
+TELEMETRY_HEALTH_URL="${TELEMETRY_LOCAL_URL}/health"
+TELEMETRY_BIND_HOST="127.0.0.1"
+TELEMETRY_LAN_URL=""
+CONVEX_LAN_URL=""
+WEB_PORT="5173"
+WEB_LOCAL_URL="http://127.0.0.1:${WEB_PORT}"
+MOBILE_PORT="8081"
+MOBILE_LOCAL_URL="http://localhost:${MOBILE_PORT}"
+LAN_REQUESTED="false"
+FRESH_REQUESTED="false"
+LAN_IP_ADDRESS=""
+WEB_LAN_URL=""
+MOBILE_LAN_URL=""
+
+show_help() {
+  cat <<'MESSAGE'
+Usage: ./scripts/start [--lan] [--help]
+
+Starts the local development loop:
+
+- local-auth issuer on 127.0.0.1:4522
+- telemetry collector on 127.0.0.1:4510
+- Convex local deployment selected as "local"
+- Convex local env set for APP_ENV=local and deterministic auth
+- deterministic seed data applied through internal/seed:seedLocalData
+- web app on 127.0.0.1:5173
+- trace viewer at 127.0.0.1:5173/app/telemetry
+- Expo dev-client server on localhost:8081
+
+Generated local state is written to .local/generated/local-services.json.
+Logs and process ids are written under .local/.
+Persistent services use named tmux sessions when tmux is available:
+
+- agent-starter-local-auth
+- agent-starter-telemetry
+- agent-starter-convex
+- agent-starter-web
+- agent-starter-mobile
+
+Options:
+  --lan    Bind web, Expo, local-auth, and telemetry to the local network and print LAN URLs.
+  --fresh  Restart owned web and Expo dev-client services before probing them.
+  --help   Show this help text.
+MESSAGE
+}
+
+maybe_offer_template_customization() {
+  if [[ ! -t 0 ]]; then
+    return
+  fi
+
+  if [[ -f "${LOCAL_GENERATED_DIR}/customize-state.json" ]]; then
+    return
+  fi
+
+  if ! grep -q "Agent-First Web and Mobile Starter" "${ROOT_DIR}/README.md"; then
+    return
+  fi
+
+  cat <<'MESSAGE'
+
+This template still appears to use the default project identity.
+
+Choose one:
+  1) Show the ./scripts/customize plan
+  2) Continue with the default starter identity
+  3) Exit
+MESSAGE
+
+  read -r -p "Selection [2]: " customization_choice
+  case "${customization_choice:-2}" in
+    1)
+      ./scripts/customize --dry-run
+      read -r -p "Apply this customization with the default identity? [y/N]: " apply_choice
+      case "${apply_choice}" in
+        y|Y|yes|YES)
+          ./scripts/customize --yes
+          ;;
+        *)
+          echo "Continuing without applying customization."
+          ;;
+      esac
+      ;;
+    2)
+      ;;
+    3)
+      exit 0
+      ;;
+    *)
+      echo "Unknown selection. Continuing with the default starter identity."
+      ;;
+  esac
+}
+
+for argument in "$@"; do
+  case "${argument}" in
+    --help|-h)
+      show_help
+      exit 0
+      ;;
+    --lan)
+      LAN_REQUESTED="true"
+      ;;
+    --fresh)
+      FRESH_REQUESTED="true"
+      ;;
+    *)
+      echo "Unknown option: ${argument}" >&2
+      show_help >&2
+      exit 2
+      ;;
+  esac
+done
+
+cd "${ROOT_DIR}"
+mkdir -p "${LOCAL_GENERATED_DIR}" "${LOCAL_LOG_DIR}" "${LOCAL_PID_DIR}"
+maybe_offer_template_customization
+./scripts/doctor --required-only
+
+run_pnpm() {
+  if command -v mise >/dev/null 2>&1; then
+    mise exec -- pnpm "$@"
+    return
+  fi
+
+  pnpm "$@"
+}
+
+run_convex() {
+  CONVEX_AGENT_MODE=anonymous run_pnpm convex "$@"
+}
+
+start_pnpm_background() {
+  local log_path="$1"
+  shift
+
+  nohup pnpm "$@" >"${log_path}" 2>&1 &
+  echo "$!"
+}
+
+start_pnpm_background_with_env() {
+  local log_path="$1"
+  local env_prefix="$2"
+  shift 2
+
+  if [[ -n "${env_prefix}" ]]; then
+    nohup env ${env_prefix} pnpm "$@" >"${log_path}" 2>&1 &
+  else
+    nohup pnpm "$@" >"${log_path}" 2>&1 &
+  fi
+  echo "$!"
+}
+
+quote_shell() {
+  local quoted
+  printf -v quoted "%q" "$1"
+  echo "${quoted}"
+}
+
+pnpm_command() {
+  local package_command="$1"
+  local service_env_prefix="${2:-}"
+  local quoted_root
+  local env_prefix
+  quoted_root="$(quote_shell "${ROOT_DIR}")"
+  env_prefix="${service_env_prefix}"
+
+  if [[ "${package_command}" == convex* ]]; then
+    env_prefix="${env_prefix:+${env_prefix} }CONVEX_AGENT_MODE=anonymous"
+  fi
+
+  if command -v mise >/dev/null 2>&1; then
+    echo "cd ${quoted_root} && ${env_prefix:+${env_prefix} }mise exec -- pnpm ${package_command}"
+    return
+  fi
+
+  echo "cd ${quoted_root} && ${env_prefix:+${env_prefix} }pnpm ${package_command}"
+}
+
+start_tmux_service() {
+  local session_name="$1"
+  local package_command="$2"
+  local log_path="$3"
+  local service_env_prefix="${4:-}"
+  local quoted_log_path
+  local command
+
+  quoted_log_path="$(quote_shell "${log_path}")"
+  command="$(pnpm_command "${package_command}" "${service_env_prefix}") 2>&1 | tee -a ${quoted_log_path}"
+
+  if tmux has-session -t "${session_name}" >/dev/null 2>&1; then
+    tmux kill-session -t "${session_name}"
+  fi
+
+  tmux new-session -d -s "${session_name}" "${command}"
+}
+
+probe_url() {
+  local url="$1"
+  node -e '
+    const url = process.argv[1];
+    fetch(url, { signal: AbortSignal.timeout(750) }).then(
+      () => process.exit(0),
+      () => process.exit(1),
+    );
+  ' "${url}" >/dev/null 2>&1
+}
+
+probe_ok_url() {
+  local url="$1"
+  node -e '
+    const url = process.argv[1];
+    fetch(url, { signal: AbortSignal.timeout(750) }).then(
+      (response) => process.exit(response.ok ? 0 : 1),
+      () => process.exit(1),
+    );
+  ' "${url}" >/dev/null 2>&1
+}
+
+probe_web_app() {
+  probe_ok_url "${WEB_LOCAL_URL}/src/main.tsx"
+}
+
+wait_for_url() {
+  local url="$1"
+  local label="$2"
+  local attempts="$3"
+
+  for _ in $(seq 1 "${attempts}"); do
+    if probe_url "${url}"; then
+      return 0
+    fi
+
+    sleep 1
+  done
+
+  echo "Timed out waiting for ${label} at ${url}" >&2
+  return 1
+}
+
+wait_for_web_app() {
+  local attempts="$1"
+
+  for _ in $(seq 1 "${attempts}"); do
+    if probe_web_app; then
+      return 0
+    fi
+
+    sleep 1
+  done
+
+  echo "Timed out waiting for web app at ${WEB_LOCAL_URL}" >&2
+  return 1
+}
+
+read_env_local_value() {
+  local name="$1"
+  local env_file="${ROOT_DIR}/.env.local"
+
+  if [[ ! -f "${env_file}" ]]; then
+    return 0
+  fi
+
+  awk -F= -v name="${name}" '$1 == name { sub(/^[^=]*=/, ""); print; exit }' "${env_file}"
+}
+
+listener_pid_for_port() {
+  local port="$1"
+  lsof -tiTCP:"${port}" -sTCP:LISTEN 2>/dev/null | head -n 1 || true
+}
+
+ensure_convex_local_deployment() {
+  if run_convex deployment select local >/dev/null 2>&1; then
+    return 0
+  fi
+
+  local create_output
+
+  if create_output="$(run_convex deployment create local --select 2>&1)"; then
+    return 0
+  fi
+
+  if [[ "${create_output}" == *"local deployment already exists"* ]]; then
+    echo "Convex local deployment already exists; continuing with convex dev local state"
+    return 0
+  fi
+
+  echo "${create_output}" >&2
+  return 1
+}
+
+ensure_convex_dev_loop() {
+  local existing_url
+  existing_url="$(read_env_local_value CONVEX_URL)"
+
+  if [[ -n "${existing_url}" ]] && probe_url "${existing_url}"; then
+    listener_pid_for_port "$(port_from_url "${existing_url}")" >"${LOCAL_PID_DIR}/convex-dev.pid"
+    echo "Convex local deployment already responding at ${existing_url}"
+    return 0
+  fi
+
+  if command -v tmux >/dev/null 2>&1; then
+    start_tmux_service \
+      "${CONVEX_TMUX_SESSION}" \
+      "convex dev --typecheck disable --tail-logs disable" \
+      "${LOCAL_LOG_DIR}/convex-dev.log"
+  else
+    local pid
+    pid="$(
+      start_pnpm_background \
+        "${LOCAL_LOG_DIR}/convex-dev.log" \
+        convex dev --typecheck disable --tail-logs disable
+    )"
+    echo "${pid}" >"${LOCAL_PID_DIR}/convex-dev.pid"
+  fi
+
+  for _ in $(seq 1 90); do
+    local convex_url
+    convex_url="$(read_env_local_value CONVEX_URL)"
+
+    if [[ -n "${convex_url}" ]] && probe_url "${convex_url}"; then
+      listener_pid_for_port "$(port_from_url "${convex_url}")" >"${LOCAL_PID_DIR}/convex-dev.pid"
+      echo "Convex local deployment responding at ${convex_url}"
+      return 0
+    fi
+
+    sleep 1
+  done
+
+  echo "Timed out waiting for Convex local deployment. See ${LOCAL_LOG_DIR}/convex-dev.log" >&2
+  return 1
+}
+
+configure_convex_env() {
+  set_convex_env_value APP_ENV local
+  set_convex_env_value LOCAL_AUTH_ISSUER "${LOCAL_AUTH_ISSUER}"
+  set_convex_env_value LOCAL_AUTH_JWKS_URL "${LOCAL_AUTH_JWKS_URL}"
+}
+
+set_convex_env_value() {
+  local name="$1"
+  local value="$2"
+
+  if run_convex env list 2>/dev/null | grep -Fx "${name}=${value}" >/dev/null 2>&1; then
+    return 0
+  fi
+
+  if run_convex env set "${name}" "${value}"; then
+    return 0
+  fi
+
+  echo "Warning: could not set Convex env ${name}; local defaults may still cover this value." >&2
+}
+
+seed_convex() {
+  for _ in $(seq 1 30); do
+    if run_convex run internal/seed:seedLocalData >/dev/null 2>&1; then
+      return 0
+    fi
+
+    sleep 1
+  done
+
+  echo "Timed out applying Convex seed data. See ${LOCAL_LOG_DIR}/convex-dev.log" >&2
+  return 1
+}
+
+lan_ip_address() {
+  node <<'NODE'
+const { networkInterfaces } = require("node:os");
+
+for (const addresses of Object.values(networkInterfaces())) {
+  for (const address of addresses ?? []) {
+    if (address.family === "IPv4" && !address.internal) {
+      console.log(address.address);
+      process.exit(0);
+    }
+  }
+}
+NODE
+}
+
+previous_lan_mode_was_requested() {
+  node <<'NODE'
+const { existsSync, readFileSync } = require("node:fs");
+
+if (!existsSync(".local/generated/local-services.json")) {
+  process.exit(1);
+}
+
+const state = JSON.parse(readFileSync(".local/generated/local-services.json", "utf8"));
+process.exit(state?.lan?.requested === true ? 0 : 1);
+NODE
+}
+
+prepare_lan_mode() {
+  if [[ "${LAN_REQUESTED}" != "true" ]]; then
+    return 0
+  fi
+
+  LAN_IP_ADDRESS="$(lan_ip_address || true)"
+
+  if [[ -n "${LAN_IP_ADDRESS}" ]]; then
+    WEB_LAN_URL="http://${LAN_IP_ADDRESS}:${WEB_PORT}"
+    MOBILE_LAN_URL="http://${LAN_IP_ADDRESS}:${MOBILE_PORT}"
+    LOCAL_AUTH_MOBILE_URL="http://${LAN_IP_ADDRESS}:4522"
+    TELEMETRY_LAN_URL="http://${LAN_IP_ADDRESS}:${TELEMETRY_PORT}"
+    LOCAL_AUTH_BIND_HOST="0.0.0.0"
+    TELEMETRY_BIND_HOST="0.0.0.0"
+  fi
+}
+
+prepare_lan_service_urls() {
+  if [[ "${LAN_REQUESTED}" != "true" || -z "${LAN_IP_ADDRESS}" ]]; then
+    return 0
+  fi
+
+  local convex_url
+  convex_url="$(read_env_local_value CONVEX_URL)"
+
+  if [[ -n "${convex_url}" ]]; then
+    CONVEX_LAN_URL="$(url_with_host "${convex_url}" "${LAN_IP_ADDRESS}")"
+  fi
+}
+
+url_with_host() {
+  local url="$1"
+  local host="$2"
+
+  node -e '
+    const url = new URL(process.argv[1]);
+    url.hostname = process.argv[2];
+    console.log(url.toString().replace(/\/$/, ""));
+  ' "${url}" "${host}"
+}
+
+web_lan_env_prefix() {
+  if [[ -z "${CONVEX_LAN_URL}" ]]; then
+    return 0
+  fi
+
+  echo "VITE_PUBLIC_CONVEX_URL=$(quote_shell "${CONVEX_LAN_URL}") VITE_PUBLIC_LOCAL_AUTH_URL=$(quote_shell "${LOCAL_AUTH_MOBILE_URL}") VITE_PUBLIC_TELEMETRY_COLLECTOR_URL=$(quote_shell "${TELEMETRY_LAN_URL}")"
+}
+
+mobile_lan_env_prefix() {
+  if [[ -z "${CONVEX_LAN_URL}" ]]; then
+    return 0
+  fi
+
+  echo "EXPO_PUBLIC_CONVEX_URL=$(quote_shell "${CONVEX_LAN_URL}") EXPO_PUBLIC_LOCAL_AUTH_URL=$(quote_shell "${LOCAL_AUTH_MOBILE_URL}") EXPO_PUBLIC_TELEMETRY_COLLECTOR_URL=$(quote_shell "${TELEMETRY_LAN_URL}")"
+}
+
+stop_owned_local_auth() {
+  if command -v tmux >/dev/null 2>&1 && tmux has-session -t "${LOCAL_AUTH_TMUX_SESSION}" >/dev/null 2>&1; then
+    tmux kill-session -t "${LOCAL_AUTH_TMUX_SESSION}"
+  fi
+
+  if [[ -f "${LOCAL_PID_DIR}/local-auth.pid" ]]; then
+    local pid
+    pid="$(cat "${LOCAL_PID_DIR}/local-auth.pid")"
+    if [[ -n "${pid}" ]]; then
+      kill "${pid}" 2>/dev/null || true
+    fi
+  fi
+}
+
+stop_owned_telemetry_collector() {
+  if command -v tmux >/dev/null 2>&1 && tmux has-session -t "${TELEMETRY_TMUX_SESSION}" >/dev/null 2>&1; then
+    tmux kill-session -t "${TELEMETRY_TMUX_SESSION}"
+  fi
+
+  if [[ -f "${LOCAL_PID_DIR}/telemetry-collector.pid" ]]; then
+    local pid
+    pid="$(cat "${LOCAL_PID_DIR}/telemetry-collector.pid")"
+    if [[ -n "${pid}" ]]; then
+      kill "${pid}" 2>/dev/null || true
+    fi
+  fi
+}
+
+stop_owned_web_app() {
+  if command -v tmux >/dev/null 2>&1 && tmux has-session -t "${WEB_TMUX_SESSION}" >/dev/null 2>&1; then
+    tmux kill-session -t "${WEB_TMUX_SESSION}"
+  fi
+
+  if [[ -f "${LOCAL_PID_DIR}/web.pid" ]]; then
+    local pid
+    pid="$(cat "${LOCAL_PID_DIR}/web.pid")"
+    if [[ -n "${pid}" ]]; then
+      kill "${pid}" 2>/dev/null || true
+    fi
+  fi
+}
+
+stop_owned_mobile_app() {
+  if command -v tmux >/dev/null 2>&1 && tmux has-session -t "${MOBILE_TMUX_SESSION}" >/dev/null 2>&1; then
+    tmux kill-session -t "${MOBILE_TMUX_SESSION}"
+  fi
+
+  if [[ -f "${LOCAL_PID_DIR}/mobile.pid" ]]; then
+    local pid
+    pid="$(cat "${LOCAL_PID_DIR}/mobile.pid")"
+    if [[ -n "${pid}" ]]; then
+      kill "${pid}" 2>/dev/null || true
+    fi
+  fi
+}
+
+ensure_web_app() {
+  local web_command
+  local service_env_prefix
+  service_env_prefix=""
+
+  if [[ "${FRESH_REQUESTED}" == "true" ]]; then
+    stop_owned_web_app
+  fi
+
+  if [[ "${LAN_REQUESTED}" == "true" ]]; then
+    web_command="--filter @starter/web dev:lan"
+    service_env_prefix="$(web_lan_env_prefix)"
+    stop_owned_web_app
+  else
+    web_command="--filter @starter/web dev"
+
+    if previous_lan_mode_was_requested; then
+      stop_owned_web_app
+    fi
+
+    if probe_web_app; then
+      listener_pid_for_port "${WEB_PORT}" >"${LOCAL_PID_DIR}/web.pid"
+      echo "web app already running at ${WEB_LOCAL_URL}"
+      return 0
+    fi
+
+    if probe_url "${WEB_LOCAL_URL}"; then
+      echo "web app at ${WEB_LOCAL_URL} is unhealthy; restarting owned web service"
+      listener_pid_for_port "${WEB_PORT}" >"${LOCAL_PID_DIR}/web.pid"
+      stop_owned_web_app
+    fi
+  fi
+
+  if command -v tmux >/dev/null 2>&1; then
+    start_tmux_service \
+      "${WEB_TMUX_SESSION}" \
+      "${web_command}" \
+      "${LOCAL_LOG_DIR}/web.log" \
+      "${service_env_prefix}"
+  else
+    local pid
+    if [[ "${LAN_REQUESTED}" == "true" ]]; then
+      pid="$(
+        start_pnpm_background_with_env \
+          "${LOCAL_LOG_DIR}/web.log" \
+          "${service_env_prefix}" \
+          --filter @starter/web dev:lan
+      )"
+    else
+      pid="$(start_pnpm_background "${LOCAL_LOG_DIR}/web.log" --filter @starter/web dev)"
+    fi
+    echo "${pid}" >"${LOCAL_PID_DIR}/web.pid"
+  fi
+
+  wait_for_web_app 30
+  listener_pid_for_port "${WEB_PORT}" >"${LOCAL_PID_DIR}/web.pid"
+  echo "web app started at ${WEB_LOCAL_URL}"
+}
+
+ensure_mobile_app() {
+  local mobile_command
+  local service_env_prefix
+  service_env_prefix=""
+
+  if [[ "${FRESH_REQUESTED}" == "true" ]]; then
+    stop_owned_mobile_app
+  fi
+
+  if [[ "${LAN_REQUESTED}" == "true" ]]; then
+    mobile_command="--filter @starter/mobile dev:lan"
+    service_env_prefix="$(mobile_lan_env_prefix)"
+    stop_owned_mobile_app
+  else
+    mobile_command="--filter @starter/mobile dev"
+
+    if previous_lan_mode_was_requested; then
+      stop_owned_mobile_app
+    fi
+
+    if probe_url "${MOBILE_LOCAL_URL}"; then
+      listener_pid_for_port "${MOBILE_PORT}" >"${LOCAL_PID_DIR}/mobile.pid"
+      echo "Expo dev-client server already running at ${MOBILE_LOCAL_URL}"
+      return 0
+    fi
+  fi
+
+  if command -v tmux >/dev/null 2>&1; then
+    start_tmux_service \
+      "${MOBILE_TMUX_SESSION}" \
+      "${mobile_command}" \
+      "${LOCAL_LOG_DIR}/mobile.log" \
+      "${service_env_prefix}"
+  else
+    local pid
+    if [[ "${LAN_REQUESTED}" == "true" ]]; then
+      pid="$(
+        start_pnpm_background_with_env \
+          "${LOCAL_LOG_DIR}/mobile.log" \
+          "${service_env_prefix}" \
+          --filter @starter/mobile dev:lan
+      )"
+    else
+      pid="$(start_pnpm_background "${LOCAL_LOG_DIR}/mobile.log" --filter @starter/mobile dev)"
+    fi
+    echo "${pid}" >"${LOCAL_PID_DIR}/mobile.pid"
+  fi
+
+  wait_for_url "${MOBILE_LOCAL_URL}" "Expo dev-client server" 60
+  listener_pid_for_port "${MOBILE_PORT}" >"${LOCAL_PID_DIR}/mobile.pid"
+  echo "Expo dev-client server started at ${MOBILE_LOCAL_URL}"
+}
+
+ensure_local_auth() {
+  if [[ "${FRESH_REQUESTED}" == "true" ]] || [[ "${LAN_REQUESTED}" == "true" ]] || previous_lan_mode_was_requested; then
+    stop_owned_local_auth
+  fi
+
+  if probe_url "${LOCAL_AUTH_HEALTH_URL}"; then
+    listener_pid_for_port 4522 >"${LOCAL_PID_DIR}/local-auth.pid"
+    echo "local-auth already running at ${LOCAL_AUTH_ISSUER}"
+    return 0
+  fi
+
+  if command -v tmux >/dev/null 2>&1; then
+    start_tmux_service \
+      "${LOCAL_AUTH_TMUX_SESSION}" \
+      "exec tsx tools/local-auth/src/server.ts --host ${LOCAL_AUTH_BIND_HOST}" \
+      "${LOCAL_LOG_DIR}/local-auth.log"
+  else
+    local pid
+    pid="$(
+      start_pnpm_background \
+        "${LOCAL_LOG_DIR}/local-auth.log" \
+        exec tsx tools/local-auth/src/server.ts --host "${LOCAL_AUTH_BIND_HOST}"
+    )"
+    echo "${pid}" >"${LOCAL_PID_DIR}/local-auth.pid"
+  fi
+
+  wait_for_url "${LOCAL_AUTH_HEALTH_URL}" "local-auth" 20
+  listener_pid_for_port 4522 >"${LOCAL_PID_DIR}/local-auth.pid"
+  echo "local-auth started at ${LOCAL_AUTH_ISSUER}"
+}
+
+ensure_telemetry_collector() {
+  if [[ "${FRESH_REQUESTED}" == "true" ]] || [[ "${LAN_REQUESTED}" == "true" ]] || previous_lan_mode_was_requested; then
+    stop_owned_telemetry_collector
+  fi
+
+  if probe_url "${TELEMETRY_HEALTH_URL}"; then
+    listener_pid_for_port "${TELEMETRY_PORT}" >"${LOCAL_PID_DIR}/telemetry-collector.pid"
+    echo "telemetry collector already running at ${TELEMETRY_LOCAL_URL}"
+    return 0
+  fi
+
+  if command -v tmux >/dev/null 2>&1; then
+    start_tmux_service \
+      "${TELEMETRY_TMUX_SESSION}" \
+      "exec tsx tools/telemetry-collector/src/server.ts --host ${TELEMETRY_BIND_HOST}" \
+      "${LOCAL_LOG_DIR}/telemetry-collector.log"
+  else
+    local pid
+    pid="$(
+      start_pnpm_background \
+        "${LOCAL_LOG_DIR}/telemetry-collector.log" \
+        exec tsx tools/telemetry-collector/src/server.ts --host "${TELEMETRY_BIND_HOST}"
+    )"
+    echo "${pid}" >"${LOCAL_PID_DIR}/telemetry-collector.pid"
+  fi
+
+  wait_for_url "${TELEMETRY_HEALTH_URL}" "telemetry collector" 20
+  listener_pid_for_port "${TELEMETRY_PORT}" >"${LOCAL_PID_DIR}/telemetry-collector.pid"
+  echo "telemetry collector started at ${TELEMETRY_LOCAL_URL}"
+}
+
+port_from_url() {
+  local url="$1"
+  node -e '
+    const url = new URL(process.argv[1]);
+    console.log(url.port);
+  ' "${url}"
+}
+
+write_local_state() {
+  local convex_url
+  local convex_site_url
+  local local_auth_pid
+  local telemetry_pid
+  local convex_pid
+  local web_pid
+  local mobile_pid
+
+  convex_url="$(read_env_local_value CONVEX_URL)"
+  convex_site_url="$(read_env_local_value CONVEX_SITE_URL)"
+  local_auth_pid="$(cat "${LOCAL_PID_DIR}/local-auth.pid" 2>/dev/null || true)"
+  telemetry_pid="$(cat "${LOCAL_PID_DIR}/telemetry-collector.pid" 2>/dev/null || true)"
+  convex_pid="$(cat "${LOCAL_PID_DIR}/convex-dev.pid" 2>/dev/null || true)"
+  web_pid="$(cat "${LOCAL_PID_DIR}/web.pid" 2>/dev/null || true)"
+  mobile_pid="$(cat "${LOCAL_PID_DIR}/mobile.pid" 2>/dev/null || true)"
+
+  LOCAL_AUTH_PID_VALUE="${local_auth_pid}" \
+    TELEMETRY_PID_VALUE="${telemetry_pid}" \
+    CONVEX_PID_VALUE="${convex_pid}" \
+    WEB_PID_VALUE="${web_pid}" \
+    MOBILE_PID_VALUE="${mobile_pid}" \
+    CONVEX_URL_VALUE="${convex_url}" \
+    CONVEX_SITE_URL_VALUE="${convex_site_url}" \
+    CONVEX_LAN_URL_VALUE="${CONVEX_LAN_URL}" \
+    WEB_LOCAL_URL_VALUE="${WEB_LOCAL_URL}" \
+    WEB_LAN_URL_VALUE="${WEB_LAN_URL}" \
+    MOBILE_LOCAL_URL_VALUE="${MOBILE_LOCAL_URL}" \
+    MOBILE_LAN_URL_VALUE="${MOBILE_LAN_URL}" \
+    LOCAL_AUTH_MOBILE_URL_VALUE="${LOCAL_AUTH_MOBILE_URL}" \
+    TELEMETRY_LOCAL_URL_VALUE="${TELEMETRY_LOCAL_URL}" \
+    TELEMETRY_LAN_URL_VALUE="${TELEMETRY_LAN_URL}" \
+    LAN_REQUESTED_VALUE="${LAN_REQUESTED}" \
+    node <<'NODE'
+const { writeFileSync } = require("node:fs");
+
+function optionalNumber(value) {
+  const parsed = Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+const state = {
+  generatedAt: new Date().toISOString(),
+  localAuth: {
+    issuerUrl: "http://127.0.0.1:4522",
+    healthUrl: "http://127.0.0.1:4522/health",
+    jwksUrl: "http://127.0.0.1:4522/.well-known/jwks.json",
+    mobileUrl: process.env.LOCAL_AUTH_MOBILE_URL_VALUE || undefined,
+    pid: optionalNumber(process.env.LOCAL_AUTH_PID_VALUE),
+    tmuxSession: "agent-starter-local-auth",
+  },
+  telemetryCollector: {
+    localUrl: process.env.TELEMETRY_LOCAL_URL_VALUE || "http://127.0.0.1:4510",
+    healthUrl: `${process.env.TELEMETRY_LOCAL_URL_VALUE || "http://127.0.0.1:4510"}/health`,
+    lanUrl: process.env.TELEMETRY_LAN_URL_VALUE || undefined,
+    pid: optionalNumber(process.env.TELEMETRY_PID_VALUE),
+    port: 4510,
+    tmuxSession: "agent-starter-telemetry",
+  },
+  convex: {
+    deployment: "local",
+    url: process.env.CONVEX_URL_VALUE || undefined,
+    lanUrl: process.env.CONVEX_LAN_URL_VALUE || undefined,
+    siteUrl: process.env.CONVEX_SITE_URL_VALUE || undefined,
+    pid: optionalNumber(process.env.CONVEX_PID_VALUE),
+    tmuxSession: "agent-starter-convex",
+    seeded: true,
+  },
+  web: {
+    localUrl: process.env.WEB_LOCAL_URL_VALUE || "http://127.0.0.1:5173",
+    lanUrl: process.env.WEB_LAN_URL_VALUE || undefined,
+    pid: optionalNumber(process.env.WEB_PID_VALUE),
+    port: 5173,
+    tmuxSession: "agent-starter-web",
+  },
+  traceViewer: {
+    localUrl: `${process.env.WEB_LOCAL_URL_VALUE || "http://127.0.0.1:5173"}/app/telemetry`,
+    lanUrl: process.env.WEB_LAN_URL_VALUE
+      ? `${process.env.WEB_LAN_URL_VALUE}/app/telemetry`
+      : undefined,
+    servedBy: "web",
+  },
+  mobile: {
+    localUrl: process.env.MOBILE_LOCAL_URL_VALUE || "http://localhost:8081",
+    lanUrl: process.env.MOBILE_LAN_URL_VALUE || undefined,
+    pid: optionalNumber(process.env.MOBILE_PID_VALUE),
+    port: 8081,
+    tmuxSession: "agent-starter-mobile",
+  },
+  lan: {
+    requested: process.env.LAN_REQUESTED_VALUE === "true",
+    available: Boolean(process.env.WEB_LAN_URL_VALUE && process.env.MOBILE_LAN_URL_VALUE),
+    url: process.env.WEB_LAN_URL_VALUE || undefined,
+    reason: process.env.WEB_LAN_URL_VALUE
+      ? "Web, Expo, local-auth, telemetry collector, and the advertised Convex client URL are exposed on the local network."
+      : process.env.LAN_REQUESTED_VALUE === "true"
+        ? "LAN mode was requested but no non-internal IPv4 address was found."
+        : "LAN mode is not active. Run ./scripts/start --lan to expose web, mobile, local-auth, and telemetry locally.",
+  },
+};
+
+writeFileSync(
+  ".local/generated/local-services.json",
+  `${JSON.stringify(state, null, 2)}\n`,
+  "utf8",
+);
+NODE
+}
+
+prepare_lan_mode
+ensure_local_auth
+ensure_telemetry_collector
+ensure_convex_local_deployment
+ensure_convex_dev_loop
+configure_convex_env
+seed_convex
+prepare_lan_service_urls
+ensure_web_app
+ensure_mobile_app
+write_local_state
+
+cat <<'MESSAGE'
+
+Local development loop is running.
+
+- local-auth: http://127.0.0.1:4522
+- telemetry collector: http://127.0.0.1:4510
+- Convex URL: see .env.local or ./scripts/status
+- web: http://127.0.0.1:5173
+- trace viewer: http://127.0.0.1:5173/app/telemetry
+- mobile: http://localhost:8081
+- State: .local/generated/local-services.json
+- Logs: .local/logs/
+MESSAGE
+
+if [[ "${LAN_REQUESTED}" == "true" ]]; then
+  if [[ -n "${WEB_LAN_URL}" ]]; then
+    cat <<MESSAGE
+- LAN web: ${WEB_LAN_URL}
+- LAN trace viewer: ${WEB_LAN_URL}/app/telemetry
+- LAN mobile: ${MOBILE_LAN_URL}
+- LAN local-auth for mobile: ${LOCAL_AUTH_MOBILE_URL}
+- LAN telemetry collector: ${TELEMETRY_LAN_URL}
+- LAN Convex client URL: ${CONVEX_LAN_URL:-unavailable}
+
+LAN warning: web, Expo, local-auth, telemetry collector, and the advertised Convex client URL are reachable from your local network for device testing when the local services bind on those interfaces. Keep this mode limited to trusted networks.
+MESSAGE
+  else
+    cat <<'MESSAGE'
+- LAN web: unavailable
+
+LAN warning: no non-internal IPv4 address was found.
+MESSAGE
+  fi
+fi

@@ -1,0 +1,44 @@
+.diagnostics {
+  display: grid;
+  gap: var(--ui-space-md);
+}
+
+.panel {
+  display: grid;
+  gap: var(--ui-space-sm);
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-raised);
+  padding: var(--ui-space-lg);
+}
+
+.panel h2 {
+  margin: 0;
+}
+
+.definitionList {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--ui-space-sm) var(--ui-space-md);
+  margin: 0;
+}
+
+.definitionList dt,
+.muted {
+  color: var(--ui-color-text-muted);
+}
+
+.definitionList dd,
+.muted {
+  margin: 0;
+}
+
+.definitionList dd {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .definitionList {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.node.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "../dist/convex",
+    "rootDir": ".",
+    "tsBuildInfoFile": "../dist/convex/tsconfig.tsbuildinfo"
+  },
+  "references": [{ "path": "../packages/env" }],
+  "include": ["**/*.ts", "_generated/**/*.d.ts"],
+  "exclude": ["_generated/**/*.js", "dist/**"]
+}

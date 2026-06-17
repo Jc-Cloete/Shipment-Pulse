@@ -1,0 +1,98 @@
+# Configuration
+
+Status: Phase 8 typed config and env example baseline
+Last reviewed: 2026-06-15
+
+All configuration must be explicitly typed and validated. Raw env access is restricted to env boundary modules.
+
+## Phase 2 Env Matrix
+
+The canonical env matrix lives in `packages/env/src/env-matrix.ts`.
+
+Rules:
+
+- `APP_ENV` is the application environment source of truth.
+- `NODE_ENV` must not drive app behavior.
+- App code imports typed config objects instead of raw env values.
+- Public env prefixes such as `VITE_*` and `EXPO_PUBLIC_*` are implementation details hidden behind env modules.
+
+## Convex Auth Env
+
+Convex backend env reads are isolated to `convex/env.ts`.
+
+Local/test defaults:
+
+- `APP_ENV=local` unless explicitly set.
+- `LOCAL_AUTH_ISSUER` defaults to `http://127.0.0.1:4522`.
+- `LOCAL_AUTH_JWKS_URL` defaults to `http://127.0.0.1:4522/.well-known/jwks.json`.
+
+Real environments require Clerk JWT config:
+
+- `CLERK_JWT_ISSUER_DOMAIN`
+- `CLERK_JWT_APPLICATION_ID`
+
+These values are separate from frontend Clerk publishable keys and server-side Clerk secret keys. Convex uses them only to verify JWTs.
+
+## Local Generated State
+
+`./scripts/start` may create or update these ignored files:
+
+- `.env.local`: Convex CLI deployment URL state.
+- `.convex/`: Convex local deployment state.
+- `.local/generated/local-services.json`: sanitized local service status.
+- `.local/logs/`: local auth, telemetry collector, Convex dev, web app, and Expo dev-client logs.
+- `.local/pids/`: process IDs for local background services.
+- `.local/telemetry/`: local SQLite trace store.
+
+Do not commit local generated state or real secrets. Generated state is for local automation and status reporting only.
+
+## Boundary Rules
+
+- Raw `process.env` access is allowed in `packages/env/`, `convex/env.ts`, and `apps/mobile/src/config/mobile-env.ts` only.
+- Raw `import.meta.env` access is allowed in `apps/web/src/config/env.ts` only for the web app.
+- `convex/auth.config.ts` must use `convex/env.ts` instead of reading env directly.
+- Optional config must be explicitly represented in the env matrix and docs.
+- Missing required config should fail during startup, verification, or provider configuration.
+
+## Web Runtime Config
+
+`apps/web/src/config/env.ts` maps Vite public env values into `WebPublicConfig`.
+
+Local/test defaults:
+
+- `APP_ENV` defaults to `local` through `VITE_APP_ENV`.
+- `PUBLIC_CONVEX_URL` defaults to `http://127.0.0.1:3210` through `VITE_PUBLIC_CONVEX_URL`.
+- deterministic local auth uses `http://127.0.0.1:4522`.
+- LAN mode may override local/test auth through `VITE_PUBLIC_LOCAL_AUTH_URL`.
+- local/test telemetry uses `http://127.0.0.1:4510` through `VITE_PUBLIC_TELEMETRY_COLLECTOR_URL`.
+- the local web app binds to `http://127.0.0.1:5173`, or `0.0.0.0:5173` only when `./scripts/start --lan` is used.
+
+Staging and production require a Clerk publishable key through `VITE_PUBLIC_CLERK_PUBLISHABLE_KEY` and an explicit telemetry collector or adapter URL through `VITE_PUBLIC_TELEMETRY_COLLECTOR_URL`. Components and routes must import typed config, not raw Vite env.
+
+## Mobile Runtime Config
+
+`apps/mobile/src/config/mobile-env.ts` maps Expo public env values into `MobilePublicConfig`. `apps/mobile/app.config.ts` is typed and loads that boundary for Expo config evaluation.
+
+Local/test defaults:
+
+- `APP_ENV` defaults to `local` through `EXPO_PUBLIC_APP_ENV` or `APP_ENV`.
+- `PUBLIC_CONVEX_URL` defaults to `http://127.0.0.1:3210` through `EXPO_PUBLIC_CONVEX_URL`.
+- deterministic local auth uses `http://127.0.0.1:4522`, or `EXPO_PUBLIC_LOCAL_AUTH_URL` when `./scripts/start --lan` supplies it.
+- local/test telemetry uses `http://127.0.0.1:4510`, or `EXPO_PUBLIC_TELEMETRY_COLLECTOR_URL` when `./scripts/start --lan` supplies it.
+- the Expo dev-client server binds to `http://localhost:8081`, or LAN mode through `expo start --dev-client --host lan --port 8081`.
+
+Staging and production require a Clerk publishable key through `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` and an explicit telemetry collector or adapter URL through `EXPO_PUBLIC_TELEMETRY_COLLECTOR_URL`.
+
+## Generated Env Examples
+
+Env examples are generated from `packages/env/src/env-matrix.ts` through `packages/env/src/env-examples.ts`:
+
+- `.env.example`
+- `apps/web/.env.example`
+- `apps/mobile/.env.example`
+- `convex/.env.example`
+- `docs/generated/env-contract.md`
+
+The examples contain fake placeholders only. Verification fails if these files drift from the typed env matrix. Real provider values belong in ignored local env files or provider secret stores, never in committed examples.
+
+Provisioning records presence/status only in `.local/generated/provisioning-state.json`; it does not store secret values.

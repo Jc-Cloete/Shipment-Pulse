@@ -1,0 +1,13 @@
+pre-commit:
+  commands:
+    gitleaks:
+      run: gitleaks protect --staged --redact
+    lint-staged:
+      run: if command -v mise >/dev/null 2>&1; then mise exec -- pnpm lint:staged; else pnpm lint:staged; fi
+    source-policy:
+      run: if command -v mise >/dev/null 2>&1; then mise exec -- pnpm exec tsx tools/cli/src/main.ts verify --fast; else pnpm exec tsx tools/cli/src/main.ts verify --fast; fi
+
+pre-push:
+  commands:
+    changed:
+      run: if command -v mise >/dev/null 2>&1; then mise exec -- pnpm exec tsx tools/cli/src/main.ts verify --changed; else pnpm exec tsx tools/cli/src/main.ts verify --changed; fi

@@ -1,0 +1,80 @@
+.section {
+  display: grid;
+  gap: var(--ui-space-lg);
+}
+
+.panel {
+  display: grid;
+  gap: var(--ui-space-md);
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-raised);
+  padding: var(--ui-space-lg);
+}
+
+.panel h2,
+.projectTitle {
+  margin: 0;
+}
+
+.projectList {
+  display: grid;
+  gap: var(--ui-space-sm);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.projectItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--ui-space-md);
+  align-items: center;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface);
+  padding: var(--ui-space-md);
+}
+
+.projectLink {
+  color: var(--ui-color-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.projectLink:hover {
+  text-decoration: underline;
+}
+
+.projectDescription,
+.projectMeta,
+.formError {
+  color: var(--ui-color-text-muted);
+  margin: 0;
+}
+
+.formActions,
+.listActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-sm);
+  align-items: center;
+}
+
+.detailHeader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-md);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.formError {
+  color: var(--ui-color-danger);
+}
+
+@media (max-width: 640px) {
+  .projectItem {
+    grid-template-columns: 1fr;
+  }
+}

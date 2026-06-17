@@ -1,0 +1,27 @@
+name: mobile-e2e
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 8 * * 1"
+  push:
+    branches: ["prod"]
+
+jobs:
+  mobile-smoke-wiring:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: jdx/mise-action@v3
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @starter/mobile prebuild:check
+      - run: test -f apps/mobile/maestro/ios-projects-smoke.yaml
+      - run: test -f apps/mobile/maestro/android-projects-smoke.yaml
+      - name: Maestro execution guard
+        run: |
+          if command -v maestro >/dev/null 2>&1; then
+            echo "Maestro is available; simulator execution can be enabled for this runner."
+          else
+            echo "Maestro is not installed on this runner; smoke execution is explicitly skipped after flow/prebuild validation."
+          fi

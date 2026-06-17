@@ -1,0 +1,93 @@
+# Frontend
+
+Status: Phase 8 web and mobile baseline
+Last reviewed: 2026-06-17
+
+The web app uses Vite, React, TanStack Router, Clerk, Convex, and in-house UI primitives. The mobile app uses Expo development builds, Expo Router, Clerk Expo, Convex, React Native, and in-house mobile UI primitives.
+
+## Phase 2 Design Foundation
+
+- `@starter/tokens` owns semantic light/dark themes.
+- `@starter/ui-contracts` owns shared component variants and field contracts.
+- Web and mobile implementations must consume these contracts instead of inventing local variants.
+
+## Web UI Boundary
+
+`@starter/ui-web` owns common React web controls:
+
+- buttons and icon buttons
+- text inputs and form field wrappers
+- layout containers and stacks
+- loading, empty, and error states
+- environment badge
+- theme segmented control
+- wrapped Lucide icons
+
+Apps import common controls from `@starter/ui-web`. Apps must not import `lucide-react` directly.
+
+The package uses shared semantic tokens from `@starter/tokens` and contracts from `@starter/ui-contracts`. Keep visual defaults quiet, dense, and app-focused; this starter is a working product surface, not a landing page.
+
+## Mobile UI Boundary
+
+`@starter/ui-mobile` owns the React Native implementation of the same common controls:
+
+- buttons and icon buttons
+- text inputs and form field wrappers
+- layout containers and stacks
+- loading, empty, and error states
+- environment badge
+- theme segmented control
+- wrapped Lucide icons
+
+Apps import common controls from `@starter/ui-mobile`. Apps must not import `lucide-react-native` directly.
+
+## Web Provider Boundary
+
+`apps/web/src/app/AppProviders.tsx` owns web provider composition:
+
+- typed web config
+- theme provider
+- web telemetry context
+- local/test deterministic auth
+- TanStack Router
+
+Clerk and Convex stay out of the root public shell. `apps/web/src/auth/WebAuthProvider.tsx` wraps sign-in, sign-up, and protected app routes only when a real Clerk environment needs it. `apps/web/src/app/AppConvexProvider.tsx` is loaded inside the protected app layout so public routes do not load backend auth providers or open backend subscriptions.
+
+`apps/web/src/route-tree.tsx` must lazy-load sign-in, sign-up, protected app, project, profile, telemetry, and component-gallery route modules. The public shell may statically import root and home route code only.
+
+Protected `/app/...` routes render through `ProtectedShell`, which waits for Convex auth readiness and the `users.ensureCurrentUser` bootstrap mutation before rendering product content.
+
+## Projects Slice
+
+The web projects slice lives under `apps/web/src/features/projects/` and is wired through:
+
+- `/app/projects` for live project list, create, archive, and load-more behavior.
+- `/app/projects/$projectId` for project detail, edit, archive, and not-found handling.
+
+Route containers call Convex hooks through `apps/web/src/convex/api.ts`. Feature components stay testable without Convex and consume `@starter/ui-web`, shared test IDs, and `projectFormSchema` from `@starter/domain`.
+
+The mobile projects slice lives under `apps/mobile/src/features/projects/` and mirrors list/create/detail/edit/archive behavior with Convex live queries and mutations. Feature components stay testable without Convex and consume `@starter/ui-mobile`, shared test IDs, and `projectFormSchema`.
+
+## Telemetry And Trace Viewer
+
+`@starter/telemetry` owns typed trace/session context, event names, spans, safe snapshots, redaction, and adapters. Web and mobile providers send local/test envelopes to the telemetry collector through the shared HTTP adapter.
+
+Seed flows emit operational telemetry for auth bootstrap start, route views, project list load, project create/update/archive attempts, successes, failures, and safe project snapshots. The web provider queues startup telemetry behind the browser scheduler and coalesces same-turn events so instrumentation does not sit on the initial render critical path. The payload model is intentionally low-volume and high-context.
+
+The local trace viewer is hosted inside the web app at `/app/telemetry`. It reads the collector query APIs and displays trace/session timelines and a compact waterfall. It is local tooling, not a production route target.
+
+## Web Storage
+
+Direct browser storage access is allowed only in `apps/web/src/storage/web-storage.ts`. The wrapper is limited to non-sensitive UI preferences such as theme preference and dismissed local hints. Clerk owns browser auth/session storage.
+
+## Local Web Loop
+
+`./scripts/start` launches the telemetry collector on `http://127.0.0.1:4510`, the web app on `http://127.0.0.1:5173`, the trace viewer at `http://127.0.0.1:5173/app/telemetry`, and the Expo dev-client server on `http://localhost:8081` after local-auth, Convex, and deterministic seed data are ready.
+
+`./scripts/start --lan` binds web, Expo, local-auth, and telemetry collector to the local network, passes LAN client URLs into web/mobile dev servers, and records LAN URLs in status output.
+
+`./scripts/start --fresh` restarts owned web and Expo dev-client services before probing them. Web e2e uses this path so Playwright does not reuse stale dev-server state after dependency relinks.
+
+## Current Frontend Gates
+
+Lighthouse must stay at 100 for performance, accessibility, best practices, and SEO. The root web shell must not eagerly import Clerk, Convex, or non-public route modules. The local trace viewer and component gallery must remain local/test-only routes, and app code must consume shared UI wrappers rather than importing Lucide directly.

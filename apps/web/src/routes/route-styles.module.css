@@ -1,0 +1,199 @@
+.shellHeader {
+  border-bottom: 1px solid var(--ui-color-border);
+  background: var(--ui-color-surface);
+}
+
+.shellHeaderInner {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-lg);
+}
+
+.brand {
+  font-weight: 750;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-sm);
+  align-items: center;
+}
+
+.navLink {
+  border-radius: var(--ui-radius-sm);
+  color: var(--ui-color-text-muted);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  padding: 6px 8px;
+  text-decoration: none;
+}
+
+.navLink:hover,
+.navLink[data-status="active"] {
+  background: var(--ui-color-surface-raised);
+  color: var(--ui-color-text);
+}
+
+.main {
+  padding-block: var(--ui-space-xl);
+}
+
+.hero {
+  display: grid;
+  gap: var(--ui-space-lg);
+  padding-block: var(--ui-space-xl);
+}
+
+.hero h1,
+.pageHeader h1 {
+  margin: 0;
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.pageHeader {
+  display: grid;
+  gap: var(--ui-space-sm);
+  margin-bottom: var(--ui-space-xl);
+}
+
+.muted {
+  color: var(--ui-color-text-muted);
+  margin: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-sm);
+  align-items: center;
+}
+
+.diagnostics {
+  display: grid;
+  gap: var(--ui-space-sm);
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-raised);
+  padding: var(--ui-space-lg);
+}
+
+.definitionList {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--ui-space-sm) var(--ui-space-md);
+  margin: 0;
+}
+
+.definitionList dt {
+  color: var(--ui-color-text-muted);
+}
+
+.definitionList dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.projectRoute {
+  display: grid;
+  gap: var(--ui-space-lg);
+}
+
+.telemetryRoute {
+  display: grid;
+  gap: var(--ui-space-lg);
+}
+
+.telemetryGrid {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
+  gap: var(--ui-space-lg);
+  align-items: start;
+}
+
+.telemetryPanel {
+  display: grid;
+  gap: var(--ui-space-md);
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-raised);
+  padding: var(--ui-space-lg);
+}
+
+.telemetryPanel h3 {
+  margin: 0;
+}
+
+.waterfall {
+  display: grid;
+  gap: var(--ui-space-md);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.waterfallItem {
+  display: grid;
+  gap: var(--ui-space-xs);
+}
+
+.waterfallMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-sm);
+  justify-content: space-between;
+}
+
+.waterfallMeta span {
+  color: var(--ui-color-text-muted);
+}
+
+.waterfallTrack {
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-surface);
+}
+
+.waterfallBar {
+  height: 100%;
+  min-width: 2px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-accent);
+}
+
+.waterfallJson {
+  overflow: auto;
+  max-height: 180px;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+  margin: 0;
+  padding: var(--ui-space-sm);
+  background: var(--ui-color-surface);
+  color: var(--ui-color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.localAuthPanel {
+  margin-bottom: var(--ui-space-lg);
+}
+
+@media (max-width: 640px) {
+  .shellHeaderInner {
+    align-items: flex-start;
+    flex-direction: column;
+    padding-block: var(--ui-space-md);
+  }
+
+  .hero h1,
+  .pageHeader h1 {
+    font-size: 2rem;
+  }
+
+  .telemetryGrid {
+    grid-template-columns: 1fr;
+  }
+}

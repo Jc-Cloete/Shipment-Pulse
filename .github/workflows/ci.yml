@@ -1,0 +1,71 @@
+name: ci
+
+on:
+  pull_request:
+    branches: ["main", "prod"]
+  push:
+    branches: ["main", "prod"]
+
+jobs:
+  structure:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: jdx/mise-action@v3
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsx tools/cli/src/main.ts verify --fast
+
+  quality:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: jdx/mise-action@v3
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format
+      - run: pnpm lint
+      - run: pnpm typecheck
+
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: jdx/mise-action@v3
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm --filter @starter/ui-mobile test
+      - run: pnpm --filter @starter/mobile test
+
+  e2e-web:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: jdx/mise-action@v3
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @starter/web build
+      - run: pnpm --filter @starter/web e2e
+      - run: pnpm --filter @starter/web lighthouse
+
+  security:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: jdx/mise-action@v3
+      - run: brew install gitleaks
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsx tools/cli/src/main.ts verify --ci
+      - run: pnpm audit --audit-level high
+
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: jdx/mise-action@v3
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @starter/web build
+      - run: pnpm --filter @starter/mobile prebuild:check
