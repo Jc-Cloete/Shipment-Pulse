@@ -1133,10 +1133,10 @@
   align-items: center;
   justify-content: center;
   gap: var(--ui-space-xs);
-  border: 1px solid color-mix(in srgb, var(--ui-tone) 58%, transparent);
+  border: 1px solid var(--ui-tone);
   border-radius: var(--ui-radius-full);
-  background: var(--ui-tone-soft);
-  color: var(--ui-tone);
+  background: var(--ui-tone);
+  color: var(--ui-tone-text);
   font-size: var(--ui-font-size-eyebrow);
   font-weight: 700;
   line-height: 1.1;

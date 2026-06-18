@@ -106,24 +106,6 @@
   align-items: start;
 }
 
-.shipmentList {
-  display: grid;
-  gap: var(--ui-space-sm);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.shipmentListItem {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--ui-space-md);
-  border: 1px solid var(--ui-color-border);
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-color-surface-raised);
-  padding: var(--ui-space-md);
-}
-
 .shipmentLink {
   color: var(--ui-color-text);
   font-size: 1rem;
@@ -142,6 +124,13 @@
   border-radius: var(--ui-radius-md);
   background: var(--ui-color-surface-raised);
   padding: var(--ui-space-md);
+}
+
+.customerExceptionCompact {
+  margin: var(--ui-space-xs) 0 0;
+  color: var(--ui-color-danger);
+  font-size: 0.8125rem;
+  font-weight: 650;
 }
 
 .detailHeader {
@@ -182,9 +171,5 @@
   .metricsGrid,
   .timelineGrid {
     grid-template-columns: 1fr;
-  }
-
-  .shipmentListItem {
-    display: grid;
   }
 }

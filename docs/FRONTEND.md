@@ -91,6 +91,7 @@ Checkpoint 7 added the shared shipment visual foundation under `apps/web/src/fea
 Checkpoint 8 replaces the customer route fixtures with live customer route containers:
 
 - `/app/shipments` calls `webApi.shipments.customerList`, renders `CustomerShipmentPortal`, supports status/risk filters, selects the highest-risk or manually previewed route map, creates shipments through `webApi.shipments.create`, and exposes archive/cancel only for `draft` and `booked` shipments.
+- The customer portal composes shared web primitives for its create panel, filter selects, shipment table, row badges, selected-row state, and route preview metadata while route code owns shipment filtering, action payloads, and customer-safe projection.
 - `/app/shipments/$shipmentId` calls `webApi.shipments.customerGet`, renders `CustomerShipmentDetail`, shows customer-safe route, ETA, risk, proof-of-delivery, and customer-visible timeline data, and archives/cancels through `webApi.shipments.archiveOrCancel`.
 - Customer telemetry emits `shipment.list.viewed`, `shipment.detail.viewed`, `shipment.created`, and `shipment.updated` with safe attributes and shipment snapshots only. Raw origin/destination/contact values are never sent as telemetry attributes.
 

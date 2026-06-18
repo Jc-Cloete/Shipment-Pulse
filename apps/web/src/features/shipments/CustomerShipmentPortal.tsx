@@ -4,7 +4,21 @@ import {
   shipmentStatuses,
   type ShipmentCreateFormValues,
 } from "@starter/domain";
-import { Button, EmptyState, ErrorState, LoadingState, Stack } from "@starter/ui-web";
+import {
+  Badge,
+  Button,
+  DataTable,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  MetadataStrip,
+  Panel,
+  SectionHeader,
+  SelectField,
+  Stack,
+  type DataTableColumn,
+  type DataTableRow,
+} from "@starter/ui-web";
 import { useMemo, useState, type ReactNode } from "react";
 import { ShipmentForm } from "./ShipmentForm.js";
 import { ShipmentMap } from "./ShipmentMap.js";
@@ -89,8 +103,7 @@ export function CustomerShipmentPortal({
           Track active shipments, delivery risk, and proof of delivery from the customer view.
         </p>
       </div>
-      <section className={styles["panel"]}>
-        <h3>{copy.shipments.create}</h3>
+      <Panel header={<SectionHeader title={copy.shipments.create} />} variant="workflow">
         <ShipmentForm
           formError={createError}
           onSubmit={onCreate}
@@ -98,7 +111,7 @@ export function CustomerShipmentPortal({
           resetOnSuccessfulSubmit
           submitLabel={copy.shipments.create}
         />
-      </section>
+      </Panel>
       {actionError === undefined ? null : (
         <ErrorState title="Shipment action failed" description={actionError} />
       )}
@@ -120,6 +133,7 @@ export function CustomerShipmentPortal({
               onArchiveOrCancel={onArchiveOrCancel}
               onPreview={setSelectedShipmentId}
               pendingArchiveOrCancelShipmentId={pendingArchiveOrCancelShipmentId}
+              selectedShipmentId={previewShipment?.id}
               shipments={filteredShipments}
             />
             <ShipmentPreview shipment={previewShipment} />
@@ -142,117 +156,145 @@ function ShipmentFilters({
   readonly statusFilter: StatusFilter;
 }): ReactNode {
   return (
-    <div className={styles["filterBar"]}>
-      <label className={styles["fieldLabel"]} htmlFor="customer-shipment-status-filter">
-        Status filter
-        <select
-          className={styles["select"]}
-          id="customer-shipment-status-filter"
-          onChange={(event) => {
-            setStatusFilter(event.target.value as StatusFilter);
-          }}
-          value={statusFilter}
-        >
-          <option value="all">All statuses</option>
-          {shipmentStatuses.map((status) => (
-            <option key={status} value={status}>
-              {formatShipmentStatus(status)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className={styles["fieldLabel"]} htmlFor="customer-shipment-risk-filter">
-        Risk filter
-        <select
-          className={styles["select"]}
-          id="customer-shipment-risk-filter"
-          onChange={(event) => {
-            setRiskFilter(event.target.value as RiskFilter);
-          }}
-          value={riskFilter}
-        >
-          <option value="all">All risk levels</option>
-          {shipmentRiskLevels.map((riskLevel) => (
-            <option key={riskLevel} value={riskLevel}>
-              {formatRiskLevel(riskLevel)}
-            </option>
-          ))}
-        </select>
-      </label>
+    <div aria-label="Shipment filters" className={styles["filterBar"]} role="group">
+      <SelectField
+        id="customer-shipment-status-filter"
+        label="Status filter"
+        onValueChange={(value) => {
+          setStatusFilter(value as StatusFilter);
+        }}
+        options={[
+          { label: "All statuses", value: "all" },
+          ...shipmentStatuses.map((status) => ({
+            label: formatShipmentStatus(status),
+            value: status,
+          })),
+        ]}
+        value={statusFilter}
+        variant="toolbar"
+      />
+      <SelectField
+        id="customer-shipment-risk-filter"
+        label="Risk filter"
+        onValueChange={(value) => {
+          setRiskFilter(value as RiskFilter);
+        }}
+        options={[
+          { label: "All risk levels", value: "all" },
+          ...shipmentRiskLevels.map((riskLevel) => ({
+            label: formatRiskLevel(riskLevel),
+            value: riskLevel,
+          })),
+        ]}
+        value={riskFilter}
+        variant="toolbar"
+      />
     </div>
   );
 }
+
+const shipmentColumns = [
+  { header: "Shipment", id: "shipment" },
+  { header: "Status", id: "status" },
+  { header: "ETA", id: "eta" },
+  { header: "Risk", id: "risk" },
+  { align: "end", header: "Actions", id: "actions" },
+] satisfies readonly DataTableColumn[];
 
 function ShipmentList({
   onArchiveOrCancel,
   onPreview,
   pendingArchiveOrCancelShipmentId,
+  selectedShipmentId,
   shipments,
 }: {
   readonly onArchiveOrCancel: (shipmentId: string) => Promise<void>;
   readonly onPreview: (shipmentId: string) => void;
   readonly pendingArchiveOrCancelShipmentId?: string | undefined;
+  readonly selectedShipmentId?: string | undefined;
   readonly shipments: readonly CustomerShipmentSummary[];
 }): ReactNode {
-  if (shipments.length === 0) {
-    return (
-      <EmptyState
-        title="No matching shipments"
-        description="Adjust the status or risk filters to broaden the customer shipment list."
-      />
-    );
-  }
-
-  return (
-    <ul className={styles["shipmentList"]} data-testid={testIds.shipments.list}>
-      {shipments.map((shipment) => (
-        <li className={styles["shipmentListItem"]} key={shipment.id}>
-          <div>
-            <a className={styles["shipmentLink"]} href={`/app/shipments/${shipment.id}`}>
-              {shipment.referenceCode}
-            </a>
-            <p className={styles["timelineMeta"]}>{shipment.laneLabel}</p>
-            <p>
-              {formatShipmentStatus(shipment.status)} · Risk: {formatRiskLevel(shipment.riskLevel)}
-            </p>
-            <p className={styles["timelineMeta"]}>
-              ETA {formatDateTime(shipment.currentEta)} · Window{" "}
-              {formatDateTime(shipment.deliveryWindowStart)} to{" "}
-              {formatDateTime(shipment.deliveryWindowEnd)}
-            </p>
-            {shipment.customerVisibleException === undefined ? null : (
-              <p className={styles["customerException"]}>{shipment.customerVisibleException}</p>
-            )}
-          </div>
-          <div className={styles["shipmentActions"]}>
+  const rows: readonly DataTableRow[] = shipments.map((shipment) => ({
+    cells: {
+      actions: (
+        <div className={styles["shipmentActions"]}>
+          <Button
+            aria-label={`Preview ${shipment.referenceCode}`}
+            onClick={() => {
+              onPreview(shipment.id);
+            }}
+            size="sm"
+            variant="secondary"
+          >
+            Preview
+          </Button>
+          {canCustomerArchiveOrCancel(shipment.status) ? (
             <Button
-              aria-label={`Preview ${shipment.referenceCode}`}
+              aria-label={`Archive or cancel ${shipment.referenceCode}`}
+              loading={pendingArchiveOrCancelShipmentId === shipment.id}
               onClick={() => {
-                onPreview(shipment.id);
+                void onArchiveOrCancel(shipment.id);
               }}
               size="sm"
+              tone="danger"
               variant="secondary"
             >
-              Preview
+              Archive/cancel
             </Button>
-            {canCustomerArchiveOrCancel(shipment.status) ? (
-              <Button
-                aria-label={`Archive or cancel ${shipment.referenceCode}`}
-                loading={pendingArchiveOrCancelShipmentId === shipment.id}
-                onClick={() => {
-                  void onArchiveOrCancel(shipment.id);
-                }}
-                size="sm"
-                tone="danger"
-                variant="secondary"
-              >
-                Archive/cancel
-              </Button>
-            ) : null}
-          </div>
-        </li>
-      ))}
-    </ul>
+          ) : null}
+        </div>
+      ),
+      eta: (
+        <div>
+          <p>ETA {formatDateTime(shipment.currentEta)}</p>
+          <p className={styles["timelineMeta"]}>
+            Window {formatDateTime(shipment.deliveryWindowStart)} to{" "}
+            {formatDateTime(shipment.deliveryWindowEnd)}
+          </p>
+        </div>
+      ),
+      risk: (
+        <div>
+          <Badge tone={riskTone(shipment.riskLevel)} variant="risk">
+            Risk {formatRiskLevel(shipment.riskLevel)}
+          </Badge>
+          {shipment.customerVisibleException === undefined ? null : (
+            <p className={styles["customerExceptionCompact"]}>
+              {shipment.customerVisibleException}
+            </p>
+          )}
+        </div>
+      ),
+      shipment: (
+        <div>
+          <a className={styles["shipmentLink"]} href={`/app/shipments/${shipment.id}`}>
+            {shipment.referenceCode}
+          </a>
+          <p className={styles["timelineMeta"]}>{shipment.laneLabel}</p>
+        </div>
+      ),
+      status: (
+        <Badge tone={statusTone(shipment.status)}>{formatShipmentStatus(shipment.status)}</Badge>
+      ),
+    },
+    id: shipment.id,
+    selected: shipment.id === selectedShipmentId,
+  }));
+
+  return (
+    <DataTable
+      caption="Customer shipments"
+      columns={shipmentColumns}
+      data-testid={testIds.shipments.list}
+      emptyState={
+        <EmptyState
+          title="No matching shipments"
+          description="Adjust the status or risk filters to broaden the customer shipment list."
+        />
+      }
+      rows={rows}
+      variant="queue"
+    />
   );
 }
 
@@ -271,20 +313,47 @@ function ShipmentPreview({
   }
 
   return (
-    <section aria-label="Shipment map preview" className={styles["panel"]}>
-      <div>
-        <h3>Route preview</h3>
-        <p className={styles["timelineMeta"]}>
-          {shipment.referenceCode} · {shipment.originName} to {shipment.destinationName}
-        </p>
-      </div>
+    <Panel
+      aria-label="Shipment map preview"
+      header={
+        <SectionHeader
+          description={`${shipment.referenceCode} · ${shipment.originName} to ${shipment.destinationName}`}
+          title="Route preview"
+        />
+      }
+      variant="map"
+    >
       <ShipmentMap
         checkpoints={shipment.routePreview}
         exceptionMarkers={shipment.exceptionMarkers ?? []}
       />
-      <p>Risk: {formatRiskLevel(shipment.riskLevel)}</p>
+      <MetadataStrip
+        items={[
+          {
+            id: "status",
+            label: "Status",
+            tone: statusTone(shipment.status),
+            value: formatShipmentStatus(shipment.status),
+          },
+          {
+            id: "risk",
+            label: "Risk",
+            tone: riskTone(shipment.riskLevel),
+            value: formatRiskLevel(shipment.riskLevel),
+          },
+          {
+            id: "priority",
+            label: "Service level",
+            tone: priorityTone(shipment.priority),
+            value: formatPriority(shipment.priority),
+          },
+          { id: "eta", label: "ETA", value: formatDateTime(shipment.currentEta) },
+        ]}
+        label="Shipment preview metadata"
+        variant="grid"
+      />
       <p className={styles["timelineMeta"]}>{shipment.riskReason}</p>
-    </section>
+    </Panel>
   );
 }
 
@@ -301,6 +370,53 @@ export function formatShipmentStatus(status: ShipmentStatusView): string {
 
 export function formatRiskLevel(riskLevel: ShipmentRiskView): string {
   return riskLevel.charAt(0).toUpperCase() + riskLevel.slice(1);
+}
+
+function formatPriority(priority: CustomerShipmentSummary["priority"]): string {
+  return priority.charAt(0).toUpperCase() + priority.slice(1);
+}
+
+function statusTone(
+  status: ShipmentStatusView,
+): "neutral" | "primary" | "success" | "warning" | "danger" {
+  if (status === "delivered") {
+    return "success";
+  }
+  if (status === "delayed") {
+    return "warning";
+  }
+  if (status === "exception") {
+    return "danger";
+  }
+  if (status === "assigned" || status === "in_transit") {
+    return "primary";
+  }
+  return "neutral";
+}
+
+function riskTone(riskLevel: ShipmentRiskView): "neutral" | "success" | "warning" | "danger" {
+  if (riskLevel === "high") {
+    return "danger";
+  }
+  if (riskLevel === "medium") {
+    return "warning";
+  }
+  if (riskLevel === "low") {
+    return "success";
+  }
+  return "neutral";
+}
+
+function priorityTone(
+  priority: CustomerShipmentSummary["priority"],
+): "neutral" | "primary" | "danger" {
+  if (priority === "critical") {
+    return "danger";
+  }
+  if (priority === "expedited") {
+    return "primary";
+  }
+  return "neutral";
 }
 
 function highestRiskShipment(

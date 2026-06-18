@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { testIds } from "@starter/core";
 import { Screen } from "@starter/ui-web";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
@@ -61,18 +60,24 @@ describe("CustomerShipmentPortal", () => {
       </Screen>,
     );
 
-    const shipmentList = screen.getByTestId(testIds.shipments.list);
+    const filters = screen.getByRole("group", { name: "Shipment filters" });
+    expect(within(filters).getByRole("combobox", { name: "Status filter" })).toBeInTheDocument();
+    expect(within(filters).getByRole("combobox", { name: "Risk filter" })).toBeInTheDocument();
+
+    const shipmentList = screen.getByRole("table", { name: "Customer shipments" });
     expect(within(shipmentList).getByRole("link", { name: "SP-BOOKED" })).toBeInTheDocument();
     expect(screen.getByText("Customs hold reported")).toBeInTheDocument();
-    expect(screen.getByText("Durban Depot")).toBeInTheDocument();
+    const preview = screen.getByRole("region", { name: "Shipment map preview" });
+    expect(within(preview).getByText("Durban Depot")).toBeInTheDocument();
+    expect(within(preview).getByRole("definition", { name: "Risk" })).toHaveTextContent("High");
 
-    fireEvent.change(screen.getByLabelText("Status filter"), {
+    fireEvent.change(within(filters).getByRole("combobox", { name: "Status filter" }), {
       target: { value: "delayed" },
     });
     expect(within(shipmentList).getByRole("link", { name: "SP-DELAY" })).toBeInTheDocument();
     expect(within(shipmentList).queryByRole("link", { name: "SP-BOOKED" })).not.toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText("Risk filter"), {
+    fireEvent.change(within(filters).getByRole("combobox", { name: "Risk filter" }), {
       target: { value: "medium" },
     });
     expect(within(shipmentList).getByRole("link", { name: "SP-DELAY" })).toBeInTheDocument();
@@ -90,11 +95,20 @@ describe("CustomerShipmentPortal", () => {
       </Screen>,
     );
 
-    expect(screen.getByText("Durban Depot")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "Shipment map preview" })).getByText(
+        "Durban Depot",
+      ),
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Preview SP-BOOKED" }));
 
-    expect(screen.getByText("Cape Town Depot")).toBeInTheDocument();
+    const preview = screen.getByRole("region", { name: "Shipment map preview" });
+    expect(within(preview).getByText("Cape Town Depot")).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: /SP-BOOKED/u })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
   });
 
   it("limits archive or cancel actions to safe pre-transit shipments", async () => {

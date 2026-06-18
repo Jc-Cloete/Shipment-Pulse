@@ -603,6 +603,9 @@ Source notes:
 - Composes: `AppShellDesktop`, `MetricStrip`, `SegmentedControl`, `DataTable`, `RouteMapFrame`,
   `DoughnutChart`, `Button`, `Pagination`.
 - Variants: desktop, mobile web, loading, empty, filtered-empty, create-pending.
+- Implementation: web customer portal composes `Panel`, `SectionHeader`, `SelectField`,
+  `DataTable`, `Badge`, and `MetadataStrip`; route code owns filtering, selected shipment state,
+  create/archive actions, and customer-safe projection.
 
 #### `ShipmentPreviewPanel`
 
@@ -611,6 +614,9 @@ Source notes:
   optional chart below.
 - Variants: customer-safe preview, no route preview, selected highest-risk route.
 - States: selected, loading route, no route, booking pending, booking success.
+- Implementation: preview uses shared `Panel`, `SectionHeader`, and `MetadataStrip` around the
+  product-owned `ShipmentMap` so the same frame can be reused for admin, mobile, and future route
+  preview variants.
 
 #### `AdminOperationsBoard`
 
