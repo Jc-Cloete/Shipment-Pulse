@@ -64,15 +64,16 @@ Apps import common controls from `@starter/ui-mobile`. Apps must not import `luc
 - typed web config
 - theme provider
 - web telemetry context
+- single real Clerk provider for staging/production
 - local/test deterministic auth
 - TanStack Router
 
-Convex stays out of the root public shell. `apps/web/src/auth/WebAuthProvider.tsx` wraps
-sign-in, sign-up, protected app routes, and the public header in real Clerk environments. The public
-header uses Clerk session state only to hide protected links from signed-out users and replace
-sign-in prompts with sign-out actions for signed-in users; route visibility remains UX, not
-authorization. `apps/web/src/app/AppConvexProvider.tsx` is loaded inside the protected app layout so
-public routes do not open backend subscriptions.
+Convex stays out of the root public shell. `apps/web/src/auth/WebAuthProvider.tsx` is lazy-loaded
+once by `AppProviders` in real Clerk environments so the public header, sign-in/sign-up routes, and
+protected app routes share one Clerk tree. The public header uses Clerk session state only to hide
+protected links from signed-out users and replace sign-in prompts with sign-out actions for
+signed-in users; route visibility remains UX, not authorization. `apps/web/src/app/AppConvexProvider.tsx`
+is loaded inside the protected app layout so public routes do not open backend subscriptions.
 
 Provider invariant: `LocalAuthProvider` exists only for `local` and `test` app environments.
 Generic route shells, profile routes, and product routes that can render in staging or production must

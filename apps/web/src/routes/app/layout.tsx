@@ -7,7 +7,6 @@ import { AppConvexProvider } from "../../app/AppConvexProvider.js";
 import { LocalUserSwitcher, shouldShowLocalUserSwitcher } from "../../auth/LocalUserSwitcher.js";
 import { useLocalAuth } from "../../auth/local-auth.js";
 import { ProtectedShell } from "../../auth/ProtectedShell.js";
-import { WebAuthProvider } from "../../auth/WebAuthProvider.js";
 import { webConfig } from "../../config/env.js";
 import { type AdminOperationsResult, type ShipmentPage, webApi } from "../../convex/api.js";
 import { demoOnboardingStatus } from "../../features/demo-access/demo-onboarding.js";
@@ -16,13 +15,11 @@ import { AppShell, type AppSearchResult } from "./AppShell.js";
 
 export function AppLayoutRoute(): ReactNode {
   return (
-    <WebAuthProvider>
-      <AppConvexProvider>
-        <ProtectedShell>
-          <AppShellContent />
-        </ProtectedShell>
-      </AppConvexProvider>
-    </WebAuthProvider>
+    <AppConvexProvider>
+      <ProtectedShell>
+        <AppShellContent />
+      </ProtectedShell>
+    </AppConvexProvider>
   );
 }
 

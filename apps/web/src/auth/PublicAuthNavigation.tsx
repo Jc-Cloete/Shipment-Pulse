@@ -1,6 +1,5 @@
 import { SignedIn, SignedOut, SignOutButton } from "@clerk/clerk-react";
 import type { ReactNode } from "react";
-import { WebAuthProvider } from "./WebAuthProvider.js";
 
 export function PublicAuthNavigation({
   navLinkClassName,
@@ -12,7 +11,7 @@ export function PublicAuthNavigation({
   readonly signedOutLink: ReactNode;
 }): ReactNode {
   return (
-    <WebAuthProvider>
+    <>
       <SignedIn>
         {protectedLinks}
         <SignOutButton>
@@ -22,6 +21,6 @@ export function PublicAuthNavigation({
         </SignOutButton>
       </SignedIn>
       <SignedOut>{signedOutLink}</SignedOut>
-    </WebAuthProvider>
+    </>
   );
 }
