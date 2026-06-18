@@ -247,6 +247,38 @@ describe("shipments public API", () => {
     );
   });
 
+  it("creates varied checkpoint routes for ad hoc shipment lanes", async () => {
+    const t = convexTest({ schema, modules });
+    await t.mutation(internal.internal.seed.seedLocalData);
+    const customer = t.withIdentity(customerIdentity);
+
+    const shipmentId = await customer.mutation(api.shipments.create, {
+      currentEta: 1_704_153_600_000,
+      deliveryWindowEnd: 1_704_153_600_000,
+      deliveryWindowStart: 1_704_139_200_000,
+      destinationName: "Cape Town",
+      laneLabel: "Pretoria to Cape Town",
+      originName: "Pretoria",
+      plannedPickupWindowEnd: 1_704_067_200_000,
+      plannedPickupWindowStart: 1_704_063_600_000,
+      priority: "standard",
+    });
+    const detail = await customer.query(api.shipments.customerGet, { shipmentId });
+
+    expect(detail?.checkpoints.map((checkpoint) => checkpoint.label)).toEqual([
+      "Pretoria",
+      "Bloemfontein Route Check",
+      "Beaufort West Route Check",
+      "Cape Town",
+    ]);
+    expect(detail?.checkpoints.map((checkpoint) => checkpoint.coordinates)).toEqual([
+      { latitude: -25.7479, longitude: 28.2293 },
+      { latitude: -29.0852, longitude: 26.1596 },
+      { latitude: -32.3567, longitude: 22.5829 },
+      { latitude: -33.9189, longitude: 18.4233 },
+    ]);
+  });
+
   it("enforces role access at public function boundaries", async () => {
     const t = convexTest({ schema, modules });
     await t.mutation(internal.internal.seed.seedLocalData);

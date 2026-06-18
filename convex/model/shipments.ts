@@ -78,6 +78,16 @@ type DerivedProofOfDeliveryInput = {
   readonly receivedAt: number;
 };
 
+type ShipmentCoordinate = {
+  readonly latitude: number;
+  readonly longitude: number;
+};
+
+type RouteWaypoint = {
+  readonly coordinates: ShipmentCoordinate;
+  readonly label: string;
+};
+
 export type ShipmentOperationalStateInput = {
   readonly checkpoints: readonly DerivedCheckpointInput[];
   readonly deliveryWindowEnd: number;
@@ -824,29 +834,21 @@ async function insertDefaultCheckpoints(
   shipmentId: Id<"shipments">,
   input: ShipmentCreateInput,
 ): Promise<void> {
-  const coordinates = routeCoordinatesForLane(input.laneLabel);
+  const routeWaypoints = routeWaypointsForShipment(input);
   const timestampMs = Date.now();
 
-  await ctx.db.insert("shipmentCheckpoints", {
-    coordinates: coordinates.origin,
-    label: input.originName,
-    plannedTime: input.plannedPickupWindowStart,
-    sequence: 1,
-    shipmentId,
-    status: "pending",
-    createdAt: timestampMs,
-    updatedAt: timestampMs,
-  });
-  await ctx.db.insert("shipmentCheckpoints", {
-    coordinates: coordinates.destination,
-    label: input.destinationName,
-    plannedTime: input.deliveryWindowEnd,
-    sequence: 2,
-    shipmentId,
-    status: "pending",
-    createdAt: timestampMs,
-    updatedAt: timestampMs,
-  });
+  for (const [index, waypoint] of routeWaypoints.entries()) {
+    await ctx.db.insert("shipmentCheckpoints", {
+      coordinates: waypoint.coordinates,
+      label: waypoint.label,
+      plannedTime: plannedCheckpointTime(input, index, routeWaypoints.length),
+      sequence: index + 1,
+      shipmentId,
+      status: "pending",
+      createdAt: timestampMs,
+      updatedAt: timestampMs,
+    });
+  }
 }
 
 async function insertShipmentEvent(
@@ -877,21 +879,192 @@ async function insertShipmentEvent(
   return eventId;
 }
 
-function routeCoordinatesForLane(laneLabel: string): {
-  readonly destination: { readonly latitude: number; readonly longitude: number };
-  readonly origin: { readonly latitude: number; readonly longitude: number };
-} {
-  if (laneLabel === "George DC to Knysna Waterfront") {
-    return {
-      destination: { latitude: -34.0351, longitude: 23.0471 },
-      origin: { latitude: -33.9648, longitude: 22.4617 },
-    };
+function routeWaypointsForShipment(input: ShipmentCreateInput): readonly RouteWaypoint[] {
+  const originCoordinates = coordinatesForLocation(input.originName);
+  const destinationCoordinates = coordinatesForLocation(input.destinationName);
+  const origin = {
+    coordinates: originCoordinates ?? fallbackCoordinatesForLabel(input.originName),
+    label: normalizeShipmentLabel(input.originName, "Origin"),
+  };
+  const destination = {
+    coordinates: destinationCoordinates ?? fallbackCoordinatesForLabel(input.destinationName),
+    label: normalizeShipmentLabel(input.destinationName, "Destination"),
+  };
+  const corridor = corridorWaypointsForLane(input.laneLabel);
+
+  return [
+    origin,
+    ...(corridor ?? generatedIntermediateWaypoints(origin.coordinates, destination.coordinates)),
+    destination,
+  ];
+}
+
+function plannedCheckpointTime(
+  input: ShipmentCreateInput,
+  index: number,
+  waypointCount: number,
+): number {
+  if (waypointCount <= 1) {
+    return input.plannedPickupWindowStart;
+  }
+
+  const routeDurationMs = input.deliveryWindowEnd - input.plannedPickupWindowStart;
+  return Math.round(
+    input.plannedPickupWindowStart + (routeDurationMs * index) / (waypointCount - 1),
+  );
+}
+
+function corridorWaypointsForLane(laneLabel: string): readonly RouteWaypoint[] | undefined {
+  switch (normalizeLocationKey(laneLabel)) {
+    case "cape town depot to stellenbosch store":
+      return [
+        {
+          coordinates: { latitude: -33.9004, longitude: 18.6408 },
+          label: "Bellville Crossdock",
+        },
+        {
+          coordinates: { latitude: -33.7342, longitude: 18.9621 },
+          label: "Paarl Route Check",
+        },
+      ];
+    case "durban cold store to pietermaritzburg clinic":
+      return [
+        {
+          coordinates: { latitude: -29.8136, longitude: 30.8594 },
+          label: "Pinetown Ramp",
+        },
+        {
+          coordinates: { latitude: -29.7271, longitude: 30.5385 },
+          label: "Camperdown Checkpoint",
+        },
+      ];
+    case "george dc to knysna waterfront":
+      return [
+        {
+          coordinates: { latitude: -33.9949, longitude: 22.5776 },
+          label: "Wilderness Hub",
+        },
+        {
+          coordinates: { latitude: -34.0142, longitude: 22.8067 },
+          label: "Sedgefield Toll",
+        },
+      ];
+    case "johannesburg fulfilment to pretoria flagship":
+    case "johannesburg to pretoria":
+      return [
+        {
+          coordinates: { latitude: -25.9992, longitude: 28.1263 },
+          label: "Midrand Sort",
+        },
+        {
+          coordinates: { latitude: -25.8603, longitude: 28.1894 },
+          label: "Centurion Gate",
+        },
+      ];
+    case "pretoria to cape town":
+      return [
+        {
+          coordinates: { latitude: -29.0852, longitude: 26.1596 },
+          label: "Bloemfontein Route Check",
+        },
+        {
+          coordinates: { latitude: -32.3567, longitude: 22.5829 },
+          label: "Beaufort West Route Check",
+        },
+      ];
+    default:
+      return undefined;
+  }
+}
+
+function coordinatesForLocation(label: string): ShipmentCoordinate | undefined {
+  return locationCoordinates[normalizeLocationKey(label)];
+}
+
+const locationCoordinates: Record<string, ShipmentCoordinate> = {
+  "beaufort west": { latitude: -32.3567, longitude: 22.5829 },
+  "bellville crossdock": { latitude: -33.9004, longitude: 18.6408 },
+  bloemfontein: { latitude: -29.0852, longitude: 26.1596 },
+  "camperdown checkpoint": { latitude: -29.7271, longitude: 30.5385 },
+  "cape town": { latitude: -33.9189, longitude: 18.4233 },
+  "cape town depot": { latitude: -33.9189, longitude: 18.4233 },
+  "centurion gate": { latitude: -25.8603, longitude: 28.1894 },
+  durban: { latitude: -29.8587, longitude: 31.0218 },
+  "durban cold store": { latitude: -29.8587, longitude: 31.0218 },
+  "george dc": { latitude: -33.9648, longitude: 22.4617 },
+  johannesburg: { latitude: -26.2041, longitude: 28.0473 },
+  "johannesburg fulfilment": { latitude: -26.2041, longitude: 28.0473 },
+  knysna: { latitude: -34.0351, longitude: 23.0471 },
+  "knysna waterfront": { latitude: -34.0351, longitude: 23.0471 },
+  "midrand sort": { latitude: -25.9992, longitude: 28.1263 },
+  "paarl route check": { latitude: -33.7342, longitude: 18.9621 },
+  pietermaritzburg: { latitude: -29.6006, longitude: 30.3794 },
+  "pietermaritzburg clinic": { latitude: -29.6006, longitude: 30.3794 },
+  "pinetown ramp": { latitude: -29.8136, longitude: 30.8594 },
+  pretoria: { latitude: -25.7479, longitude: 28.2293 },
+  "pretoria flagship": { latitude: -25.7479, longitude: 28.2293 },
+  "sedgefield toll": { latitude: -34.0142, longitude: 22.8067 },
+  stellenbosch: { latitude: -33.9321, longitude: 18.8602 },
+  "stellenbosch store": { latitude: -33.9321, longitude: 18.8602 },
+  "wilderness hub": { latitude: -33.9949, longitude: 22.5776 },
+};
+
+function generatedIntermediateWaypoints(
+  origin: ShipmentCoordinate,
+  destination: ShipmentCoordinate,
+): readonly RouteWaypoint[] {
+  return [
+    {
+      coordinates: curvedInterpolation(origin, destination, 0.35, 1),
+      label: "Route Check 1",
+    },
+    {
+      coordinates: curvedInterpolation(origin, destination, 0.7, -0.6),
+      label: "Route Check 2",
+    },
+  ];
+}
+
+function curvedInterpolation(
+  origin: ShipmentCoordinate,
+  destination: ShipmentCoordinate,
+  progress: number,
+  bendDirection: number,
+): ShipmentCoordinate {
+  const latitudeDelta = destination.latitude - origin.latitude;
+  const longitudeDelta = destination.longitude - origin.longitude;
+  const distance = Math.hypot(latitudeDelta, longitudeDelta);
+  const bend = Math.min(0.45, Math.max(0.08, distance * 0.06)) * bendDirection;
+  const perpendicularLatitude = distance === 0 ? 0 : (-longitudeDelta / distance) * bend;
+  const perpendicularLongitude = distance === 0 ? 0 : (latitudeDelta / distance) * bend;
+
+  return {
+    latitude: roundCoordinate(origin.latitude + latitudeDelta * progress + perpendicularLatitude),
+    longitude: roundCoordinate(
+      origin.longitude + longitudeDelta * progress + perpendicularLongitude,
+    ),
+  };
+}
+
+function fallbackCoordinatesForLabel(label: string): ShipmentCoordinate {
+  let hash = 0;
+
+  for (const character of normalizeLocationKey(label)) {
+    hash = (hash * 31 + character.charCodeAt(0)) % 10000;
   }
 
   return {
-    destination: { latitude: -33.9321, longitude: 18.8602 },
-    origin: { latitude: -33.9189, longitude: 18.4233 },
+    latitude: roundCoordinate(-34.2 + (hash % 8500) / 1000),
+    longitude: roundCoordinate(18.2 + (Math.floor(hash / 17) % 13000) / 1000),
   };
+}
+
+function normalizeLocationKey(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/gu, " ");
+}
+
+function roundCoordinate(value: number): number {
+  return Math.round(value * 10000) / 10000;
 }
 
 function metadataPatch(input: ShipmentMetadataInput): Partial<ShipmentDoc> {
