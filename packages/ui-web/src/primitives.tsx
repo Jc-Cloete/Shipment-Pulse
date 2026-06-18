@@ -388,6 +388,7 @@ export type CheckboxFieldProps = Omit<
 export function CheckboxField({
   checked,
   className,
+  disabled = false,
   error,
   helpText,
   id,
@@ -411,6 +412,7 @@ export function CheckboxField({
   return (
     <div
       className={classNames(css("formField"), css("checkboxField"), className)}
+      data-disabled={disabled ? "true" : "false"}
       data-state={error === undefined ? "default" : "error"}
       data-variant={variant}
     >
@@ -420,8 +422,12 @@ export function CheckboxField({
           aria-invalid={error === undefined ? undefined : true}
           checked={checked}
           className={css("checkboxInput")}
+          disabled={disabled}
           id={id}
           onChange={(event) => {
+            if (disabled) {
+              return;
+            }
             onCheckedChange?.(event.currentTarget.checked);
           }}
           ref={inputRef}

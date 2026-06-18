@@ -146,6 +146,14 @@ export function ComponentGallery(): ReactNode {
               onCheckedChange={() => undefined}
               variant="confirmation"
             />
+            <CheckboxField
+              checked={false}
+              disabled
+              helpText="Enabled after the issue note is valid."
+              id="gallery-locked-customer-update"
+              label="Customer update locked"
+              variant="confirmation"
+            />
             <FormActions label="Gallery driver issue actions">
               <Button variant="danger">Submit issue</Button>
             </FormActions>

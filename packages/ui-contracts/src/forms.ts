@@ -38,6 +38,7 @@ export type SelectContract = FieldContract & {
 
 export type CheckboxContract = Omit<FieldContract, "state"> & {
   readonly checked: boolean;
+  readonly disabled?: boolean | undefined;
   readonly indeterminate?: boolean | undefined;
   readonly variant?: CheckboxVariant | undefined;
 };

@@ -137,6 +137,32 @@ describe("mobile UI primitives", () => {
     expect(getByText("Submit issue")).toBeTruthy();
   });
 
+  it("keeps disabled mobile checkbox fields non-interactive", async () => {
+    const onCheckedChange = jest.fn();
+
+    const { getByRole } = await render(
+      <CheckboxField
+        checked={false}
+        disabled
+        id="locked-update"
+        label="Locked customer update"
+        onCheckedChange={onCheckedChange}
+      />,
+    );
+
+    const checkbox = getByRole("checkbox", { name: "Locked customer update" });
+    expect(checkbox.props["accessibilityState"]).toMatchObject({
+      checked: false,
+      disabled: true,
+    });
+
+    await act(async () => {
+      await fireEvent.press(checkbox);
+    });
+
+    expect(onCheckedChange).not.toHaveBeenCalled();
+  });
+
   it("hides production environment badge and renders non-production badges", async () => {
     const { queryByText, getByText, rerender } = await render(
       <EnvironmentBadge appEnv="production" />,

@@ -496,6 +496,8 @@ Source notes:
 - Found in: send customer update.
 - Anatomy: box, check icon, label, helper text.
 - States: checked, unchecked, indeterminate, focus-visible, disabled.
+- Implementation: web and mobile `CheckboxField` share checked, indeterminate, confirmation, and
+  disabled states; disabled fields remain accessible but non-interactive.
 
 #### `SegmentedControl`
 

@@ -186,6 +186,29 @@ describe("web primitives", () => {
     expect(screen.getByRole("button", { name: "Resolve exception" })).toBeInTheDocument();
   });
 
+  it("keeps disabled checkbox fields non-interactive", () => {
+    const onCheckboxChange = vi.fn();
+
+    render(
+      <Screen>
+        <CheckboxField
+          checked={false}
+          disabled
+          id="locked-update"
+          label="Locked customer update"
+          onCheckedChange={onCheckboxChange}
+        />
+      </Screen>,
+    );
+
+    const checkbox = screen.getByRole("checkbox", { name: "Locked customer update" });
+    expect(checkbox).toBeDisabled();
+    expect(checkbox.closest("[data-state]")).toHaveAttribute("data-disabled", "true");
+
+    fireEvent.click(checkbox);
+    expect(onCheckboxChange).not.toHaveBeenCalled();
+  });
+
   it("hides production environment badge and shows non-production badges", () => {
     const { rerender } = render(
       <Screen>

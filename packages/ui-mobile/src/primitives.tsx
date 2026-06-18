@@ -406,7 +406,7 @@ export type CheckboxFieldProps = Pick<
   FieldContract,
   "id" | "error" | "helpText" | "label" | "required"
 > &
-  Partial<Pick<CheckboxContract, "indeterminate" | "variant">> & {
+  Partial<Pick<CheckboxContract, "disabled" | "indeterminate" | "variant">> & {
     readonly checked: boolean;
     readonly onCheckedChange?: ((checked: boolean) => void) | undefined;
     readonly testID?: string | undefined;
@@ -414,6 +414,7 @@ export type CheckboxFieldProps = Pick<
 
 export function CheckboxField({
   checked,
+  disabled = false,
   error,
   helpText,
   id,
@@ -429,14 +430,16 @@ export function CheckboxField({
       <Pressable
         accessibilityLabel={label}
         accessibilityRole="checkbox"
-        accessibilityState={{ checked, disabled: false }}
+        accessibilityState={{ checked, disabled }}
+        disabled={disabled}
         onPress={() => {
           onCheckedChange?.(!checked);
         }}
         style={({ pressed }) => [
           styles.checkboxLabel,
           checkboxVariantStyle(variant),
-          pressed ? styles.pressed : undefined,
+          disabled ? styles.disabled : undefined,
+          pressed && !disabled ? styles.pressed : undefined,
         ]}
         testID={testID ?? id}
       >

@@ -234,6 +234,14 @@ export function ComponentGallery(): ReactNode {
           onCheckedChange={() => undefined}
           variant="confirmation"
         />
+        <CheckboxField
+          checked={false}
+          disabled
+          helpText="Disabled until the exception has an acknowledged resolution note."
+          id="gallery-locked-customer-update"
+          label="Customer update locked"
+          variant="confirmation"
+        />
         <FormActions align="end" label="Gallery workflow actions">
           <Button variant="secondary">Acknowledge</Button>
           <Button tone="danger">Resolve exception</Button>
