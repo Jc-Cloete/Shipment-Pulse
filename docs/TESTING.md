@@ -247,6 +247,8 @@ Checkpoint 9 extends `apps/web/e2e/shipments.spec.ts` with an admin operations s
 
 Checkpoint 12 adds a full Shipment Pulse journey smoke. It creates a customer shipment, switches to the admin role to assign Maya Driver, uses an authenticated deterministic driver Convex client to complete the next checkpoint and report a `traffic_delay` exception, resolves the exception in the admin console, submits proof of delivery, verifies the customer delivered/POD state, and opens the local trace viewer to assert `shipment.state` evidence for the delivered shipment.
 
+The component-gallery smoke in `apps/web/e2e/components.spec.ts` covers the local/test component baseline. It checks that composed timeline panels keep readable content widths, chart hover overlays follow the active light/dark theme, and chart labels/legends layer above rendered chart geometry on desktop and mobile browser projects.
+
 Run the customer smoke with:
 
 ```bash

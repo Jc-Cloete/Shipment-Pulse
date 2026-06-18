@@ -4,7 +4,13 @@ import { cleanup, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Screen } from "./index.js";
-import { ChartPanel, DoughnutChart, Sparkline, StackedBarChart } from "./charts.js";
+import {
+  ChartPanel,
+  ChartTooltipContent,
+  DoughnutChart,
+  Sparkline,
+  StackedBarChart,
+} from "./charts.js";
 
 vi.mock("recharts", () => {
   function MockChart({ children }: { readonly children?: ReactNode }): ReactNode {
@@ -94,5 +100,26 @@ describe("web chart primitives", () => {
     expect(screen.getByText("Scanned")).toBeInTheDocument();
     expect(screen.getByText("Delivered")).toBeInTheDocument();
     expect(screen.getByText("Exceptions")).toBeInTheDocument();
+  });
+
+  it("renders chart tooltip overlays with accessible themed content", () => {
+    render(
+      <Screen mode="dark">
+        <ChartTooltipContent
+          active
+          label="Gallery throughput"
+          payload={[
+            { color: "#0b7cff", name: "Scanned", value: 30 },
+            { color: "#22c55e", name: "Delivered", value: 24 },
+          ]}
+        />
+      </Screen>,
+    );
+
+    expect(screen.getByRole("tooltip", { name: "Gallery throughput" })).toBeInTheDocument();
+    expect(screen.getByText("Scanned")).toBeInTheDocument();
+    expect(screen.getByText("30")).toBeInTheDocument();
+    expect(screen.getByText("Delivered")).toBeInTheDocument();
+    expect(screen.getByText("24")).toBeInTheDocument();
   });
 });

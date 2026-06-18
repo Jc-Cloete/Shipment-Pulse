@@ -1858,6 +1858,7 @@
 }
 
 .timeline {
+  container-type: inline-size;
   display: grid;
   gap: var(--ui-space-sm);
   margin: 0;
@@ -2145,14 +2146,89 @@ button.workflowStepFrame:disabled {
 }
 
 .chartVisual {
+  isolation: isolate;
   position: relative;
   display: grid;
   min-height: inherit;
   min-width: 0;
 }
 
+.chartVisual :global(.recharts-responsive-container) {
+  position: relative;
+}
+
+.chartVisual :global(.recharts-tooltip-wrapper) {
+  z-index: 30 !important;
+  pointer-events: none;
+}
+
+.chartTooltip {
+  position: relative;
+  z-index: 30;
+  min-width: 128px;
+  max-width: min(280px, calc(100vw - 32px));
+  border: 1px solid var(--ui-color-border-strong, var(--ui-color-border));
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-panel-raised, var(--ui-color-surface-raised));
+  box-shadow: var(--ui-shadow-panel);
+  color: var(--ui-color-text);
+  padding: var(--ui-space-sm);
+}
+
+.chartTooltip[data-compact="true"] {
+  min-width: 104px;
+}
+
+.chartTooltipLabel {
+  margin: 0 0 var(--ui-space-xs);
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-eyebrow);
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.chartTooltipList {
+  display: grid;
+  gap: var(--ui-space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chartTooltipItem {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  gap: var(--ui-space-xs);
+  align-items: center;
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-eyebrow);
+  line-height: 1.25;
+}
+
+.chartTooltipSwatch {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-chart-tooltip-swatch);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-chart-tooltip-swatch) 24%, transparent);
+}
+
+.chartTooltipName {
+  min-width: 0;
+  color: var(--ui-color-text-secondary);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.chartTooltipValue {
+  color: var(--ui-color-text);
+  font-family: var(--ui-font-family-mono);
+  font-weight: 800;
+}
+
 .doughnutCenter {
   position: absolute;
+  z-index: 2;
   inset: 50% auto auto 50%;
   display: grid;
   min-width: 88px;
@@ -2200,6 +2276,7 @@ button.workflowStepFrame:disabled {
 
 .chartInlineLegend {
   position: absolute;
+  z-index: 2;
   inset-block-end: 0;
   inset-inline-start: 0;
 }
@@ -2253,6 +2330,31 @@ button.workflowStepFrame:disabled {
 
   .workflowStep[data-status="completed"] .workflowStepFrame {
     animation: none;
+  }
+}
+
+@container (max-width: 520px) {
+  .timelineItem {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--ui-space-xs) var(--ui-space-md);
+  }
+
+  .timelineMarker {
+    grid-row: 1 / span 4;
+    margin-block-start: 3px;
+  }
+
+  .timelineTimestamp,
+  .timelineContent,
+  .timelineItem .badge,
+  .timelineDuration {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .timelineContent {
+    width: 100%;
   }
 }
 

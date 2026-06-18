@@ -630,6 +630,9 @@ Source notes:
 - Ownership: web chart wrapper in `ui-web`; native mobile equivalent only when product needs it.
 - Implementation: `ShipmentMetrics` and `AdminOperationsBoard` consume `@starter/ui-web/charts`
   for status distribution, exception mix, on-time, SLA risk, and throughput chart panels.
+- Interaction baseline: hover/focus overlays must use semantic theme tokens in light and dark
+  modes. HTML labels, legends, center labels, and tooltips sit above rendered chart geometry in an
+  isolated chart stacking context.
 
 #### `DoughnutChart`
 
@@ -678,6 +681,9 @@ Source notes:
 - Variants: customer-visible timeline, internal audit waterfall, telemetry trace waterfall,
   mobile stop progression.
 - States: filtered, selected event, expanded payload, empty, loading, error.
+- Responsive behavior: timeline rows must switch to stacked metadata based on their own container
+  width, not only the viewport, so split desktop panels and mobile screens keep readable titles,
+  visibility badges, and timestamps.
 - Charting note: start with a composable timeline/list component. If horizontal timing bars become
   dense or interactive, use the selected chart library instead of custom SVG math.
 - Implementation: customer shipment detail and admin shipment console now render shipment events

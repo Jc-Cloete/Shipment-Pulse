@@ -147,6 +147,8 @@ shipment metrics and the admin throughput panel use those wrappers for status di
 exception mix, on-time rate, SLA risk, throughput bars, and trend sparklines. Continue treating
 heavier charting, native charting, native mobile maps, geocoding, and route optimization providers
 as explicit design decisions.
+Chart wrappers own tooltip theming and local stacking order so light/dark overlays, legends, and
+center labels remain consistent across product routes and the component gallery.
 
 ## Telemetry And Trace Viewer
 

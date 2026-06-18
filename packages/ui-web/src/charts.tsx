@@ -3,7 +3,7 @@ import type {
   ChartPanelVariant,
   ComponentTone,
 } from "@starter/ui-contracts";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import {
   Bar,
   BarChart,
@@ -89,7 +89,10 @@ export function DoughnutChart({
             outerRadius="88%"
             paddingAngle={2}
           />
-          <Tooltip />
+          <Tooltip
+            content={<ChartTooltipContent ariaLabel={label} />}
+            wrapperStyle={tooltipWrapperStyle}
+          />
         </PieChart>
       </ResponsiveContainer>
       {centerValue === undefined ? null : (
@@ -129,7 +132,11 @@ export function StackedBarChart({ bars, label, series }: StackedBarChartProps): 
           <CartesianGrid stroke="rgba(148, 163, 184, 0.22)" vertical={false} />
           <XAxis dataKey="label" stroke="#94a3b8" tickLine={false} />
           <YAxis stroke="#94a3b8" tickLine={false} width={32} />
-          <Tooltip />
+          <Tooltip
+            content={<ChartTooltipContent ariaLabel={label} />}
+            cursor={{ fill: "rgba(148, 163, 184, 0.12)" }}
+            wrapperStyle={tooltipWrapperStyle}
+          />
           {series.map((item) => (
             <Bar dataKey={item.id} fill={toneHex(item.tone)} key={item.id} stackId="throughput" />
           ))}
@@ -164,8 +171,75 @@ export function Sparkline({ label, points, tone = "primary" }: SparklineProps): 
             strokeWidth={2}
             type="monotone"
           />
+          <Tooltip
+            content={<ChartTooltipContent ariaLabel={label} compact />}
+            cursor={{ stroke: "rgba(148, 163, 184, 0.32)", strokeWidth: 1 }}
+            wrapperStyle={tooltipWrapperStyle}
+          />
         </LineChart>
       </ResponsiveContainer>
+    </div>
+  );
+}
+
+export type ChartTooltipPayloadItem = {
+  readonly color?: string | undefined;
+  readonly dataKey?: string | number | undefined;
+  readonly fill?: string | undefined;
+  readonly name?: string | number | undefined;
+  readonly payload?: { readonly label?: string | number | undefined } | undefined;
+  readonly value?: string | number | readonly (string | number)[] | undefined;
+};
+
+export type ChartTooltipContentProps = {
+  readonly active?: boolean | undefined;
+  readonly ariaLabel?: string | undefined;
+  readonly compact?: boolean | undefined;
+  readonly label?: string | number | undefined;
+  readonly payload?: readonly ChartTooltipPayloadItem[] | undefined;
+};
+
+export function ChartTooltipContent({
+  active,
+  ariaLabel,
+  compact = false,
+  label,
+  payload,
+}: ChartTooltipContentProps): ReactNode {
+  const visiblePayload = (payload ?? []).filter((item) => item.value !== undefined);
+
+  if (active !== true || visiblePayload.length === 0) {
+    return null;
+  }
+
+  const resolvedLabel = ariaLabel ?? formatTooltipValue(label ?? visiblePayload[0]?.payload?.label);
+
+  return (
+    <div
+      aria-label={resolvedLabel}
+      className={css("chartTooltip")}
+      data-compact={compact ? "true" : "false"}
+      role="tooltip"
+    >
+      {resolvedLabel.length === 0 ? null : (
+        <p className={css("chartTooltipLabel")}>{resolvedLabel}</p>
+      )}
+      <ul className={css("chartTooltipList")}>
+        {visiblePayload.map((item, index) => (
+          <li
+            className={css("chartTooltipItem")}
+            key={`${formatTooltipName(item)}-${String(index)}`}
+          >
+            <span
+              aria-hidden="true"
+              className={css("chartTooltipSwatch")}
+              style={{ "--ui-chart-tooltip-swatch": chartTooltipColor(item) } as CSSProperties}
+            />
+            <span className={css("chartTooltipName")}>{formatTooltipName(item)}</span>
+            <span className={css("chartTooltipValue")}>{formatTooltipValue(item.value)}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -190,6 +264,34 @@ function ChartLegend({ className, items }: ChartLegendProps): ReactNode {
       ))}
     </ul>
   );
+}
+
+const tooltipWrapperStyle: CSSProperties = {
+  outline: "none",
+  pointerEvents: "none",
+  zIndex: 30,
+};
+
+function chartTooltipColor(item: ChartTooltipPayloadItem): string {
+  return item.color ?? item.fill ?? "#94a3b8";
+}
+
+function formatTooltipName(item: ChartTooltipPayloadItem): string {
+  return String(item.name ?? item.dataKey ?? "Value");
+}
+
+function formatTooltipValue(
+  value: string | number | readonly (string | number)[] | undefined,
+): string {
+  if (value === undefined) {
+    return "";
+  }
+
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item)).join(" - ");
+  }
+
+  return String(value);
 }
 
 function toneHex(tone: ComponentTone): string {
