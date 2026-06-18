@@ -220,6 +220,7 @@ export function ComponentGallery(): ReactNode {
           id="gallery-reference"
           label="Shipment reference"
           leadingIcon="route"
+          pending
           trailingIcon="calendar"
         />
         <TextArea

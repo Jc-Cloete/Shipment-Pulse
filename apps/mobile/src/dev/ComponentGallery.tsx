@@ -170,6 +170,7 @@ export function ComponentGallery(): ReactNode {
               id="gallery-recipient"
               label="Recipient"
               leadingIcon="user"
+              pending
               value="Casey Receiver"
             />
             <CheckboxField

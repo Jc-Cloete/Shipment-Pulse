@@ -198,6 +198,7 @@ export function IconButton({
 export type TextInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> &
   Pick<FieldContract, "id" | "error" | "helpText" | "label" | "required"> & {
     readonly leadingIcon?: IconName | undefined;
+    readonly pending?: boolean | undefined;
     readonly trailingIcon?: IconName | undefined;
   };
 
@@ -208,19 +209,26 @@ export function TextInput({
   id,
   label,
   leadingIcon,
+  pending = false,
+  readOnly,
   required = false,
   trailingIcon,
+  value,
   ...props
 }: TextInputProps): ReactNode {
   const helpId = helpText === undefined ? undefined : `${id}-help`;
   const errorId = error === undefined ? undefined : `${id}-error`;
   const input = (
     <input
+      aria-busy={pending ? true : undefined}
       aria-describedby={[helpId, errorId].filter(Boolean).join(" ") || undefined}
       aria-invalid={error === undefined ? undefined : true}
       className={classNames(css("input"), className)}
+      data-pending={pending ? "true" : "false"}
       id={id}
+      readOnly={pending || (readOnly ?? (value !== undefined && props.onChange === undefined))}
       required={required}
+      value={value}
       {...props}
     />
   );

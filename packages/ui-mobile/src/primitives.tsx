@@ -216,29 +216,35 @@ export function IconButton({
 export type TextInputProps = Omit<NativeTextInputProps, "accessibilityLabel"> &
   Pick<FieldContract, "id" | "error" | "helpText" | "label" | "required"> & {
     readonly leadingIcon?: IconName | undefined;
+    readonly pending?: boolean | undefined;
     readonly trailingIcon?: IconName | undefined;
   };
 
 export function TextInput({
+  editable,
   error,
   helpText,
   id,
   label,
   leadingIcon,
+  pending = false,
   required = false,
   style,
   trailingIcon,
   ...props
 }: TextInputProps): ReactNode {
+  const inputEditable = pending ? false : editable;
   const input = (
     <NativeTextInput
       accessibilityLabel={label}
-      accessibilityState={{ disabled: props.editable === false }}
+      accessibilityState={{ busy: pending, disabled: inputEditable === false && !pending }}
+      editable={inputEditable}
       style={[
         styles.input,
         leadingIcon === undefined ? undefined : styles.inputWithLeadingIcon,
         trailingIcon === undefined ? undefined : styles.inputWithTrailingIcon,
         error === undefined ? undefined : styles.inputError,
+        pending ? styles.inputPending : undefined,
         style,
       ]}
       testID={props.testID ?? id}

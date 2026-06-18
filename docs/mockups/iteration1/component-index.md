@@ -501,7 +501,8 @@ Source notes:
 - Variants: text, datetime, phone, read-only display, command input.
 - States: default, focused, filled, invalid, disabled, pending.
 - Implementation: web and mobile `TextInput` now support decorative leading and trailing icon
-  adornments while keeping labels, help text, and validation messages as the accessibility source.
+  adornments plus pending busy/read-only semantics while keeping labels, help text, and validation
+  messages as the accessibility source.
 
 #### `Textarea`
 

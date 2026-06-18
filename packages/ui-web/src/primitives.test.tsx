@@ -113,6 +113,7 @@ describe("web primitives", () => {
           required
           trailingIcon="calendar"
         />
+        <TextInput id="pending-project-name" label="Pending project name" pending value="Saving" />
       </Screen>,
     );
 
@@ -121,6 +122,10 @@ describe("web primitives", () => {
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByTestId("project-name-leading-icon")).toBeInTheDocument();
     expect(screen.getByTestId("project-name-trailing-icon")).toBeInTheDocument();
+    const pendingInput = screen.getByRole("textbox", { name: "Pending project name" });
+    expect(pendingInput).toHaveAttribute("aria-busy", "true");
+    expect(pendingInput).toHaveAttribute("data-pending", "true");
+    expect(pendingInput).toHaveAttribute("readonly");
   });
 
   it("renders textarea, select, checkbox, and form action primitives", () => {
