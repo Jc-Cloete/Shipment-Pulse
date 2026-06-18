@@ -139,6 +139,7 @@ export function ComponentGallery(): ReactNode {
               id="gallery-issue-kind"
               label="Issue kind"
               leadingIcon="thermometer"
+              loading
               onValueChange={() => undefined}
               options={[
                 { label: "Traffic delay", value: "traffic_delay" },

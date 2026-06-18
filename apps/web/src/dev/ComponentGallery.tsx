@@ -237,6 +237,7 @@ export function ComponentGallery(): ReactNode {
           id="gallery-driver"
           label="Assign driver"
           leadingIcon="users"
+          loading
           onValueChange={() => undefined}
           options={[
             { label: "Maya Naidoo", value: "driver-maya" },

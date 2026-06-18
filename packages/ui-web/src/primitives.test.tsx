@@ -130,6 +130,7 @@ describe("web primitives", () => {
 
   it("renders textarea, select, checkbox, and form action primitives", () => {
     const onSelectChange = vi.fn();
+    const onLoadingSelectChange = vi.fn();
     const onCheckboxChange = vi.fn();
 
     render(
@@ -161,6 +162,17 @@ describe("web primitives", () => {
           ]}
           value="driver-1"
         />
+        <SelectField
+          id="loading-driver-select"
+          label="Loading driver"
+          loading
+          onValueChange={onLoadingSelectChange}
+          options={[
+            { label: "Loading Maya Driver", value: "driver-1" },
+            { label: "Loading Noah Driver", value: "driver-2" },
+          ]}
+          value="driver-1"
+        />
         <CheckboxField
           checked
           helpText="Send safe status copy to the customer portal."
@@ -186,11 +198,18 @@ describe("web primitives", () => {
     expect(pendingTextarea).toHaveAttribute("readonly");
     expect(screen.getByText("12 / 280")).toBeInTheDocument();
     expect(screen.getByTestId("driver-select-leading-icon")).toBeInTheDocument();
+    const loadingSelect = screen.getByRole("combobox", { name: "Loading driver" });
+    expect(loadingSelect).toHaveAttribute("aria-busy", "true");
+    expect(loadingSelect).toBeDisabled();
 
     fireEvent.change(screen.getByRole("combobox", { name: "Driver" }), {
       target: { value: "driver-2" },
     });
+    fireEvent.change(loadingSelect, {
+      target: { value: "driver-2" },
+    });
     expect(onSelectChange).toHaveBeenCalledWith("driver-2");
+    expect(onLoadingSelectChange).not.toHaveBeenCalled();
 
     const checkbox = screen.getByRole("checkbox", { name: /Send customer update/u });
     expect(checkbox).toBeChecked();

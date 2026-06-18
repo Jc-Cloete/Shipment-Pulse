@@ -342,6 +342,7 @@ export type SelectFieldProps = Pick<
   "id" | "error" | "helpText" | "label" | "required"
 > & {
   readonly leadingIcon?: IconName | undefined;
+  readonly loading?: boolean | undefined;
   readonly onValueChange?: ((value: string) => void) | undefined;
   readonly options: readonly SelectOption[];
   readonly testID?: string | undefined;
@@ -355,6 +356,7 @@ export function SelectField({
   id,
   label,
   leadingIcon,
+  loading = false,
   onValueChange,
   options,
   required = false,
@@ -367,10 +369,12 @@ export function SelectField({
       <View
         accessibilityLabel={label}
         accessibilityRole="radiogroup"
+        accessibilityState={{ busy: loading, disabled: loading }}
         style={[
           styles.selectField,
           leadingIcon === undefined ? undefined : styles.selectFieldWithLeadingIcon,
           selectVariantStyle(variant),
+          loading ? styles.inputPending : undefined,
         ]}
         testID={testID ?? id}
       >
@@ -389,10 +393,10 @@ export function SelectField({
             accessibilityLabel={option.label}
             accessibilityRole="button"
             accessibilityState={{
-              disabled: option.disabled === true,
+              disabled: option.disabled === true || loading,
               selected: option.value === value,
             }}
-            disabled={option.disabled === true}
+            disabled={option.disabled === true || loading}
             key={option.value}
             onPress={() => {
               onValueChange?.(option.value);
@@ -400,8 +404,8 @@ export function SelectField({
             style={({ pressed }) => [
               styles.selectOption,
               option.value === value ? styles.selectOptionSelected : undefined,
-              option.disabled === true ? styles.disabled : undefined,
-              pressed && option.disabled !== true ? styles.pressed : undefined,
+              option.disabled === true || loading ? styles.disabled : undefined,
+              pressed && option.disabled !== true && !loading ? styles.pressed : undefined,
             ]}
           >
             <Text

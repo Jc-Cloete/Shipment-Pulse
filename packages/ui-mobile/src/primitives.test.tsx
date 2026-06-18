@@ -92,6 +92,7 @@ describe("mobile UI primitives", () => {
 
   it("renders mobile textarea, select, checkbox, and form actions", async () => {
     const onSelectChange = jest.fn();
+    const onLoadingSelectChange = jest.fn();
     const onCheckedChange = jest.fn();
 
     const { getByLabelText, getByRole, getByTestId, getByText } = await render(
@@ -122,6 +123,17 @@ describe("mobile UI primitives", () => {
           ]}
           value="traffic_delay"
         />
+        <SelectField
+          id="loading-driver-select"
+          label="Loading driver"
+          loading
+          onValueChange={onLoadingSelectChange}
+          options={[
+            { label: "Loading Maya Driver", value: "driver-1" },
+            { label: "Loading Noah Driver", value: "driver-2" },
+          ]}
+          value="driver-1"
+        />
         <CheckboxField
           checked
           helpText="Queue this update for customer-safe status copy."
@@ -143,13 +155,19 @@ describe("mobile UI primitives", () => {
     expect(getByText("13 / 160")).toBeTruthy();
     expect(getByText("Issue note is required").props["accessibilityRole"]).toBe("alert");
     expect(getByTestId("issue-kind-leading-icon")).toBeTruthy();
+    expect(getByLabelText("Loading driver").props["accessibilityState"]).toMatchObject({
+      busy: true,
+      disabled: true,
+    });
 
     await act(async () => {
       await fireEvent.press(getByLabelText("Temperature alert"));
+      await fireEvent.press(getByLabelText("Loading Noah Driver"));
       await fireEvent.press(getByRole("checkbox", { name: "Send customer update" }));
     });
 
     expect(onSelectChange).toHaveBeenCalledWith("temperature_alert");
+    expect(onLoadingSelectChange).not.toHaveBeenCalled();
     expect(onCheckedChange).toHaveBeenCalledWith(false);
     expect(getByLabelText("Driver issue actions")).toBeTruthy();
     expect(getByText("Submit issue")).toBeTruthy();

@@ -266,6 +266,7 @@
   border-color: var(--ui-color-danger);
 }
 
+.input[data-loading="true"],
 .input[data-pending="true"] {
   border-color: color-mix(in srgb, var(--ui-color-primary) 58%, var(--ui-color-border));
   background: color-mix(in srgb, var(--ui-color-primary-soft) 42%, var(--ui-color-surface));

@@ -324,6 +324,7 @@ export type SelectFieldProps = Omit<
 > &
   Pick<FieldContract, "id" | "error" | "helpText" | "label" | "required"> & {
     readonly leadingIcon?: IconName | undefined;
+    readonly loading?: boolean | undefined;
     readonly onValueChange?: ((value: string) => void) | undefined;
     readonly options: readonly SelectOption[];
     readonly value: string;
@@ -332,11 +333,13 @@ export type SelectFieldProps = Omit<
 
 export function SelectField({
   className,
+  disabled,
   error,
   helpText,
   id,
   label,
   leadingIcon,
+  loading = false,
   onValueChange,
   options,
   required = false,
@@ -348,11 +351,17 @@ export function SelectField({
   const errorId = error === undefined ? undefined : `${id}-error`;
   const select = (
     <select
+      aria-busy={loading ? true : undefined}
       aria-describedby={[helpId, errorId].filter(Boolean).join(" ") || undefined}
       aria-invalid={error === undefined ? undefined : true}
       className={classNames(css("input"), css("select"), css(`select-${variant}`), className)}
+      data-loading={loading ? "true" : "false"}
+      disabled={disabled === true || loading}
       id={id}
       onChange={(event) => {
+        if (disabled === true || loading) {
+          return;
+        }
         onValueChange?.(event.currentTarget.value);
       }}
       required={required}
