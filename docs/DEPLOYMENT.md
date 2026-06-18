@@ -1,7 +1,7 @@
 # Deployment
 
 Status: Shipment Pulse Clerk deployment readiness
-Last reviewed: 2026-06-17
+Last reviewed: 2026-06-18
 
 `main` maps to staging and `prod` maps to production. Public v0 is local-first.
 
@@ -20,6 +20,8 @@ The root `vercel.json` is repo-safe and deploys only `apps/web`:
 - install: `pnpm install --frozen-lockfile`
 - build: `pnpm --filter @starter/web build`
 - output: `apps/web/dist`
+- routing: all web paths rewrite to `/index.html` so TanStack Router deep links work on
+  Vercel static deployments
 
 Vercel project IDs, org IDs, env values, and `.vercel/` state must not be committed. `main` maps to staging/preview behavior and `prod` maps to production once provisioning links the project.
 
