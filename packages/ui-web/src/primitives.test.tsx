@@ -584,6 +584,7 @@ describe("web primitives", () => {
     expect(screen.getByRole("group", { name: "Next action" })).toHaveAccessibleDescription(
       "Temperature checkpoint 12 km away",
     );
+    expect(screen.queryByRole("heading", { name: "Next action" })).not.toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Pending checkpoint" })).toHaveAttribute(
       "aria-busy",
       "true",
@@ -733,6 +734,9 @@ describe("web primitives", () => {
     expect(onStatusChange).toHaveBeenCalledWith("all");
 
     expect(screen.getByRole("table", { name: "Open exception queue" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Open exception queue scroll area" }),
+    ).toHaveAttribute("tabindex", "0");
     expect(screen.getByRole("row", { name: /SP-1046 High 2h 17m Resolve/u })).toHaveAttribute(
       "aria-selected",
       "true",

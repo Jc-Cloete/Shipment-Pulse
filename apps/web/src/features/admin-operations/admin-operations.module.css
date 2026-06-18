@@ -1,5 +1,6 @@
 .section {
   display: grid;
+  min-width: 0;
   gap: var(--ui-space-lg);
 }
 
@@ -12,6 +13,9 @@
 }
 
 .queueLink {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
   color: var(--ui-color-text);
   text-decoration: none;
 }

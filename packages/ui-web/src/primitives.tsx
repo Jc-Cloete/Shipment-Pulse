@@ -1003,9 +1003,9 @@ export function ActionCard({
         </span>
       )}
       <div className={css("actionCardBody")}>
-        <h3 className={css("actionCardTitle")} id={titleId}>
+        <span className={css("actionCardTitle")} id={titleId}>
           {title}
-        </h3>
+        </span>
         {description === undefined ? null : (
           <p className={css("actionCardDescription")} id={descriptionId}>
             {description}
@@ -1475,7 +1475,12 @@ export function DataTable({
   }
 
   return (
-    <div className={css("dataTableScroller")}>
+    <div
+      aria-label={`${caption} scroll area`}
+      className={css("dataTableScroller")}
+      role="region"
+      tabIndex={0}
+    >
       <table
         className={classNames(css("dataTable"), css(`dataTable-${variant}`), className)}
         {...props}
@@ -1806,7 +1811,10 @@ function StateFrame({
   readonly tone: ComponentTone;
 }): ReactNode {
   return (
-    <section className={classNames(css("stateFrame"), css(`tone-${tone}`))}>
+    <section
+      aria-label={nodeText(title)}
+      className={classNames(css("stateFrame"), css(`tone-${tone}`))}
+    >
       <Icon
         aria-hidden="true"
         className={spinning ? css("spin") : undefined}

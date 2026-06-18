@@ -12,6 +12,11 @@
 }
 
 .brand {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  border-radius: var(--ui-radius-sm);
+  padding-inline: var(--ui-space-xs);
   font-weight: 750;
 }
 
@@ -23,11 +28,14 @@
 }
 
 .navLink {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
   border-radius: var(--ui-radius-sm);
   color: var(--ui-color-text-muted);
   font-size: 0.9375rem;
   font-weight: 650;
-  padding: 6px 8px;
+  padding: 0 10px;
   text-decoration: none;
 }
 
@@ -191,6 +199,11 @@
   .hero h1,
   .pageHeader h1 {
     font-size: 2rem;
+  }
+
+  .brand,
+  .navLink {
+    min-height: var(--ui-control-min-mobile, 44px);
   }
 
   .telemetryGrid {

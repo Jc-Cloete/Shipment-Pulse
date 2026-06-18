@@ -24,6 +24,7 @@
 
 .stack {
   display: flex;
+  min-width: 0;
   flex-direction: column;
 }
 
@@ -182,8 +183,7 @@
   --ui-tone-soft: rgba(239, 68, 68, 0.16);
 }
 
-.tone-danger.button-primary,
-.tone-danger.stateFrame {
+.tone-danger.button-primary {
   background: var(--ui-color-danger);
   color: var(--ui-color-danger-text);
 }
@@ -457,7 +457,17 @@
   border: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
   border-radius: var(--ui-radius-md);
   background: var(--ui-color-surface-panel, var(--ui-color-surface-raised));
+  color: var(--ui-color-text);
   padding: var(--ui-space-lg);
+}
+
+.stateFrame > svg {
+  color: var(--ui-tone);
+}
+
+.tone-danger.stateFrame {
+  border-color: color-mix(in srgb, var(--ui-color-danger) 48%, var(--ui-color-border));
+  background: color-mix(in srgb, var(--ui-color-danger) 8%, var(--ui-color-surface-panel));
 }
 
 .stateTitle {
@@ -495,7 +505,7 @@
   border: 1px solid color-mix(in srgb, var(--ui-color-primary) 50%, transparent);
   border-radius: var(--ui-radius-md);
   background: var(--ui-color-primary-soft);
-  color: var(--ui-color-primary);
+  color: var(--ui-color-text);
   font-size: 0.6875rem;
   font-weight: 800;
 }
@@ -546,7 +556,7 @@
 .avatar[data-state="impersonating"] .avatarInitials {
   border-color: var(--ui-color-primary);
   background: var(--ui-color-primary-soft);
-  color: var(--ui-color-primary);
+  color: var(--ui-color-text);
   box-shadow: 0 0 0 3px var(--ui-color-primary-soft);
 }
 
@@ -603,8 +613,8 @@
 }
 
 .sideNav {
-  width: var(--ui-sidebar-expanded, 112px);
-  min-width: var(--ui-sidebar-expanded, 112px);
+  width: max(var(--ui-sidebar-expanded, 112px), 148px);
+  min-width: max(var(--ui-sidebar-expanded, 112px), 148px);
   border-right: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
   background: var(--ui-color-surface-shell, var(--ui-color-surface));
   padding: var(--ui-space-sm);
@@ -742,7 +752,9 @@
 .sideNavLabel {
   min-width: 0;
   flex: 1;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sideNav[data-collapsed="true"] .sideNavItem {
@@ -1620,10 +1632,12 @@
 
 .segmentedControl {
   display: inline-flex;
-  overflow: hidden;
+  max-width: 100%;
+  overflow-x: auto;
   border: 1px solid var(--ui-color-border);
   border-radius: var(--ui-radius-md);
   background: var(--ui-color-surface-raised);
+  scrollbar-width: thin;
 }
 
 .segment {
@@ -1661,9 +1675,24 @@
   padding-inline: 5px;
 }
 
+.segment[aria-pressed="true"] .segmentCount {
+  border: 1px solid currentColor;
+  background: transparent;
+}
+
 .dataTableScroller {
+  width: 100%;
   min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
+  border-radius: var(--ui-radius-md);
+  outline: none;
+  scrollbar-color: var(--ui-color-border-strong, var(--ui-color-border)) transparent;
+}
+
+.dataTableScroller:focus-visible {
+  outline: 2px solid var(--ui-color-focus);
+  outline-offset: 2px;
 }
 
 .dataTable {
@@ -2048,11 +2077,17 @@ button.workflowStepFrame:disabled {
   border: 1px solid color-mix(in srgb, var(--ui-tone) 36%, transparent);
   border-radius: var(--ui-radius-full);
   background: var(--ui-tone-soft);
-  color: var(--ui-tone);
+  color: var(--ui-color-text);
   font-size: var(--ui-font-size-eyebrow);
   font-weight: 800;
   line-height: 1;
   padding: 3px 8px;
+}
+
+.workflowStep[data-status="pending"] .workflowStatus {
+  border-color: var(--ui-color-border-strong, var(--ui-color-border));
+  background: var(--ui-color-surface);
+  color: var(--ui-color-text-secondary, var(--ui-color-text));
 }
 
 .workflowTrailing {
@@ -2218,5 +2253,30 @@ button.workflowStepFrame:disabled {
 
   .workflowStep[data-status="completed"] .workflowStepFrame {
     animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .timelineItem {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--ui-space-xs) var(--ui-space-md);
+  }
+
+  .timelineMarker {
+    grid-row: 1 / span 4;
+    margin-block-start: 3px;
+  }
+
+  .timelineTimestamp,
+  .timelineContent,
+  .timelineItem .badge,
+  .timelineDuration {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .timelineContent {
+    width: 100%;
   }
 }

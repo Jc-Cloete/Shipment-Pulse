@@ -39,6 +39,15 @@ before relying on color or decorative effects.
 - Motion should confirm state changes, reveal priority, and reward completion. It should never make
   dispatch or driver workflows feel slow.
 
+## Component Showcase Baseline
+
+The web component showcase is the working baseline for primitive and product-composition QA. It
+must stay usable in light and dark modes, at desktop and narrow mobile widths, with no page-level
+horizontal scroll. Dense tables and segmented filters may use internal horizontal scrolling, but
+those scroll regions must be keyboard reachable and clearly named. Full product compositions should
+use unique landmark names, map canvases should not duplicate route-map landmarks, and status text
+must meet contrast without relying on color alone.
+
 ## Design Tokens
 
 These tokens are derived from the images and should be reconciled with `packages/tokens` before

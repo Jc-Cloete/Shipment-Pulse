@@ -139,7 +139,10 @@ export function AdminShipmentConsole({
       <div className={styles["consoleGrid"]}>
         <Stack gap="lg">
           <Panel header={<SectionHeader title="Route map" />} variant="map">
-            <ShipmentMap checkpoints={detail.routePreview} />
+            <ShipmentMap
+              checkpoints={detail.routePreview}
+              label={`${detail.referenceCode} route map`}
+            />
           </Panel>
           <Panel
             header={
@@ -192,7 +195,7 @@ export function AdminShipmentConsole({
               variant="grid"
             />
           </Panel>
-          <Panel header={<SectionHeader title="Assignment" />} variant="workflow">
+          <Panel header={<SectionHeader title="Shipment assignment" />} variant="workflow">
             <SelectField
               disabled={pendingAction === "assign"}
               id="admin-console-driver"

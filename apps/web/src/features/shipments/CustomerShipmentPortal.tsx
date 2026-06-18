@@ -394,6 +394,7 @@ function ShipmentPreview({
       <ShipmentMap
         checkpoints={shipment.routePreview}
         exceptionMarkers={shipment.exceptionMarkers ?? []}
+        label={`${shipment.referenceCode} route map`}
         variant="customerPreview"
       />
       <MetadataStrip

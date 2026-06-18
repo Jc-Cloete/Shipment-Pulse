@@ -49,6 +49,7 @@ import {
   CustomerShipmentPortal,
   type CustomerShipmentSummary,
 } from "../features/shipments/index.js";
+import styles from "./ComponentGallery.module.css";
 
 export function ComponentGallery(): ReactNode {
   return (
@@ -61,47 +62,52 @@ export function ComponentGallery(): ReactNode {
           />
         }
       >
-        <TopBar
-          actions={
-            <>
-              <CommandHint>Cmd K</CommandHint>
-              <IconButton
-                badge="3"
-                badgeLabel="3 unread notifications"
-                icon="bell"
-                label="Notifications"
-                variant="ghost"
-              />
-              <Avatar initials="AD" label="Admin Dispatcher" meta="Ops" state="impersonating" />
-            </>
-          }
-          brand={<BrandLockup />}
-          center={<StatusDot label="Live data" tone="success" />}
-        />
-        <SideNav
-          aria-label="Gallery navigation"
-          items={[
-            {
-              active: true,
-              href: "#operations",
-              icon: "gauge",
-              id: "operations",
-              label: "Operations",
-            },
-            {
-              badge: "14",
-              href: "#exceptions",
-              icon: "alert",
-              id: "exceptions",
-              label: "Exceptions",
-            },
-            { href: "#settings", icon: "settings", id: "settings", label: "Settings" },
-          ]}
-          onCollapseToggle={() => undefined}
-          variant="admin"
-        />
+        <div className={styles["shellPreview"]}>
+          <TopBar
+            actions={
+              <>
+                <CommandHint>Cmd K</CommandHint>
+                <IconButton
+                  badge="3"
+                  badgeLabel="3 unread notifications"
+                  icon="bell"
+                  label="Notifications"
+                  variant="ghost"
+                />
+                <Avatar initials="AD" label="Admin Dispatcher" meta="Ops" state="impersonating" />
+              </>
+            }
+            brand={<BrandLockup />}
+            center={<StatusDot label="Live data" tone="success" />}
+          />
+          <div className={styles["shellPreviewBody"]}>
+            <SideNav
+              aria-label="Gallery navigation"
+              items={[
+                {
+                  active: true,
+                  href: "#operations",
+                  icon: "gauge",
+                  id: "operations",
+                  label: "Operations",
+                },
+                {
+                  badge: "14",
+                  href: "#exceptions",
+                  icon: "alert",
+                  id: "exceptions",
+                  label: "Exceptions",
+                },
+                { href: "#settings", icon: "settings", id: "settings", label: "Settings" },
+              ]}
+              onCollapseToggle={() => undefined}
+              variant="admin"
+            />
+            <div aria-hidden="true" className={styles["shellPreviewCanvas"]} />
+          </div>
+        </div>
       </Panel>
-      <Stack gap="sm">
+      <div className={styles["controlTray"]}>
         <Button>Primary action</Button>
         <Button variant="secondary">Secondary action</Button>
         <Button variant="warning">Acknowledge delay</Button>
@@ -109,8 +115,8 @@ export function ComponentGallery(): ReactNode {
         <Button loading>Saving</Button>
         <IconButton icon="archive" label="Archive item" variant="secondary" />
         <CommandHint disabled>Cmd K unavailable</CommandHint>
-      </Stack>
-      <Stack gap="sm">
+      </div>
+      <div className={styles["badgeTray"]}>
         <Badge state="selected" tone="primary">
           Selected route
         </Badge>
@@ -123,7 +129,7 @@ export function ComponentGallery(): ReactNode {
         <Badge state="disabled" tone="neutral">
           Archived
         </Badge>
-      </Stack>
+      </div>
       <HeroHeader
         actions={<Button variant="secondary">Back to operations</Button>}
         badges={
@@ -446,7 +452,7 @@ export function ComponentGallery(): ReactNode {
           { label: "Medium", tone: "warning", value: "6" },
         ]}
         summary="14 shipments are currently at SLA risk."
-        title="SLA risk"
+        title="Gallery SLA risk"
       >
         <DoughnutChart
           centerLabel="At risk"
@@ -458,7 +464,7 @@ export function ComponentGallery(): ReactNode {
           ]}
         />
       </ChartPanel>
-      <ChartPanel title="Throughput" variant="wide">
+      <ChartPanel title="Gallery throughput" variant="wide">
         <StackedBarChart
           bars={[
             { delivered: 18, exceptions: 2, label: "08:00", scanned: 24 },
@@ -481,7 +487,7 @@ export function ComponentGallery(): ReactNode {
           />
         }
       >
-        <Stack gap="lg">
+        <div className={styles["productStack"]}>
           <CustomerShipmentPortal
             onArchiveOrCancel={galleryAsyncAction}
             onCreate={galleryAsyncAction}
@@ -505,7 +511,7 @@ export function ComponentGallery(): ReactNode {
             onResolveException={galleryAsyncAction}
             state="ready"
           />
-        </Stack>
+        </div>
       </Panel>
       <Panel
         header={<SectionHeader title="Panel states" />}

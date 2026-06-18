@@ -137,6 +137,7 @@ export function AdminOperationsBoard({
                       previewShipment.routePreview[previewShipment.routePreview.length - 1]
                         ?.coordinates.longitude ?? 18.42,
                   }))}
+                label="Control-tower route map"
                 variant="operationsOverview"
               />
             )}
@@ -265,7 +266,7 @@ function AssignmentBoard({
       header={
         <SectionHeader
           description="Assign active shipments to the selected driver without leaving the board."
-          title="Assignment"
+          title="Driver assignment"
         />
       }
       variant="workflow"

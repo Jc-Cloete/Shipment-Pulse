@@ -1,0 +1,55 @@
+.shellPreview {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ui-color-border-subtle);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface);
+}
+
+.shellPreviewBody {
+  display: grid;
+  min-width: 0;
+  min-height: 280px;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.shellPreviewCanvas {
+  min-width: 0;
+  border-left: 1px solid var(--ui-color-border-subtle);
+  background:
+    linear-gradient(var(--ui-color-border-subtle) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ui-color-border-subtle) 1px, transparent 1px),
+    var(--ui-color-surface-panel);
+  background-size: 32px 32px;
+  opacity: 0.42;
+}
+
+.controlTray,
+.badgeTray {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--ui-space-sm);
+  align-items: center;
+}
+
+.controlTray > * {
+  flex: 0 1 auto;
+}
+
+.productStack {
+  display: grid;
+  min-width: 0;
+  gap: var(--ui-space-lg);
+}
+
+@media (max-width: 640px) {
+  .shellPreviewBody {
+    min-height: 240px;
+  }
+
+  .shellPreviewCanvas {
+    background-size: 24px 24px;
+  }
+}

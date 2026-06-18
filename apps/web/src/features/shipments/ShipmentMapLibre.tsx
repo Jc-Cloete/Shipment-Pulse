@@ -73,6 +73,10 @@ export function ShipmentMapLibre({
           fitBoundsOptions: { padding: 48 },
           style: styleUrl,
         });
+        const canvas = nextMap.getCanvas();
+        canvas.setAttribute("aria-hidden", "true");
+        canvas.setAttribute("role", "presentation");
+        canvas.tabIndex = -1;
         map = nextMap;
         mapInstanceRef.current = nextMap;
         void nextMap.once("load", () => {

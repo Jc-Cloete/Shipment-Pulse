@@ -38,7 +38,7 @@ describe("AdminShipmentConsole", () => {
     expect(
       screen.getAllByText("Ops note: hold at checkpoint until supervisor review."),
     ).toHaveLength(2);
-    expect(screen.getByRole("region", { name: "Assignment" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Shipment assignment" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Assignment actions" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Internal note actions" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "ETA status actions" })).toBeInTheDocument();

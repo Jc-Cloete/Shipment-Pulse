@@ -99,7 +99,7 @@ describe("AdminOperationsBoard", () => {
     expect(screen.getByText("Active shipments")).toBeInTheDocument();
     expect(screen.getByText("SLA risk")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "SLA risk distribution chart" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Assignment" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Driver assignment" })).toBeInTheDocument();
     expect(screen.getByRole("table", { name: "Assignable shipments" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Control-tower map" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Driver workload" })).toBeInTheDocument();
@@ -143,7 +143,7 @@ describe("AdminOperationsBoard", () => {
       </Screen>,
     );
 
-    const assignment = screen.getByRole("region", { name: "Assignment" });
+    const assignment = screen.getByRole("region", { name: "Driver assignment" });
     fireEvent.change(within(assignment).getByRole("combobox", { name: "Driver" }), {
       target: { value: "driver-maya" },
     });

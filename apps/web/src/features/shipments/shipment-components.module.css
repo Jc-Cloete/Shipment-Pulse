@@ -1,5 +1,6 @@
 .section {
   display: grid;
+  min-width: 0;
   gap: var(--ui-space-lg);
 }
 
@@ -54,14 +55,10 @@
 }
 
 .mapCheckpointItem {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--ui-space-sm);
-  border: 1px solid var(--ui-color-border-subtle);
-  border-radius: var(--ui-radius-sm);
-  background: var(--ui-color-surface-panel-glass);
+  display: block;
+  width: 1px;
+  height: 1px;
   color: var(--ui-color-text);
-  padding: var(--ui-space-xs) var(--ui-space-sm);
 }
 
 .mapCheckpointItem strong {
@@ -130,6 +127,9 @@
 }
 
 .shipmentLink {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
   color: var(--ui-color-text);
   font-size: 1rem;
   font-weight: 750;
@@ -142,9 +142,11 @@
 
 .customerExceptionCompact {
   margin: var(--ui-space-xs) 0 0;
-  color: var(--ui-color-danger);
+  border-left: 2px solid var(--ui-color-danger);
+  color: var(--ui-color-text-secondary, var(--ui-color-text));
   font-size: 0.8125rem;
   font-weight: 650;
+  padding-left: var(--ui-space-xs);
 }
 
 .fieldLabel {
