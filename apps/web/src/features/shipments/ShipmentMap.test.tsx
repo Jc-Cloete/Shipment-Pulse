@@ -8,9 +8,16 @@ import { ShipmentMap } from "./ShipmentMap.js";
 const mapLibreMock = vi.hoisted(() => {
   const remove = vi.fn();
   const addLayer = vi.fn();
-  const setData = vi.fn();
+  const setDataCalls: unknown[] = [];
+  const source = {
+    setData(this: { readonly setData: unknown }, data: unknown): void {
+      if (this !== source) {
+        throw new TypeError("MapLibre source setData lost its receiver");
+      }
+      setDataCalls.push(data);
+    },
+  };
   const setLayoutProperty = vi.fn();
-  const source = { setData };
   const mapConstructor = vi.fn().mockImplementation(function TestMap() {
     return {
       addLayer,
@@ -31,7 +38,7 @@ const mapLibreMock = vi.hoisted(() => {
     addLayer,
     mapConstructor,
     remove,
-    setData,
+    setDataCalls,
     setLayoutProperty,
   };
 });
@@ -47,7 +54,7 @@ describe("ShipmentMap", () => {
     mapLibreMock.mapConstructor.mockClear();
     mapLibreMock.addLayer.mockClear();
     mapLibreMock.remove.mockClear();
-    mapLibreMock.setData.mockClear();
+    mapLibreMock.setDataCalls.length = 0;
     mapLibreMock.setLayoutProperty.mockClear();
     vi.stubGlobal("Worker", function TestWorker() {});
     vi.stubGlobal("WebGLRenderingContext", function TestWebGLRenderingContext() {});
@@ -292,6 +299,57 @@ describe("ShipmentMap", () => {
 
     expect(mapLibreMock.mapConstructor).toHaveBeenCalledTimes(1);
     expect(mapLibreMock.remove).not.toHaveBeenCalled();
+  });
+
+  it("updates MapLibre source data with the source receiver when route data changes", async () => {
+    const checkpoints = [
+      {
+        coordinates: { latitude: -33.9189, longitude: 18.4233 },
+        label: "Cape Town Depot",
+        status: "completed" as const,
+      },
+      {
+        coordinates: { latitude: -33.9321, longitude: 18.8602 },
+        label: "Stellenbosch Store",
+        status: "pending" as const,
+      },
+    ];
+    const mapProvider = {
+      kind: "maplibre" as const,
+      styleUrls: {
+        dark: "https://maps.example.invalid/dark.json",
+        light: "https://maps.example.invalid/light.json",
+      },
+    };
+
+    const { rerender } = render(
+      <Screen>
+        <ShipmentMap
+          checkpoints={checkpoints}
+          mapProvider={mapProvider}
+          routeGeometryProvider={{ kind: "none" }}
+        />
+      </Screen>,
+    );
+
+    await waitFor(() => {
+      expect(mapLibreMock.mapConstructor).toHaveBeenCalledTimes(1);
+    });
+
+    rerender(
+      <Screen>
+        <ShipmentMap
+          activeDriver={{ latitude: -33.94, longitude: 18.62 }}
+          checkpoints={checkpoints}
+          mapProvider={mapProvider}
+          routeGeometryProvider={{ kind: "none" }}
+        />
+      </Screen>,
+    );
+
+    await waitFor(() => {
+      expect(mapLibreMock.setDataCalls.length).toBeGreaterThan(0);
+    });
   });
 });
 

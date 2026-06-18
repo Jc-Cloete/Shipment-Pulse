@@ -199,11 +199,20 @@ function setGeoJsonSourceData(
   data: unknown,
 ): void {
   const source = map.getSource(sourceId);
-  const setData = (source as { readonly setData?: unknown } | undefined)?.setData;
 
-  if (typeof setData === "function") {
-    (setData as (nextData: unknown) => void)(data);
+  if (isMutableGeoJsonSource(source)) {
+    source.setData(data);
   }
+}
+
+function isMutableGeoJsonSource(
+  source: ReturnType<import("maplibre-gl").Map["getSource"]>,
+): source is ReturnType<import("maplibre-gl").Map["getSource"]> & {
+  readonly setData: (nextData: unknown) => void;
+} {
+  return (
+    source !== undefined && typeof (source as { readonly setData?: unknown }).setData === "function"
+  );
 }
 
 function addShipmentLayers(
