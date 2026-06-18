@@ -15,7 +15,36 @@ describe("readWebPublicConfigFromImportMeta", () => {
       }).mapProvider,
     ).toEqual({
       kind: "maplibre",
-      styleUrl: "https://maps.example.invalid/style.json",
+      styleUrls: {
+        dark: "https://maps.example.invalid/style.json",
+        light: "https://maps.example.invalid/style.json",
+      },
+    });
+  });
+
+  it("supports separate light and dark MapLibre styles", () => {
+    expect(
+      readWebPublicConfigFromImportMeta({
+        VITE_PUBLIC_MAP_DARK_STYLE_URL: "https://maps.example.invalid/dark.json",
+        VITE_PUBLIC_MAP_LIGHT_STYLE_URL: "https://maps.example.invalid/light.json",
+      }).mapProvider,
+    ).toEqual({
+      kind: "maplibre",
+      styleUrls: {
+        dark: "https://maps.example.invalid/dark.json",
+        light: "https://maps.example.invalid/light.json",
+      },
+    });
+  });
+
+  it("enables an OSRM-compatible route geometry provider when configured", () => {
+    expect(
+      readWebPublicConfigFromImportMeta({
+        VITE_PUBLIC_ROUTE_GEOMETRY_URL: "https://router.example.invalid/route/v1/driving",
+      }).routeGeometryProvider,
+    ).toEqual({
+      baseUrl: "https://router.example.invalid/route/v1/driving",
+      kind: "osrm",
     });
   });
 });

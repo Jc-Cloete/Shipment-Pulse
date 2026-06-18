@@ -79,8 +79,11 @@ Recommended baseline visual modules:
 
 The default map uses a deterministic local renderer with seeded coordinates so the demo works
 without API keys, network tile dependencies, or privacy surprises. The web map can also render a
-real MapLibre basemap when `PUBLIC_MAP_STYLE_URL` is configured. Shipment overlays remain
-product-owned GeoJSON data: route line, checkpoints, driver position, and exception markers.
+real MapLibre basemap when a public map style URL is configured, including separate light and dark
+styles so dark-mode operators do not get a bright basemap. When `PUBLIC_ROUTE_GEOMETRY_URL` points
+at an OSRM-compatible route endpoint, the route line follows roads instead of drawing straight
+checkpoint-to-checkpoint segments. Shipment overlays remain product-owned GeoJSON data: route line,
+checkpoints, driver position, and exception markers.
 
 Graphs should be lightweight and purposeful. CSS/SVG charts are acceptable for v0 when they are easier to keep fast, deterministic, and dependency-light.
 

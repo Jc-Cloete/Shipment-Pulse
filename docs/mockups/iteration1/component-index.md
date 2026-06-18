@@ -562,10 +562,10 @@ Source notes:
 - States: loading, no route, selected shipment, live, stale, exception, fullscreen.
 - Ownership: shared UI owns frame, marker, legend, and control primitives. Product routes own
   projection, route geometry, and shipment-specific map data.
-- Implementation: web `ShipmentMap` now renders its product-owned SVG geometry inside shared
-  `RouteMapFrame`, with customer preview and operations overview callers selecting their map
-  variants explicitly. Mobile driver detail renders checkpoint status markers, compact route
-  controls, and a native legend inside the mobile route-strip variant.
+- Implementation: web `ShipmentMap` renders either product-owned SVG geometry or a MapLibre basemap
+  inside shared `RouteMapFrame`, with customer preview and operations overview callers selecting
+  their map variants explicitly. Mobile driver detail renders checkpoint status markers, compact
+  route controls, and a native legend inside the mobile route-strip variant.
 
 #### `RouteLine`
 
@@ -575,8 +575,9 @@ Source notes:
 - States: normal, selected, exception, delayed, pending future.
 - Motion: route can draw on initial load and animate marker movement on live update. Respect
   reduced motion.
-- Implementation: route geometry remains product-owned SVG/native view content inside
-  `RouteMapFrame`; shared map primitives own the frame, markers, controls, legends, and states.
+- Implementation: route geometry remains product-owned content inside `RouteMapFrame`. Web can
+  replace straight checkpoint lines with OSRM-compatible GeoJSON route geometry, while shared map
+  primitives own the frame, markers, controls, legends, and states.
 
 #### `MapMarker`
 
@@ -605,8 +606,8 @@ Source notes:
 - Anatomy: zoom in/out, current location/center, layers, fullscreen, settings.
 - Variants: vertical overlay, horizontal toolbar, mobile fullscreen only.
 - States: pressed, disabled, active layer.
-- Implementation: web shipment maps use shared `MapControls` for deterministic zoom, recenter, and
-  label-layer toggles without introducing an external map provider.
+- Implementation: web shipment maps use shared `MapControls` for zoom, recenter, and label-layer
+  toggles across deterministic and MapLibre renderers.
 
 ### Charts And Analytical Visuals
 
@@ -909,7 +910,7 @@ Source notes:
   surfaces, data tables/pagination, timelines, chart wrappers, route map frames/markers/legends/
   controls, workflow stop/checkpoint lists, hero/action summaries, and form fields/actions.
 - Add new primitives before product components only when two or more product surfaces need them.
-- Keep existing deterministic maps until a separate map dependency decision is accepted.
+- Keep deterministic map fallbacks even when optional MapLibre/route providers are configured.
 - Route-complete mockups should compose the components in this index instead of prompting each
   route from scratch.
 - Component-gallery mockups should be tall and grouped by the families above: shell, primitives,

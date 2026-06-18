@@ -30,8 +30,8 @@ Runtime dependencies require written justification. Dependency versions are pinn
 - `react-hook-form` and `@hookform/resolvers`: typed web form state and Zod integration.
 - `lucide-react`: web icon source, wrapped by `@starter/ui-web`.
 - `maplibre-gl`: optional web map renderer for real basemap tiles behind the shipment map boundary.
-  It is only activated when `PUBLIC_MAP_STYLE_URL` is configured; deterministic SVG maps remain the
-  default local/test fallback.
+  It is only activated when a public map style URL is configured; deterministic SVG maps remain the
+  default local/test fallback. Theme-specific style URLs keep dark mode on a dark basemap.
 - `recharts`: web dashboard charting behind the `@starter/ui-web/charts` subpath for responsive
   doughnut, stacked bar, and sparkline wrappers without hand-rolling chart mechanics.
 - `lucide-react-native` and `react-native-svg`: mobile icon source, wrapped by `@starter/ui-mobile`.

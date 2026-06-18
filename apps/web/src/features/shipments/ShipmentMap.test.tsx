@@ -26,6 +26,7 @@ describe("ShipmentMap", () => {
             },
           ]}
           exceptionMarkers={[{ latitude: -33.93, longitude: 18.74, label: "Vehicle issue" }]}
+          mapProvider={{ kind: "deterministic" }}
         />
       </Screen>,
     );
@@ -89,15 +90,54 @@ describe("ShipmentMap", () => {
           ]}
           mapProvider={{
             kind: "maplibre",
-            styleUrl: "https://maps.example.invalid/style.json",
+            styleUrls: {
+              dark: "https://maps.example.invalid/dark.json",
+              light: "https://maps.example.invalid/light.json",
+            },
           }}
         />
       </Screen>,
     );
 
     const map = screen.getByTestId("shipments.map");
+    const realMap = map.querySelector("[data-map-provider='maplibre']");
 
-    expect(within(map).getByRole("img", { name: "Real shipment basemap" })).toBeInTheDocument();
+    expect(realMap).toBeInTheDocument();
     expect(within(map).getByRole("list", { name: "Route checkpoints" })).toBeInTheDocument();
+  });
+
+  it("uses the dark MapLibre style when rendered in dark mode", () => {
+    render(
+      <Screen mode="dark">
+        <ShipmentMap
+          checkpoints={[
+            {
+              coordinates: { latitude: -33.9189, longitude: 18.4233 },
+              label: "Cape Town Depot",
+              status: "completed",
+            },
+            {
+              coordinates: { latitude: -33.9321, longitude: 18.8602 },
+              label: "Stellenbosch Store",
+              status: "pending",
+            },
+          ]}
+          mapProvider={{
+            kind: "maplibre",
+            styleUrls: {
+              dark: "https://maps.example.invalid/dark.json",
+              light: "https://maps.example.invalid/light.json",
+            },
+          }}
+          resolvedTheme="dark"
+        />
+      </Screen>,
+    );
+
+    const realMap = screen
+      .getByTestId("shipments.map")
+      .querySelector("[data-map-provider='maplibre']");
+
+    expect(realMap).toHaveAttribute("data-map-style-url", "https://maps.example.invalid/dark.json");
   });
 });

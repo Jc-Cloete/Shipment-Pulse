@@ -7,8 +7,14 @@ import {
   type RouteMapFrameProps,
 } from "@starter/ui-web";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { webConfig, type WebMapProviderConfig } from "../../config/env.js";
+import {
+  webConfig,
+  type WebMapProviderConfig,
+  type WebRouteGeometryProviderConfig,
+} from "../../config/env.js";
+import { useOptionalTheme } from "../../theme/ThemeProvider.js";
 import { ShipmentMapLibre } from "./ShipmentMapLibre.js";
+import { fetchShipmentRouteGeometry } from "./shipment-route-geometry.js";
 import styles from "./shipment-components.module.css";
 import type {
   ShipmentCoordinate,
@@ -25,12 +31,19 @@ export type ShipmentMapProps = {
   readonly exceptionMarkers?: readonly ShipmentMapExceptionMarker[] | undefined;
   readonly label?: string | undefined;
   readonly mapProvider?: WebMapProviderConfig | undefined;
+  readonly resolvedTheme?: "dark" | "light" | undefined;
   readonly routeGeometry?: readonly ShipmentCoordinate[] | undefined;
+  readonly routeGeometryProvider?: WebRouteGeometryProviderConfig | undefined;
   readonly variant?: ShipmentMapVariant | undefined;
 };
 
 const viewBoxSize = 100;
 const padding = 10;
+
+type MapViewCommand = {
+  readonly id: number;
+  readonly kind: "centerRoute" | "zoomIn";
+};
 
 export function ShipmentMap({
   activeDriver,
@@ -38,19 +51,38 @@ export function ShipmentMap({
   exceptionMarkers = [],
   label = "Shipment route map",
   mapProvider = webConfig.mapProvider,
+  resolvedTheme,
   routeGeometry,
+  routeGeometryProvider = webConfig.routeGeometryProvider,
   variant = "shipmentDetail",
 }: ShipmentMapProps): ReactNode {
+  const theme = useOptionalTheme();
   const [zoomed, setZoomed] = useState(false);
   const [showLabels, setShowLabels] = useState(true);
   const [realMapUnavailable, setRealMapUnavailable] = useState(false);
+  const [fetchedRouteGeometry, setFetchedRouteGeometry] = useState<
+    readonly ShipmentCoordinate[] | undefined
+  >();
+  const [mapViewCommand, setMapViewCommand] = useState<MapViewCommand>();
+  const activeTheme = resolvedTheme ?? theme?.resolvedMode ?? "light";
   const handleRealMapUnavailable = useCallback(() => {
     setRealMapUnavailable(true);
   }, []);
+  const checkpointGeometryKey = checkpoints
+    .map(
+      (checkpoint) =>
+        `${String(checkpoint.coordinates.longitude)},${String(checkpoint.coordinates.latitude)}:${checkpoint.status}`,
+    )
+    .join("|");
+  const routeGeometryProviderKey =
+    routeGeometryProvider.kind === "osrm"
+      ? `${routeGeometryProvider.kind}:${routeGeometryProvider.baseUrl}`
+      : routeGeometryProvider.kind;
+  const effectiveRouteGeometry = routeGeometry ?? fetchedRouteGeometry;
   const routeCoordinates =
-    routeGeometry === undefined || routeGeometry.length === 0
+    effectiveRouteGeometry === undefined || effectiveRouteGeometry.length === 0
       ? checkpoints.map((checkpoint) => checkpoint.coordinates)
-      : routeGeometry;
+      : effectiveRouteGeometry;
   const points = [
     ...routeCoordinates,
     ...checkpoints.map((checkpoint) => checkpoint.coordinates),
@@ -62,15 +94,53 @@ export function ShipmentMap({
     .map((coordinate) => project(coordinate))
     .map((point) => `${String(point.x)},${String(point.y)}`)
     .join(" ");
-  const showRealMap = mapProvider.kind === "maplibre" && !realMapUnavailable;
+  const activeStyleUrl =
+    mapProvider.kind === "maplibre" ? mapProvider.styleUrls[activeTheme] : undefined;
+  const showRealMap =
+    mapProvider.kind === "maplibre" && activeStyleUrl !== undefined && !realMapUnavailable;
   const mapProviderKey =
     mapProvider.kind === "maplibre"
-      ? `${mapProvider.kind}:${mapProvider.styleUrl}`
+      ? `${mapProvider.kind}:${mapProvider.styleUrls.light}:${mapProvider.styleUrls.dark}:${activeTheme}`
       : mapProvider.kind;
 
   useEffect(() => {
     setRealMapUnavailable(false);
   }, [mapProviderKey]);
+
+  useEffect(() => {
+    if (routeGeometry !== undefined || routeGeometryProvider.kind === "none") {
+      setFetchedRouteGeometry(undefined);
+      return undefined;
+    }
+
+    const abortController = new AbortController();
+
+    void fetchShipmentRouteGeometry({
+      checkpoints,
+      provider: routeGeometryProvider,
+      signal: abortController.signal,
+    })
+      .then((geometry) => {
+        if (!abortController.signal.aborted) {
+          setFetchedRouteGeometry(geometry);
+        }
+      })
+      .catch(() => {
+        if (!abortController.signal.aborted) {
+          setFetchedRouteGeometry(undefined);
+        }
+      });
+
+    return () => {
+      abortController.abort();
+    };
+  }, [
+    checkpointGeometryKey,
+    checkpoints,
+    routeGeometry,
+    routeGeometryProvider,
+    routeGeometryProviderKey,
+  ]);
 
   return (
     <RouteMapFrame
@@ -82,7 +152,14 @@ export function ShipmentMap({
               icon: "plus",
               label: "Zoom in",
               onClick: () => {
-                setZoomed(true);
+                if (showRealMap) {
+                  setMapViewCommand((command) => ({
+                    id: (command?.id ?? 0) + 1,
+                    kind: "zoomIn",
+                  }));
+                } else {
+                  setZoomed(true);
+                }
               },
               variant: "zoom",
             },
@@ -90,7 +167,14 @@ export function ShipmentMap({
               icon: "route",
               label: "Center route",
               onClick: () => {
-                setZoomed(false);
+                if (showRealMap) {
+                  setMapViewCommand((command) => ({
+                    id: (command?.id ?? 0) + 1,
+                    kind: "centerRoute",
+                  }));
+                } else {
+                  setZoomed(false);
+                }
               },
               variant: "currentLocation",
             },
@@ -123,10 +207,12 @@ export function ShipmentMap({
           checkpoints={checkpoints}
           exceptionMarkers={exceptionMarkers}
           label={label}
-          mapProvider={mapProvider}
+          mapViewCommand={mapViewCommand}
           onUnavailable={handleRealMapUnavailable}
-          routeGeometry={routeGeometry}
+          routeGeometry={effectiveRouteGeometry}
           showLabels={showLabels}
+          styleUrl={activeStyleUrl}
+          theme={activeTheme}
         />
       ) : (
         <svg

@@ -12,12 +12,23 @@ export type WebPublicConfig = {
   readonly localAuthUrl?: string;
   readonly featureFlags: FeatureFlagSet;
   readonly mapProvider: WebMapProviderConfig;
+  readonly routeGeometryProvider: WebRouteGeometryProviderConfig;
   readonly telemetryCollectorUrl: string;
 };
 
 export type WebMapProviderConfig =
   | { readonly kind: "deterministic" }
-  | { readonly kind: "maplibre"; readonly styleUrl: string };
+  | {
+      readonly kind: "maplibre";
+      readonly styleUrls: {
+        readonly dark: string;
+        readonly light: string;
+      };
+    };
+
+export type WebRouteGeometryProviderConfig =
+  | { readonly kind: "none" }
+  | { readonly baseUrl: string; readonly kind: "osrm" };
 
 export const webConfig = readWebPublicConfig();
 
@@ -33,6 +44,9 @@ export function readWebPublicConfigFromImportMeta(
   const clerkPublishableKey = stringValue(rawEnv["VITE_PUBLIC_CLERK_PUBLISHABLE_KEY"]);
   const localAuthUrl = stringValue(rawEnv["VITE_PUBLIC_LOCAL_AUTH_URL"]) ?? defaultLocalAuthUrl;
   const mapStyleUrl = stringValue(rawEnv["VITE_PUBLIC_MAP_STYLE_URL"]);
+  const mapLightStyleUrl = stringValue(rawEnv["VITE_PUBLIC_MAP_LIGHT_STYLE_URL"]) ?? mapStyleUrl;
+  const mapDarkStyleUrl = stringValue(rawEnv["VITE_PUBLIC_MAP_DARK_STYLE_URL"]) ?? mapStyleUrl;
+  const routeGeometryUrl = stringValue(rawEnv["VITE_PUBLIC_ROUTE_GEOMETRY_URL"]);
   const telemetryCollectorUrl =
     stringValue(rawEnv["VITE_PUBLIC_TELEMETRY_COLLECTOR_URL"]) ??
     (appEnv === "local" || appEnv === "test" ? defaultLocalTelemetryCollectorUrl : undefined);
@@ -54,11 +68,31 @@ export function readWebPublicConfigFromImportMeta(
     ...(clerkPublishableKey === undefined ? {} : { clerkPublishableKey }),
     featureFlags,
     ...(appEnv === "local" || appEnv === "test" ? { localAuthUrl } : {}),
-    mapProvider:
-      mapStyleUrl === undefined
-        ? { kind: "deterministic" }
-        : { kind: "maplibre", styleUrl: mapStyleUrl },
+    mapProvider: resolveMapProvider(mapLightStyleUrl, mapDarkStyleUrl),
+    routeGeometryProvider:
+      routeGeometryUrl === undefined
+        ? { kind: "none" }
+        : { baseUrl: routeGeometryUrl, kind: "osrm" },
     telemetryCollectorUrl,
+  };
+}
+
+function resolveMapProvider(
+  lightStyleUrl: string | undefined,
+  darkStyleUrl: string | undefined,
+): WebMapProviderConfig {
+  const fallbackStyleUrl = lightStyleUrl ?? darkStyleUrl;
+
+  if (fallbackStyleUrl === undefined) {
+    return { kind: "deterministic" };
+  }
+
+  return {
+    kind: "maplibre",
+    styleUrls: {
+      dark: darkStyleUrl ?? fallbackStyleUrl,
+      light: lightStyleUrl ?? fallbackStyleUrl,
+    },
   };
 }
 

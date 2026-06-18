@@ -67,16 +67,22 @@ Local/test defaults:
 - deterministic local auth uses `http://127.0.0.1:4522`.
 - LAN mode may override local/test auth through `VITE_PUBLIC_LOCAL_AUTH_URL`.
 - local/test telemetry uses `http://127.0.0.1:4510` through `VITE_PUBLIC_TELEMETRY_COLLECTOR_URL`.
-- route maps use the deterministic SVG renderer unless `VITE_PUBLIC_MAP_STYLE_URL` provides a
-  public MapLibre style URL.
+- route maps use the deterministic SVG renderer unless a public MapLibre style URL is configured.
+  `VITE_PUBLIC_MAP_LIGHT_STYLE_URL` and `VITE_PUBLIC_MAP_DARK_STYLE_URL` provide theme-specific
+  basemaps; `VITE_PUBLIC_MAP_STYLE_URL` remains a single-style fallback for both themes.
+- road-following route geometry is disabled unless `VITE_PUBLIC_ROUTE_GEOMETRY_URL` provides an
+  OSRM-compatible route endpoint.
 - the local web app binds to `http://127.0.0.1:5173`, or `0.0.0.0:5173` only when `./scripts/start --lan` is used.
 
 Staging and production require a Clerk publishable key through `VITE_PUBLIC_CLERK_PUBLISHABLE_KEY` and an explicit telemetry collector or adapter URL through `VITE_PUBLIC_TELEMETRY_COLLECTOR_URL`. Components and routes must import typed config, not raw Vite env.
 
-`PUBLIC_MAP_STYLE_URL` is optional in every environment. When present for web, it is exposed to the
-client bundle as `VITE_PUBLIC_MAP_STYLE_URL` and enables MapLibre basemap rendering inside the
-shipment map component. Provider keys embedded in public style URLs are client-visible and must be
-restricted in the provider console; no private map keys belong in committed env files.
+`PUBLIC_MAP_STYLE_URL`, `PUBLIC_MAP_LIGHT_STYLE_URL`, `PUBLIC_MAP_DARK_STYLE_URL`, and
+`PUBLIC_ROUTE_GEOMETRY_URL` are optional in every environment. When present for web, they are
+exposed to the client bundle as `VITE_PUBLIC_*` values and enable MapLibre basemap rendering plus
+optional road-following route geometry inside the shipment map component. Provider keys embedded in
+public style or route URLs are client-visible and must be restricted in the provider console; no
+private map keys belong in committed env files. Route geometry is display-only and does not perform
+geocoding, dispatch optimization, or carrier integration.
 
 ## Mobile Runtime Config
 

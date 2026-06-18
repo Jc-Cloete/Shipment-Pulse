@@ -130,14 +130,16 @@ Route maps remain product-owned visualizations. Shared UI owns the frame, marker
 control primitives; product routes own coordinate projection, route geometry, provider selection,
 and shipment-specific marker data. Web shipment maps compose shared `RouteMapFrame`, `MapLegend`,
 and `MapControls` around either the deterministic SVG route renderer or an optional MapLibre
-basemap renderer enabled by `PUBLIC_MAP_STYLE_URL`. Both renderers expose route checkpoints as an
-accessible list fallback.
+basemap renderer enabled by `PUBLIC_MAP_STYLE_URL`, `PUBLIC_MAP_LIGHT_STYLE_URL`, or
+`PUBLIC_MAP_DARK_STYLE_URL`. Both renderers expose route checkpoints as an accessible list
+fallback.
 
-The MapLibre path uses GeoJSON route, checkpoint, exception, and driver overlays. It is optional so
-local/test runs, offline reviews, and CI stay deterministic when no public map style URL is
-configured. Route geometry can be supplied as a richer line string when a future OSRM, Valhalla,
-Mapbox Directions, or seeded-route service is accepted; geocoding and route optimization remain out
-of current scope.
+The MapLibre path uses GeoJSON route, checkpoint, exception, and driver overlays. It selects a
+theme-specific style URL when configured so dark mode does not render a bright basemap. Route
+geometry can come from `PUBLIC_ROUTE_GEOMETRY_URL`, an OSRM-compatible route endpoint that returns
+full GeoJSON line strings for display. The route fetcher falls back to checkpoint geometry when the
+provider is absent or unavailable, keeping local/test runs, offline reviews, and CI deterministic.
+Geocoding, dispatch optimization, and carrier routing remain out of current scope.
 
 `@starter/ui-web/charts` uses `recharts` for the first web chart wrappers and is exported as a
 separate subpath so chart imports can stay isolated to lazy product/tooling routes. Customer/admin

@@ -43,6 +43,10 @@ export function useTheme(): ThemeContextValue {
   return value;
 }
 
+export function useOptionalTheme(): ThemeContextValue | null {
+  return useContext(ThemeContext);
+}
+
 function resolveThemeMode(mode: ThemeMode): "light" | "dark" {
   if (mode === "light" || mode === "dark") {
     return mode;
