@@ -1349,8 +1349,9 @@
   font-size: var(--ui-font-size-eyebrow);
   font-weight: 700;
   line-height: 1.1;
-  overflow-wrap: anywhere;
   padding: 3px 8px;
+  overflow-wrap: normal;
+  white-space: nowrap;
 }
 
 .badge-count {
@@ -1726,6 +1727,16 @@
 
 .dataTableCell {
   color: var(--ui-color-text-secondary, var(--ui-color-text));
+}
+
+.dataTableCell .badge,
+.dataTableCell .button {
+  max-width: none;
+}
+
+.dataTableCell .buttonText {
+  overflow-wrap: normal;
+  white-space: nowrap;
 }
 
 .dataTableHeaderCell[data-align="center"],

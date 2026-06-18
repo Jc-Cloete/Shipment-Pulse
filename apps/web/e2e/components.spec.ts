@@ -14,6 +14,7 @@ test("component gallery timelines and chart tooltips respect composed layouts an
 
   const contentWidths = await timelineContentWidths(internalTimeline);
   expect(contentWidths.every((width) => width >= 120)).toBe(true);
+  await expectDenseBadgesDoNotWrap(page);
 
   const darkTooltip = await showThroughputTooltip(page);
   const darkTooltipStyles = await tooltipStyles(darkTooltip);
@@ -47,6 +48,27 @@ async function timelineContentWidths(timeline: Locator): Promise<readonly number
       return content?.getBoundingClientRect().width ?? 0;
     }),
   );
+}
+
+async function expectDenseBadgesDoNotWrap(page: Page): Promise<void> {
+  const exceptionQueue = page.getByTestId("adminOperations.exceptionQueue");
+  await exceptionQueue.scrollIntoViewIfNeeded();
+  const badgeStyles = await exceptionQueue.locator('[class*="badge"]').evaluateAll((badges) =>
+    badges.map((badge) => {
+      const styles = getComputedStyle(badge);
+
+      return {
+        text: badge.textContent.replace(/\s+/gu, " ").trim(),
+        whiteSpace: styles.whiteSpace,
+      };
+    }),
+  );
+  const denseStatusBadges = badgeStyles.filter((badge) =>
+    ["High", "Medium", "Open", "Acknowledged"].includes(badge.text),
+  );
+
+  expect(denseStatusBadges.length).toBeGreaterThan(0);
+  expect(denseStatusBadges.every((badge) => badge.whiteSpace === "nowrap")).toBe(true);
 }
 
 async function showThroughputTooltip(page: Page): Promise<Locator> {
