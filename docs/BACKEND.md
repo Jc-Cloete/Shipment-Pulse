@@ -108,19 +108,17 @@ the deployment also sets `ALLOW_DEMO_SEED=true`:
 - customer organization: `Northstar Retail Demo`
 - internal organization: `Shipment Pulse Dispatch`
 - memberships for `test-customer`, `test-admin`, and `test-driver`
-- one healthy in-transit shipment
-- one delayed shipment with a missed checkpoint
-- one shipment with an open high-severity exception
-- one delivered shipment with proof of delivery
-- four distinct demo lanes with origin, intermediate route checks, and destination checkpoints:
-  `Cape Town Depot to Stellenbosch Store`, `George DC to Knysna Waterfront`,
-  `Durban Cold Store to Pietermaritzburg Clinic`, and
-  `Johannesburg Fulfilment to Pretoria Flagship`
+- 50 South Africa-focused demo shipments spanning Western Cape, Eastern Cape, KwaZulu-Natal,
+  Gauteng, Free State, North West, Mpumalanga, Limpopo, and Northern Cape lanes
+- varied operational states across draft, booked, assigned, in-transit, delayed, exception, and
+  delivered shipments
+- 9 active exception scenarios and 8 delivered shipments with proof of delivery
+- seed-backed origin and destination place objects, ordered checkpoints, route distance/duration
+  metadata, and `shipmentRouteGeometries` rows for every seeded route
 
-Seeded shipments also persist seed-backed origin and destination place objects plus
-`routeStatus=established`. The seed does not store fabricated full route geometry; web maps ask the
-configured route provider for road-following geometry and show route unavailable when that cannot
-be established.
+Before reseeding, the seed mutation removes stale `SP-DEMO-*` shipment graphs that are no longer in
+the current deterministic set or do not satisfy the geo-backed route contract. It then upserts the
+current 50 compatible routes idempotently.
 
 ## Local Backend Loop
 
