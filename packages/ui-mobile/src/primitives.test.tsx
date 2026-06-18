@@ -380,7 +380,7 @@ describe("mobile UI primitives", () => {
     const onNext = jest.fn();
     const onPrevious = jest.fn();
 
-    const { getByLabelText, getByText } = await render(
+    const { getAllByLabelText, getByLabelText, getByText } = await render(
       <>
         <SegmentedControl
           label="Stop filter"
@@ -424,18 +424,38 @@ describe("mobile UI primitives", () => {
           rangeLabel="1-4 of 11"
           variant="compact"
         />
+        <Pagination
+          label="Loading stop pages"
+          page={1}
+          pageCount={3}
+          rangeLabel="Loading records"
+          state="loading"
+          variant="compact"
+        />
       </>,
     );
 
+    const nextPageButtons = getAllByLabelText("Next page");
+    const [activeNextPageButton, loadingNextPageButton] = nextPageButtons;
+    if (activeNextPageButton === undefined || loadingNextPageButton === undefined) {
+      throw new Error("Expected active and loading pagination next buttons");
+    }
+
     await act(async () => {
       await fireEvent.press(getByLabelText("All"));
-      await fireEvent.press(getByLabelText("Next page"));
+      await fireEvent.press(activeNextPageButton);
     });
 
     expect(onFilterChange).toHaveBeenCalledWith("all");
     expect(onNext).toHaveBeenCalledTimes(1);
     expect(onPrevious).toHaveBeenCalledTimes(0);
     expect(getByLabelText("Stop progress, 3 of 4, 75%")).toBeTruthy();
+    expect(getByLabelText("Loading stop pages").props["accessibilityState"]).toMatchObject({
+      busy: true,
+    });
+    expect(loadingNextPageButton.props["accessibilityState"]).toMatchObject({
+      disabled: true,
+    });
     expect(getByLabelText(/Temperature checkpoint/u).props["accessibilityState"]).toMatchObject({
       selected: true,
     });

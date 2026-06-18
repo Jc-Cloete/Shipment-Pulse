@@ -1487,13 +1487,21 @@ export function Pagination({
   page,
   pageCount,
   rangeLabel,
+  state = "default",
   variant = "full",
   ...props
 }: PaginationProps): ReactNode {
+  const paginationDisabled = state === "disabled" || panelIsBusy(state);
+  const previousDisabled = paginationDisabled || page <= 1;
+  const nextDisabled = paginationDisabled || page >= pageCount;
+
   return (
     <nav
+      aria-busy={panelIsBusy(state) ? true : undefined}
+      aria-disabled={state === "disabled" ? true : undefined}
       aria-label={label}
       className={classNames(css("pagination"), css(`pagination-${variant}`), className)}
+      data-state={state}
       {...props}
     >
       <span className={css("paginationRange")}>{rangeLabel}</span>
@@ -1501,7 +1509,7 @@ export function Pagination({
         <button
           aria-label="Previous page"
           className={css("paginationButton")}
-          disabled={page <= 1}
+          disabled={previousDisabled}
           onClick={onPrevious}
           type="button"
         >
@@ -1513,7 +1521,7 @@ export function Pagination({
         <button
           aria-label="Next page"
           className={css("paginationButton")}
-          disabled={page >= pageCount}
+          disabled={nextDisabled}
           onClick={onNext}
           type="button"
         >

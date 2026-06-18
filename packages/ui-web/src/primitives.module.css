@@ -1711,6 +1711,15 @@
   color: var(--ui-color-text-secondary, var(--ui-color-text));
 }
 
+.pagination[data-state="loading"],
+.pagination[data-state="pending"] {
+  cursor: progress;
+}
+
+.pagination[data-state="disabled"] {
+  opacity: var(--ui-opacity-disabled);
+}
+
 .pagination-compact {
   justify-content: flex-start;
 }

@@ -304,6 +304,7 @@ export function ComponentGallery(): ReactNode {
               page={1}
               pageCount={3}
               rangeLabel="1-4 of 11"
+              state="pending"
               variant="compact"
             />
           </Panel>

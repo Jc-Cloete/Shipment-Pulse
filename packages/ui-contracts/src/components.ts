@@ -211,6 +211,7 @@ export type PaginationContract = {
   readonly page: number;
   readonly pageCount: number;
   readonly rangeLabel: string;
+  readonly state?: ComponentState | undefined;
   readonly variant?: PaginationVariant | undefined;
 };
 

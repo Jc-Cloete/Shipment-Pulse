@@ -391,6 +391,7 @@ export function ComponentGallery(): ReactNode {
           page={2}
           pageCount={5}
           rangeLabel="11-20 of 46"
+          state="loading"
         />
         <Timeline
           events={[

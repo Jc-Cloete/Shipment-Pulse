@@ -1554,13 +1554,26 @@ export function Pagination({
   page,
   pageCount,
   rangeLabel,
+  state = "default",
   testID,
   variant = "full",
 }: PaginationProps): ReactNode {
+  const paginationDisabled = state === "disabled" || panelIsBusy(state);
+  const previousDisabled = paginationDisabled || page <= 1;
+  const nextDisabled = paginationDisabled || page >= pageCount;
+
   return (
     <View
       accessibilityLabel={label}
-      style={[styles.pagination, variant === "compact" ? styles.paginationCompact : undefined]}
+      accessibilityState={{
+        busy: panelIsBusy(state),
+        disabled: state === "disabled",
+      }}
+      style={[
+        styles.pagination,
+        variant === "compact" ? styles.paginationCompact : undefined,
+        paginationStateStyle(state),
+      ]}
       testID={testID}
     >
       <Text style={styles.paginationRange}>{rangeLabel}</Text>
@@ -1568,10 +1581,10 @@ export function Pagination({
         <Pressable
           accessibilityLabel="Previous page"
           accessibilityRole="button"
-          accessibilityState={{ disabled: page <= 1 }}
-          disabled={page <= 1}
+          accessibilityState={{ busy: panelIsBusy(state), disabled: previousDisabled }}
+          disabled={previousDisabled}
           onPress={onPrevious}
-          style={[styles.paginationButton, page <= 1 ? styles.disabled : undefined]}
+          style={[styles.paginationButton, previousDisabled ? styles.disabled : undefined]}
         >
           <Text style={styles.paginationButtonText}>Previous</Text>
         </Pressable>
@@ -1581,16 +1594,28 @@ export function Pagination({
         <Pressable
           accessibilityLabel="Next page"
           accessibilityRole="button"
-          accessibilityState={{ disabled: page >= pageCount }}
-          disabled={page >= pageCount}
+          accessibilityState={{ busy: panelIsBusy(state), disabled: nextDisabled }}
+          disabled={nextDisabled}
           onPress={onNext}
-          style={[styles.paginationButton, page >= pageCount ? styles.disabled : undefined]}
+          style={[styles.paginationButton, nextDisabled ? styles.disabled : undefined]}
         >
           <Text style={styles.paginationButtonText}>Next</Text>
         </Pressable>
       </View>
     </View>
   );
+}
+
+function paginationStateStyle(
+  state: NonNullable<PaginationContract["state"]>,
+): StyleProp<ViewStyle> {
+  if (state === "loading" || state === "pending") {
+    return styles.paginationLoading;
+  }
+  if (state === "disabled") {
+    return styles.disabled;
+  }
+  return undefined;
 }
 
 export type CapacityBarProps = CapacityBarContract & {
@@ -3311,6 +3336,9 @@ const styles = StyleSheet.create({
   },
   paginationCompact: {
     justifyContent: "flex-start",
+  },
+  paginationLoading: {
+    opacity: 0.82,
   },
   paginationPage: {
     ...textBase,

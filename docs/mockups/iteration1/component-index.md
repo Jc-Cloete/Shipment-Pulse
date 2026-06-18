@@ -484,6 +484,8 @@ Source notes:
 - Anatomy: rows-per-page select, range text, first/previous/number/next/last actions.
 - Variants: desktop full, mobile compact.
 - States: first page, last page, loading, disabled.
+- Implementation: web and mobile `Pagination` accept shared state values so loading/pending and
+  disabled pagination disables page navigation and exposes busy/disabled accessibility semantics.
 
 ### Forms And Inputs
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import axe from "axe-core";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   ActionCard,
@@ -604,6 +604,7 @@ describe("web primitives", () => {
     const onStatusChange = vi.fn();
     const onNext = vi.fn();
     const onPrevious = vi.fn();
+    const onLoadingNext = vi.fn();
 
     render(
       <Screen mode="dark">
@@ -660,6 +661,14 @@ describe("web primitives", () => {
           pageCount={5}
           rangeLabel="11-20 of 46"
         />
+        <Pagination
+          label="Loading exception pagination"
+          onNext={onLoadingNext}
+          page={1}
+          pageCount={5}
+          rangeLabel="Loading records"
+          state="loading"
+        />
       </Screen>,
     );
 
@@ -686,10 +695,20 @@ describe("web primitives", () => {
     );
     expect(screen.getByText("75%")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Previous page" }));
-    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    const activePagination = screen.getByRole("navigation", {
+      name: "Exception queue pagination",
+    });
+    fireEvent.click(within(activePagination).getByRole("button", { name: "Previous page" }));
+    fireEvent.click(within(activePagination).getByRole("button", { name: "Next page" }));
     expect(onPrevious).toHaveBeenCalledTimes(1);
     expect(onNext).toHaveBeenCalledTimes(1);
+    const loadingPagination = screen.getByRole("navigation", {
+      name: "Loading exception pagination",
+    });
+    expect(loadingPagination).toHaveAttribute("aria-busy", "true");
+    expect(within(loadingPagination).getByRole("button", { name: "Next page" })).toBeDisabled();
+    fireEvent.click(within(loadingPagination).getByRole("button", { name: "Next page" }));
+    expect(onLoadingNext).not.toHaveBeenCalled();
   });
 
   it("renders audit and telemetry timeline primitives with filtered and selected states", () => {
