@@ -1,10 +1,15 @@
 import { copy, testIds } from "@starter/core";
 import { Button, Container, EnvironmentBadge, Screen, ThemeControl } from "@starter/ui-web";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { Suspense, lazy, type ReactNode } from "react";
 import { webConfig } from "../config/env.js";
 import { useTheme } from "../theme/ThemeProvider.js";
 import styles from "./route-styles.module.css";
+
+const PublicAuthNavigation = lazy(async () => {
+  const module = await import("../auth/PublicAuthNavigation.js");
+  return { default: module.PublicAuthNavigation };
+});
 
 export function RootLayout(): ReactNode {
   const theme = useTheme();
@@ -23,17 +28,7 @@ export function RootLayout(): ReactNode {
               <Link className={styles["brand"]} to="/">
                 {copy.appName}
               </Link>
-              <nav aria-label="Primary" className={styles["nav"]}>
-                <Link className={styles["navLink"]} to="/app/shipments">
-                  Shipments
-                </Link>
-                <Link className={styles["navLink"]} to="/app/profile">
-                  Profile
-                </Link>
-                <Link className={styles["navLink"]} to="/sign-in">
-                  Sign in
-                </Link>
-              </nav>
+              <PublicNavigation />
               <div className={styles["toolbar"]}>
                 <EnvironmentBadge appEnv={webConfig.appEnv} />
                 <div data-testid={testIds.shell.themeControl}>
@@ -48,6 +43,49 @@ export function RootLayout(): ReactNode {
         <Outlet />
       </main>
     </Screen>
+  );
+}
+
+function PublicNavigation(): ReactNode {
+  if (webConfig.appEnv === "local" || webConfig.appEnv === "test") {
+    return (
+      <nav aria-label="Primary" className={styles["nav"]}>
+        <ProtectedPublicLinks />
+      </nav>
+    );
+  }
+
+  return (
+    <nav aria-label="Primary" className={styles["nav"]}>
+      <Suspense fallback={<SignedOutPublicLink />}>
+        <PublicAuthNavigation
+          navLinkClassName={styles["navLink"] ?? ""}
+          protectedLinks={<ProtectedPublicLinks />}
+          signedOutLink={<SignedOutPublicLink />}
+        />
+      </Suspense>
+    </nav>
+  );
+}
+
+function SignedOutPublicLink(): ReactNode {
+  return (
+    <Link className={styles["navLink"]} to="/sign-in">
+      Sign in
+    </Link>
+  );
+}
+
+function ProtectedPublicLinks(): ReactNode {
+  return (
+    <>
+      <Link className={styles["navLink"]} to="/app/shipments">
+        Shipments
+      </Link>
+      <Link className={styles["navLink"]} to="/app/profile">
+        Profile
+      </Link>
+    </>
   );
 }
 

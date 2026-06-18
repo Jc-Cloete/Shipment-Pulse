@@ -1,5 +1,5 @@
-import { SignIn, SignUp } from "@clerk/clerk-react";
-import { Container, EmptyState, Stack } from "@starter/ui-web";
+import { SignIn, SignedIn, SignedOut, SignOutButton, SignUp } from "@clerk/clerk-react";
+import { Button, Container, EmptyState, Stack } from "@starter/ui-web";
 import type { ReactNode } from "react";
 import { webConfig } from "../config/env.js";
 import { RouteActionLink } from "../routes/root.js";
@@ -22,7 +22,7 @@ export function SignInSurface(): ReactNode {
   }
 
   return (
-    <Container size="narrow">
+    <SignedInAuthSurface>
       <Stack gap="lg">
         <div>
           <h1>Start the Shipment Pulse demo</h1>
@@ -38,7 +38,7 @@ export function SignInSurface(): ReactNode {
           signUpUrl="/sign-up"
         />
       </Stack>
-    </Container>
+    </SignedInAuthSurface>
   );
 }
 
@@ -56,7 +56,7 @@ export function SignUpSurface(): ReactNode {
   }
 
   return (
-    <Container size="narrow">
+    <SignedInAuthSurface>
       <SignUp
         fallbackRedirectUrl={demoStartPath}
         forceRedirectUrl={demoStartPath}
@@ -66,6 +66,26 @@ export function SignUpSurface(): ReactNode {
         signInForceRedirectUrl={demoStartPath}
         signInUrl="/sign-in"
       />
+    </SignedInAuthSurface>
+  );
+}
+
+function SignedInAuthSurface({ children }: { readonly children: ReactNode }): ReactNode {
+  return (
+    <Container size="narrow">
+      <SignedIn>
+        <Stack gap="lg">
+          <EmptyState
+            title="You are already signed in"
+            description="Continue to the Shipment Pulse workspace or sign out of this account."
+            action={<RouteActionLink to="/app/shipments">Continue to shipments</RouteActionLink>}
+          />
+          <SignOutButton>
+            <Button variant="secondary">Sign out</Button>
+          </SignOutButton>
+        </Stack>
+      </SignedIn>
+      <SignedOut>{children}</SignedOut>
     </Container>
   );
 }

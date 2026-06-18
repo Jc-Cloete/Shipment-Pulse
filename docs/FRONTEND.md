@@ -67,7 +67,12 @@ Apps import common controls from `@starter/ui-mobile`. Apps must not import `luc
 - local/test deterministic auth
 - TanStack Router
 
-Clerk and Convex stay out of the root public shell. `apps/web/src/auth/WebAuthProvider.tsx` wraps sign-in, sign-up, and protected app routes only when a real Clerk environment needs it. `apps/web/src/app/AppConvexProvider.tsx` is loaded inside the protected app layout so public routes do not load backend auth providers or open backend subscriptions.
+Convex stays out of the root public shell. `apps/web/src/auth/WebAuthProvider.tsx` wraps
+sign-in, sign-up, protected app routes, and the public header in real Clerk environments. The public
+header uses Clerk session state only to hide protected links from signed-out users and replace
+sign-in prompts with sign-out actions for signed-in users; route visibility remains UX, not
+authorization. `apps/web/src/app/AppConvexProvider.tsx` is loaded inside the protected app layout so
+public routes do not open backend subscriptions.
 
 Provider invariant: `LocalAuthProvider` exists only for `local` and `test` app environments.
 Generic route shells, profile routes, and product routes that can render in staging or production must
@@ -81,7 +86,8 @@ auth provider exists.
 The public `/` route redirects to `/sign-in` so unauthenticated demo visitors start at the account
 entry point instead of a marketing page. In real Clerk environments, `/sign-in` is written as the
 demo start surface: it supports Clerk sign-in or sign-up and redirects completed auth to
-`/app/admin/operations`.
+`/app/admin/operations`. When Clerk already has a signed-in session, `/sign-in` and `/sign-up`
+show continue/sign-out actions instead of rendering another sign-in or account-creation prompt.
 
 Protected `/app/...` routes render through `ProtectedShell`, which waits for Convex auth readiness and the `users.ensureCurrentUser` bootstrap mutation before rendering product content.
 
