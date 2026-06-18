@@ -313,6 +313,7 @@ export function ComponentGallery(): ReactNode {
             stateMessage="Refreshing route telemetry."
           >
             <RecordList
+              accessibilityLabel="Gallery route telemetry records"
               items={[
                 {
                   id: "panel-state-loading",
@@ -321,6 +322,8 @@ export function ComponentGallery(): ReactNode {
                   title: "Driver route telemetry",
                 },
               ]}
+              state="loading"
+              stateMessage="Refreshing route records"
             />
           </Panel>
           <EmptyState title="Empty state" description="No records are available." />

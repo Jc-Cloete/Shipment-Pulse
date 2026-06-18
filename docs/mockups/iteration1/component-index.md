@@ -475,6 +475,8 @@ Source notes:
   timestamp/distance/action.
 - Variants: plain list, navigable list, live-update list, stop list.
 - States: active/current, completed, pending, exception, empty, loading.
+- Implementation: web and mobile `RecordList` accept shared label, state, and state-message props
+  with empty-state slots so recent-update lists can expose loading, stale, and empty states.
 
 #### `Pagination`
 

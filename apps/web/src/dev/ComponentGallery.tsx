@@ -280,6 +280,9 @@ export function ComponentGallery(): ReactNode {
               title: "SP-1046 Temperature alert",
             },
           ]}
+          label="Gallery open exception records"
+          state="stale"
+          stateMessage="Exception records last refreshed 4m ago"
         />
       </Panel>
       <Panel

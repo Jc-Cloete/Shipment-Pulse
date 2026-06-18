@@ -311,6 +311,44 @@ describe("web primitives", () => {
     expect(screen.getByText("High severity")).toBeInTheDocument();
   });
 
+  it("renders record list states and empty content", () => {
+    render(
+      <Screen>
+        <RecordList
+          emptyState={<EmptyState title="No updates" description="No records are available." />}
+          items={[]}
+          label="Recent updates"
+          state="loading"
+          stateMessage="Refreshing updates"
+        />
+        <RecordList
+          aria-label="Stale update feed"
+          items={[
+            {
+              id: "sp-1048",
+              meta: "4m ago",
+              title: "SP-1048 customer notified",
+            },
+          ]}
+          state="stale"
+          stateMessage="Updates are 4m old"
+        />
+      </Screen>,
+    );
+
+    expect(screen.getByRole("list", { name: "Recent updates" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    expect(screen.getByText("Refreshing updates")).toHaveAttribute("role", "status");
+    expect(screen.getByRole("heading", { name: "No updates" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Stale update feed" })).toHaveAttribute(
+      "data-state",
+      "stale",
+    );
+    expect(screen.getByText("Updates are 4m old")).toHaveAttribute("role", "status");
+  });
+
   it("renders badge states with accessible semantics", () => {
     render(
       <Screen>

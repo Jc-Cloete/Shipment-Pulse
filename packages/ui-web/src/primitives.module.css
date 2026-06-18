@@ -1491,6 +1491,40 @@
   list-style: none;
 }
 
+.recordList[data-state="loading"],
+.recordList[data-state="pending"] {
+  cursor: progress;
+}
+
+.recordList[data-state="stale"] {
+  border-radius: var(--ui-radius-md);
+}
+
+.recordListStateItem,
+.recordListEmpty {
+  min-width: 0;
+  list-style: none;
+}
+
+.recordListStateMessage {
+  display: inline-flex;
+  min-width: 0;
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-eyebrow);
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.recordList[data-state="stale"] .recordListStateMessage {
+  color: var(--ui-color-warning);
+}
+
+.recordList[data-state="error"] .recordListStateMessage,
+.recordList[data-state="danger"] .recordListStateMessage {
+  color: var(--ui-color-danger);
+}
+
 .recordItem {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

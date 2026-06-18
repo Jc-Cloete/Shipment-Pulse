@@ -55,6 +55,7 @@ import type {
   NavigationItemContract,
   PaginationContract,
   PanelContract,
+  RecordListContract,
   RouteMapFrameContract,
   SelectContract,
   SegmentedControlOptionContract,
@@ -1399,29 +1400,83 @@ export type RecordListItem = {
   readonly title: ReactNode;
 };
 
-export type RecordListProps = {
+export type RecordListProps = Omit<Partial<RecordListContract>, "stateMessage"> & {
+  readonly accessibilityLabel?: string | undefined;
+  readonly emptyState?: ReactNode | undefined;
   readonly items: readonly RecordListItem[];
+  readonly stateMessage?: ReactNode | undefined;
+  readonly testID?: string | undefined;
 };
 
-export function RecordList({ items }: RecordListProps): ReactNode {
+export function RecordList({
+  accessibilityLabel,
+  emptyState,
+  items,
+  label,
+  state = "default",
+  stateMessage,
+  testID,
+}: RecordListProps): ReactNode {
   return (
-    <View style={styles.recordList}>
-      {items.map((item) => (
-        <View key={item.id} style={styles.recordItem}>
-          {item.status === undefined ? null : (
-            <View style={styles.recordStatus}>{item.status}</View>
-          )}
-          <View style={styles.recordBody}>
-            <Text style={styles.recordTitle}>{item.title}</Text>
-            {item.meta === undefined ? null : <Text style={styles.recordMeta}>{item.meta}</Text>}
-          </View>
-          {item.action === undefined ? null : (
-            <View style={styles.recordAction}>{item.action}</View>
-          )}
-        </View>
-      ))}
+    <View
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityLiveRegion={state === "stale" || state === "live" ? "polite" : undefined}
+      accessibilityRole="summary"
+      accessibilityState={{
+        busy: panelIsBusy(state),
+        disabled: state === "disabled",
+        selected: state === "selected",
+      }}
+      style={[styles.recordList, recordListStateStyle(state)]}
+      testID={testID}
+    >
+      {stateMessage === undefined ? null : (
+        <Text
+          accessibilityLiveRegion={panelStateMessageLiveRegion(state)}
+          accessibilityRole={panelStateMessageRole(state)}
+          style={[styles.recordListStateMessage, panelStateMessageStyle(state)]}
+        >
+          {stateMessage}
+        </Text>
+      )}
+      {items.length === 0 && emptyState !== undefined ? (
+        <View style={styles.recordListEmpty}>{emptyState}</View>
+      ) : null}
+      {items.length === 0
+        ? null
+        : items.map((item) => (
+            <View key={item.id} style={styles.recordItem}>
+              {item.status === undefined ? null : (
+                <View style={styles.recordStatus}>{item.status}</View>
+              )}
+              <View style={styles.recordBody}>
+                <Text style={styles.recordTitle}>{item.title}</Text>
+                {item.meta === undefined ? null : (
+                  <Text style={styles.recordMeta}>{item.meta}</Text>
+                )}
+              </View>
+              {item.action === undefined ? null : (
+                <View style={styles.recordAction}>{item.action}</View>
+              )}
+            </View>
+          ))}
     </View>
   );
+}
+
+function recordListStateStyle(
+  state: NonNullable<RecordListContract["state"]>,
+): StyleProp<ViewStyle> {
+  if (state === "loading" || state === "pending") {
+    return styles.recordListLoading;
+  }
+  if (state === "stale") {
+    return styles.recordListStale;
+  }
+  if (state === "disabled") {
+    return styles.disabled;
+  }
+  return undefined;
 }
 
 export type SegmentedControlOption = SegmentedControlOptionContract;
@@ -3294,6 +3349,23 @@ const styles = StyleSheet.create({
   },
   recordList: {
     gap: lightMobileTheme.space.sm,
+  },
+  recordListEmpty: {
+    minWidth: 0,
+  },
+  recordListLoading: {
+    opacity: 0.82,
+  },
+  recordListStale: {
+    borderColor: lightMobileTheme.color.warning,
+    borderLeftWidth: 2,
+    paddingLeft: lightMobileTheme.space.sm,
+  },
+  recordListStateMessage: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "700",
   },
   recordMeta: {
     ...textBase,

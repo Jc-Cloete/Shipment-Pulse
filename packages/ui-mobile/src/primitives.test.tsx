@@ -9,6 +9,7 @@ import {
   CapacityBar,
   CheckboxField,
   CommandHint,
+  EmptyState,
   EnvironmentBadge,
   FormActions,
   HeroHeader,
@@ -286,6 +287,24 @@ describe("mobile UI primitives", () => {
       busy: true,
     });
     expect(getByText("Refreshing metrics").props["accessibilityLiveRegion"]).toBe("polite");
+  });
+
+  it("renders mobile record list states and empty content", async () => {
+    const { getByLabelText, getByText } = await render(
+      <RecordList
+        accessibilityLabel="Recent updates"
+        emptyState={<EmptyState title="No updates" description="No records are available." />}
+        items={[]}
+        state="loading"
+        stateMessage="Refreshing updates"
+      />,
+    );
+
+    expect(getByLabelText("Recent updates").props["accessibilityState"]).toMatchObject({
+      busy: true,
+    });
+    expect(getByText("Refreshing updates").props["accessibilityLiveRegion"]).toBe("polite");
+    expect(getByText("No updates")).toBeTruthy();
   });
 
   it("renders mobile panel state messages with accessible state semantics", async () => {

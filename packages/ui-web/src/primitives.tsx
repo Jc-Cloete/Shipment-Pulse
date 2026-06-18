@@ -58,6 +58,7 @@ import type {
   NavigationItemContract,
   PaginationContract,
   PanelContract,
+  RecordListContract,
   RouteMapFrameContract,
   SelectContract,
   SegmentedControlOptionContract,
@@ -1284,29 +1285,60 @@ export type RecordListItem = {
   readonly title: ReactNode;
 };
 
-export type RecordListProps = Omit<HTMLAttributes<HTMLUListElement>, "children"> & {
-  readonly items: readonly RecordListItem[];
-};
+export type RecordListProps = Omit<HTMLAttributes<HTMLUListElement>, "children"> &
+  Omit<Partial<RecordListContract>, "stateMessage"> & {
+    readonly emptyState?: ReactNode | undefined;
+    readonly items: readonly RecordListItem[];
+    readonly stateMessage?: ReactNode | undefined;
+  };
 
-export function RecordList({ className, items, ...props }: RecordListProps): ReactNode {
+export function RecordList({
+  "aria-label": ariaLabel,
+  className,
+  emptyState,
+  items,
+  label,
+  state = "default",
+  stateMessage,
+  ...props
+}: RecordListProps): ReactNode {
   return (
-    <ul className={classNames(css("recordList"), className)} {...props}>
-      {items.map((item) => (
-        <li aria-label={recordItemLabel(item)} className={css("recordItem")} key={item.id}>
-          {item.status === undefined ? null : (
-            <div className={css("recordStatus")}>{item.status}</div>
-          )}
-          <div className={css("recordBody")}>
-            <span className={css("recordTitle")}>{item.title}</span>
-            {item.meta === undefined ? null : (
-              <span className={css("recordMeta")}>{item.meta}</span>
-            )}
-          </div>
-          {item.action === undefined ? null : (
-            <div className={css("recordAction")}>{item.action}</div>
-          )}
+    <ul
+      aria-busy={panelIsBusy(state) ? true : undefined}
+      aria-label={ariaLabel ?? label}
+      aria-live={state === "stale" || state === "live" ? "polite" : undefined}
+      className={classNames(css("recordList"), className)}
+      data-state={state}
+      {...props}
+    >
+      {stateMessage === undefined ? null : (
+        <li className={css("recordListStateItem")}>
+          <span className={css("recordListStateMessage")} role={panelStateMessageRole(state)}>
+            {stateMessage}
+          </span>
         </li>
-      ))}
+      )}
+      {items.length === 0 && emptyState !== undefined ? (
+        <li className={css("recordListEmpty")}>{emptyState}</li>
+      ) : null}
+      {items.length === 0
+        ? null
+        : items.map((item) => (
+            <li aria-label={recordItemLabel(item)} className={css("recordItem")} key={item.id}>
+              {item.status === undefined ? null : (
+                <div className={css("recordStatus")}>{item.status}</div>
+              )}
+              <div className={css("recordBody")}>
+                <span className={css("recordTitle")}>{item.title}</span>
+                {item.meta === undefined ? null : (
+                  <span className={css("recordMeta")}>{item.meta}</span>
+                )}
+              </div>
+              {item.action === undefined ? null : (
+                <div className={css("recordAction")}>{item.action}</div>
+              )}
+            </li>
+          ))}
     </ul>
   );
 }

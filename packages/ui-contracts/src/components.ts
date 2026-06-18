@@ -167,6 +167,12 @@ export type MetricStripContract = {
   readonly stateMessage?: string | undefined;
 };
 
+export type RecordListContract = {
+  readonly label?: string | undefined;
+  readonly state?: ComponentState | undefined;
+  readonly stateMessage?: string | undefined;
+};
+
 export type BrandLockupContract = {
   readonly name: string;
   readonly variant: BrandLockupVariant;
