@@ -1009,7 +1009,12 @@ export function ActionCard({
         disabled: state === "disabled",
         selected: state === "selected",
       }}
-      style={[styles.actionCard, actionCardVariantStyle(variant), toneSurfaceStyle(tone)]}
+      style={[
+        styles.actionCard,
+        actionCardVariantStyle(variant),
+        toneSurfaceStyle(tone),
+        actionCardStateStyle(state, tone),
+      ]}
       testID={testID}
     >
       {icon === undefined ? null : (
@@ -1939,6 +1944,25 @@ function actionCardVariantStyle(
   return undefined;
 }
 
+function actionCardStateStyle(
+  state: NonNullable<ActionCardContract["state"]>,
+  tone: ComponentTone,
+): StyleProp<ViewStyle> {
+  if (state === "selected") {
+    return [styles.actionCardSelected, { borderColor: toneColor(lightMobileTheme, tone) }];
+  }
+  if (state === "loading" || state === "pending") {
+    return styles.actionCardLoading;
+  }
+  if (state === "stale") {
+    return styles.actionCardStale;
+  }
+  if (state === "disabled") {
+    return styles.disabled;
+  }
+  return undefined;
+}
+
 function routeMapVariantStyle(
   variant: NonNullable<RouteMapFrameContract["variant"]>,
 ): StyleProp<ViewStyle> {
@@ -2764,6 +2788,18 @@ const styles = StyleSheet.create({
     color: lightMobileTheme.color.textMuted,
     fontSize: 12,
     fontWeight: "700",
+  },
+  actionCardLoading: {
+    opacity: 0.82,
+  },
+  actionCardSelected: {
+    shadowColor: lightMobileTheme.color.primary,
+    shadowOffset: { height: 0, width: 0 },
+    shadowOpacity: 0.18,
+    shadowRadius: 8,
+  },
+  actionCardStale: {
+    borderColor: lightMobileTheme.color.warning,
   },
   actionCardSuccess: {
     borderColor: lightMobileTheme.color.success,

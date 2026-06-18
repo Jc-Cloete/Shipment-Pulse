@@ -447,6 +447,15 @@ Source notes:
 - Implementation: web and mobile `MetricStrip` accept shared state and state-message props so
   grouped metrics can expose loading/pending, stale, selected, disabled, and empty states.
 
+#### `ActionCard`
+
+- Found in: driver next action, shipment preview actions, proof/issue workflow summaries.
+- Anatomy: optional icon disc, title, description, metadata, action slot.
+- Variants: default summary, workflow, danger, success.
+- States: available, selected/current, pending/loading, disabled, success-confirmed, stale.
+- Implementation: web and mobile `ActionCard` expose shared `state` semantics for pending,
+  disabled, selected, stale, and success workflow cards while product features own action wiring.
+
 #### `DataTable`
 
 - Found in: customer shipment list, exception queue, driver workload.

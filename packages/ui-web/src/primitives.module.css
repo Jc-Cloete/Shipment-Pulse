@@ -963,6 +963,24 @@
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-tone) 32%, transparent);
 }
 
+.actionCard[data-state="loading"],
+.actionCard[data-state="pending"] {
+  cursor: progress;
+}
+
+.actionCard[data-state="disabled"] {
+  opacity: var(--ui-opacity-disabled);
+}
+
+.actionCard[data-state="stale"] {
+  border-style: dashed;
+}
+
+.actionCard[data-state="success"] {
+  border-color: var(--ui-color-success);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-color-success) 30%, transparent);
+}
+
 .actionCardIcon {
   display: inline-flex;
   width: 40px;

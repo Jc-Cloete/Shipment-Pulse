@@ -120,6 +120,7 @@ export function ComponentGallery(): ReactNode {
             description="Temperature checkpoint"
             icon="flag"
             meta="12 km away"
+            state="selected"
             title="Next action"
             tone="primary"
             variant="workflow"

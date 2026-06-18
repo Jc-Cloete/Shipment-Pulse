@@ -943,8 +943,11 @@ export function ActionCard({
 
   return (
     <section
+      aria-busy={panelIsBusy(state) ? true : undefined}
       aria-describedby={[descriptionId, metaId].filter(Boolean).join(" ") || undefined}
+      aria-disabled={state === "disabled" ? true : undefined}
       aria-labelledby={titleId}
+      aria-live={state === "stale" || state === "live" ? "polite" : undefined}
       className={classNames(
         css("actionCard"),
         css(`actionCard-${variant}`),

@@ -488,6 +488,8 @@ describe("web primitives", () => {
           tone="primary"
           variant="workflow"
         />
+        <ActionCard state="pending" title="Pending checkpoint" />
+        <ActionCard state="disabled" title="Locked checkpoint" />
       </Screen>,
     );
 
@@ -496,6 +498,14 @@ describe("web primitives", () => {
     expect(screen.getByRole("definition", { name: "Last update" })).toHaveTextContent("4 min ago");
     expect(screen.getByRole("group", { name: "Next action" })).toHaveAccessibleDescription(
       "Temperature checkpoint 12 km away",
+    );
+    expect(screen.getByRole("group", { name: "Pending checkpoint" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    expect(screen.getByRole("group", { name: "Locked checkpoint" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
     );
     expect(screen.getByRole("button", { name: "Complete checkpoint" })).toBeInTheDocument();
   });
