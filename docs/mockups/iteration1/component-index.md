@@ -640,8 +640,9 @@ Source notes:
 - Variants: full desktop, mobile web stacked, filtered by status/risk, local/test seeded.
 - States: live, stale, assignment pending, exception action pending.
 - Implementation: `AdminOperationsBoard` composes shared `Panel`, `SectionHeader`, `SelectField`,
-  `DataTable`, `Badge`, `FormActions`, and chart wrappers while product code owns metric
-  derivation, assignment mutation payloads, and route-map projection.
+  `DataTable`, `RecordList`, `Badge`, `StatusDot`, `FormActions`, and chart wrappers while product
+  code owns recent-update sorting, metric derivation, assignment mutation payloads, and route-map
+  projection.
 
 #### `ExceptionQueue`
 

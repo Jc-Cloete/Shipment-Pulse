@@ -1,3 +1,4 @@
+import { formatDateTime } from "@starter/core";
 import {
   Badge,
   Button,
@@ -7,9 +8,11 @@ import {
   FormActions,
   LoadingState,
   Panel,
+  RecordList,
   SectionHeader,
   SelectField,
   Stack,
+  StatusDot,
   type DataTableColumn,
   type DataTableRow,
 } from "@starter/ui-web";
@@ -139,6 +142,7 @@ export function AdminOperationsBoard({
             )}
           </Panel>
           <DriverWorkloadBoard workloads={operations.driverWorkload} />
+          <RecentlyUpdatedList shipments={operations.shipments} />
           <ChartPanel
             summary={`${String(metrics.deliveredThisWeekCount)} delivered this week · ${String(metrics.onTimeRate)}% on-time rate`}
             title="Throughput"
@@ -160,6 +164,48 @@ export function AdminOperationsBoard({
         </Stack>
       </div>
     </section>
+  );
+}
+
+function RecentlyUpdatedList({
+  shipments,
+}: {
+  readonly shipments: readonly AdminShipmentSummary[];
+}): ReactNode {
+  const recentShipments = [...shipments]
+    .sort((left, right) => right.updatedAt - left.updatedAt)
+    .slice(0, 4);
+
+  return (
+    <Panel
+      header={
+        <SectionHeader
+          badge={<Badge tone="info">{recentShipments.length}</Badge>}
+          description="Latest shipment state changes from the live operations feed."
+          title="Recently updated"
+        />
+      }
+    >
+      <RecordList
+        aria-label="Recently updated shipments"
+        items={recentShipments.map((shipment) => ({
+          action: (
+            <a className={styles["queueLink"]} href={`/app/admin/shipments/${shipment.id}`}>
+              Open
+            </a>
+          ),
+          id: shipment.id,
+          meta: `${shipment.laneLabel} · Updated ${formatDateTime(shipment.updatedAt)}`,
+          status: (
+            <StatusDot
+              label={`${formatStatus(shipment.status)} update`}
+              tone={statusTone(shipment.status)}
+            />
+          ),
+          title: `${shipment.referenceCode} ${formatStatus(shipment.status)}`,
+        }))}
+      />
+    </Panel>
   );
 }
 

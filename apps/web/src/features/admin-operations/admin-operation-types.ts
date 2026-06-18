@@ -27,6 +27,7 @@ export type AdminShipmentSummary = {
   readonly riskReason: string;
   readonly routePreview: readonly ShipmentMapCheckpoint[];
   readonly status: ShipmentStatus;
+  readonly updatedAt: number;
 };
 
 export type AdminExceptionItem = {

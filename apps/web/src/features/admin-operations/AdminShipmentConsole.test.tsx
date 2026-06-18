@@ -192,4 +192,5 @@ const shipmentDetail: AdminShipmentDetailView = {
     },
   ],
   status: "exception",
+  updatedAt: Date.UTC(2026, 0, 15, 9),
 };

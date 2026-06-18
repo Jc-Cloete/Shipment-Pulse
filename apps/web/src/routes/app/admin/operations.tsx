@@ -150,6 +150,7 @@ function shipmentDocToAdminSummary(shipment: ShipmentDoc): AdminShipmentSummary 
     riskReason: shipment.riskReason,
     routePreview: routePreviewForShipment(shipment),
     status: shipment.status,
+    updatedAt: shipment.updatedAt,
   };
 }
 

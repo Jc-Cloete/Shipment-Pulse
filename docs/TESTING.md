@@ -155,7 +155,7 @@ mise exec -- pnpm --filter @starter/web test -- CustomerShipmentPortal CustomerS
 
 Checkpoint 9 adds focused admin operations component tests:
 
-- `AdminOperationsBoard` covers exception queue ordering by severity, SLA risk, and age; operations metrics; SLA risk charts; throughput summary; driver workload; control-tower map; assignment actions; and forbidden-state rendering.
+- `AdminOperationsBoard` covers exception queue ordering by severity, SLA risk, and age; operations metrics; SLA risk charts; throughput summary; driver workload; recently updated shipment records; control-tower map; assignment actions; and forbidden-state rendering.
 - `AdminShipmentConsole` covers route map, audit waterfall, risk breakdown, assignment pending/success states, customer/internal timeline rows, internal note submission, acknowledgement, and exception resolution with optional customer-visible update.
 
 Run the admin web component slice with:

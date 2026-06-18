@@ -108,6 +108,11 @@ describe("AdminOperationsBoard", () => {
       "aria-valuenow",
       "3",
     );
+    expect(screen.getByRole("region", { name: "Recently updated" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Recently updated shipments" })).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(/SP-RISK Exception George DC to Knysna Waterfront/u),
+    ).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Throughput" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Shipment throughput" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Throughput trend" })).toBeInTheDocument();
@@ -249,6 +254,7 @@ const operationsView: AdminOperationsView = {
         },
       ],
       status: "booked",
+      updatedAt: Date.UTC(2026, 0, 15, 9),
     },
     {
       assignedDriverUserId: "driver-maya",
@@ -273,6 +279,7 @@ const operationsView: AdminOperationsView = {
         },
       ],
       status: "exception",
+      updatedAt: Date.UTC(2026, 0, 15, 10),
     },
   ],
 };

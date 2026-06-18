@@ -236,6 +236,7 @@ function shipmentDetailToAdminDetail(detail: ShipmentDetail): AdminShipmentDetai
       status: checkpoint.status === "arrived" ? "completed" : checkpoint.status,
     })),
     status: detail.shipment.status,
+    updatedAt: detail.shipment.updatedAt,
   };
 }
 
