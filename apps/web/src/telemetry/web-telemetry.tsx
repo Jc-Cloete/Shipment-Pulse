@@ -1,5 +1,6 @@
 import {
   createHttpTelemetryAdapter,
+  createNoopTelemetryAdapter,
   createTelemetryEvent,
   createSessionId,
   createTraceId,
@@ -56,6 +57,10 @@ export function WebTelemetryProvider({ children }: { readonly children: ReactNod
     };
   }, []);
   const adapter = useMemo<TelemetryAdapter>(() => {
+    if (webConfig.telemetryCollectorUrl === undefined) {
+      return createNoopTelemetryAdapter();
+    }
+
     return createHttpTelemetryAdapter({ collectorUrl: webConfig.telemetryCollectorUrl });
   }, []);
   const sendTelemetry = useMemo<WebTelemetrySender>(() => {

@@ -47,4 +47,24 @@ describe("readWebPublicConfigFromImportMeta", () => {
       kind: "osrm",
     });
   });
+
+  it("allows telemetry to be disabled explicitly outside local and test", () => {
+    expect(
+      readWebPublicConfigFromImportMeta({
+        VITE_APP_ENV: "production",
+        VITE_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_live_production",
+        VITE_PUBLIC_TELEMETRY_COLLECTOR_URL: "disabled",
+      }).telemetryCollectorUrl,
+    ).toBeUndefined();
+  });
+
+  it("rejects Clerk development keys in production", () => {
+    expect(() =>
+      readWebPublicConfigFromImportMeta({
+        VITE_APP_ENV: "production",
+        VITE_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_development",
+        VITE_PUBLIC_TELEMETRY_COLLECTOR_URL: "disabled",
+      }),
+    ).toThrow("VITE_PUBLIC_CLERK_PUBLISHABLE_KEY must use a live Clerk key in production");
+  });
 });

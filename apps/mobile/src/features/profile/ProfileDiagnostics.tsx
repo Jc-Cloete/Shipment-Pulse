@@ -53,7 +53,7 @@ export function ProfileDiagnostics({
           <Text>Version: {buildInfo.version}</Text>
           <Text>Commit: {buildInfo.commit}</Text>
           <Text>Built at: {buildInfo.builtAt}</Text>
-          <Text>Trace viewer: {config.telemetryCollectorUrl}</Text>
+          <Text>Trace viewer: {config.telemetryCollectorUrl ?? "disabled"}</Text>
         </Section>
       </Stack>
     </View>

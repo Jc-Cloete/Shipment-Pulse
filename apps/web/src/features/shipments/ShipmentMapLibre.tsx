@@ -8,6 +8,10 @@ import type {
   ShipmentMapExceptionMarker,
 } from "./shipment-types.js";
 
+function mapTextFont(): string[] {
+  return ["Noto Sans Regular"];
+}
+
 type MapViewCommand = {
   readonly id: number;
   readonly kind: "centerRoute" | "zoomIn";
@@ -309,6 +313,7 @@ function addShipmentLayers(
     layout: {
       "text-allow-overlap": true,
       "text-field": "!",
+      "text-font": mapTextFont(),
       "text-ignore-placement": true,
       "text-size": 14,
     },
@@ -335,6 +340,7 @@ function addShipmentLayers(
     id: "shipment-checkpoint-labels",
     layout: {
       "text-field": ["get", "label"],
+      "text-font": mapTextFont(),
       "text-offset": [0, 1.3],
       "text-size": 12,
       visibility: showLabels ? "visible" : "none",
@@ -351,6 +357,7 @@ function addShipmentLayers(
     id: "shipment-exception-labels",
     layout: {
       "text-field": ["get", "label"],
+      "text-font": mapTextFont(),
       "text-offset": [0, 1.6],
       "text-size": 12,
       visibility: showLabels ? "visible" : "none",

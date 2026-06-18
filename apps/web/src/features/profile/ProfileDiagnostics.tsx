@@ -72,7 +72,7 @@ export function ProfileDiagnostics({
           <dt>Built at</dt>
           <dd>{buildInfo.builtAt}</dd>
           <dt>Trace viewer</dt>
-          <dd>{config.telemetryCollectorUrl}</dd>
+          <dd>{config.telemetryCollectorUrl ?? "disabled"}</dd>
         </dl>
       </div>
     </section>

@@ -23,7 +23,7 @@ export type MobilePublicConfig = {
   readonly localAuthUrl?: string | undefined;
   readonly scheme: string;
   readonly slug: string;
-  readonly telemetryCollectorUrl: string;
+  readonly telemetryCollectorUrl?: string | undefined;
 };
 
 export type MobileFeatureFlagSet = {
@@ -59,11 +59,14 @@ export function readMobilePublicConfigFromRawEnv(
   const localAuthUrl =
     firstString(rawEnv, ["EXPO_PUBLIC_LOCAL_AUTH_URL", "LOCAL_AUTH_URL"]) ??
     (appEnv === "local" || appEnv === "test" ? defaultLocalAuthUrl : undefined);
+  const rawTelemetryCollectorUrl = firstString(rawEnv, [
+    "EXPO_PUBLIC_TELEMETRY_COLLECTOR_URL",
+    "PUBLIC_TELEMETRY_COLLECTOR_URL",
+  ]);
+  const telemetryDisabled = rawTelemetryCollectorUrl === "disabled";
   const telemetryCollectorUrl =
-    firstString(rawEnv, [
-      "EXPO_PUBLIC_TELEMETRY_COLLECTOR_URL",
-      "PUBLIC_TELEMETRY_COLLECTOR_URL",
-    ]) ?? (appEnv === "local" || appEnv === "test" ? defaultLocalTelemetryCollectorUrl : undefined);
+    resolveTelemetryCollectorUrl(rawTelemetryCollectorUrl) ??
+    (appEnv === "local" || appEnv === "test" ? defaultLocalTelemetryCollectorUrl : undefined);
   const easProjectId = firstString(rawEnv, ["EXPO_PUBLIC_EAS_PROJECT_ID", "EAS_PROJECT_ID"]);
   const featureFlags = resolveMobileFeatureFlags(
     appEnv,
@@ -74,7 +77,16 @@ export function readMobilePublicConfigFromRawEnv(
     throw new Error("EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY is required outside local/test");
   }
 
-  if (telemetryCollectorUrl === undefined) {
+  if (appEnv === "production" && clerkPublishableKey?.startsWith("pk_test_") === true) {
+    throw new Error("EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY must use a live Clerk key in production");
+  }
+
+  if (
+    telemetryCollectorUrl === undefined &&
+    !telemetryDisabled &&
+    appEnv !== "local" &&
+    appEnv !== "test"
+  ) {
     throw new Error("EXPO_PUBLIC_TELEMETRY_COLLECTOR_URL is required outside local/test");
   }
 
@@ -100,7 +112,7 @@ export function readMobilePublicConfigFromRawEnv(
     ...(localAuthUrl === undefined ? {} : { localAuthUrl }),
     scheme,
     slug,
-    telemetryCollectorUrl,
+    ...(telemetryCollectorUrl === undefined ? {} : { telemetryCollectorUrl }),
   };
 }
 
@@ -151,6 +163,14 @@ function resolveBooleanOverride(value: string | undefined, defaultValue: boolean
   }
 
   return defaultValue;
+}
+
+function resolveTelemetryCollectorUrl(value: string | undefined): string | undefined {
+  if (value === undefined || value === "disabled") {
+    return undefined;
+  }
+
+  return value;
 }
 
 function requiredString(name: string, value: string): string {

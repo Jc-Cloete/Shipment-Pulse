@@ -29,17 +29,27 @@ type ViewerState =
 
 export function TelemetryRoute(): ReactNode {
   const [state, setState] = useState<ViewerState>({ status: "loading" });
+  const telemetryCollectorUrl = webConfig.telemetryCollectorUrl;
 
   useEffect(() => {
+    if (telemetryCollectorUrl === undefined) {
+      setState({
+        message: "Telemetry collection is disabled for this environment.",
+        status: "error",
+      });
+      return undefined;
+    }
+
+    const collectorUrl = telemetryCollectorUrl;
     let active = true;
 
     async function loadTraces(): Promise<void> {
       try {
-        const traces = await fetchTraceList(webConfig.telemetryCollectorUrl);
+        const traces = await fetchTraceList(collectorUrl);
         const selectedTrace =
           traces.length === 0
             ? null
-            : await fetchTraceDetail(webConfig.telemetryCollectorUrl, traces[0]?.traceId ?? "");
+            : await fetchTraceDetail(collectorUrl, traces[0]?.traceId ?? "");
 
         if (active) {
           setState({ selectedTrace, status: "ready", traces });
@@ -59,7 +69,7 @@ export function TelemetryRoute(): ReactNode {
     return () => {
       active = false;
     };
-  }, []);
+  }, [telemetryCollectorUrl]);
 
   if (state.status === "loading") {
     return <LoadingState title="Loading traces" description="Reading local telemetry." />;
@@ -82,20 +92,20 @@ export function TelemetryRoute(): ReactNode {
     <section className={styles["telemetryRoute"]}>
       <div>
         <h1>Trace viewer</h1>
-        <p className={styles["muted"]}>{webConfig.telemetryCollectorUrl}</p>
+        <p className={styles["muted"]}>{telemetryCollectorUrl}</p>
       </div>
       <div className={styles["telemetryGrid"]}>
         <TraceList
           onSelectTrace={(traceId) => {
-            void fetchTraceDetail(webConfig.telemetryCollectorUrl, traceId).then(
-              (selectedTrace) => {
-                setState((currentState) =>
-                  currentState.status === "ready"
-                    ? { ...currentState, selectedTrace }
-                    : currentState,
-                );
-              },
-            );
+            if (telemetryCollectorUrl === undefined) {
+              return;
+            }
+
+            void fetchTraceDetail(telemetryCollectorUrl, traceId).then((selectedTrace) => {
+              setState((currentState) =>
+                currentState.status === "ready" ? { ...currentState, selectedTrace } : currentState,
+              );
+            });
           }}
           selectedTraceId={state.selectedTrace?.traceId}
           traces={state.traces}

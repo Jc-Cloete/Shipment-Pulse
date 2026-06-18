@@ -13,7 +13,7 @@ export type WebPublicConfig = {
   readonly featureFlags: FeatureFlagSet;
   readonly mapProvider: WebMapProviderConfig;
   readonly routeGeometryProvider: WebRouteGeometryProviderConfig;
-  readonly telemetryCollectorUrl: string;
+  readonly telemetryCollectorUrl?: string | undefined;
 };
 
 export type WebMapProviderConfig =
@@ -47,8 +47,10 @@ export function readWebPublicConfigFromImportMeta(
   const mapLightStyleUrl = stringValue(rawEnv["VITE_PUBLIC_MAP_LIGHT_STYLE_URL"]) ?? mapStyleUrl;
   const mapDarkStyleUrl = stringValue(rawEnv["VITE_PUBLIC_MAP_DARK_STYLE_URL"]) ?? mapStyleUrl;
   const routeGeometryUrl = stringValue(rawEnv["VITE_PUBLIC_ROUTE_GEOMETRY_URL"]);
+  const rawTelemetryCollectorUrl = stringValue(rawEnv["VITE_PUBLIC_TELEMETRY_COLLECTOR_URL"]);
+  const telemetryDisabled = rawTelemetryCollectorUrl === "disabled";
   const telemetryCollectorUrl =
-    stringValue(rawEnv["VITE_PUBLIC_TELEMETRY_COLLECTOR_URL"]) ??
+    resolveTelemetryCollectorUrl(rawTelemetryCollectorUrl) ??
     (appEnv === "local" || appEnv === "test" ? defaultLocalTelemetryCollectorUrl : undefined);
   const featureFlags = resolveFeatureFlags(appEnv, {
     demoMode: stringValue(rawEnv["VITE_PUBLIC_DEMO_MODE"]),
@@ -58,7 +60,16 @@ export function readWebPublicConfigFromImportMeta(
     throw new Error("VITE_PUBLIC_CLERK_PUBLISHABLE_KEY is required outside local/test");
   }
 
-  if (telemetryCollectorUrl === undefined) {
+  if (appEnv === "production" && clerkPublishableKey?.startsWith("pk_test_") === true) {
+    throw new Error("VITE_PUBLIC_CLERK_PUBLISHABLE_KEY must use a live Clerk key in production");
+  }
+
+  if (
+    telemetryCollectorUrl === undefined &&
+    !telemetryDisabled &&
+    appEnv !== "local" &&
+    appEnv !== "test"
+  ) {
     throw new Error("VITE_PUBLIC_TELEMETRY_COLLECTOR_URL is required outside local/test");
   }
 
@@ -73,7 +84,7 @@ export function readWebPublicConfigFromImportMeta(
       routeGeometryUrl === undefined
         ? { kind: "none" }
         : { baseUrl: routeGeometryUrl, kind: "osrm" },
-    telemetryCollectorUrl,
+    ...(telemetryCollectorUrl === undefined ? {} : { telemetryCollectorUrl }),
   };
 }
 
@@ -98,6 +109,14 @@ function resolveMapProvider(
 
 function stringValue(value: string | boolean | undefined): string | undefined {
   if (typeof value !== "string" || value.length === 0) {
+    return undefined;
+  }
+
+  return value;
+}
+
+function resolveTelemetryCollectorUrl(value: string | undefined): string | undefined {
+  if (value === undefined || value === "disabled") {
     return undefined;
   }
 

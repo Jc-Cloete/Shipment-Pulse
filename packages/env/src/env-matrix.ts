@@ -62,7 +62,7 @@ export const envMatrix = [
   ),
   defineEnv(
     "PUBLIC_CLERK_PUBLISHABLE_KEY",
-    "Public Clerk publishable key for real auth environments.",
+    "Public Clerk publishable key for real auth environments. Production must use a live key.",
     "public",
     ["staging", "production"],
     ["web", "mobile", "vercel", "eas"],
@@ -150,7 +150,7 @@ export const envMatrix = [
   ),
   defineEnv(
     "PUBLIC_TELEMETRY_COLLECTOR_URL",
-    "Telemetry collector or adapter URL for local/test and real environments.",
+    "Telemetry collector or adapter URL for local/test and real environments, or disabled for the no-op adapter.",
     "public",
     ["staging", "production"],
     ["web", "mobile", "vercel", "eas", "scripts"],

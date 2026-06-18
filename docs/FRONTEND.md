@@ -218,11 +218,17 @@ center labels remain consistent across product routes and the component gallery.
 
 ## Telemetry And Trace Viewer
 
-`@starter/telemetry` owns typed trace/session context, event names, spans, safe snapshots, redaction, and adapters. Web and mobile providers send local/test envelopes to the telemetry collector through the shared HTTP adapter.
+`@starter/telemetry` owns typed trace/session context, event names, spans, safe snapshots,
+redaction, and adapters. Web and mobile providers send envelopes to the telemetry collector through
+the shared HTTP adapter when a collector URL is configured, and use the shared no-op adapter when a
+real environment explicitly sets telemetry to `disabled`.
 
 Shipment Pulse flows emit operational telemetry for route views, shipment list/detail views, shipment creation/update, driver assignment changes, checkpoint completion, exception reporting/acknowledgement/resolution, and proof-of-delivery submission. The customer and admin web slices currently emit list/detail/create/update, assignment, and exception acknowledgement/resolution events. The web provider queues startup telemetry behind the browser scheduler and coalesces same-turn events so instrumentation does not sit on the initial render critical path. The payload model is intentionally low-volume and high-context.
 
-The local trace viewer is hosted inside the web app at `/app/telemetry`. It reads the collector query APIs and displays trace/session timelines and a compact waterfall. It is local tooling, not a production route target.
+The local trace viewer is hosted inside the web app at `/app/telemetry`. It reads the collector query
+APIs and displays trace/session timelines and a compact waterfall when a collector URL is present.
+When telemetry is disabled, the route renders an unavailable state without fetching. It is local
+tooling, not a production route target.
 
 ## Web Storage
 

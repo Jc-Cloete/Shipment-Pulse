@@ -1,5 +1,6 @@
 import {
   createHttpTelemetryAdapter,
+  createNoopTelemetryAdapter,
   createTelemetryEvent,
   createSessionId,
   createTraceId,
@@ -41,6 +42,10 @@ export function MobileTelemetryProvider({ children }: { readonly children: React
     };
   }, []);
   const adapter = useMemo<TelemetryAdapter>(() => {
+    if (mobileConfig.telemetryCollectorUrl === undefined) {
+      return createNoopTelemetryAdapter();
+    }
+
     return createHttpTelemetryAdapter({ collectorUrl: mobileConfig.telemetryCollectorUrl });
   }, []);
   const recordEvent = useCallback<MobileTelemetry["recordEvent"]>(

@@ -7,24 +7,28 @@ import { ShipmentMap } from "./ShipmentMap.js";
 
 const mapLibreMock = vi.hoisted(() => {
   const remove = vi.fn();
+  const addLayer = vi.fn();
   const setData = vi.fn();
   const setLayoutProperty = vi.fn();
   const source = { setData };
-  const mapConstructor = vi.fn().mockImplementation(() => ({
-    addLayer: vi.fn(),
-    addSource: vi.fn(),
-    fitBounds: vi.fn(),
-    getCanvas: () => document.createElement("canvas"),
-    getSource: () => source,
-    once: (_event: string, callback: () => void) => {
-      callback();
-    },
-    remove,
-    setLayoutProperty,
-    zoomIn: vi.fn(),
-  }));
+  const mapConstructor = vi.fn().mockImplementation(function TestMap() {
+    return {
+      addLayer,
+      addSource: vi.fn(),
+      fitBounds: vi.fn(),
+      getCanvas: () => document.createElement("canvas"),
+      getSource: () => source,
+      once: (_event: string, callback: () => void) => {
+        callback();
+      },
+      remove,
+      setLayoutProperty,
+      zoomIn: vi.fn(),
+    };
+  });
 
   return {
+    addLayer,
     mapConstructor,
     remove,
     setData,
@@ -41,6 +45,7 @@ afterEach(cleanup);
 describe("ShipmentMap", () => {
   beforeEach(() => {
     mapLibreMock.mapConstructor.mockClear();
+    mapLibreMock.addLayer.mockClear();
     mapLibreMock.remove.mockClear();
     mapLibreMock.setData.mockClear();
     mapLibreMock.setLayoutProperty.mockClear();
@@ -151,6 +156,54 @@ describe("ShipmentMap", () => {
     expect(within(map).getByRole("list", { name: "Route checkpoints" })).toBeInTheDocument();
   });
 
+  it("uses the OpenFreeMap font stack for MapLibre shipment symbol overlays", async () => {
+    render(
+      <Screen>
+        <ShipmentMap
+          checkpoints={[
+            {
+              coordinates: { latitude: -33.9189, longitude: 18.4233 },
+              label: "Cape Town Depot",
+              status: "completed",
+            },
+            {
+              coordinates: { latitude: -33.9321, longitude: 18.8602 },
+              label: "Stellenbosch Store",
+              status: "pending",
+            },
+          ]}
+          exceptionMarkers={[{ latitude: -33.93, longitude: 18.74, label: "Vehicle issue" }]}
+          mapProvider={{
+            kind: "maplibre",
+            styleUrls: {
+              dark: "https://tiles.openfreemap.org/styles/liberty",
+              light: "https://tiles.openfreemap.org/styles/liberty",
+            },
+          }}
+        />
+      </Screen>,
+    );
+
+    await waitFor(() => {
+      expect(mapLibreMock.mapConstructor).toHaveBeenCalledTimes(1);
+    });
+
+    const symbolLayers = mapLibreMock.addLayer.mock.calls
+      .map((call) => call[0] as unknown)
+      .filter(
+        (layer): layer is { readonly layout?: Record<string, unknown>; readonly type: string } =>
+          typeof layer === "object" &&
+          layer !== null &&
+          "type" in layer &&
+          (layer as { readonly type?: unknown }).type === "symbol",
+      );
+
+    expect(symbolLayers).not.toEqual([]);
+    for (const layer of symbolLayers) {
+      expect(layer.layout?.["text-font"]).toEqual(mapLibreTextFont());
+    }
+  });
+
   it("uses the dark MapLibre style when rendered in dark mode", () => {
     render(
       <Screen mode="dark">
@@ -241,3 +294,7 @@ describe("ShipmentMap", () => {
     expect(mapLibreMock.remove).not.toHaveBeenCalled();
   });
 });
+
+function mapLibreTextFont(): readonly string[] {
+  return ["Noto Sans Regular"];
+}
