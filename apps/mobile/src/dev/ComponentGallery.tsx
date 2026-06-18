@@ -9,6 +9,7 @@ import {
   ErrorState,
   FormActions,
   LoadingState,
+  IconButton,
   MapControls,
   MapLegend,
   MapMarker,
@@ -53,6 +54,13 @@ export function ComponentGallery(): ReactNode {
           <Button variant="secondary">Secondary action</Button>
           <Button variant="warning">Acknowledge delay</Button>
           <Button variant="destructive-outline">Arm cancellation</Button>
+          <IconButton
+            badge="3"
+            badgeLabel="3 unread messages"
+            icon="bell"
+            label="Notifications"
+            variant="ghost"
+          />
           <HeroHeader
             badges={<Badge tone="warning">Temperature alert</Badge>}
             eyebrow="Active shipment"

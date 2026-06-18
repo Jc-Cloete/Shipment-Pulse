@@ -362,6 +362,8 @@ Source notes:
 - Variants: plain, framed, map-overlay, danger, active.
 - States: hover, pressed, focus-visible, disabled, active, badge count.
 - Notes: every icon-only button requires an explicit label.
+- Implementation: web and mobile `IconButton` now support `badge` and `badgeLabel` for compact
+  notification/message counts while keeping the full count available in the accessible name.
 
 #### `Icon`
 

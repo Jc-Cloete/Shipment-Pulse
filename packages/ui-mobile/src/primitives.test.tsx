@@ -12,6 +12,7 @@ import {
   EnvironmentBadge,
   FormActions,
   HeroHeader,
+  IconButton,
   MapControls,
   MapLegend,
   MapMarker,
@@ -37,13 +38,20 @@ import {
 
 describe("mobile UI primitives", () => {
   it("renders button role, label, disabled, and loading state", async () => {
-    const { getByRole } = await render(
+    const { getByRole, getByText } = await render(
       <>
         <Button disabled loading>
           Save project
         </Button>
         <Button variant="warning">Acknowledge delay</Button>
         <Button variant="destructive-outline">Arm cancellation</Button>
+        <IconButton
+          badge="3"
+          badgeLabel="3 unread messages"
+          icon="bell"
+          label="Notifications"
+          variant="ghost"
+        />
       </>,
     );
 
@@ -52,6 +60,8 @@ describe("mobile UI primitives", () => {
     expect(button.props["accessibilityState"]).toMatchObject({ busy: true, disabled: true });
     expect(getByRole("button", { name: "Acknowledge delay" })).toBeTruthy();
     expect(getByRole("button", { name: "Arm cancellation" })).toBeTruthy();
+    expect(getByRole("button", { name: "Notifications, 3 unread messages" })).toBeTruthy();
+    expect(getByText("3")).toBeTruthy();
   });
 
   it("connects text input label and error behavior", async () => {

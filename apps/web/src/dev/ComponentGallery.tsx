@@ -54,7 +54,13 @@ export function ComponentGallery(): ReactNode {
           actions={
             <>
               <CommandHint>Cmd K</CommandHint>
-              <IconButton icon="bell" label="Notifications" variant="ghost" />
+              <IconButton
+                badge="3"
+                badgeLabel="3 unread notifications"
+                icon="bell"
+                label="Notifications"
+                variant="ghost"
+              />
               <Avatar initials="AD" label="Admin Dispatcher" meta="Ops" />
             </>
           }

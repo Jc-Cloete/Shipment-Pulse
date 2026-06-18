@@ -84,10 +84,21 @@ describe("web primitives", () => {
     render(
       <Screen>
         <IconButton icon="archive" label="Archive project" />
+        <IconButton
+          badge="3"
+          badgeLabel="3 unread notifications"
+          icon="bell"
+          label="Notifications"
+          variant="ghost"
+        />
       </Screen>,
     );
 
     expect(screen.getByRole("button", { name: "Archive project" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Notifications, 3 unread notifications" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("3")).toBeInTheDocument();
   });
 
   it("associates text input labels, help, and errors", () => {

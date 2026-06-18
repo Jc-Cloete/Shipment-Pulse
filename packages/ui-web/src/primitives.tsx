@@ -158,14 +158,32 @@ export function Button({
 }
 
 export type IconButtonProps = Omit<ButtonProps, "children"> & {
-  readonly label: string;
+  readonly badge?: number | string | undefined;
+  readonly badgeLabel?: string | undefined;
   readonly icon: IconName;
+  readonly label: string;
 };
 
-export function IconButton({ icon, label, ...props }: IconButtonProps): ReactNode {
+export function IconButton({
+  badge,
+  badgeLabel,
+  className,
+  icon,
+  label,
+  ...props
+}: IconButtonProps): ReactNode {
   return (
-    <Button aria-label={label} className={css("iconButton")} {...props}>
+    <Button
+      {...props}
+      aria-label={iconButtonAccessibleLabel(label, badge, badgeLabel)}
+      className={classNames(css("iconButton"), className)}
+    >
       <Icon aria-hidden="true" name={icon} size={18} />
+      {badge === undefined ? null : (
+        <span aria-hidden="true" className={css("iconButtonBadge")}>
+          {badge}
+        </span>
+      )}
     </Button>
   );
 }
@@ -1648,6 +1666,20 @@ function timelineEventLabel(event: TimelineEvent): string {
   ]
     .filter((value): value is string => value !== undefined && value.length > 0)
     .join(" ");
+}
+
+function iconButtonAccessibleLabel(
+  label: string,
+  badge: number | string | undefined,
+  badgeLabel: string | undefined,
+): string {
+  if (badgeLabel !== undefined) {
+    return `${label}, ${badgeLabel}`;
+  }
+  if (badge !== undefined) {
+    return `${label}, ${String(badge)} updates`;
+  }
+  return label;
 }
 
 function workflowStepLabel(step: WorkflowStep): string {

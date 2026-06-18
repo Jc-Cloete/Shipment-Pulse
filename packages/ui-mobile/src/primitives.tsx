@@ -160,30 +160,48 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={buttonTextColor(theme, variant, tone)} size="small" />
       ) : null}
-      <Text style={[styles.buttonText, { color: buttonTextColor(theme, variant, tone) }]}>
-        {children}
-      </Text>
+      {isTextButtonChild(children) ? (
+        <Text style={[styles.buttonText, { color: buttonTextColor(theme, variant, tone) }]}>
+          {children}
+        </Text>
+      ) : (
+        children
+      )}
     </Pressable>
   );
 }
 
 export type IconButtonProps = Omit<ButtonProps, "accessibilityLabel" | "children"> & {
+  readonly badge?: number | string | undefined;
+  readonly badgeLabel?: string | undefined;
   readonly icon: IconName;
   readonly label: string;
 };
 
-export function IconButton({ icon, label, ...props }: IconButtonProps): ReactNode {
+export function IconButton({
+  badge,
+  badgeLabel,
+  icon,
+  label,
+  tone = "neutral",
+  variant = "primary",
+  ...props
+}: IconButtonProps): ReactNode {
   return (
-    <Button accessibilityLabel={label} {...props}>
-      <Icon
-        color={buttonTextColor(
-          lightMobileTheme,
-          props.variant ?? "primary",
-          props.tone ?? "neutral",
+    <Button
+      accessibilityLabel={iconButtonAccessibleLabel(label, badge, badgeLabel)}
+      tone={tone}
+      variant={variant}
+      {...props}
+    >
+      <View style={styles.iconButtonContent}>
+        <Icon color={buttonTextColor(lightMobileTheme, variant, tone)} name={icon} size={18} />
+        {badge === undefined ? null : (
+          <View style={styles.iconButtonBadge}>
+            <Text style={styles.iconButtonBadgeText}>{badge}</Text>
+          </View>
         )}
-        name={icon}
-        size={18}
-      />
+      </View>
     </Button>
   );
 }
@@ -1790,6 +1808,24 @@ function nodeText(node: ReactNode): string | undefined {
   return undefined;
 }
 
+function isTextButtonChild(node: ReactNode): node is number | string {
+  return typeof node === "string" || typeof node === "number";
+}
+
+function iconButtonAccessibleLabel(
+  label: string,
+  badge: number | string | undefined,
+  badgeLabel: string | undefined,
+): string {
+  if (badgeLabel !== undefined) {
+    return `${label}, ${badgeLabel}`;
+  }
+  if (badge !== undefined) {
+    return `${label}, ${String(badge)} updates`;
+  }
+  return label;
+}
+
 function fieldValueLength(value: string | undefined): number {
   if (typeof value === "string") {
     return value.length;
@@ -2018,6 +2054,32 @@ const styles = StyleSheet.create({
   buttonText: {
     fontSize: 16,
     fontWeight: "600",
+  },
+  iconButtonContent: {
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 20,
+    minWidth: 20,
+  },
+  iconButtonBadge: {
+    alignItems: "center",
+    backgroundColor: lightMobileTheme.color.danger,
+    borderColor: lightMobileTheme.color.surface,
+    borderRadius: lightMobileTheme.radius.full,
+    borderWidth: StyleSheet.hairlineWidth,
+    justifyContent: "center",
+    minHeight: 18,
+    minWidth: 18,
+    paddingHorizontal: 4,
+    position: "absolute",
+    right: -10,
+    top: -10,
+  },
+  iconButtonBadgeText: {
+    color: lightMobileTheme.color.dangerText,
+    fontSize: 11,
+    fontWeight: "800",
+    lineHeight: 13,
   },
   badge: {
     alignItems: "center",
