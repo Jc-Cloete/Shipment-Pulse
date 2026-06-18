@@ -583,6 +583,9 @@ Source notes:
 - Anatomy: small line path, optional end point, hidden axis.
 - Variants: rising, falling, volatile.
 - States: stale, loading, trend positive/negative.
+- Implementation: the admin operations throughput panel composes the shared web `Sparkline`
+  wrapper with the stacked throughput chart so the mockup's tiny trend signal stays inside the
+  isolated chart subpath.
 
 #### `CapacityBar`
 

@@ -15,6 +15,7 @@ import {
 } from "@starter/ui-web";
 import {
   ChartPanel,
+  Sparkline,
   StackedBarChart,
   type StackedBarDatum,
   type StackedBarSeries,
@@ -143,11 +144,18 @@ export function AdminOperationsBoard({
             title="Throughput"
             variant="wide"
           >
-            <StackedBarChart
-              bars={deriveThroughputBars(metrics, operations.exceptions.length)}
-              label="Shipment throughput"
-              series={throughputSeries}
-            />
+            <div className={styles["throughputCharts"]}>
+              <StackedBarChart
+                bars={deriveThroughputBars(metrics, operations.exceptions.length)}
+                label="Shipment throughput"
+                series={throughputSeries}
+              />
+              <Sparkline
+                label="Throughput trend"
+                points={deriveThroughputTrend(metrics, operations.exceptions.length)}
+                tone={throughputTrendTone(metrics)}
+              />
+            </div>
           </ChartPanel>
         </Stack>
       </div>
@@ -329,6 +337,34 @@ function deriveThroughputBars(
       scanned: metrics.activeCount + metrics.deliveredThisWeekCount,
     },
   ];
+}
+
+function deriveThroughputTrend(
+  metrics: ShipmentMetricSummary,
+  exceptionCount: number,
+): readonly number[] {
+  const scanned = metrics.activeCount + metrics.deliveredThisWeekCount;
+  const exceptionDrag = Math.min(scanned, exceptionCount);
+
+  return [
+    Math.max(0, scanned - exceptionDrag),
+    Math.max(0, scanned - Math.ceil(exceptionDrag / 2)),
+    scanned,
+    scanned + metrics.deliveredThisWeekCount,
+    Math.max(0, scanned + metrics.deliveredThisWeekCount - exceptionDrag),
+  ];
+}
+
+function throughputTrendTone(metrics: ShipmentMetricSummary): ShipmentChartDatum["tone"] {
+  if (metrics.onTimeRate < 75) {
+    return "danger";
+  }
+
+  if (metrics.onTimeRate < 90) {
+    return "warning";
+  }
+
+  return "success";
 }
 
 const statusLabels: readonly AdminShipmentSummary["status"][] = [

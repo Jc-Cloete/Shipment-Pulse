@@ -25,6 +25,12 @@
   font-size: 0.875rem;
 }
 
+.throughputCharts {
+  display: grid;
+  gap: var(--ui-space-md);
+  min-width: 0;
+}
+
 @media (max-width: 800px) {
   .boardGrid,
   .consoleGrid {

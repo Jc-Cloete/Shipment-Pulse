@@ -51,6 +51,7 @@ vi.mock("@starter/ui-web/charts", () => ({
       ))}
     </div>
   ),
+  Sparkline: ({ label }: { readonly label: string }) => <div aria-label={label} role="img" />,
 }));
 
 afterEach(cleanup);
@@ -109,6 +110,7 @@ describe("AdminOperationsBoard", () => {
     );
     expect(screen.getByRole("region", { name: "Throughput" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Shipment throughput" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Throughput trend" })).toBeInTheDocument();
     expect(screen.getByText("Scanned")).toBeInTheDocument();
     expect(screen.getByText("Delivered")).toBeInTheDocument();
     expect(screen.getByText("Exceptions")).toBeInTheDocument();
