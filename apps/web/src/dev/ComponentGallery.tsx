@@ -38,6 +38,17 @@ import {
 } from "@starter/ui-web";
 import { ChartPanel, DoughnutChart, Sparkline, StackedBarChart } from "@starter/ui-web/charts";
 import type { ReactNode } from "react";
+import {
+  AdminOperationsBoard,
+  AdminShipmentConsole,
+  type AdminDriverOption,
+  type AdminOperationsView,
+  type AdminShipmentDetailView,
+} from "../features/admin-operations/index.js";
+import {
+  CustomerShipmentPortal,
+  type CustomerShipmentSummary,
+} from "../features/shipments/index.js";
 
 export function ComponentGallery(): ReactNode {
   return (
@@ -463,6 +474,40 @@ export function ComponentGallery(): ReactNode {
         <Sparkline label="Gallery throughput trend" points={[18, 24, 21, 30, 28]} tone="success" />
       </ChartPanel>
       <Panel
+        header={
+          <SectionHeader
+            description="Route-level components composed from the same shared primitives and deterministic data used by product tests."
+            title="Product compositions"
+          />
+        }
+      >
+        <Stack gap="lg">
+          <CustomerShipmentPortal
+            onArchiveOrCancel={galleryAsyncAction}
+            onCreate={galleryAsyncAction}
+            shipments={galleryCustomerShipments}
+            state="ready"
+          />
+          <AdminOperationsBoard
+            driverOptions={galleryDriverOptions}
+            onAssignShipment={galleryAsyncAction}
+            operations={galleryOperationsView}
+            state="ready"
+          />
+          <AdminShipmentConsole
+            detail={galleryAdminShipmentDetail}
+            driverOptions={galleryDriverOptions}
+            onAcknowledgeException={galleryAsyncAction}
+            onAddInternalNote={galleryAsyncAction}
+            onAdjustEtaAndStatus={galleryAsyncAction}
+            onAssignDriver={galleryAsyncAction}
+            onBack={() => undefined}
+            onResolveException={galleryAsyncAction}
+            state="ready"
+          />
+        </Stack>
+      </Panel>
+      <Panel
         header={<SectionHeader title="Panel states" />}
         state="stale"
         stateMessage="Telemetry is 4 minutes old. Live updates will resume after reconnect."
@@ -484,3 +529,306 @@ export function ComponentGallery(): ReactNode {
     </Stack>
   );
 }
+
+function galleryAsyncAction(): Promise<void> {
+  return Promise.resolve();
+}
+
+const galleryCustomerShipments: readonly CustomerShipmentSummary[] = [
+  {
+    currentEta: Date.UTC(2026, 0, 15, 12),
+    deliveryWindowEnd: Date.UTC(2026, 0, 15, 13),
+    deliveryWindowStart: Date.UTC(2026, 0, 15, 10),
+    destinationName: "Stellenbosch Store",
+    id: "gallery-shipment-booked",
+    laneLabel: "Cape Town to Stellenbosch",
+    originName: "Cape Town Depot",
+    priority: "standard",
+    referenceCode: "SP-BOOKED",
+    riskLevel: "low",
+    riskReason: "Booked inside delivery window",
+    routePreview: [
+      {
+        coordinates: { latitude: -33.9189, longitude: 18.4233 },
+        label: "Cape Town Depot",
+        status: "pending",
+      },
+      {
+        coordinates: { latitude: -33.9321, longitude: 18.8602 },
+        label: "Stellenbosch Store",
+        status: "pending",
+      },
+    ],
+    status: "booked",
+  },
+  {
+    currentEta: Date.UTC(2026, 0, 15, 15),
+    customerVisibleException: "Traffic delay shared with customer",
+    deliveryWindowEnd: Date.UTC(2026, 0, 15, 13),
+    deliveryWindowStart: Date.UTC(2026, 0, 15, 10),
+    destinationName: "Sandton Receiver",
+    exceptionMarkers: [{ latitude: -26.13, longitude: 28.03, label: "Traffic delay" }],
+    id: "gallery-shipment-delay",
+    laneLabel: "Johannesburg to Sandton",
+    originName: "Johannesburg Depot",
+    priority: "expedited",
+    referenceCode: "SP-DELAY",
+    riskLevel: "medium",
+    riskReason: "ETA is outside the committed window",
+    routePreview: [
+      {
+        coordinates: { latitude: -26.2041, longitude: 28.0473 },
+        label: "Johannesburg Depot",
+        status: "completed",
+      },
+      {
+        coordinates: { latitude: -26.1076, longitude: 28.0567 },
+        label: "Sandton Receiver",
+        status: "pending",
+      },
+    ],
+    status: "delayed",
+  },
+  {
+    currentEta: Date.UTC(2026, 0, 16, 11),
+    customerVisibleException: "Customs hold reported",
+    deliveryWindowEnd: Date.UTC(2026, 0, 16, 11),
+    deliveryWindowStart: Date.UTC(2026, 0, 16, 9),
+    destinationName: "Richards Bay Receiver",
+    exceptionMarkers: [{ latitude: -29.2, longitude: 31.01, label: "Customs hold" }],
+    id: "gallery-shipment-exception",
+    laneLabel: "Durban to Richards Bay",
+    originName: "Durban Depot",
+    priority: "critical",
+    referenceCode: "SP-EXCEPTION",
+    riskLevel: "high",
+    riskReason: "Customs hold is open",
+    routePreview: [
+      {
+        coordinates: { latitude: -29.8587, longitude: 31.0218 },
+        label: "Durban Depot",
+        status: "completed",
+      },
+      {
+        coordinates: { latitude: -28.7807, longitude: 32.0383 },
+        label: "Richards Bay Receiver",
+        status: "missed",
+      },
+    ],
+    status: "exception",
+  },
+  {
+    currentEta: Date.UTC(2026, 0, 13, 11),
+    deliveryWindowEnd: Date.UTC(2026, 0, 13, 12),
+    deliveryWindowStart: Date.UTC(2026, 0, 13, 10),
+    destinationName: "Port Elizabeth Receiver",
+    id: "gallery-shipment-delivered",
+    laneLabel: "Cape Town to Port Elizabeth",
+    originName: "Cape Town Depot",
+    priority: "standard",
+    referenceCode: "SP-DELIVERED",
+    riskLevel: "none",
+    riskReason: "Delivered with proof of delivery",
+    routePreview: [
+      {
+        coordinates: { latitude: -33.9189, longitude: 18.4233 },
+        label: "Cape Town Depot",
+        status: "completed",
+      },
+      {
+        coordinates: { latitude: -33.9608, longitude: 25.6022 },
+        label: "Port Elizabeth Receiver",
+        status: "completed",
+      },
+    ],
+    status: "delivered",
+  },
+];
+
+const galleryDriverOptions: readonly AdminDriverOption[] = [
+  {
+    displayName: "Maya Driver",
+    userId: "driver-maya",
+  },
+  {
+    displayName: "Leo Dispatcher",
+    userId: "driver-leo",
+  },
+];
+
+const galleryOperationsView: AdminOperationsView = {
+  driverWorkload: [
+    {
+      activeShipmentCount: 3,
+      displayName: "Maya Driver",
+      userId: "driver-maya",
+    },
+    {
+      activeShipmentCount: 7,
+      displayName: "Leo Dispatcher",
+      userId: "driver-leo",
+    },
+  ],
+  exceptions: [
+    {
+      createdAt: Date.UTC(2026, 0, 15, 7),
+      description: "Older high severity issue",
+      id: "gallery-exception-high-old",
+      kind: "vehicle_issue",
+      referenceCode: "SP-HIGH-OLD",
+      riskLevel: "high",
+      severity: "high",
+      shipmentId: "gallery-admin-shipment-risk",
+      status: "open",
+    },
+    {
+      createdAt: Date.UTC(2026, 0, 15, 8),
+      description: "Newer temperature alert",
+      id: "gallery-exception-high-new",
+      kind: "temperature_alert",
+      referenceCode: "SP-HIGH-NEW",
+      riskLevel: "high",
+      severity: "high",
+      shipmentId: "gallery-admin-shipment-risk",
+      status: "open",
+    },
+    {
+      createdAt: Date.UTC(2026, 0, 15, 6),
+      description: "Medium severity address issue",
+      id: "gallery-exception-medium",
+      kind: "address_issue",
+      referenceCode: "SP-MEDIUM",
+      riskLevel: "medium",
+      severity: "medium",
+      shipmentId: "gallery-admin-shipment-new",
+      status: "acknowledged",
+    },
+  ],
+  shipments: [
+    {
+      assignedDriverUserId: undefined,
+      currentEta: Date.UTC(2026, 0, 15, 12),
+      destinationName: "Stellenbosch Store",
+      id: "gallery-admin-shipment-new",
+      laneLabel: "Cape Town Depot to Stellenbosch Store",
+      originName: "Cape Town Depot",
+      referenceCode: "SP-NEW",
+      riskLevel: "low",
+      riskReason: "Ready for assignment",
+      routePreview: [
+        {
+          coordinates: { latitude: -33.9189, longitude: 18.4233 },
+          label: "Cape Town Depot",
+          status: "pending",
+        },
+        {
+          coordinates: { latitude: -33.9321, longitude: 18.8602 },
+          label: "Stellenbosch Store",
+          status: "pending",
+        },
+      ],
+      status: "booked",
+      updatedAt: Date.UTC(2026, 0, 15, 9),
+    },
+    {
+      assignedDriverUserId: "driver-maya",
+      currentEta: Date.UTC(2026, 0, 15, 15),
+      destinationName: "Knysna Waterfront",
+      id: "gallery-admin-shipment-risk",
+      laneLabel: "George DC to Knysna Waterfront",
+      originName: "George DC",
+      referenceCode: "SP-RISK",
+      riskLevel: "high",
+      riskReason: "High severity exception is open",
+      routePreview: [
+        {
+          coordinates: { latitude: -33.9648, longitude: 22.4617 },
+          label: "George DC",
+          status: "completed",
+        },
+        {
+          coordinates: { latitude: -34.0351, longitude: 23.0471 },
+          label: "Knysna Waterfront",
+          status: "missed",
+        },
+      ],
+      status: "exception",
+      updatedAt: Date.UTC(2026, 0, 15, 10),
+    },
+    {
+      assignedDriverUserId: "driver-leo",
+      currentEta: Date.UTC(2026, 0, 14, 15),
+      destinationName: "Port Elizabeth Receiver",
+      id: "gallery-admin-shipment-delivered",
+      laneLabel: "Cape Town Depot to Port Elizabeth Receiver",
+      originName: "Cape Town Depot",
+      referenceCode: "SP-CLOSED",
+      riskLevel: "none",
+      riskReason: "Delivered with proof of delivery",
+      routePreview: [
+        {
+          coordinates: { latitude: -33.9189, longitude: 18.4233 },
+          label: "Cape Town Depot",
+          status: "completed",
+        },
+        {
+          coordinates: { latitude: -33.9608, longitude: 25.6022 },
+          label: "Port Elizabeth Receiver",
+          status: "completed",
+        },
+      ],
+      status: "delivered",
+      updatedAt: Date.UTC(2026, 0, 14, 15),
+    },
+  ],
+};
+
+const galleryAdminShipmentDetail: AdminShipmentDetailView = {
+  assignedDriverUserId: "driver-maya",
+  currentEta: Date.UTC(2026, 0, 15, 15),
+  destinationName: "Knysna Waterfront",
+  events: [
+    {
+      createdAt: Date.UTC(2026, 0, 15, 8),
+      description: "Customer can see this update.",
+      label: "Customer update",
+      visibility: "customer",
+    },
+    {
+      createdAt: Date.UTC(2026, 0, 15, 8, 30),
+      description: "Ops note: hold at checkpoint until supervisor review.",
+      label: "Internal note",
+      visibility: "internal",
+    },
+    {
+      createdAt: Date.UTC(2026, 0, 15, 8, 45),
+      description: "Vehicle issue before final delivery.",
+      label: "Exception opened",
+      visibility: "internal",
+    },
+  ],
+  exceptions: galleryOperationsView.exceptions.filter(
+    (exception) => exception.shipmentId === "gallery-admin-shipment-risk",
+  ),
+  id: "gallery-admin-shipment-risk",
+  laneLabel: "George DC to Knysna Waterfront",
+  originName: "George DC",
+  priority: "critical",
+  referenceCode: "SP-RISK",
+  riskLevel: "high",
+  riskReason: "High severity exception is open",
+  routePreview: [
+    {
+      coordinates: { latitude: -33.9648, longitude: 22.4617 },
+      label: "George DC",
+      status: "completed",
+    },
+    {
+      coordinates: { latitude: -34.0351, longitude: 23.0471 },
+      label: "Knysna Waterfront",
+      status: "missed",
+    },
+  ],
+  status: "exception",
+  updatedAt: Date.UTC(2026, 0, 15, 10),
+};

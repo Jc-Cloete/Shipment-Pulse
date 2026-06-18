@@ -62,9 +62,17 @@ describe("ComponentGallery", () => {
       "Visible to operations only. 45 / 280",
     );
     expect(screen.getByLabelText("Assign driver")).toHaveValue("driver-maya");
-    expect(screen.getByRole("checkbox", { name: "Send customer update" })).toBeChecked();
+    const galleryCustomerUpdateCheckbox = screen
+      .getAllByRole("checkbox", { name: "Send customer update" })
+      .find((checkbox) => checkbox.getAttribute("id") === "gallery-customer-update");
+
+    if (galleryCustomerUpdateCheckbox === undefined) {
+      throw new Error("Expected gallery customer update checkbox to render.");
+    }
+
+    expect(galleryCustomerUpdateCheckbox).toBeChecked();
     expect(screen.getByRole("group", { name: "Gallery workflow actions" })).toBeInTheDocument();
-    expect(screen.getAllByText("Open exceptions")).toHaveLength(2);
+    expect(screen.getAllByText("Open exceptions").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("SP-1046 Temperature alert")).toBeInTheDocument();
     expect(screen.getByText("Route map primitives")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Gallery operations route map" })).toHaveAttribute(
@@ -79,7 +87,11 @@ describe("ComponentGallery", () => {
     expect(screen.getByText("Data, charts, and timelines")).toBeInTheDocument();
     expect(screen.getByRole("table", { name: "Gallery exception queue" })).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Gallery audit waterfall" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "SLA risk" })).toBeInTheDocument();
+    expect(screen.getAllByRole("region", { name: "SLA risk" }).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole("img", { name: "Gallery shipment throughput" })).toBeInTheDocument();
+    expect(screen.getByText("Product compositions")).toBeInTheDocument();
+    expect(screen.getByRole("table", { name: "Customer shipments" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Operations board" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Admin shipment console" })).toBeInTheDocument();
   });
 });

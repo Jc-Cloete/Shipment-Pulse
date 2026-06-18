@@ -1,6 +1,7 @@
 import {
   ActionCard,
   Badge,
+  BottomTabBar,
   Button,
   CapacityBar,
   CheckboxField,
@@ -59,6 +60,42 @@ export function ComponentGallery(): ReactNode {
           <MobileAppHeader
             actions={<IconButton icon="bell" label="Notifications" variant="ghost" />}
             menu={{ label: "Open menu", onPress: () => undefined }}
+          />
+          <BottomTabBar
+            accessibilityLabel="Gallery driver bottom navigation"
+            centralAction={{
+              icon: "camera",
+              label: "Scan",
+              onPress: () => undefined,
+            }}
+            items={[
+              {
+                active: true,
+                icon: "truck",
+                id: "shipment",
+                label: "Shipment",
+                onPress: () => undefined,
+              },
+              {
+                icon: "route",
+                id: "stops",
+                label: "Stops",
+                onPress: () => undefined,
+              },
+              {
+                badge: "2",
+                icon: "bell",
+                id: "messages",
+                label: "Messages",
+                onPress: () => undefined,
+              },
+              {
+                icon: "more",
+                id: "more",
+                label: "More",
+                onPress: () => undefined,
+              },
+            ]}
           />
           <Button>Primary action</Button>
           <Button variant="secondary">Secondary action</Button>
