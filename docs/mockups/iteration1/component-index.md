@@ -488,6 +488,8 @@ Source notes:
 - Anatomy: label, selected value, chevron, menu, option rows.
 - Variants: inline select, form select, compact toolbar select, danger-highlighted select.
 - States: open, focused, selected, invalid, disabled, loading options.
+- Implementation: web and mobile `SelectField` now support decorative leading icon adornments for
+  issue-kind, driver, and toolbar controls while retaining label-driven accessibility.
 
 #### `Checkbox`
 

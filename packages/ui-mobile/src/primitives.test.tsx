@@ -86,7 +86,7 @@ describe("mobile UI primitives", () => {
     const onSelectChange = jest.fn();
     const onCheckedChange = jest.fn();
 
-    const { getByLabelText, getByRole, getByText } = await render(
+    const { getByLabelText, getByRole, getByTestId, getByText } = await render(
       <>
         <TextArea
           error="Issue note is required"
@@ -100,6 +100,7 @@ describe("mobile UI primitives", () => {
           helpText="Choose the safest issue kind."
           id="issue-kind"
           label="Issue kind"
+          leadingIcon="thermometer"
           onValueChange={onSelectChange}
           options={[
             { label: "Traffic delay", value: "traffic_delay" },
@@ -123,6 +124,7 @@ describe("mobile UI primitives", () => {
     expect(getByLabelText("Issue note")).toBeTruthy();
     expect(getByText("13 / 160")).toBeTruthy();
     expect(getByText("Issue note is required").props["accessibilityRole"]).toBe("alert");
+    expect(getByTestId("issue-kind-leading-icon")).toBeTruthy();
 
     await act(async () => {
       await fireEvent.press(getByLabelText("Temperature alert"));

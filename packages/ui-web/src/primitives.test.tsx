@@ -142,6 +142,7 @@ describe("web primitives", () => {
           helpText="Assign the closest available driver."
           id="driver-select"
           label="Driver"
+          leadingIcon="thermometer"
           onValueChange={onSelectChange}
           options={[
             { label: "Maya Driver", value: "driver-1" },
@@ -169,6 +170,7 @@ describe("web primitives", () => {
     );
     expect(textarea).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByText("12 / 280")).toBeInTheDocument();
+    expect(screen.getByTestId("driver-select-leading-icon")).toBeInTheDocument();
 
     fireEvent.change(screen.getByRole("combobox", { name: "Driver" }), {
       target: { value: "driver-2" },

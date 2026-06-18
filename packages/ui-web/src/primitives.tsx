@@ -24,6 +24,7 @@ import {
   Search,
   Settings,
   Sun,
+  Thermometer,
   Truck,
   User,
   Users,
@@ -116,6 +117,7 @@ const iconMap = {
   search: Search,
   settings: Settings,
   sun: Sun,
+  thermometer: Thermometer,
   truck: Truck,
   user: User,
   users: Users,
@@ -305,6 +307,7 @@ export type SelectFieldProps = Omit<
   "children" | "id" | "onChange" | "value"
 > &
   Pick<FieldContract, "id" | "error" | "helpText" | "label" | "required"> & {
+    readonly leadingIcon?: IconName | undefined;
     readonly onValueChange?: ((value: string) => void) | undefined;
     readonly options: readonly SelectOption[];
     readonly value: string;
@@ -312,10 +315,12 @@ export type SelectFieldProps = Omit<
   };
 
 export function SelectField({
+  className,
   error,
   helpText,
   id,
   label,
+  leadingIcon,
   onValueChange,
   options,
   required = false,
@@ -325,27 +330,47 @@ export function SelectField({
 }: SelectFieldProps): ReactNode {
   const helpId = helpText === undefined ? undefined : `${id}-help`;
   const errorId = error === undefined ? undefined : `${id}-error`;
+  const select = (
+    <select
+      aria-describedby={[helpId, errorId].filter(Boolean).join(" ") || undefined}
+      aria-invalid={error === undefined ? undefined : true}
+      className={classNames(css("input"), css("select"), css(`select-${variant}`), className)}
+      id={id}
+      onChange={(event) => {
+        onValueChange?.(event.currentTarget.value);
+      }}
+      required={required}
+      value={value}
+      {...props}
+    >
+      {options.map((option) => (
+        <option disabled={option.disabled === true} key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  );
 
   return (
     <FormField error={error} helpText={helpText} id={id} label={label} required={required}>
-      <select
-        aria-describedby={[helpId, errorId].filter(Boolean).join(" ") || undefined}
-        aria-invalid={error === undefined ? undefined : true}
-        className={classNames(css("input"), css("select"), css(`select-${variant}`))}
-        id={id}
-        onChange={(event) => {
-          onValueChange?.(event.currentTarget.value);
-        }}
-        required={required}
-        value={value}
-        {...props}
-      >
-        {options.map((option) => (
-          <option disabled={option.disabled === true} key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      {leadingIcon === undefined ? (
+        select
+      ) : (
+        <span
+          className={css("inputFrame")}
+          data-has-leading-icon="true"
+          data-has-trailing-icon="false"
+        >
+          <span
+            aria-hidden="true"
+            className={classNames(css("inputIcon"), css("inputIcon-leading"))}
+            data-testid={`${id}-leading-icon`}
+          >
+            <Icon aria-hidden="true" name={leadingIcon} size={16} />
+          </span>
+          {select}
+        </span>
+      )}
     </FormField>
   );
 }

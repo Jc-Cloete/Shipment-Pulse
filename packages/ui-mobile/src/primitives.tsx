@@ -24,6 +24,7 @@ import {
   Search,
   Settings,
   Sun,
+  Thermometer,
   Truck,
   User,
   Users,
@@ -112,6 +113,7 @@ const iconMap = {
   search: Search,
   settings: Settings,
   sun: Sun,
+  thermometer: Thermometer,
   truck: Truck,
   user: User,
   users: Users,
@@ -322,6 +324,7 @@ export type SelectFieldProps = Pick<
   FieldContract,
   "id" | "error" | "helpText" | "label" | "required"
 > & {
+  readonly leadingIcon?: IconName | undefined;
   readonly onValueChange?: ((value: string) => void) | undefined;
   readonly options: readonly SelectOption[];
   readonly testID?: string | undefined;
@@ -334,6 +337,7 @@ export function SelectField({
   helpText,
   id,
   label,
+  leadingIcon,
   onValueChange,
   options,
   required = false,
@@ -346,9 +350,23 @@ export function SelectField({
       <View
         accessibilityLabel={label}
         accessibilityRole="radiogroup"
-        style={[styles.selectField, selectVariantStyle(variant)]}
+        style={[
+          styles.selectField,
+          leadingIcon === undefined ? undefined : styles.selectFieldWithLeadingIcon,
+          selectVariantStyle(variant),
+        ]}
         testID={testID ?? id}
       >
+        {leadingIcon === undefined ? null : (
+          <View
+            accessible={false}
+            importantForAccessibility="no"
+            style={styles.selectLeadingIcon}
+            testID={`${id}-leading-icon`}
+          >
+            <Icon color={lightMobileTheme.color.textMuted} name={leadingIcon} size={16} />
+          </View>
+        )}
         {options.map((option) => (
           <Pressable
             accessibilityLabel={option.label}
@@ -2466,7 +2484,17 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     gap: lightMobileTheme.space.xs,
     padding: lightMobileTheme.space.xs,
+    position: "relative",
     width: "100%",
+  },
+  selectFieldWithLeadingIcon: {
+    paddingLeft: lightMobileTheme.space.xxl,
+  },
+  selectLeadingIcon: {
+    left: lightMobileTheme.space.md,
+    position: "absolute",
+    top: lightMobileTheme.space.md,
+    zIndex: 1,
   },
   selectFieldCompact: {
     alignSelf: "flex-start",

@@ -105,6 +105,7 @@ export function ComponentGallery(): ReactNode {
             <SelectField
               id="gallery-issue-kind"
               label="Issue kind"
+              leadingIcon="thermometer"
               onValueChange={() => undefined}
               options={[
                 { label: "Traffic delay", value: "traffic_delay" },

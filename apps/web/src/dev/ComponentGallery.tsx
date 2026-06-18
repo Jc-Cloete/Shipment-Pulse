@@ -218,6 +218,7 @@ export function ComponentGallery(): ReactNode {
         <SelectField
           id="gallery-driver"
           label="Assign driver"
+          leadingIcon="users"
           onValueChange={() => undefined}
           options={[
             { label: "Maya Naidoo", value: "driver-maya" },
