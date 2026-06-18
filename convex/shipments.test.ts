@@ -313,11 +313,18 @@ describe("shipments public API", () => {
     expect(seeded.shipments).toHaveLength(4);
     expect(seeded.shipments.map((shipment) => shipment.laneLabel).sort()).toEqual([
       "Cape Town Depot to Stellenbosch Store",
-      "Cape Town Depot to Stellenbosch Store",
+      "Durban Cold Store to Pietermaritzburg Clinic",
       "George DC to Knysna Waterfront",
-      "George DC to Knysna Waterfront",
+      "Johannesburg Fulfilment to Pretoria Flagship",
     ]);
-    expect(seeded.checkpoints).toHaveLength(8);
+    expect(seeded.checkpoints).toHaveLength(16);
+    for (const shipment of seeded.shipments) {
+      const checkpoints = seeded.checkpoints.filter(
+        (checkpoint) => checkpoint.shipmentId === shipment._id,
+      );
+      expect(checkpoints).toHaveLength(4);
+      expect(checkpoints.map((checkpoint) => checkpoint.sequence).sort()).toEqual([1, 2, 3, 4]);
+    }
     expect(seeded.exceptions).toHaveLength(1);
     expect(seeded.proofsOfDelivery).toHaveLength(1);
   });

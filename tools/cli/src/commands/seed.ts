@@ -19,6 +19,7 @@ export function runSeed(root: string, args: readonly string[]): CommandResult {
   const result = spawnSync(
     "env",
     [
+      "APP_ENV=local",
       "CONVEX_AGENT_MODE=anonymous",
       "CONVEX_DEPLOYMENT=local:anonymous-agent",
       "CONVEX_LOCAL_BACKEND_STARTUP_TIMEOUT_SECS=120",

@@ -104,7 +104,8 @@ run_pnpm() {
 }
 
 run_convex() {
-  CONVEX_AGENT_MODE=anonymous \
+  APP_ENV=local \
+    CONVEX_AGENT_MODE=anonymous \
     CONVEX_DEPLOYMENT="${CONVEX_LOCAL_DEPLOYMENT}" \
     CONVEX_LOCAL_BACKEND_STARTUP_TIMEOUT_SECS="${CONVEX_LOCAL_BACKEND_STARTUP_TIMEOUT_SECS:-120}" \
     run_pnpm convex "$@"
@@ -146,7 +147,7 @@ pnpm_command() {
   env_prefix="${service_env_prefix}"
 
   if [[ "${package_command}" == convex* ]]; then
-    env_prefix="${env_prefix:+${env_prefix} }CONVEX_AGENT_MODE=anonymous CONVEX_DEPLOYMENT=${CONVEX_LOCAL_DEPLOYMENT} CONVEX_LOCAL_BACKEND_STARTUP_TIMEOUT_SECS=${CONVEX_LOCAL_BACKEND_STARTUP_TIMEOUT_SECS:-120}"
+    env_prefix="${env_prefix:+${env_prefix} }APP_ENV=local CONVEX_AGENT_MODE=anonymous CONVEX_DEPLOYMENT=${CONVEX_LOCAL_DEPLOYMENT} CONVEX_LOCAL_BACKEND_STARTUP_TIMEOUT_SECS=${CONVEX_LOCAL_BACKEND_STARTUP_TIMEOUT_SECS:-120}"
   fi
 
   if command -v mise >/dev/null 2>&1; then

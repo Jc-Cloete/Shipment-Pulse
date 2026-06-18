@@ -105,7 +105,10 @@ authorization checks.
 - one delayed shipment with a missed checkpoint
 - one shipment with an open high-severity exception
 - one delivered shipment with proof of delivery
-- lanes for `Cape Town Depot to Stellenbosch Store` and `George DC to Knysna Waterfront`
+- four distinct demo lanes with origin, intermediate route checks, and destination checkpoints:
+  `Cape Town Depot to Stellenbosch Store`, `George DC to Knysna Waterfront`,
+  `Durban Cold Store to Pietermaritzburg Clinic`, and
+  `Johannesburg Fulfilment to Pretoria Flagship`
 
 ## Local Backend Loop
 

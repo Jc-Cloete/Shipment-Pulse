@@ -96,10 +96,25 @@ const seedShipments: readonly SeedShipment[] = [
         status: "completed",
       },
       {
+        completedAt: seedTimestampMs + 85 * 60 * 1000,
+        coordinates: { latitude: -33.9004, longitude: 18.6408 },
+        label: "Bellville Crossdock",
+        plannedTime: seedTimestampMs + 75 * 60 * 1000,
+        sequence: 2,
+        status: "completed",
+      },
+      {
+        coordinates: { latitude: -33.7342, longitude: 18.9621 },
+        label: "Paarl Route Check",
+        plannedTime: seedTimestampMs + 3 * 60 * 60 * 1000,
+        sequence: 3,
+        status: "arrived",
+      },
+      {
         coordinates: { latitude: -33.9321, longitude: 18.8602 },
         label: "Stellenbosch Store",
         plannedTime: seedTimestampMs + 5 * 60 * 60 * 1000,
-        sequence: 2,
+        sequence: 4,
         status: "pending",
       },
     ],
@@ -130,10 +145,24 @@ const seedShipments: readonly SeedShipment[] = [
         status: "completed",
       },
       {
+        coordinates: { latitude: -33.9949, longitude: 22.5776 },
+        label: "Wilderness Hub",
+        plannedTime: seedTimestampMs + 90 * 60 * 1000,
+        sequence: 2,
+        status: "completed",
+      },
+      {
+        coordinates: { latitude: -34.0142, longitude: 22.8067 },
+        label: "Sedgefield Toll",
+        plannedTime: seedTimestampMs + 2 * 60 * 60 * 1000,
+        sequence: 3,
+        status: "missed",
+      },
+      {
         coordinates: { latitude: -34.0351, longitude: 23.0471 },
         label: "Knysna Waterfront",
         plannedTime: seedTimestampMs + 3 * 60 * 60 * 1000,
-        sequence: 2,
+        sequence: 4,
         status: "missed",
       },
     ],
@@ -156,18 +185,33 @@ const seedShipments: readonly SeedShipment[] = [
   {
     checkpoints: [
       {
-        completedAt: seedTimestampMs + 20 * 60 * 1000,
-        coordinates: { latitude: -33.9189, longitude: 18.4233 },
-        label: "Cape Town Depot",
+        completedAt: seedTimestampMs + 18 * 60 * 1000,
+        coordinates: { latitude: -29.8587, longitude: 31.0218 },
+        label: "Durban Cold Store",
         plannedTime: seedTimestampMs,
         sequence: 1,
         status: "completed",
       },
       {
-        coordinates: { latitude: -33.9321, longitude: 18.8602 },
-        label: "Stellenbosch Store",
-        plannedTime: seedTimestampMs + 8 * 60 * 60 * 1000,
+        completedAt: seedTimestampMs + 2 * 60 * 60 * 1000,
+        coordinates: { latitude: -29.8136, longitude: 30.8594 },
+        label: "Pinetown Ramp",
+        plannedTime: seedTimestampMs + 90 * 60 * 1000,
         sequence: 2,
+        status: "completed",
+      },
+      {
+        coordinates: { latitude: -29.7271, longitude: 30.5385 },
+        label: "Camperdown Checkpoint",
+        plannedTime: seedTimestampMs + 5 * 60 * 60 * 1000,
+        sequence: 3,
+        status: "arrived",
+      },
+      {
+        coordinates: { latitude: -29.6006, longitude: 30.3794 },
+        label: "Pietermaritzburg Clinic",
+        plannedTime: seedTimestampMs + 8 * 60 * 60 * 1000,
+        sequence: 4,
         status: "pending",
       },
     ],
@@ -175,7 +219,7 @@ const seedShipments: readonly SeedShipment[] = [
     currentEta: seedTimestampMs + 8 * 60 * 60 * 1000,
     deliveryWindowEnd: seedTimestampMs + 9 * 60 * 60 * 1000,
     deliveryWindowStart: seedTimestampMs + 7 * 60 * 60 * 1000,
-    destinationName: "Stellenbosch Store",
+    destinationName: "Pietermaritzburg Clinic",
     eventMessage: "Driver reported a high-priority issue",
     exception: {
       description: "Demo vehicle requires dispatcher review before final delivery.",
@@ -183,8 +227,8 @@ const seedShipments: readonly SeedShipment[] = [
       severity: "high",
       status: "open",
     },
-    laneLabel: "Cape Town Depot to Stellenbosch Store",
-    originName: "Cape Town Depot",
+    laneLabel: "Durban Cold Store to Pietermaritzburg Clinic",
+    originName: "Durban Cold Store",
     plannedPickupWindowEnd: seedTimestampMs + 30 * 60 * 1000,
     plannedPickupWindowStart: seedTimestampMs,
     priority: "critical",
@@ -197,18 +241,34 @@ const seedShipments: readonly SeedShipment[] = [
     checkpoints: [
       {
         completedAt: seedTimestampMs + 10 * 60 * 1000,
-        coordinates: { latitude: -33.9648, longitude: 22.4617 },
-        label: "George DC",
+        coordinates: { latitude: -26.2041, longitude: 28.0473 },
+        label: "Johannesburg Fulfilment",
         plannedTime: seedTimestampMs,
         sequence: 1,
         status: "completed",
       },
       {
-        completedAt: seedTimestampMs + 4 * 60 * 60 * 1000,
-        coordinates: { latitude: -34.0351, longitude: 23.0471 },
-        label: "Knysna Waterfront",
-        plannedTime: seedTimestampMs + 4 * 60 * 60 * 1000,
+        completedAt: seedTimestampMs + 70 * 60 * 1000,
+        coordinates: { latitude: -25.9992, longitude: 28.1263 },
+        label: "Midrand Sort",
+        plannedTime: seedTimestampMs + 75 * 60 * 1000,
         sequence: 2,
+        status: "completed",
+      },
+      {
+        completedAt: seedTimestampMs + 2 * 60 * 60 * 1000,
+        coordinates: { latitude: -25.8603, longitude: 28.1894 },
+        label: "Centurion Gate",
+        plannedTime: seedTimestampMs + 2 * 60 * 60 * 1000,
+        sequence: 3,
+        status: "completed",
+      },
+      {
+        completedAt: seedTimestampMs + 4 * 60 * 60 * 1000,
+        coordinates: { latitude: -25.7479, longitude: 28.2293 },
+        label: "Pretoria Flagship",
+        plannedTime: seedTimestampMs + 4 * 60 * 60 * 1000,
+        sequence: 4,
         status: "completed",
       },
     ],
@@ -216,10 +276,10 @@ const seedShipments: readonly SeedShipment[] = [
     currentEta: seedTimestampMs + 4 * 60 * 60 * 1000,
     deliveryWindowEnd: seedTimestampMs + 5 * 60 * 60 * 1000,
     deliveryWindowStart: seedTimestampMs + 3 * 60 * 60 * 1000,
-    destinationName: "Knysna Waterfront",
+    destinationName: "Pretoria Flagship",
     eventMessage: "Shipment delivered with proof on file",
-    laneLabel: "George DC to Knysna Waterfront",
-    originName: "George DC",
+    laneLabel: "Johannesburg Fulfilment to Pretoria Flagship",
+    originName: "Johannesburg Fulfilment",
     plannedPickupWindowEnd: seedTimestampMs + 30 * 60 * 1000,
     plannedPickupWindowStart: seedTimestampMs,
     priority: "standard",
@@ -319,6 +379,26 @@ async function ensureShipment(
   const existingShipment = await findShipment(ctx, input.referenceCode);
 
   if (existingShipment !== null) {
+    await ctx.db.patch(existingShipment._id, {
+      archived: false,
+      assignedDriverUserId: driverUserId,
+      contactReference: input.contactReference,
+      currentEta: input.currentEta,
+      deliveryWindowEnd: input.deliveryWindowEnd,
+      deliveryWindowStart: input.deliveryWindowStart,
+      destinationName: input.destinationName,
+      laneLabel: input.laneLabel,
+      latestEventAt: seedTimestampMs,
+      originName: input.originName,
+      ownerOrganizationId,
+      plannedPickupWindowEnd: input.plannedPickupWindowEnd,
+      plannedPickupWindowStart: input.plannedPickupWindowStart,
+      priority: input.priority,
+      riskLevel: input.riskLevel,
+      riskReason: input.riskReason,
+      status: input.status,
+      updatedAt: seedTimestampMs,
+    });
     return existingShipment._id;
   }
 
@@ -354,6 +434,14 @@ async function ensureCheckpoint(
   const existingCheckpoint = await findCheckpoint(ctx, shipmentId, input.sequence);
 
   if (existingCheckpoint !== null) {
+    await ctx.db.patch(existingCheckpoint._id, {
+      completedAt: input.completedAt,
+      coordinates: input.coordinates,
+      label: input.label,
+      plannedTime: input.plannedTime,
+      status: input.status,
+      updatedAt: seedTimestampMs,
+    });
     return existingCheckpoint._id;
   }
 
