@@ -39,6 +39,7 @@ import type {
   ButtonVariant,
   CapacityBarContract,
   CheckboxContract,
+  ComponentState,
   ComponentTone,
   FieldContract,
   FormActionAlignment,
@@ -815,11 +816,12 @@ export function BottomTabBar({
   );
 }
 
-export type PanelProps = Partial<PanelContract> & {
+export type PanelProps = Omit<Partial<PanelContract>, "stateMessage"> & {
   readonly accessibilityLabel?: string | undefined;
   readonly children: ReactNode;
   readonly footer?: ReactNode | undefined;
   readonly header?: ReactNode | undefined;
+  readonly stateMessage?: ReactNode | undefined;
   readonly testID?: string | undefined;
 };
 
@@ -829,6 +831,7 @@ export function Panel({
   footer,
   header,
   state = "default",
+  stateMessage,
   testID,
   variant = "standard",
 }: PanelProps): ReactNode {
@@ -836,6 +839,11 @@ export function Panel({
     <View
       accessibilityLabel={accessibilityLabel ?? panelAccessibilityLabel(header)}
       accessibilityRole="summary"
+      accessibilityState={{
+        busy: panelIsBusy(state),
+        disabled: state === "disabled",
+        selected: state === "selected",
+      }}
       style={[
         styles.panel,
         panelVariantStyle(variant),
@@ -844,10 +852,47 @@ export function Panel({
       testID={testID}
     >
       {header === undefined ? null : <View style={styles.panelHeader}>{header}</View>}
+      {stateMessage === undefined ? null : (
+        <Text
+          accessibilityLiveRegion={panelStateMessageLiveRegion(state)}
+          accessibilityRole={panelStateMessageRole(state)}
+          style={[styles.panelStateMessage, panelStateMessageStyle(state)]}
+        >
+          {stateMessage}
+        </Text>
+      )}
       <View style={styles.panelBody}>{children}</View>
       {footer === undefined ? null : <View style={styles.panelFooter}>{footer}</View>}
     </View>
   );
+}
+
+function panelIsBusy(state: ComponentState): boolean {
+  return state === "loading" || state === "pending";
+}
+
+function panelStateMessageLiveRegion(state: ComponentState): "polite" | undefined {
+  if (state === "error" || state === "danger") {
+    return undefined;
+  }
+  return "polite";
+}
+
+function panelStateMessageRole(state: ComponentState): "alert" | undefined {
+  if (state === "error" || state === "danger") {
+    return "alert";
+  }
+  return undefined;
+}
+
+function panelStateMessageStyle(state: ComponentState): StyleProp<TextStyle> {
+  if (state === "error" || state === "danger") {
+    return styles.panelStateMessageDanger;
+  }
+  if (state === "stale") {
+    return styles.panelStateMessageStale;
+  }
+  return undefined;
 }
 
 export type HeroHeaderProps = Partial<Pick<HeroHeaderContract, "variant">> & {
@@ -2890,6 +2935,26 @@ const styles = StyleSheet.create({
   },
   panelHeader: {
     width: "100%",
+  },
+  panelStateMessage: {
+    ...textBase,
+    backgroundColor: lightMobileTheme.color.primarySoft,
+    borderColor: lightMobileTheme.color.borderSubtle,
+    borderRadius: Math.min(lightMobileTheme.radius.md, 8),
+    borderWidth: StyleSheet.hairlineWidth,
+    color: lightMobileTheme.color.textSecondary,
+    fontSize: 14,
+    fontWeight: "700",
+    paddingHorizontal: lightMobileTheme.space.md,
+    paddingVertical: lightMobileTheme.space.sm,
+  },
+  panelStateMessageDanger: {
+    backgroundColor: "rgba(185, 28, 28, 0.1)",
+    borderColor: lightMobileTheme.color.danger,
+  },
+  panelStateMessageStale: {
+    backgroundColor: "rgba(146, 64, 14, 0.09)",
+    borderColor: lightMobileTheme.color.warning,
   },
   panelMap: {
     overflow: "hidden",

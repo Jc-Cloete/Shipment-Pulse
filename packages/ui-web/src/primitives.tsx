@@ -39,6 +39,7 @@ import type {
   ButtonVariant,
   CapacityBarContract,
   CheckboxContract,
+  ComponentState,
   ComponentTone,
   DataTableColumnContract,
   DataTableRowContract,
@@ -780,10 +781,11 @@ export function SideNav({
 }
 
 export type PanelProps = Omit<HTMLAttributes<HTMLElement>, "children"> &
-  Partial<PanelContract> & {
+  Omit<Partial<PanelContract>, "stateMessage"> & {
     readonly children: ReactNode;
     readonly footer?: ReactNode | undefined;
     readonly header?: ReactNode | undefined;
+    readonly stateMessage?: ReactNode | undefined;
   };
 
 export function Panel({
@@ -792,6 +794,7 @@ export function Panel({
   footer,
   header,
   state = "default",
+  stateMessage,
   variant = "standard",
   ...props
 }: PanelProps): ReactNode {
@@ -800,6 +803,7 @@ export function Panel({
 
   return (
     <section
+      aria-busy={panelIsBusy(state) ? true : undefined}
       aria-labelledby={props["aria-label"] === undefined ? labelledBy : undefined}
       className={classNames(css("panel"), css(`panel-${variant}`), className)}
       data-state={state}
@@ -807,10 +811,26 @@ export function Panel({
       {...props}
     >
       {headerNode === undefined ? null : <div className={css("panelHeader")}>{headerNode}</div>}
+      {stateMessage === undefined ? null : (
+        <div className={css("panelStateMessage")} role={panelStateMessageRole(state)}>
+          {stateMessage}
+        </div>
+      )}
       <div className={css("panelBody")}>{children}</div>
       {footer === undefined ? null : <div className={css("panelFooter")}>{footer}</div>}
     </section>
   );
+}
+
+function panelIsBusy(state: ComponentState): boolean {
+  return state === "loading" || state === "pending";
+}
+
+function panelStateMessageRole(state: ComponentState): "alert" | "status" {
+  if (state === "error" || state === "danger") {
+    return "alert";
+  }
+  return "status";
 }
 
 export type HeroHeaderProps = Omit<HTMLAttributes<HTMLElement>, "children"> &

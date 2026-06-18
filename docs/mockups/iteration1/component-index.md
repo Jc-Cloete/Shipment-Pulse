@@ -384,6 +384,8 @@ Source notes:
 - Variants: standard, raised, glass overlay, map frame, mobile card, danger workflow, success
   workflow.
 - States: default, selected, loading, empty, error, disabled, stale.
+- Implementation: web and mobile `Panel` now accept `stateMessage` so loading, pending, stale,
+  error, and danger panels can expose accessible state copy without product-specific wrappers.
 - Composition: panels may contain lists, forms, maps, charts, or workflows. Avoid card-inside-card
   unless the inner component is a repeated list item or a framed tool.
 

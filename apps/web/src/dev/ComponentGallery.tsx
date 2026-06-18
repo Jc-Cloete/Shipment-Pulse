@@ -430,6 +430,22 @@ export function ComponentGallery(): ReactNode {
         />
         <Sparkline label="Gallery throughput trend" points={[18, 24, 21, 30, 28]} tone="success" />
       </ChartPanel>
+      <Panel
+        header={<SectionHeader title="Panel states" />}
+        state="stale"
+        stateMessage="Telemetry is 4 minutes old. Live updates will resume after reconnect."
+      >
+        <RecordList
+          items={[
+            {
+              id: "panel-state-stale",
+              meta: "Last sync 12:43",
+              status: <StatusDot label="Stale data" tone="warning" />,
+              title: "Route telemetry cache",
+            },
+          ]}
+        />
+      </Panel>
       <EmptyState title="Empty state" description="No records are available." />
       <ErrorState title="Error state" description="Retry the operation." />
       <LoadingState title="Loading state" description="Fetching records." />

@@ -18,6 +18,7 @@ import {
   MobileAppHeader,
   Pagination,
   Panel,
+  RecordList,
   RouteMapFrame,
   SectionHeader,
   SegmentedControl,
@@ -274,6 +275,22 @@ export function ComponentGallery(): ReactNode {
               pageCount={3}
               rangeLabel="1-4 of 11"
               variant="compact"
+            />
+          </Panel>
+          <Panel
+            header={<SectionHeader title="Panel states" />}
+            state="loading"
+            stateMessage="Refreshing route telemetry."
+          >
+            <RecordList
+              items={[
+                {
+                  id: "panel-state-loading",
+                  meta: "Sync in progress",
+                  status: <Badge tone="info">Live</Badge>,
+                  title: "Driver route telemetry",
+                },
+              ]}
             />
           </Panel>
           <EmptyState title="Empty state" description="No records are available." />

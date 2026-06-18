@@ -1196,6 +1196,27 @@
   min-width: 0;
 }
 
+.panelStateMessage {
+  border: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
+  border-radius: var(--ui-radius-md);
+  background: color-mix(in srgb, var(--ui-color-primary) 6%, var(--ui-color-surface-panel));
+  color: var(--ui-color-text-secondary);
+  font-size: var(--ui-font-size-body);
+  font-weight: 650;
+  padding: var(--ui-space-sm) var(--ui-space-md);
+}
+
+.panel[data-state="error"] .panelStateMessage,
+.panel[data-state="danger"] .panelStateMessage {
+  border-color: color-mix(in srgb, var(--ui-color-danger) 44%, var(--ui-color-border));
+  background: color-mix(in srgb, var(--ui-color-danger) 10%, var(--ui-color-surface-panel));
+}
+
+.panel[data-state="stale"] .panelStateMessage {
+  border-color: color-mix(in srgb, var(--ui-color-warning) 36%, var(--ui-color-border));
+  background: color-mix(in srgb, var(--ui-color-warning) 9%, var(--ui-color-surface-panel));
+}
+
 .panelBody {
   display: grid;
   min-width: 0;

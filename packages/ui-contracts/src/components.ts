@@ -139,6 +139,7 @@ export type ButtonContract = {
 
 export type PanelContract = {
   readonly state?: ComponentState | undefined;
+  readonly stateMessage?: string | undefined;
   readonly variant: PanelVariant;
 };
 

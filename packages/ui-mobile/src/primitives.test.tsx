@@ -220,6 +220,29 @@ describe("mobile UI primitives", () => {
     expect(getByLabelText("High severity")).toBeTruthy();
   });
 
+  it("renders mobile panel state messages with accessible state semantics", async () => {
+    const { getByLabelText, getByText } = await render(
+      <>
+        <Panel
+          header={<SectionHeader title="Exception queue" />}
+          state="loading"
+          stateMessage="Refreshing exception queue"
+        >
+          <RecordList items={[]} />
+        </Panel>
+        <Panel accessibilityLabel="Route data" state="error" stateMessage="Route data unavailable">
+          <Button variant="secondary">Retry</Button>
+        </Panel>
+      </>,
+    );
+
+    expect(getByLabelText("Exception queue").props["accessibilityState"]).toMatchObject({
+      busy: true,
+    });
+    expect(getByText("Refreshing exception queue").props["accessibilityLiveRegion"]).toBe("polite");
+    expect(getByText("Route data unavailable").props["accessibilityRole"]).toBe("alert");
+  });
+
   it("renders mobile shell header and bottom tab primitives", async () => {
     const onMenuPress = jest.fn();
     const onScan = jest.fn();

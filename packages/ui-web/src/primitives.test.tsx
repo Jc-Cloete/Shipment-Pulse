@@ -300,6 +300,30 @@ describe("web primitives", () => {
     expect(screen.getByText("High severity")).toBeInTheDocument();
   });
 
+  it("renders panel state messages with accessible state semantics", () => {
+    render(
+      <Screen mode="dark">
+        <Panel
+          header={<SectionHeader title="Exception queue" />}
+          state="loading"
+          stateMessage="Refreshing exception queue"
+        >
+          <RecordList items={[]} />
+        </Panel>
+        <Panel aria-label="Route data" state="error" stateMessage="Route data unavailable">
+          <Button variant="secondary">Retry</Button>
+        </Panel>
+      </Screen>,
+    );
+
+    expect(screen.getByRole("region", { name: "Exception queue" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("Refreshing exception queue");
+    expect(screen.getByRole("alert")).toHaveTextContent("Route data unavailable");
+  });
+
   it("renders route map frame, markers, legend, and controls", () => {
     const onZoomIn = vi.fn();
     const onLayers = vi.fn();
