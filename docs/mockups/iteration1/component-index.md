@@ -292,6 +292,8 @@ Source notes:
 - Motion: side nav collapse should compress labels and fade text over `motion.duration.base`; active
   nav indicator slides rather than hard-cuts.
 - Notes: shell must not eagerly import Clerk/Convex-heavy product routes.
+- Implementation: desktop shells are composed in web routes from shared `TopBar`, `SideNav`,
+  `Panel`, state surfaces, and lazy product route boundaries rather than a monolithic shell export.
 
 #### `TopBar`
 
@@ -301,6 +303,8 @@ Source notes:
 - Variants: simple customer top bar, admin searchable top bar, mobile web compact top bar.
 - States: search focused, unread notifications, menu open, account menu open.
 - Motion: notification count can pop on increment; search focus can lift border/glow.
+- Implementation: web `TopBar` exposes brand, center, actions, and shell variant slots so search,
+  notifications, command hints, and avatar/account controls stay composable.
 
 #### `SideNav`
 
@@ -330,6 +334,8 @@ Source notes:
 - Variants: standard tab, badge tab, central scan/action tab.
 - States: active, inactive, pressed, disabled, badge count.
 - Motion: central action presses inward; active tab icon gains glow and label color.
+- Implementation: mobile `BottomTabBar` accepts shared nav items, badges, disabled/active state,
+  and an elevated central action for scan/proof workflows.
 
 #### `BrandLockup`
 
@@ -339,6 +345,8 @@ Source notes:
 - States: interactive link, static brand.
 - Notes: use the real app copy for "Shipment Pulse"; image-generated logo geometry should not
   become the final logo spec without a separate logo pass.
+- Implementation: web and mobile `BrandLockup` expose mark-only, horizontal, and compact variants
+  using shared app copy and tokenized mark treatment.
 
 ### Core Primitives
 
@@ -376,6 +384,8 @@ Source notes:
   dots, calendar, user, road/mode, chevron, flag, camera, barcode/scan, map layers.
 - Variants: outline, filled status disc, small inline, marker glyph.
 - Notes: use `lucide-react` and `lucide-react-native` only through shared UI wrappers.
+- Implementation: web and mobile `Icon` wrappers centralize the approved logistics icon map so app
+  code does not import Lucide packages directly.
 
 #### `Panel`
 
@@ -565,6 +575,8 @@ Source notes:
 - States: normal, selected, exception, delayed, pending future.
 - Motion: route can draw on initial load and animate marker movement on live update. Respect
   reduced motion.
+- Implementation: route geometry remains product-owned SVG/native view content inside
+  `RouteMapFrame`; shared map primitives own the frame, markers, controls, legends, and states.
 
 #### `MapMarker`
 
@@ -575,6 +587,8 @@ Source notes:
 - States: selected, hover/focus, pulsing live, stale, disabled.
 - Accessibility: map markers need a list/table fallback or screen-reader labels because visual maps
   are not sufficient.
+- Implementation: web and mobile `MapMarker` expose variant, tone, selected state, labels, and
+  optional metadata for deterministic route and checkpoint map compositions.
 
 #### `MapLegend`
 
