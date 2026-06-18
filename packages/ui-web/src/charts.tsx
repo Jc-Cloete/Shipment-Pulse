@@ -80,6 +80,7 @@ export function DoughnutChart({
         {({ height, width }) => (
           <PieChart height={height} margin={{ bottom: 8, left: 8, right: 8, top: 8 }} width={width}>
             <Pie
+              animationDuration={chartAnimationDurationMs}
               cx="50%"
               cy="50%"
               data={segments.map((segment) => ({ ...segment, fill: toneHex(segment.tone) }))}
@@ -179,6 +180,7 @@ export function Sparkline({ label, points, tone = "primary" }: SparklineProps): 
             width={width}
           >
             <Line
+              animationDuration={chartAnimationDurationMs}
               dataKey="value"
               dot={false}
               isAnimationActive
@@ -349,6 +351,8 @@ const tooltipWrapperStyle: CSSProperties = {
   pointerEvents: "none",
   zIndex: 30,
 };
+
+const chartAnimationDurationMs = 360;
 
 function chartTooltipColor(item: ChartTooltipPayloadItem): string {
   return item.color ?? item.fill ?? "#94a3b8";

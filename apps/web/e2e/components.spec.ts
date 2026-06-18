@@ -1,5 +1,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+type ChartHoverPoint = {
+  readonly x: number;
+  readonly y: number;
+};
+
 test("component gallery timelines and chart tooltips respect composed layouts and themes", async ({
   page,
 }) => {
@@ -110,40 +115,9 @@ async function expectDoughnutTooltipAboveCenterLabel(page: Page): Promise<void> 
   await panel.scrollIntoViewIfNeeded();
   const chart = panel.locator('[aria-label="On-time rate chart"] .recharts-wrapper');
   await expect(chart).toBeVisible();
-  const sector = panel.locator(".recharts-pie-sector path");
+  const sector = panel.locator('[aria-label="On-time rate chart"] .recharts-pie-sector path');
   await expect(sector.first()).toBeVisible();
-  const hoverPoint = await sector.evaluateAll((paths) => {
-    const ratios: readonly (readonly [number, number])[] = [
-      [0.5, 0.5],
-      [0.8, 0.5],
-      [0.2, 0.5],
-      [0.5, 0.25],
-      [0.5, 0.75],
-      [0.75, 0.25],
-      [0.75, 0.75],
-      [0.25, 0.25],
-      [0.25, 0.75],
-    ];
-
-    for (const path of paths) {
-      const rect = path.getBoundingClientRect();
-
-      for (const [xRatio, yRatio] of ratios) {
-        const x = rect.left + rect.width * xRatio;
-        const y = rect.top + rect.height * yRatio;
-
-        if (document.elementFromPoint(x, y) === path) {
-          return { x, y };
-        }
-      }
-    }
-
-    return null;
-  });
-
-  if (hoverPoint === null || !Number.isFinite(hoverPoint.x) || !Number.isFinite(hoverPoint.y)) {
-    throw new Error("Expected on-time doughnut sector to expose a hoverable point.");
-  }
+  const hoverPoint = await waitForHoverableSectorPoint(page, sector);
 
   await page.mouse.move(hoverPoint.x, hoverPoint.y);
   const tooltip = page.getByRole("tooltip", { name: /On-time rate chart/u });
@@ -170,6 +144,50 @@ async function expectDoughnutTooltipAboveCenterLabel(page: Page): Promise<void> 
     tooltipWrapper: "30",
   });
   expect(Number(stack.tooltipWrapper)).toBeGreaterThan(Number(stack.centerLabel));
+}
+
+async function waitForHoverableSectorPoint(page: Page, sector: Locator): Promise<ChartHoverPoint> {
+  const deadline = Date.now() + 5_000;
+
+  while (Date.now() <= deadline) {
+    const hoverPoint = await findHoverableSectorPoint(sector);
+
+    if (hoverPoint !== null) {
+      return hoverPoint;
+    }
+
+    await page.waitForTimeout(100);
+  }
+
+  throw new Error("Expected on-time doughnut sector to expose a hoverable point.");
+}
+
+async function findHoverableSectorPoint(sector: Locator): Promise<ChartHoverPoint | null> {
+  return sector.evaluateAll((paths) => {
+    const ratios = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
+
+    for (const path of paths) {
+      const rect = path.getBoundingClientRect();
+
+      if (rect.width <= 0 || rect.height <= 0) {
+        continue;
+      }
+
+      for (const xRatio of ratios) {
+        for (const yRatio of ratios) {
+          const x = rect.left + rect.width * xRatio;
+          const y = rect.top + rect.height * yRatio;
+          const hitTarget = document.elementFromPoint(x, y);
+
+          if (hitTarget === path || path.contains(hitTarget)) {
+            return { x, y };
+          }
+        }
+      }
+    }
+
+    return null;
+  });
 }
 
 async function tooltipStyles(tooltip: Locator): Promise<{
