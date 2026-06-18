@@ -7,7 +7,8 @@ Reliability depends on typed config, deterministic local setup, explicit environ
 
 ## Deterministic Local Seed
 
-`convex/internal/seed.ts` provides idempotent local/test seed data:
+`convex/internal/seed.ts` provides idempotent local/test seed data and can seed staging only
+when `PUBLIC_DEMO_MODE=true`:
 
 - `test-customer`
 - `test-admin`
@@ -20,7 +21,8 @@ Reliability depends on typed config, deterministic local setup, explicit environ
 - one open high-severity exception
 - one proof-of-delivery receipt
 
-The seed function refuses to run outside `APP_ENV=local` and `APP_ENV=test`.
+The seed function refuses to run outside `APP_ENV=local`, `APP_ENV=test`, and explicit
+staging demo mode. It must remain unavailable in production.
 
 ## Reset Expectations
 

@@ -1,5 +1,5 @@
 import { internalMutation } from "../_generated/server.js";
-import { readAppEnvFromProcess } from "../env.js";
+import { canSeedDataFromProcess } from "../env.js";
 import { ensureUserForIdentity } from "../model/users.js";
 import type { Doc, Id } from "../_generated/dataModel.js";
 import type { MutationCtx } from "../_generated/server.js";
@@ -238,7 +238,7 @@ const seedShipments: readonly SeedShipment[] = [
 export const seedLocalData = internalMutation({
   args: {},
   handler: async (ctx) => {
-    assertLocalOrTestEnvironment();
+    assertSeedEnvironment();
 
     const customerUserId = await ensureUserForIdentity(ctx, deterministicUsers.customer);
     const adminUserId = await ensureUserForIdentity(ctx, deterministicUsers.admin);
@@ -509,10 +509,10 @@ async function findException(
   return exceptions.find((exception) => exception.description === description) ?? null;
 }
 
-function assertLocalOrTestEnvironment(): void {
-  const appEnv = readAppEnvFromProcess();
-
-  if (appEnv !== "local" && appEnv !== "test") {
-    throw new Error("Seed data is only available in local/test environments");
+function assertSeedEnvironment(): void {
+  if (canSeedDataFromProcess()) {
+    return;
   }
+
+  throw new Error("Seed data is only available in local/test environments");
 }

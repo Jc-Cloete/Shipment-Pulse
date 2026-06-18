@@ -20,8 +20,26 @@ export function readAppEnvFromProcess(): AppEnv {
 }
 
 export function readDemoModeFromProcess(): boolean {
-  const appEnv = readAppEnvFromProcess();
-  const rawValue = process.env["PUBLIC_DEMO_MODE"];
+  return readDemoMode(process.env);
+}
+
+export function canSeedData(rawEnv: Record<string, string | undefined>): boolean {
+  const appEnv = appEnvSchema.parse(rawEnv["APP_ENV"] ?? "local");
+
+  if (appEnv === "local" || appEnv === "test") {
+    return true;
+  }
+
+  return appEnv === "staging" && readDemoMode(rawEnv);
+}
+
+export function canSeedDataFromProcess(): boolean {
+  return canSeedData(process.env);
+}
+
+function readDemoMode(rawEnv: Record<string, string | undefined>): boolean {
+  const appEnv = appEnvSchema.parse(rawEnv["APP_ENV"] ?? "local");
+  const rawValue = rawEnv["PUBLIC_DEMO_MODE"];
 
   if (rawValue === "true") {
     return true;

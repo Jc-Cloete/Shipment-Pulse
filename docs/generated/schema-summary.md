@@ -211,4 +211,4 @@ Indexes:
 
 ## Internal Functions
 
-- `internal/seed:seedLocalData`: idempotent local/test seed for deterministic logistics users, organizations, shipments, checkpoints, exceptions, and proof of delivery.
+- `internal/seed:seedLocalData`: idempotent local/test and staging-demo seed for deterministic logistics users, organizations, shipments, checkpoints, exceptions, and proof of delivery.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readConvexAuthEnv } from "./env.js";
+import { canSeedData, readConvexAuthEnv } from "./env.js";
 
 describe("readConvexAuthEnv", () => {
   it("does not read Clerk variables in local mode", () => {
@@ -34,6 +34,22 @@ describe("readConvexAuthEnv", () => {
       clerkIssuerDomain: "https://example.clerk.accounts.dev",
       clerkApplicationId: "convex",
     });
+  });
+});
+
+describe("canSeedData", () => {
+  it("allows local and test seed data", () => {
+    expect(canSeedData({ APP_ENV: "local" })).toBe(true);
+    expect(canSeedData({ APP_ENV: "test" })).toBe(true);
+  });
+
+  it("allows staging seed data only when demo mode is enabled", () => {
+    expect(canSeedData({ APP_ENV: "staging", PUBLIC_DEMO_MODE: "true" })).toBe(true);
+    expect(canSeedData({ APP_ENV: "staging", PUBLIC_DEMO_MODE: "false" })).toBe(false);
+  });
+
+  it("blocks production seed data even when demo mode is enabled", () => {
+    expect(canSeedData({ APP_ENV: "production", PUBLIC_DEMO_MODE: "true" })).toBe(false);
   });
 });
 
