@@ -6,7 +6,7 @@ import {
   type ShipmentCreateFormValues,
 } from "@starter/domain";
 import { Button, Stack, TextInput, ValidationMessage } from "@starter/ui-web";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import styles from "./shipment-components.module.css";
 
@@ -29,6 +29,34 @@ const defaultShipmentFormValues: ShipmentCreateFormValues = {
   priority: "standard",
 };
 
+function toDatetimeLocalValue(value: string): string {
+  if (value.trim() === "") {
+    return "";
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
+function toIsoDatetimeValue(value: unknown): string {
+  if (typeof value !== "string" || value.trim() === "") {
+    return "";
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+
+  return date.toISOString();
+}
+
 export function ShipmentForm({
   formError,
   initialValues = defaultShipmentFormValues,
@@ -38,19 +66,27 @@ export function ShipmentForm({
   resetOnSuccessfulSubmit = false,
   submitLabel,
 }: ShipmentFormProps): ReactNode {
+  const localInitialValues = useMemo(
+    () => ({
+      ...initialValues,
+      deliveryWindowEnd: toDatetimeLocalValue(initialValues.deliveryWindowEnd),
+      deliveryWindowStart: toDatetimeLocalValue(initialValues.deliveryWindowStart),
+    }),
+    [initialValues],
+  );
   const {
     formState: { errors },
     handleSubmit,
     register,
     reset,
   } = useForm<ShipmentCreateFormValues>({
-    defaultValues: initialValues,
+    defaultValues: localInitialValues,
     resolver: zodResolver(shipmentCreateFormSchema),
   });
 
   useEffect(() => {
-    reset(initialValues);
-  }, [initialValues, reset]);
+    reset(localInitialValues);
+  }, [localInitialValues, reset]);
 
   return (
     <form
@@ -92,20 +128,22 @@ export function ShipmentForm({
           id="shipment-delivery-window-start"
           label="Delivery window start"
           required
+          type="datetime-local"
           {...(errors.deliveryWindowStart?.message === undefined
             ? {}
             : { error: errors.deliveryWindowStart.message })}
-          {...register("deliveryWindowStart")}
+          {...register("deliveryWindowStart", { setValueAs: toIsoDatetimeValue })}
         />
         <TextInput
           disabled={pending}
           id="shipment-delivery-window-end"
           label="Delivery window end"
           required
+          type="datetime-local"
           {...(errors.deliveryWindowEnd?.message === undefined
             ? {}
             : { error: errors.deliveryWindowEnd.message })}
-          {...register("deliveryWindowEnd")}
+          {...register("deliveryWindowEnd", { setValueAs: toIsoDatetimeValue })}
         />
         <label className={styles["fieldLabel"]} htmlFor="shipment-priority">
           Priority

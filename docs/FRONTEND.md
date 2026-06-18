@@ -120,6 +120,8 @@ Checkpoint 8 replaces the customer route fixtures with live customer route conta
 - The customer portal composes shared web primitives for its create panel, segmented status filter,
   risk select, shipment table, pagination, row badges, selected-row state, and route preview
   metadata while route code owns shipment filtering, action payloads, and customer-safe projection.
+- The create shipment form uses native `datetime-local` controls for delivery windows and converts
+  those local input values to ISO datetimes before calling the shipment create mutation.
 - `/app/shipments/$shipmentId` calls `webApi.shipments.customerGet`, renders `CustomerShipmentDetail`, shows customer-safe route, ETA, risk, proof-of-delivery, and customer-visible timeline data, and archives/cancels through `webApi.shipments.archiveOrCancel`.
 - The customer detail route composes shared web primitives for its shipment hero, summary metadata,
   route map panel, delivery window, exception card, POD summary, and customer-visible timeline

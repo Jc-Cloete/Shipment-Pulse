@@ -30,11 +30,17 @@ describe("ShipmentForm", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Destination" }), {
       target: { value: "Stellenbosch Store" },
     });
-    fireEvent.change(screen.getByRole("textbox", { name: "Delivery window start" }), {
-      target: { value: "2026-01-15T08:00:00.000Z" },
+    const deliveryWindowStartInput = screen.getByLabelText(/Delivery window start/u);
+    const deliveryWindowEndInput = screen.getByLabelText(/Delivery window end/u);
+
+    expect(deliveryWindowStartInput).toHaveAttribute("type", "datetime-local");
+    expect(deliveryWindowEndInput).toHaveAttribute("type", "datetime-local");
+
+    fireEvent.change(deliveryWindowStartInput, {
+      target: { value: "2026-01-15T08:00" },
     });
-    fireEvent.change(screen.getByRole("textbox", { name: "Delivery window end" }), {
-      target: { value: "2026-01-15T14:00:00.000Z" },
+    fireEvent.change(deliveryWindowEndInput, {
+      target: { value: "2026-01-15T14:00" },
     });
     fireEvent.change(screen.getByRole("combobox", { name: "Priority" }), {
       target: { value: "critical" },
@@ -48,8 +54,8 @@ describe("ShipmentForm", () => {
       expect(submissions).toEqual([
         {
           contactReference: "NSR-PO-501",
-          deliveryWindowEnd: "2026-01-15T14:00:00.000Z",
-          deliveryWindowStart: "2026-01-15T08:00:00.000Z",
+          deliveryWindowEnd: new Date("2026-01-15T14:00").toISOString(),
+          deliveryWindowStart: new Date("2026-01-15T08:00").toISOString(),
           destinationName: "Stellenbosch Store",
           originName: "Cape Town Depot",
           priority: "critical",
