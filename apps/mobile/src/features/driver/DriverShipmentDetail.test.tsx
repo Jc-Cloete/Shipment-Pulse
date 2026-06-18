@@ -25,6 +25,15 @@ describe("DriverShipmentDetail", () => {
     );
     expect(detail.getByLabelText("SP-DRIVER-1")).toBeTruthy();
     expect(detail.getByLabelText("Driver shipment metadata")).toBeTruthy();
+    expect(detail.getByLabelText("Driver route strip")).toBeTruthy();
+    expect(detail.getByLabelText("Mobile route controls")).toBeTruthy();
+    expect(detail.getByLabelText("Driver route legend")).toBeTruthy();
+    expect(detail.getByLabelText("Cape Town Depot, Completed")).toBeTruthy();
+    expect(
+      detail.getByLabelText("Stellenbosch Store, Current").props["accessibilityState"],
+    ).toMatchObject({
+      selected: true,
+    });
     expect(detail.getByLabelText(/Next action, Complete Stellenbosch Store/u)).toBeTruthy();
     expect(detail.getByLabelText("Driver stop list")).toBeTruthy();
     expect(

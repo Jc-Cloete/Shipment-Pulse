@@ -7,8 +7,14 @@ import {
   ErrorState,
   HeroHeader,
   LoadingState,
+  MapControls,
+  MapLegend,
+  MapMarker,
+  type MapLegendProps,
+  type MapMarkerProps,
   MetadataStrip,
   Panel,
+  RouteMapFrame,
   SectionHeader,
   Stack,
   WorkflowList,
@@ -87,6 +93,7 @@ export function DriverShipmentDetail({
         title={detail.referenceCode}
         variant="mobile"
       />
+      <DriverRouteStrip checkpoints={detail.checkpoints} currentCheckpointId={nextCheckpoint?.id} />
       {actionMessage === undefined ? null : <Badge tone="success">{actionMessage}</Badge>}
       <ActionCard
         action={
@@ -131,6 +138,138 @@ export function DriverShipmentDetail({
       <ProofOfDeliveryForm onSubmit={onSubmitProofOfDelivery} pending={pendingAction === "pod"} />
     </Stack>
   );
+}
+
+type DriverRouteMarkerVisual = {
+  readonly meta: string;
+  readonly tone: NonNullable<MapMarkerProps["tone"]>;
+  readonly variant: DriverRouteMarkerVariant;
+};
+
+type DriverRouteLegendItem = MapLegendProps["items"][number];
+type DriverRouteMarkerVariant = Extract<
+  MapMarkerProps["variant"],
+  "completed" | "current" | "exception" | "pending"
+>;
+
+function DriverRouteStrip({
+  checkpoints,
+  currentCheckpointId,
+}: {
+  readonly checkpoints: readonly DriverCheckpoint[];
+  readonly currentCheckpointId: string | undefined;
+}): ReactNode {
+  return (
+    <RouteMapFrame
+      controls={
+        <MapControls
+          controls={[
+            {
+              disabled: true,
+              icon: "maximize",
+              label: "Open fullscreen map",
+              variant: "fullscreen",
+            },
+          ]}
+          label="Mobile route controls"
+        />
+      }
+      label="Driver route strip"
+      legend={
+        <MapLegend
+          items={driverRouteLegendItems(checkpoints, currentCheckpointId)}
+          label="Driver route legend"
+          variant="mobileCompact"
+        />
+      }
+      variant="mobileRouteStrip"
+    >
+      {checkpoints.map((checkpoint) => {
+        const selected = checkpoint.id === currentCheckpointId || checkpoint.status === "arrived";
+        const visual = driverRouteMarkerVisual(checkpoint, selected);
+
+        return (
+          <MapMarker
+            key={checkpoint.id}
+            label={checkpoint.label}
+            meta={visual.meta}
+            selected={selected}
+            tone={visual.tone}
+            variant={visual.variant}
+          />
+        );
+      })}
+    </RouteMapFrame>
+  );
+}
+
+function driverRouteLegendItems(
+  checkpoints: readonly DriverCheckpoint[],
+  currentCheckpointId: string | undefined,
+): readonly DriverRouteLegendItem[] {
+  const counts: Record<DriverRouteMarkerVariant, number> = {
+    completed: 0,
+    current: 0,
+    exception: 0,
+    pending: 0,
+  };
+
+  checkpoints.forEach((checkpoint) => {
+    const selected = checkpoint.id === currentCheckpointId || checkpoint.status === "arrived";
+    counts[driverRouteMarkerVisual(checkpoint, selected).variant] += 1;
+  });
+
+  const items: readonly DriverRouteLegendItem[] = [
+    {
+      id: "completed",
+      label: "Completed",
+      marker: "completed",
+      tone: "success",
+      value: String(counts.completed),
+    },
+    {
+      id: "current",
+      label: "Current stop",
+      marker: "current",
+      tone: "primary",
+      value: String(counts.current),
+    },
+    {
+      id: "pending",
+      label: "Pending",
+      marker: "pending",
+      tone: "neutral",
+      value: String(counts.pending),
+    },
+    {
+      id: "exception",
+      label: "Exception",
+      marker: "exception",
+      tone: "danger",
+      value: String(counts.exception),
+    },
+  ];
+
+  return items.filter((item) => item.value !== "0");
+}
+
+function driverRouteMarkerVisual(
+  checkpoint: DriverCheckpoint,
+  selected: boolean,
+): DriverRouteMarkerVisual {
+  if (checkpoint.status === "completed") {
+    return { meta: "Completed", tone: "success", variant: "completed" };
+  }
+
+  if (checkpoint.status === "missed") {
+    return { meta: "Exception", tone: "danger", variant: "exception" };
+  }
+
+  if (selected || checkpoint.status === "arrived") {
+    return { meta: "Current", tone: "primary", variant: "current" };
+  }
+
+  return { meta: "Pending", tone: "neutral", variant: "pending" };
 }
 
 function checkpointStep(

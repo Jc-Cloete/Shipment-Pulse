@@ -496,7 +496,7 @@ Source notes:
 
 #### `RouteMapFrame`
 
-- Found in: customer preview map, control-tower map, admin route map.
+- Found in: customer preview map, control-tower map, admin route map, driver mobile route strip.
 - Anatomy: map background, route overlay layer, marker layer, labels, toolbar, legend, controls.
 - Variants: customer-preview, operations-overview, shipment-detail, mobile-route-strip.
 - States: loading, no route, selected shipment, live, stale, exception, fullscreen.
@@ -504,7 +504,8 @@ Source notes:
   projection, route geometry, and shipment-specific map data.
 - Implementation: web `ShipmentMap` now renders its product-owned SVG geometry inside shared
   `RouteMapFrame`, with customer preview and operations overview callers selecting their map
-  variants explicitly.
+  variants explicitly. Mobile driver detail renders checkpoint status markers, compact route
+  controls, and a native legend inside the mobile route-strip variant.
 
 #### `RouteLine`
 
@@ -747,8 +748,9 @@ Source notes:
 - Variants: ready, loading, no assignment, issue reported, POD submitted, offline queued.
 - States: checkpoint pending, issue pending, POD pending, synced, offline.
 - Implementation: `apps/mobile/src/features/driver/DriverShipmentDetail.tsx` composes
-  `HeroHeader`, `ActionCard`, `WorkflowList`, `Panel`, and the driver workflow forms; mobile route
-  shells own header/tab placement.
+  `HeroHeader`, `RouteMapFrame`, `MapMarker`, `MapLegend`, `MapControls`, `ActionCard`,
+  `WorkflowList`, `Panel`, and the driver workflow forms; mobile route shells own header/tab
+  placement.
 
 #### `NextActionCard`
 
