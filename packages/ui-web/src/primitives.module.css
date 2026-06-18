@@ -1772,12 +1772,20 @@
   font-weight: 700;
 }
 
+.capacityBar[data-over-capacity="true"] .capacityBarHeader {
+  color: var(--ui-color-danger);
+}
+
 .capacityTrack {
   height: 10px;
   overflow: hidden;
   border: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
   border-radius: var(--ui-radius-full);
   background: var(--ui-color-surface);
+}
+
+.capacityBar[data-over-capacity="true"] .capacityTrack {
+  border-color: color-mix(in srgb, var(--ui-color-danger) 54%, var(--ui-color-border));
 }
 
 .capacityFill {

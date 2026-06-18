@@ -1545,12 +1545,19 @@ export function CapacityBar({
   ...props
 }: CapacityBarProps): ReactNode {
   const safeMax = max <= 0 ? 1 : max;
-  const safeValue = Math.min(Math.max(value, 0), safeMax);
-  const percent = Math.round((safeValue / safeMax) * 100);
+  const rawValue = Math.max(value, 0);
+  const boundedValue = Math.min(rawValue, safeMax);
+  const percent = Math.round((rawValue / safeMax) * 100);
+  const fillPercent = Math.min(percent, 100);
+  const overCapacity = rawValue > safeMax;
+  const valueText = `${String(rawValue)} of ${String(safeMax)}, ${String(percent)}%${
+    overCapacity ? ", over capacity" : ""
+  }`;
 
   return (
     <div
       className={classNames(css("capacityBar"), css(`tone-${tone}`), className)}
+      data-over-capacity={overCapacity ? "true" : "false"}
       data-variant={variant}
       {...props}
     >
@@ -1562,11 +1569,12 @@ export function CapacityBar({
         aria-label={label}
         aria-valuemax={safeMax}
         aria-valuemin={0}
-        aria-valuenow={safeValue}
+        aria-valuenow={boundedValue}
+        aria-valuetext={valueText}
         className={css("capacityTrack")}
         role="progressbar"
       >
-        <span className={css("capacityFill")} style={{ inlineSize: `${String(percent)}%` }} />
+        <span className={css("capacityFill")} style={{ inlineSize: `${String(fillPercent)}%` }} />
       </div>
     </div>
   );

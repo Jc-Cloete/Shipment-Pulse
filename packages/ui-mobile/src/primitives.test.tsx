@@ -392,6 +392,7 @@ describe("mobile UI primitives", () => {
           value="current"
         />
         <CapacityBar label="Stop progress" max={4} tone="success" value={3} />
+        <CapacityBar label="Overbooked capacity" max={4} tone="danger" value={5} />
         <Timeline
           events={[
             {
@@ -450,6 +451,7 @@ describe("mobile UI primitives", () => {
     expect(onNext).toHaveBeenCalledTimes(1);
     expect(onPrevious).toHaveBeenCalledTimes(0);
     expect(getByLabelText("Stop progress, 3 of 4, 75%")).toBeTruthy();
+    expect(getByLabelText("Overbooked capacity, 5 of 4, 125%, over capacity")).toBeTruthy();
     expect(getByLabelText("Loading stop pages").props["accessibilityState"]).toMatchObject({
       busy: true,
     });

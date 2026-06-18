@@ -653,6 +653,7 @@ describe("web primitives", () => {
           ]}
         />
         <CapacityBar label="Maya driver capacity" max={8} tone="warning" value={6} />
+        <CapacityBar label="Overbooked driver capacity" max={8} tone="danger" value={10} />
         <Pagination
           label="Exception queue pagination"
           onNext={onNext}
@@ -694,6 +695,15 @@ describe("web primitives", () => {
       "6",
     );
     expect(screen.getByText("75%")).toBeInTheDocument();
+    const overbookedCapacity = screen.getByRole("progressbar", {
+      name: "Overbooked driver capacity",
+    });
+    expect(overbookedCapacity).toHaveAttribute("aria-valuetext", "10 of 8, 125%, over capacity");
+    expect(overbookedCapacity.closest("[data-over-capacity]")).toHaveAttribute(
+      "data-over-capacity",
+      "true",
+    );
+    expect(screen.getByText("125%")).toBeInTheDocument();
 
     const activePagination = screen.getByRole("navigation", {
       name: "Exception queue pagination",

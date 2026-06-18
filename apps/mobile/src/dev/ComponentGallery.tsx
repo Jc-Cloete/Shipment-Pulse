@@ -247,6 +247,7 @@ export function ComponentGallery(): ReactNode {
               value="current"
             />
             <CapacityBar label="Stop progress" max={4} tone="success" value={3} />
+            <CapacityBar label="Overbooked capacity" max={4} tone="danger" value={5} />
             <WorkflowList
               label="Gallery driver stop list"
               onStepSelect={() => undefined}

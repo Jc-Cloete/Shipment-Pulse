@@ -1630,16 +1630,20 @@ export function CapacityBar({
   value,
 }: CapacityBarProps): ReactNode {
   const safeMax = max <= 0 ? 1 : max;
-  const safeValue = Math.min(Math.max(value, 0), safeMax);
-  const percent = Math.round((safeValue / safeMax) * 100);
-  const accessibilityLabel = `${label}, ${String(safeValue)} of ${String(safeMax)}, ${String(percent)}%`;
+  const rawValue = Math.max(value, 0);
+  const boundedValue = Math.min(rawValue, safeMax);
+  const percent = Math.round((rawValue / safeMax) * 100);
+  const fillPercent = Math.min(percent, 100);
+  const overCapacity = rawValue > safeMax;
+  const valueText = `${String(percent)}%${overCapacity ? ", over capacity" : ""}`;
+  const accessibilityLabel = `${label}, ${String(rawValue)} of ${String(safeMax)}, ${valueText}`;
 
   return (
     <View
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="progressbar"
-      accessibilityValue={{ max: safeMax, min: 0, now: safeValue, text: `${String(percent)}%` }}
-      style={styles.capacityBar}
+      accessibilityValue={{ max: safeMax, min: 0, now: boundedValue, text: valueText }}
+      style={[styles.capacityBar, overCapacity ? styles.capacityBarOver : undefined]}
       testID={testID}
     >
       <View style={styles.capacityHeader}>
@@ -1652,7 +1656,7 @@ export function CapacityBar({
             styles.capacityFill,
             {
               backgroundColor: toneColor(lightMobileTheme, tone),
-              width: `${String(percent)}%` as DimensionValue,
+              width: `${String(fillPercent)}%` as DimensionValue,
             },
           ]}
         />
@@ -2652,6 +2656,11 @@ const styles = StyleSheet.create({
   capacityBar: {
     gap: lightMobileTheme.space.xs,
     width: "100%",
+  },
+  capacityBarOver: {
+    borderColor: lightMobileTheme.color.danger,
+    borderLeftWidth: 2,
+    paddingLeft: lightMobileTheme.space.sm,
   },
   capacityFill: {
     borderRadius: lightMobileTheme.radius.full,

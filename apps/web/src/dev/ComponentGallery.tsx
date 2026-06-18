@@ -386,6 +386,7 @@ export function ComponentGallery(): ReactNode {
           ]}
         />
         <CapacityBar label="Maya driver capacity" max={8} tone="warning" value={6} />
+        <CapacityBar label="Overbooked driver capacity" max={8} tone="danger" value={10} />
         <Pagination
           label="Gallery exception queue pagination"
           page={2}

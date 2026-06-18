@@ -633,7 +633,8 @@ Source notes:
 - Anatomy: track, filled bar, percentage label.
 - Variants: capacity, progress, SLA budget.
 - States: zero, partial, full, over capacity, stale.
-- Implementation: CSS/native view, not chart library.
+- Implementation: web and mobile `CapacityBar` remain CSS/native-view primitives and now expose
+  over-capacity values with true percentage labels, capped fills, and accessible over-capacity text.
 
 #### `TelemetryWaterfall`
 
