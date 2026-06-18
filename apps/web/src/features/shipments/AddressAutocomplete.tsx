@@ -83,16 +83,20 @@ export function AddressAutocomplete({
   }, [fetchImpl, provider, selectedPlace, value]);
 
   return (
-    <div className={styles["addressAutocomplete"]}>
+    <div
+      aria-busy={searchState === "searching" ? true : undefined}
+      className={styles["addressAutocomplete"]}
+      data-search-state={searchState}
+    >
       <TextInput
         autoComplete="off"
+        className={styles["addressInput"]}
         disabled={disabled}
         id={id}
         label={label}
         onChange={(event) => {
           onQueryChange(event.currentTarget.value);
         }}
-        pending={searchState === "searching"}
         required
         value={value}
         {...(suggestions.length === 0 ? {} : { "aria-controls": listboxId })}
