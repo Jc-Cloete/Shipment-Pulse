@@ -7,6 +7,7 @@ export type ShipmentDoc = Doc<"shipments">;
 export type ShipmentCheckpointDoc = Doc<"shipmentCheckpoints">;
 export type ShipmentEventDoc = Doc<"shipmentEvents">;
 export type ShipmentExceptionDoc = Doc<"shipmentExceptions">;
+export type ShipmentRouteGeometryDoc = Doc<"shipmentRouteGeometries">;
 export type ProofOfDeliveryDoc = Doc<"proofsOfDelivery">;
 export type ShipmentMembershipRole = Doc<"memberships">["role"];
 export type ShipmentRiskLevel = ShipmentDoc["riskLevel"];
@@ -17,6 +18,7 @@ export type ShipmentDetail = {
   readonly events: readonly ShipmentEventDoc[];
   readonly exceptions: readonly ShipmentExceptionDoc[];
   readonly proofOfDelivery: ProofOfDeliveryDoc | null;
+  readonly routeGeometry: ShipmentRouteGeometryDoc | null;
   readonly shipment: ShipmentDoc;
 };
 
@@ -43,12 +45,15 @@ type ShipmentCreateInput = {
   readonly currentEta: number;
   readonly deliveryWindowEnd: number;
   readonly deliveryWindowStart: number;
+  readonly destinationPlace?: ShipmentGeocodedPlaceInput | undefined;
   readonly destinationName: string;
   readonly laneLabel: string;
+  readonly originPlace?: ShipmentGeocodedPlaceInput | undefined;
   readonly originName: string;
   readonly plannedPickupWindowEnd: number;
   readonly plannedPickupWindowStart: number;
   readonly priority: ShipmentDoc["priority"];
+  readonly routePlan?: ShipmentRoutePlanInput | undefined;
 };
 
 type ShipmentMetadataInput = {
@@ -81,6 +86,48 @@ type DerivedProofOfDeliveryInput = {
 type ShipmentCoordinate = {
   readonly latitude: number;
   readonly longitude: number;
+};
+
+type ShipmentGeocodedPlaceInput = {
+  readonly coordinates: ShipmentCoordinate;
+  readonly label: string;
+  readonly provider: string;
+  readonly providerPlaceId?: string | undefined;
+};
+
+type NormalizedGeocodedPlace = {
+  readonly coordinates: ShipmentCoordinate;
+  readonly label: string;
+  readonly provider: string;
+  readonly providerPlaceId?: string;
+};
+
+type ShipmentRouteCheckpointInput = {
+  readonly coordinates: ShipmentCoordinate;
+  readonly label: string;
+};
+
+type ShipmentRoutePlanInput =
+  | {
+      readonly checkpoints: readonly ShipmentRouteCheckpointInput[];
+      readonly distanceMeters: number;
+      readonly durationSeconds: number;
+      readonly geometry: readonly ShipmentCoordinate[];
+      readonly provider: string;
+      readonly status: "established";
+    }
+  | {
+      readonly provider: string;
+      readonly reason: string;
+      readonly status: "unavailable";
+    };
+
+type ShipmentRouteMetadataPatch = {
+  readonly routeDistanceMeters?: number;
+  readonly routeDurationSeconds?: number;
+  readonly routeFailureReason?: string;
+  readonly routeProvider?: string;
+  readonly routeStatus?: NonNullable<ShipmentDoc["routeStatus"]>;
 };
 
 type RouteWaypoint = {
@@ -335,6 +382,7 @@ export async function createShipmentForCustomer(
   input: ShipmentCreateInput,
 ): Promise<Id<"shipments">> {
   const membership = await requireMembership(ctx, customerUserId, "customer");
+  validateRouteCreateInput(input);
   const timestampMs = Date.now();
   const shipmentId = await ctx.db.insert("shipments", {
     archived: false,
@@ -342,9 +390,11 @@ export async function createShipmentForCustomer(
     currentEta: input.currentEta,
     deliveryWindowEnd: input.deliveryWindowEnd,
     deliveryWindowStart: input.deliveryWindowStart,
+    ...optionalDestinationPlace(input.destinationPlace),
     destinationName: normalizeShipmentLabel(input.destinationName, "Destination"),
     laneLabel: normalizeShipmentLabel(input.laneLabel, "Lane"),
     latestEventAt: timestampMs,
+    ...optionalOriginPlace(input.originPlace),
     originName: normalizeShipmentLabel(input.originName, "Origin"),
     ownerOrganizationId: membership.organizationId,
     plannedPickupWindowEnd: input.plannedPickupWindowEnd,
@@ -353,12 +403,14 @@ export async function createShipmentForCustomer(
     referenceCode: `SP-${String(timestampMs).slice(-7)}`,
     riskLevel: "low",
     riskReason: "No active exception",
+    ...routeMetadata(input.routePlan),
     status: "booked",
     createdAt: timestampMs,
     updatedAt: timestampMs,
   });
 
   await insertDefaultCheckpoints(ctx, shipmentId, input);
+  await insertRouteGeometry(ctx, shipmentId, input.routePlan, timestampMs);
   await insertShipmentEvent(ctx, {
     actorUserId: customerUserId,
     customerVisibleMessage: "Shipment created",
@@ -780,6 +832,7 @@ async function buildShipmentDetail(
     ),
     exceptions: exceptions.sort((left, right) => right.createdAt - left.createdAt),
     proofOfDelivery: await getProofOfDelivery(ctx, shipment._id),
+    routeGeometry: await getRouteGeometry(ctx, shipment._id),
     shipment,
   };
 }
@@ -818,6 +871,16 @@ async function getProofOfDelivery(
     .unique();
 }
 
+async function getRouteGeometry(
+  ctx: QueryCtx | MutationCtx,
+  shipmentId: Id<"shipments">,
+): Promise<ShipmentRouteGeometryDoc | null> {
+  return await ctx.db
+    .query("shipmentRouteGeometries")
+    .withIndex("by_shipment", (query) => query.eq("shipmentId", shipmentId))
+    .unique();
+}
+
 function filterEventsByVisibility(
   events: readonly ShipmentEventDoc[],
   visibility: "customer" | "driver" | "internal",
@@ -851,6 +914,27 @@ async function insertDefaultCheckpoints(
   }
 }
 
+async function insertRouteGeometry(
+  ctx: MutationCtx,
+  shipmentId: Id<"shipments">,
+  routePlan: ShipmentRoutePlanInput | undefined,
+  timestampMs: number,
+): Promise<void> {
+  if (routePlan?.status !== "established") {
+    return;
+  }
+
+  await ctx.db.insert("shipmentRouteGeometries", {
+    coordinates: routePlan.geometry.map((coordinate) => ({ ...coordinate })),
+    distanceMeters: routePlan.distanceMeters,
+    durationSeconds: routePlan.durationSeconds,
+    provider: routePlan.provider,
+    shipmentId,
+    createdAt: timestampMs,
+    updatedAt: timestampMs,
+  });
+}
+
 async function insertShipmentEvent(
   ctx: MutationCtx,
   input: {
@@ -880,6 +964,30 @@ async function insertShipmentEvent(
 }
 
 function routeWaypointsForShipment(input: ShipmentCreateInput): readonly RouteWaypoint[] {
+  if (input.routePlan?.status === "established") {
+    return input.routePlan.checkpoints.map((checkpoint) => ({
+      coordinates: checkpoint.coordinates,
+      label: normalizeShipmentLabel(checkpoint.label, "Checkpoint"),
+    }));
+  }
+
+  if (input.routePlan?.status === "unavailable") {
+    if (input.originPlace === undefined || input.destinationPlace === undefined) {
+      throw new Error("Selected origin and destination places are required");
+    }
+
+    return [
+      {
+        coordinates: input.originPlace.coordinates,
+        label: normalizeShipmentLabel(input.originPlace.label, "Origin"),
+      },
+      {
+        coordinates: input.destinationPlace.coordinates,
+        label: normalizeShipmentLabel(input.destinationPlace.label, "Destination"),
+      },
+    ];
+  }
+
   const originCoordinates = coordinatesForLocation(input.originName);
   const destinationCoordinates = coordinatesForLocation(input.destinationName);
   const origin = {
@@ -897,6 +1005,69 @@ function routeWaypointsForShipment(input: ShipmentCreateInput): readonly RouteWa
     ...(corridor ?? generatedIntermediateWaypoints(origin.coordinates, destination.coordinates)),
     destination,
   ];
+}
+
+function validateRouteCreateInput(input: ShipmentCreateInput): void {
+  if (
+    input.originPlace === undefined ||
+    input.destinationPlace === undefined ||
+    input.routePlan === undefined
+  ) {
+    throw new Error("Selected origin, destination, and route plan are required");
+  }
+
+  if (
+    input.routePlan.status === "established" &&
+    (input.routePlan.geometry.length < 2 || input.routePlan.checkpoints.length < 2)
+  ) {
+    throw new Error("Established route requires route geometry and checkpoints");
+  }
+}
+
+function routeMetadata(routePlan: ShipmentRoutePlanInput | undefined): ShipmentRouteMetadataPatch {
+  if (routePlan?.status === "established") {
+    return {
+      routeDistanceMeters: routePlan.distanceMeters,
+      routeDurationSeconds: routePlan.durationSeconds,
+      routeProvider: routePlan.provider,
+      routeStatus: "established",
+    };
+  }
+
+  if (routePlan?.status === "unavailable") {
+    return {
+      routeFailureReason: normalizeShipmentLabel(routePlan.reason, "Route failure reason", 240),
+      routeProvider: routePlan.provider,
+      routeStatus: "unavailable",
+    };
+  }
+
+  return {};
+}
+
+function optionalOriginPlace(place: ShipmentGeocodedPlaceInput | undefined): {
+  readonly originPlace?: NormalizedGeocodedPlace;
+} {
+  return place === undefined ? {} : { originPlace: normalizePlace(place, "Origin") };
+}
+
+function optionalDestinationPlace(place: ShipmentGeocodedPlaceInput | undefined): {
+  readonly destinationPlace?: NormalizedGeocodedPlace;
+} {
+  return place === undefined ? {} : { destinationPlace: normalizePlace(place, "Destination") };
+}
+
+function normalizePlace(place: ShipmentGeocodedPlaceInput, label: string): NormalizedGeocodedPlace {
+  return {
+    coordinates: place.coordinates,
+    label: normalizeShipmentLabel(place.label, label, 240),
+    provider: normalizeShipmentLabel(place.provider, `${label} provider`, 40),
+    ...(place.providerPlaceId === undefined
+      ? {}
+      : {
+          providerPlaceId: normalizeShipmentLabel(place.providerPlaceId, `${label} place ID`, 160),
+        }),
+  };
 }
 
 function plannedCheckpointTime(

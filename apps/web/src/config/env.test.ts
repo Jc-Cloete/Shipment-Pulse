@@ -48,6 +48,17 @@ describe("readWebPublicConfigFromImportMeta", () => {
     });
   });
 
+  it("enables a Photon-compatible geocoding provider when configured", () => {
+    expect(
+      readWebPublicConfigFromImportMeta({
+        VITE_PUBLIC_GEOCODING_URL: "https://photon.example.invalid/api",
+      }).geocodingProvider,
+    ).toEqual({
+      baseUrl: "https://photon.example.invalid/api",
+      kind: "photon",
+    });
+  });
+
   it("allows telemetry to be disabled explicitly outside local and test", () => {
     expect(
       readWebPublicConfigFromImportMeta({

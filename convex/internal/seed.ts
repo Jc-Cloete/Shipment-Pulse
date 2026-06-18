@@ -84,6 +84,8 @@ type SeedShipment = {
   readonly status: Doc<"shipments">["status"];
 };
 
+type SeedPlace = NonNullable<Doc<"shipments">["originPlace"]>;
+
 const seedShipments: readonly SeedShipment[] = [
   {
     checkpoints: [
@@ -377,6 +379,12 @@ async function ensureShipment(
   input: SeedShipment,
 ): Promise<Id<"shipments">> {
   const existingShipment = await findShipment(ctx, input.referenceCode);
+  const originPlace = seedPlaceForShipment(input, "origin");
+  const destinationPlace = seedPlaceForShipment(input, "destination");
+  const routeDurationSeconds = Math.max(
+    0,
+    Math.round((input.currentEta - input.plannedPickupWindowStart) / 1000),
+  );
 
   if (existingShipment !== null) {
     await ctx.db.patch(existingShipment._id, {
@@ -386,9 +394,11 @@ async function ensureShipment(
       currentEta: input.currentEta,
       deliveryWindowEnd: input.deliveryWindowEnd,
       deliveryWindowStart: input.deliveryWindowStart,
+      destinationPlace,
       destinationName: input.destinationName,
       laneLabel: input.laneLabel,
       latestEventAt: seedTimestampMs,
+      originPlace,
       originName: input.originName,
       ownerOrganizationId,
       plannedPickupWindowEnd: input.plannedPickupWindowEnd,
@@ -396,6 +406,9 @@ async function ensureShipment(
       priority: input.priority,
       riskLevel: input.riskLevel,
       riskReason: input.riskReason,
+      routeDurationSeconds,
+      routeProvider: "seed",
+      routeStatus: "established",
       status: input.status,
       updatedAt: seedTimestampMs,
     });
@@ -409,9 +422,11 @@ async function ensureShipment(
     currentEta: input.currentEta,
     deliveryWindowEnd: input.deliveryWindowEnd,
     deliveryWindowStart: input.deliveryWindowStart,
+    destinationPlace,
     destinationName: input.destinationName,
     laneLabel: input.laneLabel,
     latestEventAt: seedTimestampMs,
+    originPlace,
     originName: input.originName,
     ownerOrganizationId,
     plannedPickupWindowEnd: input.plannedPickupWindowEnd,
@@ -420,10 +435,29 @@ async function ensureShipment(
     referenceCode: input.referenceCode,
     riskLevel: input.riskLevel,
     riskReason: input.riskReason,
+    routeDurationSeconds,
+    routeProvider: "seed",
+    routeStatus: "established",
     status: input.status,
     createdAt: seedTimestampMs,
     updatedAt: seedTimestampMs,
   });
+}
+
+function seedPlaceForShipment(input: SeedShipment, kind: "destination" | "origin"): SeedPlace {
+  const checkpoint =
+    kind === "origin" ? input.checkpoints[0] : input.checkpoints[input.checkpoints.length - 1];
+
+  if (checkpoint === undefined) {
+    throw new Error(`Seed shipment ${input.referenceCode} is missing ${kind} checkpoint`);
+  }
+
+  return {
+    coordinates: checkpoint.coordinates,
+    label: kind === "origin" ? input.originName : input.destinationName,
+    provider: "seed",
+    providerPlaceId: `${input.referenceCode}:${kind}`,
+  };
 }
 
 async function ensureCheckpoint(

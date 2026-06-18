@@ -41,6 +41,7 @@ export type ShipmentStatus =
 
 export type ShipmentPriority = "standard" | "expedited" | "critical";
 export type ShipmentRiskLevel = "none" | "low" | "medium" | "high";
+export type ShipmentRouteStatus = "established" | "unavailable";
 export type ShipmentCheckpointStatus = "pending" | "arrived" | "completed" | "missed";
 export type ShipmentExceptionSeverity = "low" | "medium" | "high";
 export type ShipmentExceptionStatus = "open" | "acknowledged" | "resolved";
@@ -74,9 +75,11 @@ export type ShipmentDoc = {
   readonly currentEta: number;
   readonly deliveryWindowEnd: number;
   readonly deliveryWindowStart: number;
+  readonly destinationPlace?: ShipmentGeocodedPlace;
   readonly destinationName: string;
   readonly laneLabel: string;
   readonly latestEventAt?: number;
+  readonly originPlace?: ShipmentGeocodedPlace;
   readonly originName: string;
   readonly ownerOrganizationId: GenericId<"organizations">;
   readonly plannedPickupWindowEnd: number;
@@ -85,18 +88,32 @@ export type ShipmentDoc = {
   readonly referenceCode: string;
   readonly riskLevel: ShipmentRiskLevel;
   readonly riskReason: string;
+  readonly routeDistanceMeters?: number;
+  readonly routeDurationSeconds?: number;
+  readonly routeFailureReason?: string;
+  readonly routeProvider?: string;
+  readonly routeStatus?: ShipmentRouteStatus;
   readonly status: ShipmentStatus;
   readonly updatedAt: number;
+};
+
+export type ShipmentCoordinate = {
+  readonly latitude: number;
+  readonly longitude: number;
+};
+
+export type ShipmentGeocodedPlace = {
+  readonly coordinates: ShipmentCoordinate;
+  readonly label: string;
+  readonly provider: string;
+  readonly providerPlaceId?: string;
 };
 
 export type ShipmentCheckpointDoc = {
   readonly _creationTime: number;
   readonly _id: ShipmentCheckpointId;
   readonly completedAt?: number;
-  readonly coordinates: {
-    readonly latitude: number;
-    readonly longitude: number;
-  };
+  readonly coordinates: ShipmentCoordinate;
   readonly createdAt: number;
   readonly label: string;
   readonly plannedTime: number;
@@ -108,6 +125,18 @@ export type ShipmentCheckpointDoc = {
 
 export type ShipmentSummaryDoc = ShipmentDoc & {
   readonly routePreview: readonly ShipmentCheckpointDoc[];
+};
+
+export type ShipmentRouteGeometryDoc = {
+  readonly _creationTime: number;
+  readonly _id: GenericId<"shipmentRouteGeometries">;
+  readonly coordinates: readonly ShipmentCoordinate[];
+  readonly createdAt: number;
+  readonly distanceMeters: number;
+  readonly durationSeconds: number;
+  readonly provider: string;
+  readonly shipmentId: ShipmentId;
+  readonly updatedAt: number;
 };
 
 export type ShipmentEventDoc = {
@@ -153,6 +182,7 @@ export type ShipmentDetail = {
   readonly events: readonly ShipmentEventDoc[];
   readonly exceptions: readonly ShipmentExceptionDoc[];
   readonly proofOfDelivery: ProofOfDeliveryDoc | null;
+  readonly routeGeometry: ShipmentRouteGeometryDoc | null;
   readonly shipment: ShipmentDoc;
 };
 
@@ -174,13 +204,34 @@ export type ShipmentCreateInput = {
   readonly currentEta: number;
   readonly deliveryWindowEnd: number;
   readonly deliveryWindowStart: number;
+  readonly destinationPlace?: ShipmentGeocodedPlace;
   readonly destinationName: string;
   readonly laneLabel: string;
+  readonly originPlace?: ShipmentGeocodedPlace;
   readonly originName: string;
   readonly plannedPickupWindowEnd: number;
   readonly plannedPickupWindowStart: number;
   readonly priority: ShipmentPriority;
+  readonly routePlan?: ShipmentRoutePlan;
 };
+
+export type ShipmentRoutePlan =
+  | {
+      readonly checkpoints: readonly {
+        readonly coordinates: ShipmentCoordinate;
+        readonly label: string;
+      }[];
+      readonly distanceMeters: number;
+      readonly durationSeconds: number;
+      readonly geometry: readonly ShipmentCoordinate[];
+      readonly provider: string;
+      readonly status: "established";
+    }
+  | {
+      readonly provider: string;
+      readonly reason: string;
+      readonly status: "unavailable";
+    };
 
 export const webApi = {
   shipments: {

@@ -206,9 +206,11 @@ the precise operational state, with matching accessible list entries for non-vis
 The MapLibre path uses GeoJSON route, checkpoint, exception, and driver overlays. It selects a
 theme-specific style URL when configured so dark mode does not render a bright basemap. Route
 geometry can come from `PUBLIC_ROUTE_GEOMETRY_URL`, an OSRM-compatible route endpoint that returns
-full GeoJSON line strings for display. The route fetcher falls back to checkpoint geometry when the
-provider is absent or unavailable, keeping local/test runs, offline reviews, and CI deterministic.
-Geocoding, dispatch optimization, and carrier routing remain out of current scope.
+full GeoJSON line strings for display. Shipment creation can use `PUBLIC_GEOCODING_URL`, a
+Photon-compatible geocoding endpoint, to require selected origin and destination places before a
+customer shipment is submitted. Maps do not fall back to checkpoint-derived route lines when route
+geometry is absent or a provider fails; they show a route unavailable state while still listing the
+known checkpoints. Dispatch optimization and carrier routing remain out of current scope.
 
 `@starter/ui-web/charts` uses `recharts` for the first web chart wrappers and is exported as a
 separate subpath so chart imports can stay isolated to lazy product/tooling routes. Customer/admin

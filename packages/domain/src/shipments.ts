@@ -53,13 +53,65 @@ export const shipmentEventKinds = [
 ] as const;
 export type ShipmentEventKind = (typeof shipmentEventKinds)[number];
 
+export const shipmentCoordinateSchema = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+});
+
+export type ShipmentCoordinate = z.infer<typeof shipmentCoordinateSchema>;
+
+export const shipmentGeocodedPlaceSchema = z.object({
+  coordinates: shipmentCoordinateSchema,
+  label: z.string().trim().min(2).max(240),
+  provider: z.string().trim().min(2).max(40),
+  providerPlaceId: z.string().trim().min(1).max(160).optional(),
+});
+
+export type ShipmentGeocodedPlace = z.infer<typeof shipmentGeocodedPlaceSchema>;
+
+export const shipmentRouteCheckpointSchema = z.object({
+  coordinates: shipmentCoordinateSchema,
+  label: z.string().trim().min(2).max(160),
+});
+
+export type ShipmentRouteCheckpoint = z.infer<typeof shipmentRouteCheckpointSchema>;
+
+export const shipmentEstablishedRoutePlanSchema = z.object({
+  checkpoints: z.array(shipmentRouteCheckpointSchema).min(2).max(12),
+  distanceMeters: z.number().nonnegative(),
+  durationSeconds: z.number().nonnegative(),
+  geometry: z.array(shipmentCoordinateSchema).min(2),
+  provider: z.string().trim().min(2).max(40),
+  status: z.literal("established"),
+});
+
+export type ShipmentEstablishedRoutePlan = z.infer<typeof shipmentEstablishedRoutePlanSchema>;
+
+export const shipmentUnavailableRoutePlanSchema = z.object({
+  provider: z.string().trim().min(2).max(40),
+  reason: z.string().trim().min(2).max(240),
+  status: z.literal("unavailable"),
+});
+
+export type ShipmentUnavailableRoutePlan = z.infer<typeof shipmentUnavailableRoutePlanSchema>;
+
+export const shipmentRoutePlanSchema = z.discriminatedUnion("status", [
+  shipmentEstablishedRoutePlanSchema,
+  shipmentUnavailableRoutePlanSchema,
+]);
+
+export type ShipmentRoutePlan = z.infer<typeof shipmentRoutePlanSchema>;
+
 export const shipmentCreateFormSchema = z.object({
   contactReference: z.string().trim().max(80).optional(),
   deliveryWindowEnd: z.iso.datetime(),
   deliveryWindowStart: z.iso.datetime(),
   destinationName: z.string().trim().min(2).max(120),
+  destinationPlace: shipmentGeocodedPlaceSchema.optional(),
   originName: z.string().trim().min(2).max(120),
+  originPlace: shipmentGeocodedPlaceSchema.optional(),
   priority: z.enum(shipmentPriorities),
+  routePlan: shipmentRoutePlanSchema.optional(),
 });
 
 export type ShipmentCreateFormValues = z.infer<typeof shipmentCreateFormSchema>;

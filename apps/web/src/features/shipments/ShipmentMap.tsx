@@ -34,6 +34,8 @@ export type ShipmentMapProps = {
   readonly resolvedTheme?: "dark" | "light" | undefined;
   readonly routeGeometry?: readonly ShipmentCoordinate[] | undefined;
   readonly routeGeometryProvider?: WebRouteGeometryProviderConfig | undefined;
+  readonly routeStatus?: "established" | "unavailable" | undefined;
+  readonly routeUnavailableReason?: string | undefined;
   readonly variant?: ShipmentMapVariant | undefined;
 };
 
@@ -54,12 +56,15 @@ function ShipmentMapComponent({
   resolvedTheme,
   routeGeometry,
   routeGeometryProvider = webConfig.routeGeometryProvider,
+  routeStatus = "established",
+  routeUnavailableReason,
   variant = "shipmentDetail",
 }: ShipmentMapProps): ReactNode {
   const theme = useOptionalTheme();
   const [zoomed, setZoomed] = useState(false);
   const [showLabels, setShowLabels] = useState(true);
   const [realMapUnavailable, setRealMapUnavailable] = useState(false);
+  const [routeFetchUnavailable, setRouteFetchUnavailable] = useState(false);
   const [fetchedRouteGeometry, setFetchedRouteGeometry] = useState<
     readonly ShipmentCoordinate[] | undefined
   >();
@@ -79,9 +84,13 @@ function ShipmentMapComponent({
       ? `${routeGeometryProvider.kind}:${routeGeometryProvider.baseUrl}`
       : routeGeometryProvider.kind;
   const effectiveRouteGeometry = routeGeometry ?? fetchedRouteGeometry;
+  const routeUnavailable =
+    routeStatus === "unavailable" ||
+    routeFetchUnavailable ||
+    (effectiveRouteGeometry === undefined && routeGeometryProvider.kind === "none");
   const routeCoordinates =
-    effectiveRouteGeometry === undefined || effectiveRouteGeometry.length === 0
-      ? checkpoints.map((checkpoint) => checkpoint.coordinates)
+    routeUnavailable || effectiveRouteGeometry === undefined || effectiveRouteGeometry.length === 0
+      ? []
       : effectiveRouteGeometry;
   const points = [
     ...routeCoordinates,
@@ -108,7 +117,13 @@ function ShipmentMapComponent({
   }, [mapProviderKey]);
 
   useEffect(() => {
-    if (routeGeometry !== undefined || routeGeometryProvider.kind === "none") {
+    setRouteFetchUnavailable(false);
+
+    if (
+      routeStatus === "unavailable" ||
+      routeGeometry !== undefined ||
+      routeGeometryProvider.kind === "none"
+    ) {
       setFetchedRouteGeometry(undefined);
       return undefined;
     }
@@ -123,11 +138,13 @@ function ShipmentMapComponent({
       .then((geometry) => {
         if (!abortController.signal.aborted) {
           setFetchedRouteGeometry(geometry);
+          setRouteFetchUnavailable(geometry === undefined || geometry.length < 2);
         }
       })
       .catch(() => {
         if (!abortController.signal.aborted) {
           setFetchedRouteGeometry(undefined);
+          setRouteFetchUnavailable(true);
         }
       });
 
@@ -140,6 +157,7 @@ function ShipmentMapComponent({
     routeGeometry,
     routeGeometryProvider,
     routeGeometryProviderKey,
+    routeStatus,
   ]);
 
   return (
@@ -221,16 +239,18 @@ function ShipmentMapComponent({
           role="img"
           viewBox={zoomed ? "10 10 80 80" : `0 0 ${String(viewBoxSize)} ${String(viewBoxSize)}`}
         >
-          <polyline
-            aria-hidden="true"
-            className={styles["mapRouteLine"]}
-            fill="none"
-            points={routePoints}
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2"
-          />
+          {routeCoordinates.length < 2 ? null : (
+            <polyline
+              aria-hidden="true"
+              className={styles["mapRouteLine"]}
+              fill="none"
+              points={routePoints}
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+            />
+          )}
           {checkpoints.map((checkpoint, index) => {
             const point = project(checkpoint.coordinates);
             return (
@@ -288,6 +308,12 @@ function ShipmentMapComponent({
           })}
         </svg>
       )}
+      {routeUnavailable ? (
+        <div className={styles["routeUnavailableNotice"]} role="status">
+          <strong>Route unavailable</strong>
+          <span>{routeUnavailableReasonText(routeUnavailableReason, routeGeometryProvider)}</span>
+        </div>
+      ) : null}
       <ul aria-label="Route checkpoints" className={styles["mapCheckpointList"]}>
         {checkpoints.map((checkpoint) => (
           <li
@@ -326,6 +352,8 @@ function areShipmentMapPropsEqual(previous: ShipmentMapProps, next: ShipmentMapP
   return (
     previous.label === next.label &&
     previous.resolvedTheme === next.resolvedTheme &&
+    previous.routeStatus === next.routeStatus &&
+    previous.routeUnavailableReason === next.routeUnavailableReason &&
     previous.variant === next.variant &&
     coordinatesEqual(previous.activeDriver, next.activeDriver) &&
     mapProvidersEqual(previous.mapProvider, next.mapProvider) &&
@@ -334,6 +362,19 @@ function areShipmentMapPropsEqual(previous: ShipmentMapProps, next: ShipmentMapP
     checkpointsEqual(previous.checkpoints, next.checkpoints) &&
     exceptionMarkersEqual(previous.exceptionMarkers ?? [], next.exceptionMarkers ?? [])
   );
+}
+
+function routeUnavailableReasonText(
+  reason: string | undefined,
+  provider: WebRouteGeometryProviderConfig,
+): string {
+  if (reason !== undefined && reason.trim().length > 0) {
+    return reason;
+  }
+
+  return provider.kind === "none"
+    ? "Route geometry provider is not configured for this environment."
+    : "Route provider did not return a drivable route for the selected addresses.";
 }
 
 function mapProvidersEqual(

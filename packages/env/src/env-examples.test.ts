@@ -17,6 +17,7 @@ describe("env example generation", () => {
       "LOCAL_AUTH_JWKS_URL",
       "LOCAL_AUTH_URL",
       "PUBLIC_TELEMETRY_COLLECTOR_URL",
+      "PUBLIC_GEOCODING_URL",
       "PUBLIC_MAP_STYLE_URL",
       "PUBLIC_MAP_LIGHT_STYLE_URL",
       "PUBLIC_MAP_DARK_STYLE_URL",

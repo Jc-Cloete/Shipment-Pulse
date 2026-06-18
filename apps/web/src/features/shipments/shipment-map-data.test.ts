@@ -90,7 +90,7 @@ describe("buildShipmentMapData", () => {
     });
 
     expect(data.exceptions.features).toHaveLength(1);
-    expect(data.route.features[0]?.properties).toEqual({ kind: "route" });
+    expect(data.route.features).toEqual([]);
     expect(data).not.toHaveProperty("routeProgress");
   });
 });

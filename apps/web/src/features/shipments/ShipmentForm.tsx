@@ -8,15 +8,25 @@ import {
 import { Button, Stack, TextInput, ValidationMessage } from "@starter/ui-web";
 import { useEffect, useMemo, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
+import {
+  webConfig,
+  type WebGeocodingProviderConfig,
+  type WebRouteGeometryProviderConfig,
+} from "../../config/env.js";
+import { AddressAutocomplete } from "./AddressAutocomplete.js";
+import { establishShipmentRoute } from "./shipment-route-establishment.js";
 import styles from "./shipment-components.module.css";
 
 export type ShipmentFormProps = {
   readonly formError?: string | undefined;
+  readonly fetchImpl?: typeof fetch | undefined;
+  readonly geocodingProvider?: WebGeocodingProviderConfig | undefined;
   readonly initialValues?: ShipmentCreateFormValues;
   readonly onCancel?: () => void;
   readonly onSubmit: (values: ShipmentCreateFormValues) => Promise<void>;
   readonly pending?: boolean;
   readonly resetOnSuccessfulSubmit?: boolean;
+  readonly routeGeometryProvider?: WebRouteGeometryProviderConfig | undefined;
   readonly submitLabel: string;
 };
 
@@ -58,12 +68,15 @@ function toIsoDatetimeValue(value: unknown): string {
 }
 
 export function ShipmentForm({
+  fetchImpl,
   formError,
+  geocodingProvider = webConfig.geocodingProvider,
   initialValues = defaultShipmentFormValues,
   onCancel,
   onSubmit,
   pending = false,
   resetOnSuccessfulSubmit = false,
+  routeGeometryProvider = webConfig.routeGeometryProvider,
   submitLabel,
 }: ShipmentFormProps): ReactNode {
   const localInitialValues = useMemo(
@@ -79,19 +92,82 @@ export function ShipmentForm({
     handleSubmit,
     register,
     reset,
+    setError,
+    setValue,
+    watch,
   } = useForm<ShipmentCreateFormValues>({
     defaultValues: localInitialValues,
     resolver: zodResolver(shipmentCreateFormSchema),
   });
+  const originName = watch("originName");
+  const destinationName = watch("destinationName");
+  const originPlace = watch("originPlace");
+  const destinationPlace = watch("destinationPlace");
+  const routePlan = watch("routePlan");
 
   useEffect(() => {
     reset(localInitialValues);
   }, [localInitialValues, reset]);
 
+  useEffect(() => {
+    if (originPlace === undefined || destinationPlace === undefined) {
+      setValue("routePlan", undefined);
+      return undefined;
+    }
+
+    const abortController = new AbortController();
+
+    void establishShipmentRoute({
+      destination: destinationPlace,
+      fetchImpl,
+      origin: originPlace,
+      provider: routeGeometryProvider,
+      signal: abortController.signal,
+    })
+      .then((nextRoutePlan) => {
+        if (!abortController.signal.aborted) {
+          setValue("routePlan", nextRoutePlan, { shouldValidate: true });
+        }
+      })
+      .catch(() => {
+        if (!abortController.signal.aborted) {
+          setValue(
+            "routePlan",
+            {
+              provider: routeGeometryProvider.kind,
+              reason: "Route provider did not return a drivable route for the selected addresses.",
+              status: "unavailable",
+            },
+            { shouldValidate: true },
+          );
+        }
+      });
+
+    return () => {
+      abortController.abort();
+    };
+  }, [destinationPlace, fetchImpl, originPlace, routeGeometryProvider, setValue]);
+
   return (
     <form
       onSubmit={(event) => {
         void handleSubmit(async (values) => {
+          if (values.originPlace === undefined || values.destinationPlace === undefined) {
+            if (values.originPlace === undefined) {
+              setError("originPlace", {
+                message: "Select an origin from address search results.",
+                type: "manual",
+              });
+            }
+            if (values.destinationPlace === undefined) {
+              setError("destinationPlace", {
+                message: "Select a destination from address search results.",
+                type: "manual",
+              });
+            }
+            return;
+          }
+
           await onSubmit(values);
 
           if (resetOnSuccessfulSubmit) {
@@ -101,28 +177,45 @@ export function ShipmentForm({
       }}
     >
       <Stack gap="md">
-        <TextInput
+        <AddressAutocomplete
           data-testid={testIds.shipments.originInput}
           disabled={pending}
+          error={errors.originPlace?.message}
+          fetchImpl={fetchImpl}
           id="shipment-origin"
           label="Origin"
-          required
-          {...(errors.originName?.message === undefined
-            ? {}
-            : { error: errors.originName.message })}
-          {...register("originName")}
+          onQueryChange={(value) => {
+            setValue("originName", value, { shouldValidate: true });
+            setValue("originPlace", undefined, { shouldValidate: true });
+          }}
+          onSelect={(place) => {
+            setValue("originName", place.label, { shouldValidate: true });
+            setValue("originPlace", place, { shouldValidate: true });
+          }}
+          provider={geocodingProvider}
+          selectedPlace={originPlace}
+          value={originName}
         />
-        <TextInput
+        <AddressAutocomplete
           data-testid={testIds.shipments.destinationInput}
           disabled={pending}
+          error={errors.destinationPlace?.message}
+          fetchImpl={fetchImpl}
           id="shipment-destination"
           label="Destination"
-          required
-          {...(errors.destinationName?.message === undefined
-            ? {}
-            : { error: errors.destinationName.message })}
-          {...register("destinationName")}
+          onQueryChange={(value) => {
+            setValue("destinationName", value, { shouldValidate: true });
+            setValue("destinationPlace", undefined, { shouldValidate: true });
+          }}
+          onSelect={(place) => {
+            setValue("destinationName", place.label, { shouldValidate: true });
+            setValue("destinationPlace", place, { shouldValidate: true });
+          }}
+          provider={geocodingProvider}
+          selectedPlace={destinationPlace}
+          value={destinationName}
         />
+        <RoutePlanStatus routePlan={routePlan} />
         <TextInput
           disabled={pending}
           id="shipment-delivery-window-start"
@@ -183,4 +276,40 @@ export function ShipmentForm({
       </Stack>
     </form>
   );
+}
+
+function RoutePlanStatus({
+  routePlan,
+}: {
+  readonly routePlan?: ShipmentCreateFormValues["routePlan"] | undefined;
+}): ReactNode {
+  if (routePlan === undefined) {
+    return null;
+  }
+
+  if (routePlan.status === "unavailable") {
+    return (
+      <div className={styles["routePlanStatus"]} data-status="unavailable">
+        <strong>Route unavailable</strong>
+        <span>{routePlan.reason}</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles["routePlanStatus"]} data-status="established">
+      <strong>Route established</strong>
+      <span>
+        {formatDistance(routePlan.distanceMeters)} · {formatDuration(routePlan.durationSeconds)}
+      </span>
+    </div>
+  );
+}
+
+function formatDistance(distanceMeters: number): string {
+  return `${(distanceMeters / 1000).toFixed(1)} km`;
+}
+
+function formatDuration(durationSeconds: number): string {
+  return `${Math.max(1, Math.round(durationSeconds / 60)).toString()} min`;
 }

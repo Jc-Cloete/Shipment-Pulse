@@ -68,9 +68,11 @@ contactReference: v.optional(v.string())
 currentEta: v.number()
 deliveryWindowEnd: v.number()
 deliveryWindowStart: v.number()
+destinationPlace: v.optional(shipmentGeocodedPlace)
 destinationName: v.string()
 laneLabel: v.string()
 latestEventAt: v.optional(v.number())
+originPlace: v.optional(shipmentGeocodedPlace)
 originName: v.string()
 ownerOrganizationId: v.id("organizations")
 plannedPickupWindowEnd: v.number()
@@ -79,6 +81,11 @@ priority: v.union(v.literal("standard"), v.literal("expedited"), v.literal("crit
 referenceCode: v.string()
 riskLevel: v.union(v.literal("none"), v.literal("low"), v.literal("medium"), v.literal("high"))
 riskReason: v.string()
+routeDistanceMeters: v.optional(v.number())
+routeDurationSeconds: v.optional(v.number())
+routeFailureReason: v.optional(v.string())
+routeProvider: v.optional(v.string())
+routeStatus: v.optional(v.union(v.literal("established"), v.literal("unavailable")))
 status: v.union(
         v.literal("draft"),
         v.literal("booked"),
@@ -126,6 +133,24 @@ updatedAt: v.number()
 Indexes:
 
 - `by_shipment_sequence`: shipmentId, sequence
+
+### shipmentRouteGeometries
+
+Fields:
+
+```txt
+coordinates: v.array(shipmentCoordinate)
+distanceMeters: v.number()
+durationSeconds: v.number()
+provider: v.string()
+shipmentId: v.id("shipments")
+createdAt: v.number()
+updatedAt: v.number()
+```
+
+Indexes:
+
+- `by_shipment`: shipmentId
 
 ### shipmentEvents
 

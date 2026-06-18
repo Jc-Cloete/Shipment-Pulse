@@ -583,6 +583,8 @@ function ShipmentPreview({
         checkpoints={shipment.routePreview}
         exceptionMarkers={shipment.exceptionMarkers ?? []}
         label={`${shipment.referenceCode} route map`}
+        routeStatus={shipment.routeStatus}
+        routeUnavailableReason={shipment.routeUnavailableReason}
         variant="customerPreview"
       />
       <MetadataStrip

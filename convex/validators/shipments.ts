@@ -37,6 +37,39 @@ export const shipmentIdArgsValidator = {
   shipmentId: v.id("shipments"),
 };
 
+const shipmentCoordinateValidator = v.object({
+  latitude: v.number(),
+  longitude: v.number(),
+});
+
+const shipmentGeocodedPlaceValidator = v.object({
+  coordinates: shipmentCoordinateValidator,
+  label: v.string(),
+  provider: v.string(),
+  providerPlaceId: v.optional(v.string()),
+});
+
+const shipmentRouteCheckpointValidator = v.object({
+  coordinates: shipmentCoordinateValidator,
+  label: v.string(),
+});
+
+const shipmentRoutePlanValidator = v.union(
+  v.object({
+    checkpoints: v.array(shipmentRouteCheckpointValidator),
+    distanceMeters: v.number(),
+    durationSeconds: v.number(),
+    geometry: v.array(shipmentCoordinateValidator),
+    provider: v.string(),
+    status: v.literal("established"),
+  }),
+  v.object({
+    provider: v.string(),
+    reason: v.string(),
+    status: v.literal("unavailable"),
+  }),
+);
+
 export const shipmentPaginationArgsValidator = {
   cursor: v.optional(v.string()),
   numItems: v.number(),
@@ -47,12 +80,15 @@ export const createShipmentArgsValidator = {
   currentEta: v.number(),
   deliveryWindowEnd: v.number(),
   deliveryWindowStart: v.number(),
+  destinationPlace: v.optional(shipmentGeocodedPlaceValidator),
   destinationName: v.string(),
   laneLabel: v.string(),
+  originPlace: v.optional(shipmentGeocodedPlaceValidator),
   originName: v.string(),
   plannedPickupWindowEnd: v.number(),
   plannedPickupWindowStart: v.number(),
   priority: shipmentPriorityValidator,
+  routePlan: v.optional(shipmentRoutePlanValidator),
 };
 
 export const updateShipmentMetadataArgsValidator = {

@@ -171,6 +171,17 @@ export const envMatrix = [
     "Vercel preview/production env",
   ),
   defineEnv(
+    "PUBLIC_GEOCODING_URL",
+    "Optional public Photon-compatible geocoding endpoint used by web shipment address autocomplete.",
+    "public",
+    [],
+    ["web", "vercel"],
+    true,
+    "https://photon.example.invalid/api",
+    "optional-url",
+    "Vercel preview/production env",
+  ),
+  defineEnv(
     "PUBLIC_MAP_STYLE_URL",
     "Optional fallback public MapLibre style URL used for both light and dark web map basemaps.",
     "public",

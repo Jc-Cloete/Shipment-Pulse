@@ -132,6 +132,40 @@ describe("ShipmentMap", () => {
     ).toBeInTheDocument();
   });
 
+  it("does not draw a synthetic route line when route status is unavailable", () => {
+    render(
+      <Screen>
+        <ShipmentMap
+          checkpoints={[
+            {
+              coordinates: { latitude: -33.9137193, longitude: 18.4193922 },
+              label: "MyCiTi Bus Depot",
+              status: "pending",
+            },
+            {
+              coordinates: { latitude: -33.9321, longitude: 18.8602 },
+              label: "Stellenbosch Store",
+              status: "pending",
+            },
+          ]}
+          mapProvider={{ kind: "deterministic" }}
+          routeStatus="unavailable"
+          routeUnavailableReason="Route provider did not return a drivable route for the selected addresses."
+        />
+      </Screen>,
+    );
+
+    const map = screen.getByTestId("shipments.map");
+
+    expect(within(map).getByText("Route unavailable")).toBeInTheDocument();
+    expect(
+      within(map).getByText(
+        "Route provider did not return a drivable route for the selected addresses.",
+      ),
+    ).toBeInTheDocument();
+    expect(map.querySelector("polyline")).not.toBeInTheDocument();
+  });
+
   it("renders a real basemap region when a MapLibre provider is configured", () => {
     render(
       <Screen>

@@ -194,6 +194,8 @@ function shipmentDocToCustomerSummary(shipment: ShipmentSummaryDoc): CustomerShi
     riskLevel: shipment.riskLevel,
     riskReason: shipment.riskReason,
     routePreview,
+    routeStatus: shipment.routeStatus,
+    routeUnavailableReason: shipment.routeFailureReason,
     status: shipment.status,
   };
 }
@@ -202,6 +204,8 @@ function shipmentValuesToCreateInput(values: ShipmentCreateFormValues): Shipment
   const deliveryWindowStart = Date.parse(values.deliveryWindowStart);
   const deliveryWindowEnd = Date.parse(values.deliveryWindowEnd);
   const contactReference = values.contactReference?.trim();
+  const destinationPlace = shipmentFormPlaceToCreateInput(values.destinationPlace);
+  const originPlace = shipmentFormPlaceToCreateInput(values.originPlace);
 
   return {
     ...(contactReference === undefined || contactReference.length === 0
@@ -210,12 +214,30 @@ function shipmentValuesToCreateInput(values: ShipmentCreateFormValues): Shipment
     currentEta: deliveryWindowEnd,
     deliveryWindowEnd,
     deliveryWindowStart,
+    ...(destinationPlace === undefined ? {} : { destinationPlace }),
     destinationName: values.destinationName,
     laneLabel: `${values.originName} to ${values.destinationName}`,
+    ...(originPlace === undefined ? {} : { originPlace }),
     originName: values.originName,
     plannedPickupWindowEnd: deliveryWindowStart,
     plannedPickupWindowStart: deliveryWindowStart - hourMs,
     priority: values.priority,
+    ...(values.routePlan === undefined ? {} : { routePlan: values.routePlan }),
+  };
+}
+
+function shipmentFormPlaceToCreateInput(
+  place: ShipmentCreateFormValues["originPlace"],
+): ShipmentCreateInput["originPlace"] | undefined {
+  if (place === undefined) {
+    return undefined;
+  }
+
+  return {
+    coordinates: place.coordinates,
+    label: place.label,
+    provider: place.provider,
+    ...(place.providerPlaceId === undefined ? {} : { providerPlaceId: place.providerPlaceId }),
   };
 }
 

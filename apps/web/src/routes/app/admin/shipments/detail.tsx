@@ -234,7 +234,10 @@ function shipmentDetailToAdminDetail(detail: ShipmentDetail): AdminShipmentDetai
     referenceCode: detail.shipment.referenceCode,
     riskLevel: detail.shipment.riskLevel,
     riskReason: detail.shipment.riskReason,
+    ...(detail.routeGeometry === null ? {} : { routeGeometry: detail.routeGeometry.coordinates }),
     routePreview: checkpointDocsToRoutePreview(detail.checkpoints),
+    routeStatus: detail.shipment.routeStatus,
+    routeUnavailableReason: detail.shipment.routeFailureReason,
     status: detail.shipment.status,
     updatedAt: detail.shipment.updatedAt,
   };

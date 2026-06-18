@@ -11,11 +11,16 @@ export type WebPublicConfig = {
   readonly clerkPublishableKey?: string;
   readonly localAuthUrl?: string;
   readonly featureFlags: FeatureFlagSet;
+  readonly geocodingProvider: WebGeocodingProviderConfig;
   readonly mapProvider: WebMapProviderConfig;
   readonly routeGeometryProvider: WebRouteGeometryProviderConfig;
   readonly telemetryCollectorUrl?: string | undefined;
   readonly usesDevelopmentClerkKey: boolean;
 };
+
+export type WebGeocodingProviderConfig =
+  | { readonly kind: "none" }
+  | { readonly baseUrl: string; readonly kind: "photon" };
 
 export type WebMapProviderConfig =
   | { readonly kind: "deterministic" }
@@ -44,6 +49,7 @@ export function readWebPublicConfigFromImportMeta(
   const convexUrl = stringValue(rawEnv["VITE_PUBLIC_CONVEX_URL"]) ?? defaultLocalConvexUrl;
   const clerkPublishableKey = stringValue(rawEnv["VITE_PUBLIC_CLERK_PUBLISHABLE_KEY"]);
   const localAuthUrl = stringValue(rawEnv["VITE_PUBLIC_LOCAL_AUTH_URL"]) ?? defaultLocalAuthUrl;
+  const geocodingUrl = stringValue(rawEnv["VITE_PUBLIC_GEOCODING_URL"]);
   const mapStyleUrl = stringValue(rawEnv["VITE_PUBLIC_MAP_STYLE_URL"]);
   const mapLightStyleUrl = stringValue(rawEnv["VITE_PUBLIC_MAP_LIGHT_STYLE_URL"]) ?? mapStyleUrl;
   const mapDarkStyleUrl = stringValue(rawEnv["VITE_PUBLIC_MAP_DARK_STYLE_URL"]) ?? mapStyleUrl;
@@ -76,6 +82,8 @@ export function readWebPublicConfigFromImportMeta(
     convexUrl,
     ...(clerkPublishableKey === undefined ? {} : { clerkPublishableKey }),
     featureFlags,
+    geocodingProvider:
+      geocodingUrl === undefined ? { kind: "none" } : { baseUrl: geocodingUrl, kind: "photon" },
     ...(appEnv === "local" || appEnv === "test" ? { localAuthUrl } : {}),
     mapProvider: resolveMapProvider(mapLightStyleUrl, mapDarkStyleUrl),
     routeGeometryProvider:

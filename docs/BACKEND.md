@@ -117,6 +117,11 @@ the deployment also sets `ALLOW_DEMO_SEED=true`:
   `Durban Cold Store to Pietermaritzburg Clinic`, and
   `Johannesburg Fulfilment to Pretoria Flagship`
 
+Seeded shipments also persist seed-backed origin and destination place objects plus
+`routeStatus=established`. The seed does not store fabricated full route geometry; web maps ask the
+configured route provider for road-following geometry and show route unavailable when that cannot
+be established.
+
 ## Local Backend Loop
 
 `./scripts/start` starts the deterministic local auth issuer, starts the telemetry collector, selects the Convex local deployment, applies local Convex auth env, starts the Convex dev loop, seeds deterministic local/test data, starts the web app, starts the Expo dev-client server, and writes sanitized state to `.local/generated/local-services.json`.

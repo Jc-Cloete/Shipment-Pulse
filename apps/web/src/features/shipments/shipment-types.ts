@@ -10,6 +10,8 @@ export type ShipmentCoordinate = {
   readonly longitude: number;
 };
 
+export type ShipmentRouteStatus = "established" | "unavailable";
+
 export type ShipmentMapCheckpoint = {
   readonly coordinates: ShipmentCoordinate;
   readonly label: string;
@@ -78,10 +80,13 @@ export type CustomerShipmentSummary = {
   readonly riskLevel: ShipmentRiskView;
   readonly riskReason: string;
   readonly routePreview: readonly ShipmentMapCheckpoint[];
+  readonly routeStatus?: ShipmentRouteStatus | undefined;
+  readonly routeUnavailableReason?: string | undefined;
   readonly status: ShipmentStatusView;
 };
 
 export type CustomerShipmentDetailView = CustomerShipmentSummary & {
   readonly proofOfDelivery: CustomerShipmentProofOfDelivery | null;
+  readonly routeGeometry?: readonly ShipmentCoordinate[] | undefined;
   readonly timelineEvents: readonly ShipmentTimelineEvent[];
 };

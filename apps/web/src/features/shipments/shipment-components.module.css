@@ -137,6 +137,29 @@
   font-size: 0.8125rem;
 }
 
+.routeUnavailableNotice {
+  position: absolute;
+  right: var(--ui-space-sm);
+  bottom: var(--ui-space-sm);
+  left: var(--ui-space-sm);
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--ui-color-warning);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-surface-panel-glass);
+  color: var(--ui-color-text);
+  padding: var(--ui-space-sm);
+}
+
+.routeUnavailableNotice strong {
+  font-size: 0.875rem;
+}
+
+.routeUnavailableNotice span {
+  color: var(--ui-color-text-muted);
+  font-size: 0.8125rem;
+}
+
 .metricsGrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -180,6 +203,71 @@
   flex-wrap: wrap;
   gap: var(--ui-space-sm);
   align-items: center;
+}
+
+.addressAutocomplete {
+  position: relative;
+  display: grid;
+  gap: var(--ui-space-xs);
+}
+
+.addressSelection {
+  margin: 0;
+  color: var(--ui-color-success);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.addressSuggestions {
+  display: grid;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-surface);
+  padding: var(--ui-space-xs);
+}
+
+.addressSuggestion {
+  width: 100%;
+  min-height: 36px;
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-color-text);
+  cursor: pointer;
+  padding: var(--ui-space-sm);
+  text-align: left;
+}
+
+.addressSuggestion:hover,
+.addressSuggestion:focus-visible {
+  background: var(--ui-color-primary-soft);
+  outline: none;
+}
+
+.routePlanStatus {
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-surface-raised);
+  color: var(--ui-color-text);
+  padding: var(--ui-space-sm);
+}
+
+.routePlanStatus strong {
+  font-size: 0.875rem;
+}
+
+.routePlanStatus span {
+  color: var(--ui-color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.routePlanStatus[data-status="unavailable"] {
+  border-color: var(--ui-color-warning);
 }
 
 .filterBar,

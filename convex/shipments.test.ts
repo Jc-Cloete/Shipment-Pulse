@@ -44,6 +44,39 @@ const driverIdentity = {
   name: "Maya Driver",
 } as const;
 
+const capeTownDepotPlace = {
+  coordinates: { latitude: -33.9137193, longitude: 18.4193922 },
+  label: "MyCiTi Bus Depot, Cape Town, South Africa",
+  provider: "photon",
+  providerPlaceId: "N:123",
+} as const;
+
+const stellenboschPlace = {
+  coordinates: { latitude: -33.9321, longitude: 18.8602 },
+  label: "Stellenbosch Store, Stellenbosch, South Africa",
+  provider: "photon",
+  providerPlaceId: "N:456",
+} as const;
+
+const establishedRoutePlan = {
+  checkpoints: [
+    { coordinates: capeTownDepotPlace.coordinates, label: capeTownDepotPlace.label },
+    { coordinates: { latitude: -33.92, longitude: 18.5 }, label: "Route checkpoint 1" },
+    { coordinates: { latitude: -33.93, longitude: 18.7 }, label: "Route checkpoint 2" },
+    { coordinates: stellenboschPlace.coordinates, label: stellenboschPlace.label },
+  ],
+  distanceMeters: 54_183.2,
+  durationSeconds: 2_507.7,
+  geometry: [
+    capeTownDepotPlace.coordinates,
+    { latitude: -33.92, longitude: 18.5 },
+    { latitude: -33.93, longitude: 18.7 },
+    stellenboschPlace.coordinates,
+  ],
+  provider: "osrm",
+  status: "established" as const,
+};
+
 describe("shipment model access", () => {
   it("blocks customers from reading other organizations shipments", async () => {
     const t = convexTest({ schema, modules });
@@ -144,12 +177,15 @@ describe("shipments public API", () => {
       currentEta: 1_704_153_600_000,
       deliveryWindowEnd: 1_704_153_600_000,
       deliveryWindowStart: 1_704_139_200_000,
-      destinationName: "Stellenbosch Store",
-      laneLabel: "Cape Town Depot to Stellenbosch Store",
-      originName: "Cape Town Depot",
+      destinationName: stellenboschPlace.label,
+      destinationPlace: stellenboschPlace,
+      laneLabel: `${capeTownDepotPlace.label} to ${stellenboschPlace.label}`,
+      originName: capeTownDepotPlace.label,
+      originPlace: capeTownDepotPlace,
       plannedPickupWindowEnd: 1_704_067_200_000,
       plannedPickupWindowStart: 1_704_063_600_000,
       priority: "critical",
+      routePlan: establishedRoutePlan,
     });
 
     await expect(customer.query(api.shipments.customerGet, { shipmentId })).resolves.toMatchObject({
@@ -247,7 +283,27 @@ describe("shipments public API", () => {
     );
   });
 
-  it("creates varied checkpoint routes for ad hoc shipment lanes", async () => {
+  it("rejects ad hoc shipment lanes without selected provider route data", async () => {
+    const t = convexTest({ schema, modules });
+    await t.mutation(internal.internal.seed.seedLocalData);
+    const customer = t.withIdentity(customerIdentity);
+
+    await expect(
+      customer.mutation(api.shipments.create, {
+        currentEta: 1_704_153_600_000,
+        deliveryWindowEnd: 1_704_153_600_000,
+        deliveryWindowStart: 1_704_139_200_000,
+        destinationName: "Cape Town",
+        laneLabel: "Pretoria to Cape Town",
+        originName: "Pretoria",
+        plannedPickupWindowEnd: 1_704_067_200_000,
+        plannedPickupWindowStart: 1_704_063_600_000,
+        priority: "standard",
+      }),
+    ).rejects.toThrow("Selected origin, destination, and route plan are required");
+  });
+
+  it("persists selected places, route geometry, and sampled checkpoints for established routes", async () => {
     const t = convexTest({ schema, modules });
     await t.mutation(internal.internal.seed.seedLocalData);
     const customer = t.withIdentity(customerIdentity);
@@ -256,27 +312,76 @@ describe("shipments public API", () => {
       currentEta: 1_704_153_600_000,
       deliveryWindowEnd: 1_704_153_600_000,
       deliveryWindowStart: 1_704_139_200_000,
-      destinationName: "Cape Town",
-      laneLabel: "Pretoria to Cape Town",
-      originName: "Pretoria",
+      destinationName: "Stellenbosch Store, Stellenbosch, South Africa",
+      destinationPlace: stellenboschPlace,
+      laneLabel:
+        "MyCiTi Bus Depot, Cape Town, South Africa to Stellenbosch Store, Stellenbosch, South Africa",
+      originName: "MyCiTi Bus Depot, Cape Town, South Africa",
+      originPlace: capeTownDepotPlace,
       plannedPickupWindowEnd: 1_704_067_200_000,
       plannedPickupWindowStart: 1_704_063_600_000,
       priority: "standard",
+      routePlan: establishedRoutePlan,
     });
     const detail = await customer.query(api.shipments.customerGet, { shipmentId });
 
+    expect(detail?.shipment).toMatchObject({
+      destinationPlace: stellenboschPlace,
+      originPlace: capeTownDepotPlace,
+      routeDistanceMeters: 54_183.2,
+      routeDurationSeconds: 2_507.7,
+      routeProvider: "osrm",
+      routeStatus: "established",
+    });
     expect(detail?.checkpoints.map((checkpoint) => checkpoint.label)).toEqual([
-      "Pretoria",
-      "Bloemfontein Route Check",
-      "Beaufort West Route Check",
-      "Cape Town",
+      "MyCiTi Bus Depot, Cape Town, South Africa",
+      "Route checkpoint 1",
+      "Route checkpoint 2",
+      "Stellenbosch Store, Stellenbosch, South Africa",
     ]);
-    expect(detail?.checkpoints.map((checkpoint) => checkpoint.coordinates)).toEqual([
-      { latitude: -25.7479, longitude: 28.2293 },
-      { latitude: -29.0852, longitude: 26.1596 },
-      { latitude: -32.3567, longitude: 22.5829 },
-      { latitude: -33.9189, longitude: 18.4233 },
+    expect(detail?.routeGeometry).toMatchObject({
+      coordinates: establishedRoutePlan.geometry,
+      provider: "osrm",
+    });
+  });
+
+  it("creates a truthful route-unavailable shipment without synthetic intermediate checkpoints", async () => {
+    const t = convexTest({ schema, modules });
+    await t.mutation(internal.internal.seed.seedLocalData);
+    const customer = t.withIdentity(customerIdentity);
+
+    const shipmentId = await customer.mutation(api.shipments.create, {
+      currentEta: 1_704_153_600_000,
+      deliveryWindowEnd: 1_704_153_600_000,
+      deliveryWindowStart: 1_704_139_200_000,
+      destinationName: "Stellenbosch Store, Stellenbosch, South Africa",
+      destinationPlace: stellenboschPlace,
+      laneLabel:
+        "MyCiTi Bus Depot, Cape Town, South Africa to Stellenbosch Store, Stellenbosch, South Africa",
+      originName: "MyCiTi Bus Depot, Cape Town, South Africa",
+      originPlace: capeTownDepotPlace,
+      plannedPickupWindowEnd: 1_704_067_200_000,
+      plannedPickupWindowStart: 1_704_063_600_000,
+      priority: "standard",
+      routePlan: {
+        provider: "osrm",
+        reason: "Route provider did not return a drivable route for the selected addresses.",
+        status: "unavailable",
+      },
+    });
+    const detail = await customer.query(api.shipments.customerGet, { shipmentId });
+
+    expect(detail?.shipment).toMatchObject({
+      routeFailureReason:
+        "Route provider did not return a drivable route for the selected addresses.",
+      routeProvider: "osrm",
+      routeStatus: "unavailable",
+    });
+    expect(detail?.checkpoints.map((checkpoint) => checkpoint.label)).toEqual([
+      "MyCiTi Bus Depot, Cape Town, South Africa",
+      "Stellenbosch Store, Stellenbosch, South Africa",
     ]);
+    expect(detail?.routeGeometry).toBeNull();
   });
 
   it("enforces role access at public function boundaries", async () => {

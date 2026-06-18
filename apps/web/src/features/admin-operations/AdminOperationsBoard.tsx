@@ -151,6 +151,8 @@ export function AdminOperationsBoard({
                   operations.exceptions,
                 )}
                 label="Control-tower route map"
+                routeStatus={previewShipment.routeStatus}
+                routeUnavailableReason={previewShipment.routeUnavailableReason}
                 variant="operationsOverview"
               />
             )}

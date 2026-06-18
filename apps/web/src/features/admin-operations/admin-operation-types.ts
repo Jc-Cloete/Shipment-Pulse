@@ -6,7 +6,12 @@ import type {
   ShipmentRiskLevel,
   ShipmentStatus,
 } from "@starter/domain";
-import type { ShipmentMapCheckpoint, ShipmentTimelineEvent } from "../shipments/index.js";
+import type {
+  ShipmentCoordinate,
+  ShipmentMapCheckpoint,
+  ShipmentRouteStatus,
+  ShipmentTimelineEvent,
+} from "../shipments/index.js";
 
 export type AdminRouteState = "empty" | "error" | "forbidden" | "loading" | "ready";
 
@@ -26,6 +31,8 @@ export type AdminShipmentSummary = {
   readonly riskLevel: ShipmentRiskLevel;
   readonly riskReason: string;
   readonly routePreview: readonly ShipmentMapCheckpoint[];
+  readonly routeStatus?: ShipmentRouteStatus | undefined;
+  readonly routeUnavailableReason?: string | undefined;
   readonly status: ShipmentStatus;
   readonly updatedAt: number;
 };
@@ -58,6 +65,7 @@ export type AdminShipmentDetailView = AdminShipmentSummary & {
   readonly events: readonly ShipmentTimelineEvent[];
   readonly exceptions: readonly AdminExceptionItem[];
   readonly priority: ShipmentPriority;
+  readonly routeGeometry?: readonly ShipmentCoordinate[] | undefined;
 };
 
 export type AdminPendingAction = "acknowledge" | "assign" | "eta" | "note" | "resolve";

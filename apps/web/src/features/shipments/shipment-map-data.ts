@@ -67,9 +67,7 @@ export function buildShipmentMapData({
   routeGeometry,
 }: ShipmentMapDataInput): ShipmentMapData {
   const routeCoordinates =
-    routeGeometry === undefined || routeGeometry.length === 0
-      ? checkpoints.map((checkpoint) => checkpoint.coordinates)
-      : routeGeometry;
+    routeGeometry === undefined || routeGeometry.length < 2 ? [] : routeGeometry;
   const allCoordinates = [
     ...routeCoordinates,
     ...checkpoints.map((checkpoint) => checkpoint.coordinates),
@@ -106,16 +104,20 @@ export function buildShipmentMapData({
         }),
       ),
     ),
-    route: featureCollection([
-      {
-        geometry: {
-          coordinates: routeCoordinates.map(coordinatesToLngLat),
-          type: "LineString",
-        },
-        properties: { kind: "route" },
-        type: "Feature",
-      },
-    ]),
+    route: featureCollection(
+      routeCoordinates.length < 2
+        ? []
+        : [
+            {
+              geometry: {
+                coordinates: routeCoordinates.map(coordinatesToLngLat),
+                type: "LineString",
+              },
+              properties: { kind: "route" },
+              type: "Feature",
+            },
+          ],
+    ),
   };
 }
 

@@ -153,6 +153,8 @@ function shipmentDocToAdminSummary(shipment: ShipmentSummaryDoc): AdminShipmentS
     riskLevel: shipment.riskLevel,
     riskReason: shipment.riskReason,
     routePreview: checkpointDocsToRoutePreview(shipment.routePreview),
+    routeStatus: shipment.routeStatus,
+    routeUnavailableReason: shipment.routeFailureReason,
     status: shipment.status,
     updatedAt: shipment.updatedAt,
   };

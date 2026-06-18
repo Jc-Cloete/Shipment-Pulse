@@ -82,8 +82,11 @@ without API keys, network tile dependencies, or privacy surprises. The web map c
 real MapLibre basemap when a public map style URL is configured, including separate light and dark
 styles so dark-mode operators do not get a bright basemap. When `PUBLIC_ROUTE_GEOMETRY_URL` points
 at an OSRM-compatible route endpoint, the route line follows roads instead of drawing straight
-checkpoint-to-checkpoint segments. Shipment overlays remain product-owned GeoJSON data: route line,
-checkpoints, driver position, and exception markers.
+checkpoint-to-checkpoint segments. Customer-created shipments require selected provider-backed
+origin and destination places when `PUBLIC_GEOCODING_URL` is configured. If geocoding or routing
+cannot establish a real route, the UI must show route unavailable instead of fabricating a path.
+Shipment overlays remain product-owned GeoJSON data: route line, checkpoints, driver position, and
+exception markers.
 
 Exception and operational-event overlays should remain precise point markers tied to a checkpoint,
 driver position, or reported coordinate. Do not encode exceptions as an averaged route gradient.

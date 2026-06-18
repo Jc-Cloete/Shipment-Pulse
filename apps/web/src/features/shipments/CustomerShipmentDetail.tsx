@@ -156,6 +156,9 @@ export function CustomerShipmentDetail({
         <ShipmentMap
           checkpoints={detail.routePreview}
           exceptionMarkers={detail.exceptionMarkers ?? []}
+          routeGeometry={detail.routeGeometry}
+          routeStatus={detail.routeStatus}
+          routeUnavailableReason={detail.routeUnavailableReason}
         />
       </Panel>
       <Panel

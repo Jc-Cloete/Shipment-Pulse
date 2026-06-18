@@ -403,6 +403,9 @@ const AdminShipmentRouteMap = memo(function AdminShipmentRouteMap({
         checkpoints={detail.routePreview}
         exceptionMarkers={exceptionMarkers}
         label={`${detail.referenceCode} route map`}
+        routeGeometry={detail.routeGeometry}
+        routeStatus={detail.routeStatus}
+        routeUnavailableReason={detail.routeUnavailableReason}
       />
     </Panel>
   );

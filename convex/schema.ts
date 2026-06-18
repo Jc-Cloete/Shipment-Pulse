@@ -1,6 +1,18 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
+const shipmentCoordinate = v.object({
+  latitude: v.number(),
+  longitude: v.number(),
+});
+
+const shipmentGeocodedPlace = v.object({
+  coordinates: shipmentCoordinate,
+  label: v.string(),
+  provider: v.string(),
+  providerPlaceId: v.optional(v.string()),
+});
+
 export default defineSchema({
   users: defineTable({
     externalAuthProvider: v.union(v.literal("clerk"), v.literal("test")),
@@ -37,9 +49,11 @@ export default defineSchema({
     currentEta: v.number(),
     deliveryWindowEnd: v.number(),
     deliveryWindowStart: v.number(),
+    destinationPlace: v.optional(shipmentGeocodedPlace),
     destinationName: v.string(),
     laneLabel: v.string(),
     latestEventAt: v.optional(v.number()),
+    originPlace: v.optional(shipmentGeocodedPlace),
     originName: v.string(),
     ownerOrganizationId: v.id("organizations"),
     plannedPickupWindowEnd: v.number(),
@@ -48,6 +62,11 @@ export default defineSchema({
     referenceCode: v.string(),
     riskLevel: v.union(v.literal("none"), v.literal("low"), v.literal("medium"), v.literal("high")),
     riskReason: v.string(),
+    routeDistanceMeters: v.optional(v.number()),
+    routeDurationSeconds: v.optional(v.number()),
+    routeFailureReason: v.optional(v.string()),
+    routeProvider: v.optional(v.string()),
+    routeStatus: v.optional(v.union(v.literal("established"), v.literal("unavailable"))),
     status: v.union(
       v.literal("draft"),
       v.literal("booked"),
@@ -84,6 +103,16 @@ export default defineSchema({
     createdAt: v.number(),
     updatedAt: v.number(),
   }).index("by_shipment_sequence", ["shipmentId", "sequence"]),
+
+  shipmentRouteGeometries: defineTable({
+    coordinates: v.array(shipmentCoordinate),
+    distanceMeters: v.number(),
+    durationSeconds: v.number(),
+    provider: v.string(),
+    shipmentId: v.id("shipments"),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_shipment", ["shipmentId"]),
 
   shipmentEvents: defineTable({
     actorUserId: v.optional(v.id("users")),
