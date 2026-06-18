@@ -31,6 +31,22 @@ operator confirmation flags and verify the target Convex deployment env before m
 ./scripts/seed --target production --allow-remote-demo-seed --confirm-production-demo-seed
 ```
 
+If the Convex staging deployment is not literally referenced as `staging`, pass the real
+deployment name explicitly or set the matching environment variable:
+
+```bash
+./scripts/seed --target staging --deployment loyal-cheetah-0 --allow-remote-demo-seed
+CONVEX_STAGING_DEPLOYMENT=loyal-cheetah-0 ./scripts/seed --target staging --allow-remote-demo-seed
+```
+
+The same explicit form is available for production when a local checkout is not linked to
+the default production deployment:
+
+```bash
+./scripts/seed --target production --deployment unique-swan-357 --allow-remote-demo-seed --confirm-production-demo-seed
+CONVEX_PRODUCTION_DEPLOYMENT=unique-swan-357 ./scripts/seed --target production --allow-remote-demo-seed --confirm-production-demo-seed
+```
+
 The staging command refuses to run unless Convex reports `APP_ENV=staging` and
 `PUBLIC_DEMO_MODE=true`. The production command refuses to run unless Convex reports
 `APP_ENV=production`, `PUBLIC_DEMO_MODE=true`, and `ALLOW_DEMO_SEED=true`.

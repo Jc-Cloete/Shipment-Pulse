@@ -50,7 +50,7 @@ Do not commit local generated state or real secrets. Generated state is for loca
 
 ## Boundary Rules
 
-- Raw `process.env` access is allowed in `packages/env/`, `convex/env.ts`, and `apps/mobile/src/config/mobile-env.ts` only.
+- Raw `process.env` access is allowed in `packages/env/`, `convex/env.ts`, `apps/mobile/src/config/mobile-env.ts`, and `tools/cli/src/lib/env.ts` only.
 - Raw `import.meta.env` access is allowed in `apps/web/src/config/env.ts` only for the web app.
 - `convex/auth.config.ts` must use `convex/env.ts` instead of reading env directly.
 - Optional config must be explicitly represented in the env matrix and docs.

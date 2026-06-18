@@ -97,6 +97,19 @@ describe("source policy", () => {
     expect(results.every((result) => result.ok)).toBe(true);
   });
 
+  it("allows raw env reads inside the CLI env boundary", () => {
+    const root = join(tmpdir(), `shipment-pulse-source-policy-cli-env-${randomUUID()}`);
+    writeSourceFile(
+      root,
+      "tools/cli/src/lib/env.ts",
+      ["const value = process", ".env.CONVEX_STAGING_DEPLOYMENT;"].join(""),
+    );
+
+    const results = checkSourcePolicy(root);
+
+    expect(results.every((result) => result.ok)).toBe(true);
+  });
+
   it("rejects raw env reads inside Convex auth config", () => {
     const root = join(tmpdir(), `shipment-pulse-source-policy-convex-auth-${randomUUID()}`);
     writeSourceFile(

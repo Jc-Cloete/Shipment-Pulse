@@ -2,10 +2,14 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { failingCheck, passingCheck, type CommandResult } from "../lib/check-result.js";
+import { readCliEnvFromProcess, type CliEnv } from "../lib/env.js";
 
 const localServicesPath = ".local/generated/local-services.json";
 const allowRemoteSeedFlag = "--allow-remote-demo-seed";
 const confirmProductionSeedFlag = "--confirm-production-demo-seed";
+const convexDeploymentFlag = "--deployment";
+const stagingDeploymentEnv = "CONVEX_STAGING_DEPLOYMENT";
+const productionDeploymentEnv = "CONVEX_PRODUCTION_DEPLOYMENT";
 
 export type SeedTarget = "local" | "test" | "staging" | "production";
 
@@ -25,6 +29,7 @@ export function runSeed(root: string, args: readonly string[]): CommandResult {
           "usage",
           [
             "./scripts/seed [--target local|test|staging|production]",
+            `[${convexDeploymentFlag} <convex-deployment>]`,
             `[${allowRemoteSeedFlag}]`,
             `[${confirmProductionSeedFlag}]`,
             "[--help]",
@@ -36,7 +41,7 @@ export function runSeed(root: string, args: readonly string[]): CommandResult {
     };
   }
 
-  const plan = buildSeedPlan(args);
+  const plan = buildSeedPlan(args, readCliEnvFromProcess());
 
   if (!plan.ok) {
     return {
@@ -89,7 +94,7 @@ export function runSeed(root: string, args: readonly string[]): CommandResult {
   };
 }
 
-export function buildSeedPlan(args: readonly string[]): SeedPlan {
+export function buildSeedPlan(args: readonly string[], env: CliEnv = {}): SeedPlan {
   const target = parseSeedTarget(readFlagValue(args, "--target"));
   const hasRemoteAllow = args.includes(allowRemoteSeedFlag);
   const hasProductionConfirm = args.includes(confirmProductionSeedFlag);
@@ -113,10 +118,10 @@ export function buildSeedPlan(args: readonly string[]): SeedPlan {
   }
 
   return {
-    command: seedCommandForTarget(target),
+    command: seedCommandForTarget(target, args, env),
     ok: true,
     ...(target === "staging" || target === "production"
-      ? { preflightCommand: seedPreflightCommandForTarget(target) }
+      ? { preflightCommand: seedPreflightCommandForTarget(target, args, env) }
       : {}),
     target,
   };
@@ -134,7 +139,11 @@ export function parseSeedTarget(value: string | undefined): SeedTarget {
   throw new Error(`Unknown seed target: ${value}`);
 }
 
-function seedCommandForTarget(target: SeedTarget): readonly string[] {
+function seedCommandForTarget(
+  target: SeedTarget,
+  args: readonly string[],
+  env: CliEnv,
+): readonly string[] {
   if (target === "local" || target === "test") {
     return [
       "APP_ENV=local",
@@ -148,19 +157,37 @@ function seedCommandForTarget(target: SeedTarget): readonly string[] {
     ];
   }
 
-  if (target === "production") {
-    return ["pnpm", "convex", "run", "--prod", "internal/seed:seedLocalData"];
-  }
-
-  return ["pnpm", "convex", "run", "--deployment", target, "internal/seed:seedLocalData"];
+  return [
+    "pnpm",
+    "convex",
+    "run",
+    ...convexTargetArgs(target, args, env),
+    "internal/seed:seedLocalData",
+  ];
 }
 
-function seedPreflightCommandForTarget(target: "staging" | "production"): readonly string[] {
-  if (target === "production") {
-    return ["pnpm", "convex", "env", "list", "--prod"];
+function seedPreflightCommandForTarget(
+  target: "staging" | "production",
+  args: readonly string[],
+  env: CliEnv,
+): readonly string[] {
+  return ["pnpm", "convex", "env", "list", ...convexTargetArgs(target, args, env)];
+}
+
+function convexTargetArgs(
+  target: "staging" | "production",
+  args: readonly string[],
+  env: CliEnv,
+): readonly string[] {
+  const explicitDeployment =
+    readFlagValue(args, convexDeploymentFlag) ??
+    (target === "staging" ? env[stagingDeploymentEnv] : env[productionDeploymentEnv]);
+
+  if (explicitDeployment !== undefined && explicitDeployment.length > 0) {
+    return ["--deployment", explicitDeployment];
   }
 
-  return ["pnpm", "convex", "env", "list", "--deployment", target];
+  return target === "production" ? ["--prod"] : ["--deployment", target];
 }
 
 export function parseConvexEnvList(output: string): Record<string, string> {

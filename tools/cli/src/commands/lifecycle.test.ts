@@ -82,6 +82,60 @@ describe("local lifecycle command planning", () => {
     ).toBeNull();
   });
 
+  it("allows explicit Convex deployment names for staging seed targets", () => {
+    expect(
+      buildSeedPlan([
+        "--target",
+        "staging",
+        "--allow-remote-demo-seed",
+        "--deployment",
+        "loyal-cheetah-0",
+      ]).preflightCommand,
+    ).toEqual(["pnpm", "convex", "env", "list", "--deployment", "loyal-cheetah-0"]);
+    expect(
+      buildSeedPlan([
+        "--target",
+        "staging",
+        "--allow-remote-demo-seed",
+        "--deployment",
+        "loyal-cheetah-0",
+      ]).command,
+    ).toEqual([
+      "pnpm",
+      "convex",
+      "run",
+      "--deployment",
+      "loyal-cheetah-0",
+      "internal/seed:seedLocalData",
+    ]);
+    expect(
+      buildSeedPlan(["--target", "staging", "--allow-remote-demo-seed"], {
+        CONVEX_STAGING_DEPLOYMENT: "loyal-cheetah-0",
+      }).command,
+    ).toContain("loyal-cheetah-0");
+  });
+
+  it("allows explicit Convex deployment names for production seed targets", () => {
+    expect(
+      buildSeedPlan([
+        "--target",
+        "production",
+        "--allow-remote-demo-seed",
+        "--confirm-production-demo-seed",
+        "--deployment",
+        "unique-swan-357",
+      ]).preflightCommand,
+    ).toEqual(["pnpm", "convex", "env", "list", "--deployment", "unique-swan-357"]);
+    expect(
+      buildSeedPlan(
+        ["--target", "production", "--allow-remote-demo-seed", "--confirm-production-demo-seed"],
+        {
+          CONVEX_PRODUCTION_DEPLOYMENT: "unique-swan-357",
+        },
+      ).command,
+    ).toContain("unique-swan-357");
+  });
+
   it("only stops repo-managed services", () => {
     const plan = buildStopPlan();
 

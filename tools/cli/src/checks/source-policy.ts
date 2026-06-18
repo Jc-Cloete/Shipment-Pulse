@@ -11,7 +11,8 @@ export function checkSourcePolicy(root: string): readonly CheckResult[] {
       file.startsWith("packages/env/") ||
       file === "convex/env.ts" ||
       file === "apps/mobile/src/config/mobile-env.ts" ||
-      file === "apps/web/src/config/env.ts"
+      file === "apps/web/src/config/env.ts" ||
+      file === "tools/cli/src/lib/env.ts"
     ) {
       return false;
     }
