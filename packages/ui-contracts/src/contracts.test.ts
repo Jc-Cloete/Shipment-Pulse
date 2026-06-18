@@ -33,7 +33,15 @@ import {
 
 describe("ui contracts", () => {
   it("defines button variants and sizes", () => {
-    expect(buttonVariants).toEqual(["primary", "secondary", "ghost", "danger", "success"]);
+    expect(buttonVariants).toEqual([
+      "primary",
+      "secondary",
+      "ghost",
+      "danger",
+      "success",
+      "warning",
+      "destructive-outline",
+    ]);
     expect(buttonSizes).toEqual(["sm", "md", "lg"]);
   });
 

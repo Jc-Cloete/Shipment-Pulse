@@ -1,4 +1,12 @@
-export const buttonVariants = ["primary", "secondary", "ghost", "danger", "success"] as const;
+export const buttonVariants = [
+  "primary",
+  "secondary",
+  "ghost",
+  "danger",
+  "success",
+  "warning",
+  "destructive-outline",
+] as const;
 export const buttonSizes = ["sm", "md", "lg"] as const;
 export const componentTones = [
   "neutral",

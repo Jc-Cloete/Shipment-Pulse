@@ -38,14 +38,20 @@ import {
 describe("mobile UI primitives", () => {
   it("renders button role, label, disabled, and loading state", async () => {
     const { getByRole } = await render(
-      <Button disabled loading>
-        Save project
-      </Button>,
+      <>
+        <Button disabled loading>
+          Save project
+        </Button>
+        <Button variant="warning">Acknowledge delay</Button>
+        <Button variant="destructive-outline">Arm cancellation</Button>
+      </>,
     );
 
     const button = getByRole("button", { name: "Save project" });
 
     expect(button.props["accessibilityState"]).toMatchObject({ busy: true, disabled: true });
+    expect(getByRole("button", { name: "Acknowledge delay" })).toBeTruthy();
+    expect(getByRole("button", { name: "Arm cancellation" })).toBeTruthy();
   });
 
   it("connects text input label and error behavior", async () => {

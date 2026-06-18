@@ -50,6 +50,9 @@ export function ComponentGallery(): ReactNode {
         <Stack gap="lg">
           <Text>Mobile components</Text>
           <Button>Primary action</Button>
+          <Button variant="secondary">Secondary action</Button>
+          <Button variant="warning">Acknowledge delay</Button>
+          <Button variant="destructive-outline">Arm cancellation</Button>
           <HeroHeader
             badges={<Badge tone="warning">Temperature alert</Badge>}
             eyebrow="Active shipment"

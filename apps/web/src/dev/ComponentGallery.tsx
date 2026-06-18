@@ -86,6 +86,8 @@ export function ComponentGallery(): ReactNode {
       <Stack gap="sm">
         <Button>Primary action</Button>
         <Button variant="secondary">Secondary action</Button>
+        <Button variant="warning">Acknowledge delay</Button>
+        <Button variant="destructive-outline">Arm cancellation</Button>
         <Button loading>Saving</Button>
         <IconButton icon="archive" label="Archive item" variant="secondary" />
       </Stack>

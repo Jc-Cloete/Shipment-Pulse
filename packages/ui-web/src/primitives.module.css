@@ -115,6 +115,21 @@
   color: var(--ui-color-success-text);
 }
 
+.button-warning {
+  background: var(--ui-color-warning);
+  color: var(--ui-color-warning-text);
+}
+
+.button-destructive-outline {
+  border-color: var(--ui-color-danger);
+  background: transparent;
+  color: var(--ui-color-danger);
+}
+
+.button-destructive-outline:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.12);
+}
+
 .button-sm {
   padding: 6px 10px;
   font-size: 0.875rem;

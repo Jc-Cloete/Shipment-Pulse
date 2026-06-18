@@ -1560,6 +1560,14 @@ function buttonVariantStyle(
     };
   }
 
+  if (variant === "destructive-outline") {
+    return {
+      backgroundColor: theme.color.surface,
+      borderColor: theme.color.danger,
+      borderWidth: StyleSheet.hairlineWidth,
+    };
+  }
+
   return {
     backgroundColor: activeColor,
     borderColor: activeColor,
@@ -1572,8 +1580,16 @@ function buttonTextColor(
   variant: ButtonVariant,
   tone: ComponentTone,
 ): string {
-  if (variant === "primary" || variant === "danger" || variant === "success") {
+  if (
+    variant === "primary" ||
+    variant === "danger" ||
+    variant === "success" ||
+    variant === "warning"
+  ) {
     return buttonVariantTextColor(theme, variant, tone);
+  }
+  if (variant === "destructive-outline") {
+    return theme.color.danger;
   }
   return buttonVariantColor(theme, variant, tone);
 }
@@ -1892,6 +1908,12 @@ function buttonVariantColor(
   if (variant === "success") {
     return theme.color.success;
   }
+  if (variant === "warning") {
+    return theme.color.warning;
+  }
+  if (variant === "destructive-outline") {
+    return theme.color.danger;
+  }
   if (tone !== "neutral") {
     return toneColor(theme, tone);
   }
@@ -1908,6 +1930,12 @@ function buttonVariantTextColor(
   }
   if (variant === "success") {
     return theme.color.successText;
+  }
+  if (variant === "warning") {
+    return theme.color.warningText;
+  }
+  if (variant === "destructive-outline") {
+    return theme.color.danger;
   }
   if (tone !== "neutral") {
     return toneTextColor(theme, tone);

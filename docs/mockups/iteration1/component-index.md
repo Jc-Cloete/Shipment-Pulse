@@ -350,6 +350,9 @@ Source notes:
   armed.
 - Motion: press scale `0.98`; loading swaps icon with spinner without resizing; successful driver
   actions can briefly checkmark before returning to normal.
+- Implementation: `@starter/ui-contracts`, `@starter/ui-web`, and `@starter/ui-mobile` now expose
+  primary, secondary, ghost, danger, success, warning, and destructive-outline button variants;
+  component galleries render the operational warning and guarded-destructive examples.
 
 #### `IconButton`
 
