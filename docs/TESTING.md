@@ -144,7 +144,10 @@ Shipment Pulse web component coverage includes customer portal/detail and admin 
 
 Checkpoint 8 adds focused customer shipment component tests:
 
-- `CustomerShipmentPortal` covers loading, empty, error, populated status/risk filtering, customer table pagination, highest-risk/manual route preview selection, customer-visible exception messages, and archive/cancel visibility only for safe pre-transit statuses.
+- `CustomerShipmentPortal` covers loading, empty, error, populated segmented status filtering,
+  risk filtering, customer table pagination, highest-risk/manual route preview selection,
+  customer-visible exception messages, and archive/cancel visibility only for safe pre-transit
+  statuses.
 - `CustomerShipmentDetail` covers loading, empty, error, delayed exception, customer-safe ETA/risk/timeline/map rendering, delivered proof-of-delivery rendering, archive/cancel gating, and internal-note exclusion.
 
 Run the customer web component slice with:

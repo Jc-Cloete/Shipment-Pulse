@@ -617,9 +617,10 @@ Source notes:
 - Composes: `AppShellDesktop`, `MetricStrip`, `SegmentedControl`, `DataTable`, `RouteMapFrame`,
   `DoughnutChart`, `Button`, `Pagination`.
 - Variants: desktop, mobile web, loading, empty, filtered-empty, create-pending.
-- Implementation: web customer portal composes `Panel`, `SectionHeader`, `SelectField`,
-  `DataTable`, `Pagination`, `Badge`, and `MetadataStrip`; route code owns filtering, paginated
-  table state, selected shipment state, create/archive actions, and customer-safe projection.
+- Implementation: web customer portal composes `Panel`, `SectionHeader`, `SegmentedControl`,
+  `SelectField`, `DataTable`, `Pagination`, `Badge`, and `MetadataStrip`; route code owns status
+  and risk filtering, paginated table state, selected shipment state, create/archive actions, and
+  customer-safe projection.
 
 #### `ShipmentPreviewPanel`
 

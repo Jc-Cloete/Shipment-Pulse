@@ -61,7 +61,12 @@ describe("CustomerShipmentPortal", () => {
     );
 
     const filters = screen.getByRole("group", { name: "Shipment filters" });
-    expect(within(filters).getByRole("combobox", { name: "Status filter" })).toBeInTheDocument();
+    const statusSegments = within(filters).getByRole("group", { name: "Shipment status" });
+    expect(within(statusSegments).getByRole("button", { name: "All statuses 4" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(within(statusSegments).getByRole("button", { name: "Delayed 1" })).toBeInTheDocument();
     expect(within(filters).getByRole("combobox", { name: "Risk filter" })).toBeInTheDocument();
 
     const shipmentList = screen.getByRole("table", { name: "Customer shipments" });
@@ -85,9 +90,7 @@ describe("CustomerShipmentPortal", () => {
     );
     expect(within(preview).getByRole("definition", { name: "Risk" })).toHaveTextContent("High");
 
-    fireEvent.change(within(filters).getByRole("combobox", { name: "Status filter" }), {
-      target: { value: "delayed" },
-    });
+    fireEvent.click(within(statusSegments).getByRole("button", { name: "Delayed 1" }));
     expect(within(shipmentList).getByRole("link", { name: "SP-DELAY" })).toBeInTheDocument();
     expect(within(shipmentList).queryByRole("link", { name: "SP-BOOKED" })).not.toBeInTheDocument();
 

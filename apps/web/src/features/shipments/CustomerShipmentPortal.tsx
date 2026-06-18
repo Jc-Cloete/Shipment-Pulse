@@ -15,6 +15,7 @@ import {
   Pagination,
   Panel,
   SectionHeader,
+  SegmentedControl,
   SelectField,
   Stack,
   type DataTableColumn,
@@ -145,6 +146,7 @@ export function CustomerShipmentPortal({
               setStatusFilter(value);
               setPage(1);
             }}
+            shipments={shipments}
             statusFilter={statusFilter}
           />
           <div className={styles["customerPortalGrid"]}>
@@ -176,30 +178,24 @@ function ShipmentFilters({
   riskFilter,
   setRiskFilter,
   setStatusFilter,
+  shipments,
   statusFilter,
 }: {
   readonly riskFilter: RiskFilter;
   readonly setRiskFilter: (value: RiskFilter) => void;
   readonly setStatusFilter: (value: StatusFilter) => void;
+  readonly shipments: readonly CustomerShipmentSummary[];
   readonly statusFilter: StatusFilter;
 }): ReactNode {
   return (
     <div aria-label="Shipment filters" className={styles["filterBar"]} role="group">
-      <SelectField
-        id="customer-shipment-status-filter"
-        label="Status filter"
+      <SegmentedControl
+        label="Shipment status"
         onValueChange={(value) => {
           setStatusFilter(value as StatusFilter);
         }}
-        options={[
-          { label: "All statuses", value: "all" },
-          ...shipmentStatuses.map((status) => ({
-            label: formatShipmentStatus(status),
-            value: status,
-          })),
-        ]}
+        options={statusFilterOptions(shipments)}
         value={statusFilter}
-        variant="toolbar"
       />
       <SelectField
         id="customer-shipment-risk-filter"
@@ -219,6 +215,21 @@ function ShipmentFilters({
       />
     </div>
   );
+}
+
+function statusFilterOptions(
+  shipments: readonly CustomerShipmentSummary[],
+): readonly { readonly count: number; readonly label: string; readonly value: StatusFilter }[] {
+  return [
+    { count: shipments.length, label: "All statuses", value: "all" },
+    ...shipmentStatuses
+      .map((status) => ({
+        count: shipments.filter((shipment) => shipment.status === status).length,
+        label: formatShipmentStatus(status),
+        value: status,
+      }))
+      .filter((option) => option.count > 0),
+  ];
 }
 
 const shipmentColumns = [
