@@ -105,7 +105,11 @@ export function ComponentGallery(): ReactNode {
             variant="mobile"
           />
           <Panel header={<SectionHeader title="Metric states" />}>
-            <MetricStrip>
+            <MetricStrip
+              accessibilityLabel="Gallery shipment metrics"
+              state="loading"
+              stateMessage="Refreshing metrics"
+            >
               <MetricCard label="Open exceptions" state="selected" tone="danger" value="14" />
               <MetricCard label="On-time performance" state="loading" tone="success" value="91%" />
               <MetricCard label="Telemetry freshness" state="stale" tone="warning" value="4m" />

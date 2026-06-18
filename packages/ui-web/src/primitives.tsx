@@ -53,6 +53,7 @@ import type {
   MetadataItemContract,
   MetadataStripContract,
   MetricCardContract,
+  MetricStripContract,
   MetricTrendContract,
   NavigationItemContract,
   PaginationContract,
@@ -1241,13 +1242,32 @@ export function MetricCard({
   );
 }
 
-export type MetricStripProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
-  readonly children: ReactNode;
-};
+export type MetricStripProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> &
+  Omit<Partial<MetricStripContract>, "stateMessage"> & {
+    readonly children: ReactNode;
+    readonly stateMessage?: ReactNode | undefined;
+  };
 
-export function MetricStrip({ children, className, ...props }: MetricStripProps): ReactNode {
+export function MetricStrip({
+  children,
+  className,
+  state = "default",
+  stateMessage,
+  ...props
+}: MetricStripProps): ReactNode {
   return (
-    <div className={classNames(css("metricStrip"), className)} {...props}>
+    <div
+      aria-busy={panelIsBusy(state) ? true : undefined}
+      aria-live={state === "stale" || state === "live" ? "polite" : undefined}
+      className={classNames(css("metricStrip"), className)}
+      data-state={state}
+      {...props}
+    >
+      {stateMessage === undefined ? null : (
+        <div className={css("metricStripStateMessage")} role={panelStateMessageRole(state)}>
+          {stateMessage}
+        </div>
+      )}
       {children}
     </div>
   );

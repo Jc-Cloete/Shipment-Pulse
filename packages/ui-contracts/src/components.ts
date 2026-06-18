@@ -162,6 +162,11 @@ export type MetricCardContract = {
   readonly value: string;
 };
 
+export type MetricStripContract = {
+  readonly state?: ComponentState | undefined;
+  readonly stateMessage?: string | undefined;
+};
+
 export type BrandLockupContract = {
   readonly name: string;
   readonly variant: BrandLockupVariant;

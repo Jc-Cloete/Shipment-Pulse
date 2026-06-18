@@ -354,6 +354,30 @@ describe("web primitives", () => {
     );
   });
 
+  it("renders metric strip states with accessible messages", () => {
+    render(
+      <Screen>
+        <MetricStrip state="loading" stateMessage="Refreshing metrics">
+          <MetricCard label="Open exceptions" tone="danger" value="14" />
+        </MetricStrip>
+        <MetricStrip state="stale" stateMessage="Metrics are 4m old">
+          <MetricCard label="On-time performance" tone="success" value="91%" />
+        </MetricStrip>
+      </Screen>,
+    );
+
+    expect(screen.getByText("Refreshing metrics").closest("[data-state]")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    expect(screen.getByText("Refreshing metrics")).toHaveAttribute("role", "status");
+    expect(screen.getByText("Metrics are 4m old").closest("[data-state]")).toHaveAttribute(
+      "data-state",
+      "stale",
+    );
+    expect(screen.getByText("Metrics are 4m old")).toHaveAttribute("role", "status");
+  });
+
   it("renders panel state messages with accessible state semantics", () => {
     render(
       <Screen mode="dark">

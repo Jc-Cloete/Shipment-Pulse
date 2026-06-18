@@ -271,6 +271,23 @@ describe("mobile UI primitives", () => {
     );
   });
 
+  it("renders mobile metric strip states with accessible messages", async () => {
+    const { getByLabelText, getByText } = await render(
+      <MetricStrip
+        accessibilityLabel="Shipment metrics"
+        state="loading"
+        stateMessage="Refreshing metrics"
+      >
+        <MetricCard label="Open exceptions" tone="danger" value="14" />
+      </MetricStrip>,
+    );
+
+    expect(getByLabelText("Shipment metrics").props["accessibilityState"]).toMatchObject({
+      busy: true,
+    });
+    expect(getByText("Refreshing metrics").props["accessibilityLiveRegion"]).toBe("polite");
+  });
+
   it("renders mobile panel state messages with accessible state semantics", async () => {
     const { getByLabelText, getByText } = await render(
       <>

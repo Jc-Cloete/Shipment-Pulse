@@ -444,6 +444,8 @@ Source notes:
 - Anatomy: responsive row/grid of `MetricCard`.
 - Variants: four-card customer strip, six-card operations strip, mobile stacked strip.
 - States: loading skeleton, empty metrics, stale data.
+- Implementation: web and mobile `MetricStrip` accept shared state and state-message props so
+  grouped metrics can expose loading/pending, stale, selected, disabled, and empty states.
 
 #### `DataTable`
 

@@ -1367,6 +1367,34 @@
   gap: var(--ui-space-md);
 }
 
+.metricStrip[data-state="loading"],
+.metricStrip[data-state="pending"] {
+  cursor: progress;
+}
+
+.metricStrip[data-state="stale"] {
+  border-radius: var(--ui-radius-md);
+}
+
+.metricStripStateMessage {
+  grid-column: 1 / -1;
+  min-width: 0;
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-eyebrow);
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.metricStrip[data-state="stale"] .metricStripStateMessage {
+  color: var(--ui-color-warning);
+}
+
+.metricStrip[data-state="error"] .metricStripStateMessage,
+.metricStrip[data-state="danger"] .metricStripStateMessage {
+  color: var(--ui-color-danger);
+}
+
 .metricCard {
   display: grid;
   min-width: 0;

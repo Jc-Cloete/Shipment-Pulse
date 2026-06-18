@@ -50,6 +50,7 @@ import type {
   MetadataItemContract,
   MetadataStripContract,
   MetricCardContract,
+  MetricStripContract,
   MetricTrendContract,
   NavigationItemContract,
   PaginationContract,
@@ -1329,12 +1330,60 @@ function metricCardStateStyle(
   return undefined;
 }
 
-export type MetricStripProps = {
+export type MetricStripProps = Omit<Partial<MetricStripContract>, "stateMessage"> & {
+  readonly accessibilityLabel?: string | undefined;
   readonly children: ReactNode;
+  readonly stateMessage?: ReactNode | undefined;
+  readonly testID?: string | undefined;
 };
 
-export function MetricStrip({ children }: MetricStripProps): ReactNode {
-  return <View style={styles.metricStrip}>{children}</View>;
+export function MetricStrip({
+  accessibilityLabel,
+  children,
+  state = "default",
+  stateMessage,
+  testID,
+}: MetricStripProps): ReactNode {
+  return (
+    <View
+      accessibilityLabel={accessibilityLabel}
+      accessibilityLiveRegion={state === "stale" || state === "live" ? "polite" : undefined}
+      accessibilityRole="summary"
+      accessibilityState={{
+        busy: panelIsBusy(state),
+        disabled: state === "disabled",
+        selected: state === "selected",
+      }}
+      style={[styles.metricStrip, metricStripStateStyle(state)]}
+      testID={testID}
+    >
+      {stateMessage === undefined ? null : (
+        <Text
+          accessibilityLiveRegion={panelStateMessageLiveRegion(state)}
+          accessibilityRole={panelStateMessageRole(state)}
+          style={[styles.metricStripStateMessage, panelStateMessageStyle(state)]}
+        >
+          {stateMessage}
+        </Text>
+      )}
+      {children}
+    </View>
+  );
+}
+
+function metricStripStateStyle(
+  state: NonNullable<MetricStripContract["state"]>,
+): StyleProp<ViewStyle> {
+  if (state === "loading" || state === "pending") {
+    return styles.metricStripLoading;
+  }
+  if (state === "stale") {
+    return styles.metricStripStale;
+  }
+  if (state === "disabled") {
+    return styles.disabled;
+  }
+  return undefined;
 }
 
 export type RecordListItem = {
@@ -2966,6 +3015,21 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: lightMobileTheme.space.md,
+    width: "100%",
+  },
+  metricStripLoading: {
+    opacity: 0.82,
+  },
+  metricStripStale: {
+    borderColor: lightMobileTheme.color.warning,
+    borderLeftWidth: 2,
+    paddingLeft: lightMobileTheme.space.sm,
+  },
+  metricStripStateMessage: {
+    ...textBase,
+    color: lightMobileTheme.color.textMuted,
+    fontSize: 12,
+    fontWeight: "700",
     width: "100%",
   },
   metricTrend: {

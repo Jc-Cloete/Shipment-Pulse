@@ -265,7 +265,7 @@ export function ComponentGallery(): ReactNode {
       <Panel
         header={<SectionHeader badge={<Badge tone="danger">14</Badge>} title="Open exceptions" />}
       >
-        <MetricStrip>
+        <MetricStrip state="loading" stateMessage="Refreshing metrics">
           <MetricCard label="Open exceptions" state="selected" tone="danger" value="14" />
           <MetricCard label="On-time performance" state="loading" tone="success" value="91%" />
           <MetricCard label="Telemetry freshness" state="stale" tone="warning" value="4m" />
