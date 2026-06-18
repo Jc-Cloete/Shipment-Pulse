@@ -4,6 +4,21 @@
   gap: var(--ui-space-lg);
 }
 
+.pageTitleRow {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ui-space-lg);
+}
+
+.pageTitleRow h1 {
+  margin: 0;
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-page-title);
+  line-height: 1.05;
+}
+
 .mapSvg {
   width: 100%;
   min-width: 0;
@@ -126,6 +141,12 @@
   align-items: start;
 }
 
+.customerPreviewStack {
+  display: grid;
+  min-width: 0;
+  gap: var(--ui-space-lg);
+}
+
 .shipmentLink {
   display: inline-flex;
   min-height: 36px;
@@ -167,6 +188,11 @@
 }
 
 @media (max-width: 700px) {
+  .pageTitleRow {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
   .chartGrid,
   .customerPortalGrid,
   .metricsGrid,

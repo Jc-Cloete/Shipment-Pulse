@@ -70,7 +70,7 @@ Verification modes:
 
 `--fast` is hook-friendly and limited to docs/source/forbidden-file boundaries. `--changed` is the pre-push gate. `--ci` adds bounded runtime dependency audit to the full local gate. `--public-release` adds bounded gitleaks, reachable-history, and current-tree publish-safety scans.
 
-Checkpoint 12 verification state: `./scripts/verify` passes. Local Convex startup bootstraps anonymous local deployment state through `./scripts/start`, configures local auth env before `convex dev`, and supports the current `EXPO_PUBLIC_CONVEX_URL` keys written by the Convex CLI. The full web Playwright suite passes across desktop and mobile Chromium, and Lighthouse passes with `1.0` category assertions through the full gate.
+Checkpoint 12 verification state: `./scripts/verify` passes. Local Convex startup bootstraps anonymous local deployment state through `./scripts/start`, restarts owned Convex listeners on fresh e2e runs before probing fixed local ports, and supports the current `EXPO_PUBLIC_CONVEX_URL` keys written by the Convex CLI. The full web Playwright suite passes across desktop and mobile Chromium, and Lighthouse passes with `1.0` category assertions through the full gate.
 
 Phase 8 provisioning/lifecycle smokes:
 

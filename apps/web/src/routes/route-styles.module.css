@@ -49,6 +49,241 @@
   padding-block: var(--ui-space-xl);
 }
 
+.mainApp {
+  min-height: 100vh;
+  padding-block: 0;
+}
+
+.appShell {
+  display: grid;
+  min-height: 100vh;
+  background: var(--ui-color-surface-canvas, var(--ui-color-surface));
+}
+
+.appShellBody {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-height: calc(100vh - var(--ui-topbar-desktop, 56px));
+}
+
+.appContentColumn {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+}
+
+.appContent {
+  width: min(100% - 32px, 1440px);
+  margin-inline: auto;
+  padding-block: var(--ui-space-xl);
+}
+
+.appLocalTools {
+  width: min(100% - 32px, 1440px);
+  margin: var(--ui-space-md) auto 0;
+  border: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-color-surface-panel, var(--ui-color-surface-raised));
+  padding: var(--ui-space-md);
+}
+
+.appLocalTools [role="group"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-sm);
+}
+
+.appBrandButton {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  border: 0;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+.appBrandButton:focus-visible {
+  outline: 2px solid var(--ui-color-focus);
+  outline-offset: 4px;
+}
+
+.commandSearch {
+  position: relative;
+  z-index: 20;
+  width: min(48vw, 520px);
+  min-width: 280px;
+}
+
+.commandSearchFrame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--ui-space-sm);
+  align-items: center;
+  min-height: 40px;
+  border: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-panel-raised, var(--ui-color-surface-raised));
+  padding: 4px 8px 4px 12px;
+  transition:
+    border-color var(--ui-motion-fast) var(--ui-motion-easing-standard),
+    box-shadow var(--ui-motion-fast) var(--ui-motion-easing-standard);
+}
+
+.commandSearchFrame:focus-within {
+  border-color: var(--ui-color-border-strong, var(--ui-color-border));
+  box-shadow: 0 0 0 3px var(--ui-color-primary-soft);
+}
+
+.commandSearchInput {
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ui-color-text);
+  font: inherit;
+  font-size: var(--ui-font-size-body);
+}
+
+.commandSearchInput::placeholder {
+  color: var(--ui-color-text-muted);
+}
+
+.commandResults {
+  position: absolute;
+  top: calc(100% + var(--ui-space-xs));
+  right: 0;
+  left: 0;
+  z-index: 40;
+  display: grid;
+  gap: var(--ui-space-xs);
+  overflow: hidden;
+  border: 1px solid var(--ui-color-border-strong, var(--ui-color-border));
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-color-surface-panel-glass, var(--ui-color-surface-panel));
+  box-shadow: var(--ui-shadow-panel);
+  padding: var(--ui-space-xs);
+  backdrop-filter: blur(14px);
+}
+
+.commandSearchMeta,
+.commandEmpty {
+  margin: 0;
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-body);
+  padding: var(--ui-space-sm) var(--ui-space-md);
+}
+
+.commandList {
+  display: grid;
+  gap: var(--ui-space-xs);
+  max-height: min(420px, 70vh);
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.commandResult {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--ui-space-md);
+  align-items: center;
+  min-height: 54px;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: var(--ui-color-text);
+  cursor: pointer;
+  font: inherit;
+  padding: var(--ui-space-sm) var(--ui-space-md);
+  text-align: left;
+}
+
+.commandResult:hover,
+.commandResult[aria-selected="true"] {
+  border-color: var(--ui-color-border-subtle, var(--ui-color-border));
+  background: var(--ui-color-primary-soft);
+}
+
+.commandResult:focus-visible {
+  outline: 2px solid var(--ui-color-focus);
+  outline-offset: 2px;
+}
+
+.commandResultText {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.commandResultLabel {
+  overflow: hidden;
+  color: var(--ui-color-text);
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.commandResultDescription {
+  overflow: hidden;
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-eyebrow);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.commandResultCategory {
+  border: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
+  border-radius: var(--ui-radius-full);
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-eyebrow);
+  font-weight: 750;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+
+.shellPopoverRow {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  display: flex;
+  width: min(100% - 32px, 1440px);
+  justify-content: flex-end;
+  gap: var(--ui-space-sm);
+  margin: var(--ui-space-sm) auto 0;
+}
+
+.shellPopover {
+  display: grid;
+  min-width: min(100%, 320px);
+  gap: var(--ui-space-sm);
+  border: 1px solid var(--ui-color-border-strong, var(--ui-color-border));
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-color-surface-panel-glass, var(--ui-color-surface-panel));
+  box-shadow: var(--ui-shadow-panel);
+  color: var(--ui-color-text);
+  padding: var(--ui-space-md);
+  backdrop-filter: blur(14px);
+}
+
+.shellPopover button {
+  min-height: 36px;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-panel-raised, var(--ui-color-surface-raised));
+  color: var(--ui-color-text);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 6px 10px;
+  text-align: left;
+}
+
 .hero {
   display: grid;
   gap: var(--ui-space-lg);
@@ -131,7 +366,7 @@
   padding: var(--ui-space-lg);
 }
 
-.telemetryPanel h3 {
+.telemetryPanel h2 {
   margin: 0;
 }
 
@@ -208,5 +443,14 @@
 
   .telemetryGrid {
     grid-template-columns: 1fr;
+  }
+
+  .appShellBody {
+    grid-template-columns: 1fr;
+  }
+
+  .commandSearch {
+    width: 100%;
+    min-width: 0;
   }
 }

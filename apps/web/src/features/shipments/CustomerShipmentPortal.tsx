@@ -12,6 +12,8 @@ import {
   ErrorState,
   LoadingState,
   MetadataStrip,
+  MetricCard,
+  MetricStrip,
   Pagination,
   Panel,
   SectionHeader,
@@ -21,6 +23,12 @@ import {
   type DataTableColumn,
   type DataTableRow,
 } from "@starter/ui-web";
+import {
+  ChartPanel,
+  DoughnutChart,
+  type ChartLegendItem,
+  type ChartSegment,
+} from "@starter/ui-web/charts";
 import { useMemo, useState, type ReactNode } from "react";
 import { ShipmentForm } from "./ShipmentForm.js";
 import { ShipmentMap } from "./ShipmentMap.js";
@@ -46,6 +54,18 @@ export type CustomerShipmentPortalProps = {
 
 type StatusFilter = "all" | ShipmentStatusView;
 type RiskFilter = "all" | ShipmentRiskView;
+type CustomerPortalMetrics = {
+  readonly activeCount: number;
+  readonly atRiskCount: number;
+  readonly deliveredCount: number;
+  readonly inTransitCount: number;
+};
+type StatusDistributionItem = {
+  readonly count: number;
+  readonly label: string;
+  readonly status: ShipmentStatusView;
+  readonly tone: "neutral" | "primary" | "success" | "warning" | "danger";
+};
 const customerShipmentPageSize = 3;
 
 export function CustomerShipmentPortal({
@@ -63,6 +83,7 @@ export function CustomerShipmentPortal({
   const [riskFilter, setRiskFilter] = useState<RiskFilter>("all");
   const [page, setPage] = useState(1);
   const [selectedShipmentId, setSelectedShipmentId] = useState<string>();
+  const [createWorkflowOpen, setCreateWorkflowOpen] = useState(false);
   const filteredShipments = useMemo(
     () =>
       shipments.filter((shipment) => {
@@ -86,6 +107,8 @@ export function CustomerShipmentPortal({
   const previewShipment =
     filteredShipments.find((shipment) => shipment.id === selectedShipmentId) ??
     highestRiskShipment(filteredShipments);
+  const metrics = customerPortalMetrics(filteredShipments);
+  const statusDistribution = customerStatusDistribution(filteredShipments);
 
   if (state === "loading") {
     return (
@@ -111,21 +134,57 @@ export function CustomerShipmentPortal({
 
   return (
     <section className={styles["section"]}>
-      <div>
-        <h2>{copy.shipments.customerPortalTitle}</h2>
-        <p className={styles["timelineMeta"]}>
-          Track active shipments, delivery risk, and proof of delivery from the customer view.
-        </p>
+      <div className={styles["pageTitleRow"]}>
+        <div>
+          <h1>{copy.shipments.customerPortalTitle}</h1>
+          <p className={styles["timelineMeta"]}>
+            Track active shipments, delivery risk, and proof of delivery from the customer view.
+          </p>
+        </div>
+        <Button
+          aria-expanded={createWorkflowOpen}
+          aria-label={
+            createWorkflowOpen ? "Create shipment form is open" : "Open create shipment form"
+          }
+          disabled={createWorkflowOpen}
+          onClick={() => {
+            setCreateWorkflowOpen(true);
+          }}
+        >
+          {copy.shipments.create}
+        </Button>
       </div>
-      <Panel header={<SectionHeader title={copy.shipments.create} />} variant="workflow">
-        <ShipmentForm
-          formError={createError}
-          onSubmit={onCreate}
-          pending={pendingCreate}
-          resetOnSuccessfulSubmit
-          submitLabel={copy.shipments.create}
-        />
-      </Panel>
+      {createWorkflowOpen ? (
+        <Panel
+          aria-label="Create shipment workflow"
+          header={
+            <SectionHeader
+              actions={
+                <Button
+                  aria-label="Close create shipment form"
+                  onClick={() => {
+                    setCreateWorkflowOpen(false);
+                  }}
+                  size="sm"
+                  variant="secondary"
+                >
+                  Close
+                </Button>
+              }
+              title={copy.shipments.create}
+            />
+          }
+          variant="workflow"
+        >
+          <ShipmentForm
+            formError={createError}
+            onSubmit={onCreate}
+            pending={pendingCreate}
+            resetOnSuccessfulSubmit
+            submitLabel={copy.shipments.create}
+          />
+        </Panel>
+      ) : null}
       {actionError === undefined ? null : (
         <ErrorState title="Shipment action failed" description={actionError} />
       )}
@@ -136,6 +195,7 @@ export function CustomerShipmentPortal({
         />
       ) : (
         <Stack gap="lg">
+          <CustomerMetricStrip metrics={metrics} />
           <ShipmentFilters
             riskFilter={riskFilter}
             setRiskFilter={(value) => {
@@ -166,12 +226,135 @@ export function CustomerShipmentPortal({
               shipments={paginatedShipments}
               totalShipmentCount={filteredShipments.length}
             />
-            <ShipmentPreview shipment={previewShipment} />
+            <div className={styles["customerPreviewStack"]}>
+              <ShipmentPreview shipment={previewShipment} />
+              <CustomerStatusChart statusDistribution={statusDistribution} />
+            </div>
           </div>
         </Stack>
       )}
     </section>
   );
+}
+
+function CustomerMetricStrip({ metrics }: { readonly metrics: CustomerPortalMetrics }): ReactNode {
+  return (
+    <MetricStrip>
+      <MetricCard
+        aria-label={`Active shipments: ${String(metrics.activeCount)}`}
+        label="Active"
+        tone="primary"
+        trend={{ direction: "up", label: `${String(metrics.activeCount)} visible` }}
+        value={String(metrics.activeCount)}
+      />
+      <MetricCard
+        aria-label={`In transit shipments: ${String(metrics.inTransitCount)}`}
+        label="In transit"
+        tone="info"
+        trend={{ direction: "up", label: `${String(metrics.inTransitCount)} moving` }}
+        value={String(metrics.inTransitCount)}
+      />
+      <MetricCard
+        aria-label={`At risk shipments: ${String(metrics.atRiskCount)}`}
+        label="At risk"
+        tone={metrics.atRiskCount > 0 ? "danger" : "success"}
+        trend={{
+          direction: metrics.atRiskCount > 0 ? "up" : "flat",
+          label: `${String(metrics.atRiskCount)} need attention`,
+        }}
+        value={String(metrics.atRiskCount)}
+      />
+      <MetricCard
+        aria-label={`Delivered shipments: ${String(metrics.deliveredCount)}`}
+        label="Delivered"
+        tone="success"
+        trend={{ direction: "up", label: `${String(metrics.deliveredCount)} complete` }}
+        value={String(metrics.deliveredCount)}
+      />
+    </MetricStrip>
+  );
+}
+
+function CustomerStatusChart({
+  statusDistribution,
+}: {
+  readonly statusDistribution: readonly StatusDistributionItem[];
+}): ReactNode {
+  const visibleCount = statusDistribution.reduce((total, item) => total + item.count, 0);
+  const shipmentLabel = visibleCount === 1 ? "shipment" : "shipments";
+
+  return (
+    <ChartPanel
+      legend={statusChartLegend(statusDistribution)}
+      summary={`${String(visibleCount)} visible ${shipmentLabel} by current status.`}
+      title="Customer status distribution"
+      variant="compact"
+    >
+      <DoughnutChart
+        centerLabel="Visible"
+        centerValue={String(visibleCount)}
+        label="Customer status distribution chart"
+        segments={statusChartSegments(statusDistribution)}
+      />
+    </ChartPanel>
+  );
+}
+
+function customerPortalMetrics(
+  shipments: readonly CustomerShipmentSummary[],
+): CustomerPortalMetrics {
+  return {
+    activeCount: shipments.filter((shipment) => shipment.status !== "delivered").length,
+    atRiskCount: shipments.filter(
+      (shipment) => shipment.riskLevel === "high" || shipment.riskLevel === "medium",
+    ).length,
+    deliveredCount: shipments.filter((shipment) => shipment.status === "delivered").length,
+    inTransitCount: shipments.filter((shipment) =>
+      ["assigned", "in_transit", "delayed", "exception"].includes(shipment.status),
+    ).length,
+  };
+}
+
+function customerStatusDistribution(
+  shipments: readonly CustomerShipmentSummary[],
+): readonly StatusDistributionItem[] {
+  return shipmentStatuses
+    .map((status) => ({
+      count: shipments.filter((shipment) => shipment.status === status).length,
+      label: formatShipmentStatus(status),
+      status,
+      tone: statusTone(status),
+    }))
+    .filter((item) => item.count > 0);
+}
+
+function statusChartLegend(
+  statusDistribution: readonly StatusDistributionItem[],
+): readonly ChartLegendItem[] {
+  if (statusDistribution.length === 0) {
+    return [{ label: "No visible shipments", tone: "neutral", value: "0" }];
+  }
+
+  return statusDistribution.map((item) => ({
+    label: item.label,
+    tone: item.tone,
+    value: String(item.count),
+  }));
+}
+
+function statusChartSegments(
+  statusDistribution: readonly StatusDistributionItem[],
+): readonly ChartSegment[] {
+  if (statusDistribution.length === 0) {
+    return [{ id: "empty", label: "No visible shipments", tone: "neutral", value: 1 }];
+  }
+
+  return statusDistribution.map((item) => ({
+    id: item.status,
+    label: item.label,
+    tone: item.tone,
+    value: item.count,
+  }));
 }
 
 function ShipmentFilters({

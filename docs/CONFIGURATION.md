@@ -33,7 +33,7 @@ Real environments require Clerk JWT config:
 
 These values are separate from frontend Clerk publishable keys and server-side Clerk secret keys. Convex uses them only to verify JWTs.
 
-`./scripts/start` owns local Convex bootstrap for development and tests. It selects an existing local deployment when present, initializes an anonymous local deployment when `.env.local` is missing, configures the local auth env values before `convex dev` starts, and seeds deterministic Shipment Pulse data after the local backend responds. The startup/status tooling accepts both older Convex CLI keys (`CONVEX_URL`, `CONVEX_SITE_URL`) and current anonymous-local keys (`EXPO_PUBLIC_CONVEX_URL`, `EXPO_PUBLIC_CONVEX_SITE_URL`).
+`./scripts/start` owns local Convex bootstrap for development and tests. It selects an existing local deployment when present, initializes an anonymous local deployment when `.env.local` is missing, restarts owned Convex listeners on fresh runs before probing the fixed local ports, configures local auth env values against the responding backend, and seeds deterministic Shipment Pulse data after the local backend responds. Status tooling accepts both older Convex CLI keys (`CONVEX_URL`, `CONVEX_SITE_URL`) and current anonymous-local keys (`EXPO_PUBLIC_CONVEX_URL`, `EXPO_PUBLIC_CONVEX_SITE_URL`) when reading local state.
 
 ## Local Generated State
 

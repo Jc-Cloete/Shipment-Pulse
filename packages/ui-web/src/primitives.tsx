@@ -1869,7 +1869,10 @@ function SideNavItem({
         className={className}
         data-active={item.active === true ? "true" : "false"}
         href={item.href}
-        onClick={() => {
+        onClick={(event) => {
+          if (item.onSelect !== undefined) {
+            event.preventDefault();
+          }
           item.onSelect?.(item.id);
         }}
       >

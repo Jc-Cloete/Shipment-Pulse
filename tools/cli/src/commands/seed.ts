@@ -16,9 +16,21 @@ export function runSeed(root: string, args: readonly string[]): CommandResult {
   }
 
   const target = parseLifecycleTarget(readFlagValue(args, "--target"));
-  const result = spawnSync("pnpm", ["convex", "run", "internal/seed:seedLocalData"], {
-    stdio: "inherit",
-  });
+  const result = spawnSync(
+    "env",
+    [
+      "CONVEX_AGENT_MODE=anonymous",
+      "CONVEX_DEPLOYMENT=local:anonymous-agent",
+      "CONVEX_LOCAL_BACKEND_STARTUP_TIMEOUT_SECS=120",
+      "pnpm",
+      "convex",
+      "run",
+      "internal/seed:seedLocalData",
+    ],
+    {
+      stdio: "inherit",
+    },
+  );
 
   if (result.status !== 0) {
     return {

@@ -4,6 +4,7 @@ import type {
   ComponentTone,
 } from "@starter/ui-contracts";
 import type { CSSProperties, ReactNode } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -12,7 +13,6 @@ import {
   LineChart,
   Pie,
   PieChart,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
@@ -76,25 +76,27 @@ export function DoughnutChart({
 }: DoughnutChartProps): ReactNode {
   return (
     <div aria-label={label} className={css("chartVisual")} role="img">
-      <ResponsiveContainer height="100%" width="100%">
-        <PieChart margin={{ bottom: 8, left: 8, right: 8, top: 8 }}>
-          <Pie
-            cx="50%"
-            cy="50%"
-            data={segments.map((segment) => ({ ...segment, fill: toneHex(segment.tone) }))}
-            dataKey="value"
-            innerRadius="62%"
-            isAnimationActive
-            nameKey="label"
-            outerRadius="88%"
-            paddingAngle={2}
-          />
-          <Tooltip
-            content={<ChartTooltipContent ariaLabel={label} />}
-            wrapperStyle={tooltipWrapperStyle}
-          />
-        </PieChart>
-      </ResponsiveContainer>
+      <ChartFrame>
+        {({ height, width }) => (
+          <PieChart height={height} margin={{ bottom: 8, left: 8, right: 8, top: 8 }} width={width}>
+            <Pie
+              cx="50%"
+              cy="50%"
+              data={segments.map((segment) => ({ ...segment, fill: toneHex(segment.tone) }))}
+              dataKey="value"
+              innerRadius="62%"
+              isAnimationActive
+              nameKey="label"
+              outerRadius="88%"
+              paddingAngle={2}
+            />
+            <Tooltip
+              content={<ChartTooltipContent ariaLabel={label} />}
+              wrapperStyle={tooltipWrapperStyle}
+            />
+          </PieChart>
+        )}
+      </ChartFrame>
       {centerValue === undefined ? null : (
         <span aria-hidden="true" className={css("doughnutCenter")}>
           <span className={css("doughnutCenterValue")}>{centerValue}</span>
@@ -127,21 +129,28 @@ export type StackedBarChartProps = {
 export function StackedBarChart({ bars, label, series }: StackedBarChartProps): ReactNode {
   return (
     <div aria-label={label} className={css("chartVisual")} role="img">
-      <ResponsiveContainer height="100%" width="100%">
-        <BarChart data={bars} margin={{ bottom: 8, left: 0, right: 12, top: 8 }}>
-          <CartesianGrid stroke="rgba(148, 163, 184, 0.22)" vertical={false} />
-          <XAxis dataKey="label" stroke="#94a3b8" tickLine={false} />
-          <YAxis stroke="#94a3b8" tickLine={false} width={32} />
-          <Tooltip
-            content={<ChartTooltipContent ariaLabel={label} />}
-            cursor={{ fill: "rgba(148, 163, 184, 0.12)" }}
-            wrapperStyle={tooltipWrapperStyle}
-          />
-          {series.map((item) => (
-            <Bar dataKey={item.id} fill={toneHex(item.tone)} key={item.id} stackId="throughput" />
-          ))}
-        </BarChart>
-      </ResponsiveContainer>
+      <ChartFrame>
+        {({ height, width }) => (
+          <BarChart
+            data={bars}
+            height={height}
+            margin={{ bottom: 8, left: 0, right: 12, top: 8 }}
+            width={width}
+          >
+            <CartesianGrid stroke="rgba(148, 163, 184, 0.22)" vertical={false} />
+            <XAxis dataKey="label" stroke="#94a3b8" tickLine={false} />
+            <YAxis stroke="#94a3b8" tickLine={false} width={32} />
+            <Tooltip
+              content={<ChartTooltipContent ariaLabel={label} />}
+              cursor={{ fill: "rgba(148, 163, 184, 0.12)" }}
+              wrapperStyle={tooltipWrapperStyle}
+            />
+            {series.map((item) => (
+              <Bar dataKey={item.id} fill={toneHex(item.tone)} key={item.id} stackId="throughput" />
+            ))}
+          </BarChart>
+        )}
+      </ChartFrame>
       <ChartLegend
         className={css("chartInlineLegend")}
         items={series.map((item) => ({ label: item.label, tone: item.tone }))}
@@ -161,23 +170,30 @@ export function Sparkline({ label, points, tone = "primary" }: SparklineProps): 
 
   return (
     <div aria-label={label} className={css("sparkline")} role="img">
-      <ResponsiveContainer height="100%" width="100%">
-        <LineChart data={data} margin={{ bottom: 4, left: 4, right: 4, top: 4 }}>
-          <Line
-            dataKey="value"
-            dot={false}
-            isAnimationActive
-            stroke={toneHex(tone)}
-            strokeWidth={2}
-            type="monotone"
-          />
-          <Tooltip
-            content={<ChartTooltipContent ariaLabel={label} compact />}
-            cursor={{ stroke: "rgba(148, 163, 184, 0.32)", strokeWidth: 1 }}
-            wrapperStyle={tooltipWrapperStyle}
-          />
-        </LineChart>
-      </ResponsiveContainer>
+      <ChartFrame>
+        {({ height, width }) => (
+          <LineChart
+            data={data}
+            height={height}
+            margin={{ bottom: 4, left: 4, right: 4, top: 4 }}
+            width={width}
+          >
+            <Line
+              dataKey="value"
+              dot={false}
+              isAnimationActive
+              stroke={toneHex(tone)}
+              strokeWidth={2}
+              type="monotone"
+            />
+            <Tooltip
+              content={<ChartTooltipContent ariaLabel={label} compact />}
+              cursor={{ stroke: "rgba(148, 163, 184, 0.32)", strokeWidth: 1 }}
+              wrapperStyle={tooltipWrapperStyle}
+            />
+          </LineChart>
+        )}
+      </ChartFrame>
     </div>
   );
 }
@@ -248,6 +264,68 @@ type ChartLegendProps = {
   readonly className?: string | undefined;
   readonly items: readonly ChartLegendItem[];
 };
+
+type ChartFrameSize = {
+  readonly height: number;
+  readonly width: number;
+};
+
+type ChartFrameProps = {
+  readonly children: (size: ChartFrameSize) => ReactNode;
+};
+
+function ChartFrame({ children }: ChartFrameProps): ReactNode {
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const [size, setSize] = useState<ChartFrameSize | null>(null);
+
+  useLayoutEffect(() => {
+    const frame = frameRef.current;
+
+    if (frame === null) {
+      return undefined;
+    }
+
+    const updateSize = (): void => {
+      const rect = frame.getBoundingClientRect();
+      const nextSize = {
+        height: Math.floor(rect.height),
+        width: Math.floor(rect.width),
+      };
+
+      if (nextSize.height <= 0 || nextSize.width <= 0) {
+        return;
+      }
+
+      setSize((currentSize) =>
+        currentSize?.height === nextSize.height && currentSize.width === nextSize.width
+          ? currentSize
+          : nextSize,
+      );
+    };
+
+    updateSize();
+
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", updateSize);
+      return () => {
+        window.removeEventListener("resize", updateSize);
+      };
+    }
+
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(frame);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  return (
+    <div className={css("chartFrame")} ref={frameRef}>
+      {size === null ? null : children(size)}
+    </div>
+  );
+}
 
 function ChartLegend({ className, items }: ChartLegendProps): ReactNode {
   return (

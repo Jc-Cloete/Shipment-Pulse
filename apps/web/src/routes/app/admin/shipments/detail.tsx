@@ -138,6 +138,9 @@ export function AdminShipmentDetailRoute(): ReactNode {
       onAssignDriver={async (driverUserId) => {
         await runAction("assign", async () => {
           await assignDriver({ driverUserId: driverUserId as UserId, shipmentId });
+          const driverName =
+            driverOptions.find((driver) => driver.userId === driverUserId)?.displayName ??
+            "selected driver";
           telemetry.recordEvent({
             attributes: { driverUserId, shipmentId, source: "admin-detail" },
             name: "shipment.driver_assignment.changed",
@@ -148,7 +151,7 @@ export function AdminShipmentDetailRoute(): ReactNode {
                 ? []
                 : [adminDetailToSnapshot({ ...adminDetail, assignedDriverUserId: driverUserId })],
           });
-          setActionMessage("Assigned to Maya Driver.");
+          setActionMessage(`Assigned to ${driverName}.`);
         });
       }}
       onBack={() => {

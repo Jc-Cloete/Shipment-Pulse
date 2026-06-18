@@ -18,7 +18,7 @@ import {
   TextInput,
   Timeline,
 } from "@starter/ui-web";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ShipmentMap, ShipmentTimeline } from "../shipments/index.js";
 import styles from "./admin-operations.module.css";
 import type {
@@ -77,6 +77,47 @@ export function AdminShipmentConsole({
     detail?.status ?? "booked",
   );
 
+  useEffect(() => {
+    if (detail === null) {
+      return;
+    }
+
+    setCurrentEta(new Date(detail.currentEta).toISOString());
+    setStatus(detail.status);
+  }, [detail]);
+
+  useEffect(() => {
+    if (detail === null) {
+      if (selectedDriverUserId.length > 0 && driverOptions.length === 0) {
+        setSelectedDriverUserId("");
+      }
+
+      return;
+    }
+
+    const preferredDriverUserId = detail.assignedDriverUserId ?? driverOptions[0]?.userId ?? "";
+
+    if (preferredDriverUserId.length === 0) {
+      if (selectedDriverUserId.length > 0) {
+        setSelectedDriverUserId("");
+      }
+
+      return;
+    }
+
+    if (selectedDriverUserId === preferredDriverUserId) {
+      return;
+    }
+
+    const driverOptionExists = driverOptions.some(
+      (driver) => driver.userId === selectedDriverUserId,
+    );
+
+    if (detail.assignedDriverUserId !== undefined || !driverOptionExists) {
+      setSelectedDriverUserId(preferredDriverUserId);
+    }
+  }, [detail, driverOptions, selectedDriverUserId]);
+
   if (state === "loading") {
     return <LoadingState title="Loading admin shipment" description="Fetching shipment console." />;
   }
@@ -106,7 +147,6 @@ export function AdminShipmentConsole({
 
   return (
     <section className={styles["section"]}>
-      <h2>Admin shipment console</h2>
       <HeroHeader
         actions={
           <Button onClick={onBack} variant="secondary">
@@ -153,8 +193,8 @@ export function AdminShipmentConsole({
             }
           >
             <Timeline
-              events={detail.events.map((event) => ({
-                id: `${event.label}-${String(event.createdAt)}`,
+              events={detail.events.map((event, index) => ({
+                id: `${event.label}-${event.visibility}-${String(event.createdAt)}-${String(index)}`,
                 meta: event.description,
                 timestamp: formatDateTime(event.createdAt),
                 title: event.label,
@@ -197,7 +237,7 @@ export function AdminShipmentConsole({
           </Panel>
           <Panel header={<SectionHeader title="Shipment assignment" />} variant="workflow">
             <SelectField
-              disabled={pendingAction === "assign"}
+              disabled={pendingAction === "assign" || driverOptions.length === 0}
               id="admin-console-driver"
               label="Driver"
               onValueChange={setSelectedDriverUserId}

@@ -2,7 +2,7 @@
 import "@testing-library/jest-dom/vitest";
 import { testIds } from "@starter/core";
 import { Screen } from "@starter/ui-web";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { AdminShipmentConsole } from "./AdminShipmentConsole.js";
 import type { AdminDriverOption, AdminShipmentDetailView } from "./admin-operation-types.js";
@@ -40,8 +40,14 @@ describe("AdminShipmentConsole", () => {
     ).toHaveLength(2);
     expect(screen.getByRole("region", { name: "Shipment assignment" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Assignment actions" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Assign driver" })).toBeEnabled();
     expect(screen.getByRole("group", { name: "Internal note actions" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "ETA status actions" })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "ETA and customer status" })).getByLabelText(
+        "Status",
+      ),
+    ).toHaveValue("exception");
     expect(screen.getByRole("region", { name: "Resolve exception" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Resolve exception actions" })).toBeInTheDocument();
   });
@@ -67,6 +73,50 @@ describe("AdminShipmentConsole", () => {
 
     expect(screen.getByRole("button", { name: "Assign driver" })).toBeDisabled();
     expect(screen.getByText("Assigned to Maya Driver.")).toBeInTheDocument();
+  });
+
+  it("hydrates form state when detail and drivers arrive after loading", async () => {
+    const { rerender } = render(
+      <Screen>
+        <AdminShipmentConsole
+          detail={null}
+          driverOptions={[]}
+          onAcknowledgeException={async () => {}}
+          onAddInternalNote={async () => {}}
+          onAdjustEtaAndStatus={async () => {}}
+          onAssignDriver={async () => {}}
+          onBack={() => {}}
+          onResolveException={async () => {}}
+          state="loading"
+        />
+      </Screen>,
+    );
+
+    rerender(
+      <Screen>
+        <AdminShipmentConsole
+          detail={shipmentDetail}
+          driverOptions={driverOptions}
+          onAcknowledgeException={async () => {}}
+          onAddInternalNote={async () => {}}
+          onAdjustEtaAndStatus={async () => {}}
+          onAssignDriver={async () => {}}
+          onBack={() => {}}
+          onResolveException={async () => {}}
+          state="ready"
+        />
+      </Screen>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Assign driver" })).toBeEnabled();
+    });
+    expect(screen.getByLabelText("Driver")).toHaveValue("driver-maya");
+    const etaStatusPanel = screen.getByRole("region", { name: "ETA and customer status" });
+    expect(within(etaStatusPanel).getByLabelText("Status")).toHaveValue("exception");
+    expect(within(etaStatusPanel).getByLabelText("Current ETA")).toHaveValue(
+      "2026-01-15T16:00:00.000Z",
+    );
   });
 
   it("submits assignment, acknowledgement, internal notes, and resolution payloads", async () => {

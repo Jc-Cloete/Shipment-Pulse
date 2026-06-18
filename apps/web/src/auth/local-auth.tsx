@@ -39,6 +39,8 @@ export type LocalAuthContextValue = {
 const LocalAuthContext = createContext<LocalAuthContextValue | null>(null);
 const defaultLocalAuthUrl = "http://127.0.0.1:4522";
 const localAuthProxyUrl = "/__local-auth";
+const localAuthTokenMaxAttempts = 3;
+const localAuthTokenRetryDelayMs = 150;
 
 type LocalAuthTokenResponse = {
   readonly token?: string;
@@ -52,6 +54,70 @@ export function localAuthTokenEndpoint(
   }
 
   return `${config.localAuthUrl ?? defaultLocalAuthUrl}/token`;
+}
+
+export async function fetchLocalAuthAccessToken(
+  userId: LocalAuthUserId,
+  config: Pick<WebPublicConfig, "appEnv" | "localAuthUrl"> = webConfig,
+): Promise<string | null> {
+  const endpoints = localAuthTokenEndpoints(config);
+
+  for (let attempt = 0; attempt < localAuthTokenMaxAttempts; attempt += 1) {
+    for (const endpoint of endpoints) {
+      const token = await fetchLocalAuthAccessTokenFromEndpoint(endpoint, userId);
+
+      if (token !== null) {
+        return token;
+      }
+    }
+
+    if (attempt < localAuthTokenMaxAttempts - 1) {
+      await delay(localAuthTokenRetryDelayMs);
+    }
+  }
+
+  return null;
+}
+
+function localAuthTokenEndpoints(
+  config: Pick<WebPublicConfig, "appEnv" | "localAuthUrl">,
+): readonly string[] {
+  const primaryEndpoint = localAuthTokenEndpoint(config);
+  const directEndpoint = `${config.localAuthUrl ?? defaultLocalAuthUrl}/token`;
+
+  if (primaryEndpoint === directEndpoint) {
+    return [primaryEndpoint];
+  }
+
+  return [primaryEndpoint, directEndpoint];
+}
+
+async function fetchLocalAuthAccessTokenFromEndpoint(
+  endpoint: string,
+  userId: LocalAuthUserId,
+): Promise<string | null> {
+  try {
+    const response = await fetch(endpoint, {
+      body: JSON.stringify({ userId }),
+      headers: { "content-type": "application/json" },
+      method: "POST",
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const body = (await response.json()) as LocalAuthTokenResponse;
+    return typeof body.token === "string" ? body.token : null;
+  } catch {
+    return null;
+  }
+}
+
+async function delay(durationMs: number): Promise<void> {
+  await new Promise((resolve) => {
+    setTimeout(resolve, durationMs);
+  });
 }
 
 export function LocalAuthProvider({ children }: { readonly children: ReactNode }): ReactNode {
@@ -105,18 +171,7 @@ export function useLocalConvexAuth(): {
 } {
   const { selectedUserId } = useLocalAuth();
   const fetchAccessToken = useCallback(async () => {
-    const response = await fetch(localAuthTokenEndpoint(), {
-      body: JSON.stringify({ userId: selectedUserId }),
-      headers: { "content-type": "application/json" },
-      method: "POST",
-    });
-
-    if (!response.ok) {
-      return null;
-    }
-
-    const body = (await response.json()) as LocalAuthTokenResponse;
-    return typeof body.token === "string" ? body.token : null;
+    return await fetchLocalAuthAccessToken(selectedUserId);
   }, [selectedUserId]);
 
   return {

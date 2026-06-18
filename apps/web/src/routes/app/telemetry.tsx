@@ -81,7 +81,7 @@ export function TelemetryRoute(): ReactNode {
   return (
     <section className={styles["telemetryRoute"]}>
       <div>
-        <h2>Trace viewer</h2>
+        <h1>Trace viewer</h1>
         <p className={styles["muted"]}>{webConfig.telemetryCollectorUrl}</p>
       </div>
       <div className={styles["telemetryGrid"]}>
@@ -117,7 +117,7 @@ function TraceList({
 }): ReactNode {
   return (
     <div className={styles["telemetryPanel"]}>
-      <h3>Traces</h3>
+      <h2>Traces</h2>
       <Stack gap="sm">
         {traces.map((trace) => (
           <Button
@@ -140,7 +140,7 @@ function TraceWaterfall({ trace }: { readonly trace: TelemetryTraceDetail }): Re
 
   return (
     <div className={styles["telemetryPanel"]}>
-      <h3>{trace.operationName}</h3>
+      <h2>{trace.operationName}</h2>
       <dl className={styles["definitionList"]}>
         <dt>Trace</dt>
         <dd>{trace.traceId}</dd>

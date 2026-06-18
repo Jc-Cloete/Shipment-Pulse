@@ -92,6 +92,6 @@ describe("ComponentGallery", () => {
     expect(screen.getByText("Product compositions")).toBeInTheDocument();
     expect(screen.getByRole("table", { name: "Customer shipments" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Operations board" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Admin shipment console" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "SP-RISK" })).toBeInTheDocument();
   });
 });

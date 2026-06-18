@@ -46,8 +46,8 @@ function TimelineSection({
   return (
     <Panel aria-label={label} header={<SectionHeader title={title} />}>
       <Timeline
-        events={events.map((event) => ({
-          id: `${event.label}-${String(event.createdAt)}`,
+        events={events.map((event, index) => ({
+          id: `${event.label}-${event.visibility}-${String(event.createdAt)}-${String(index)}`,
           meta: event.description,
           timestamp: formatDateTime(event.createdAt),
           title: event.label,

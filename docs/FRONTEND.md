@@ -73,6 +73,14 @@ Clerk and Convex stay out of the root public shell. `apps/web/src/auth/WebAuthPr
 
 Protected `/app/...` routes render through `ProtectedShell`, which waits for Convex auth readiness and the `users.ensureCurrentUser` bootstrap mutation before rendering product content.
 
+Protected app routes now render inside a product shell composed from shared `@starter/ui-web`
+`TopBar`, `SideNav`, avatar, environment, theme, and command-hint primitives. The public root header
+is intentionally hidden for `/app/...` routes so product pages have a single, role-aware Shipment
+Pulse chrome. The shell owns a functional global command search: `Cmd+K`/`Ctrl+K` focuses the
+combobox, route results are always available, and shipment/exception/driver results are added only
+from queries permitted by the current demo role. Search results navigate through TanStack Router;
+no search affordance is decorative.
+
 The protected app route tree also owns the route error boundary in `apps/web/src/routes/app/AccessDeniedRouteFallback.tsx`. Known Convex auth and membership failures render an `Access denied` state with a `Go back` action and an `/app/shipments` fallback link instead of TanStack Router's raw error page. Unrecognized route failures remain generic so product bugs are still visible during development.
 
 ## Shipment Pulse Product Surface
@@ -114,6 +122,20 @@ Checkpoint 9 replaces the admin route fixtures with live admin operations route 
   workflows while product code owns mutation payloads and route projection data.
 
 The driver mobile routes are live Convex-backed workflows after checkpoint 10. Checkpoint 11 removed the previous demo routes, components, API wrappers, and mobile tab entries, so the active product navigation is customer shipments, admin operations, driver work, profile diagnostics, and local/test tooling.
+
+Checkpoint 12 promotes the mockup-derived web pages into the active app shell baseline:
+
+- Protected app routes render under one product chrome with functional command search,
+  role-aware navigation, help/notification toggles, local user switching, and light/dark theme
+  controls. Convex-backed shell data must be read only inside `AppConvexProvider` and
+  `ProtectedShell`.
+- Customer, operations, and admin detail pages must keep late-loaded Convex data synchronized with
+  visible form controls. Assignment, ETA/status, create shipment, archive/cancel, note, and
+  exception actions are real route mutations rather than decorative controls.
+- Shared data tables use bounded scroll regions with sticky headers so large local/e2e datasets do
+  not expand product pages indefinitely. Status/risk badges remain single-line chips.
+- Chart primitives measure their own frame before rendering Recharts charts. This keeps first
+  render quiet in the browser, preserves responsive resizing, and avoids hand-rolled chart logic.
 
 ## Visual Direction
 

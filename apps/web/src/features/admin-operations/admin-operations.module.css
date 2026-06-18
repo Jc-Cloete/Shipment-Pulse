@@ -4,6 +4,18 @@
   gap: var(--ui-space-lg);
 }
 
+.pageTitleRow {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ui-space-md);
+}
+
+.pageTitleRow h1 {
+  margin: 0;
+}
+
 .boardGrid,
 .consoleGrid {
   display: grid;
@@ -36,6 +48,10 @@
 }
 
 @media (max-width: 800px) {
+  .pageTitleRow {
+    display: grid;
+  }
+
   .boardGrid,
   .consoleGrid {
     grid-template-columns: 1fr;

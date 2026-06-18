@@ -25,6 +25,7 @@ test("customer shipment flow creates a customer-safe shipment detail", async ({
   await expectCustomerShipmentsRouteReady(page);
   await expectNoAxeViolations(page);
 
+  await openCreateShipmentForm(page);
   await page.getByTestId(testIds.shipments.originInput).fill(`${shipmentName} origin`);
   await page.getByTestId(testIds.shipments.destinationInput).fill(`${shipmentName} destination`);
   await page.getByLabel("Delivery window start").fill("2026-07-01T10:00:00.000Z");
@@ -89,7 +90,7 @@ test("admin operations flow assigns a shipment and resolves an exception", async
   });
 
   await page.goto(`/app/admin/shipments/${shipmentId}`);
-  await expect(page.getByRole("heading", { name: "Admin shipment console" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: createdReferenceCode })).toBeVisible();
   await expect(
     page.getByText("Traffic delay reported by admin operations smoke.").first(),
   ).toBeVisible();
@@ -140,7 +141,7 @@ test("full shipment pulse journey reaches delivered state and trace evidence", a
   });
 
   await page.goto(`/app/admin/shipments/${shipmentId}`);
-  await expect(page.getByRole("heading", { name: "Admin shipment console" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: createdReferenceCode })).toBeVisible();
   await expect(
     page.getByText("Traffic delay reported by full journey smoke.").first(),
   ).toBeVisible();
@@ -194,6 +195,7 @@ async function expectNoAxeViolations(page: Page): Promise<void> {
 }
 
 async function createCustomerShipment(page: Page, shipmentName: string): Promise<void> {
+  await openCreateShipmentForm(page);
   await page.getByTestId(testIds.shipments.originInput).fill(`${shipmentName} origin`);
   await page.getByTestId(testIds.shipments.destinationInput).fill(`${shipmentName} destination`);
   await page.getByLabel("Delivery window start").fill("2026-07-01T10:00:00.000Z");
@@ -205,8 +207,18 @@ async function createCustomerShipment(page: Page, shipmentName: string): Promise
 }
 
 async function selectAssignmentDriver(page: Page, driverName: string): Promise<void> {
-  const assignment = page.getByRole("region", { name: "Assignment" });
+  const assignment = page.getByRole("region", { name: "Driver assignment" });
   await assignment.getByRole("combobox", { name: "Driver" }).selectOption({ label: driverName });
+}
+
+async function openCreateShipmentForm(page: Page): Promise<void> {
+  const workflow = page.getByRole("region", { name: "Create shipment workflow" });
+
+  if (!(await workflow.isVisible())) {
+    await page.getByRole("button", { name: "Open create shipment form" }).click();
+  }
+
+  await expect(workflow).toBeVisible();
 }
 
 async function switchLocalUser(page: Page, displayName: string): Promise<void> {

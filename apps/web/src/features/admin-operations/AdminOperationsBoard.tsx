@@ -23,7 +23,7 @@ import {
   type StackedBarDatum,
   type StackedBarSeries,
 } from "@starter/ui-web/charts";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ShipmentMap,
   ShipmentMetrics,
@@ -63,6 +63,22 @@ export function AdminOperationsBoard({
   const metrics = useMemo(() => deriveMetrics(operations.shipments), [operations.shipments]);
   const previewShipment = highestRiskShipment(operations.shipments);
 
+  useEffect(() => {
+    if (driverOptions.length === 0) {
+      if (selectedDriverUserId.length > 0) {
+        setSelectedDriverUserId("");
+      }
+
+      return;
+    }
+
+    if (driverOptions.some((driver) => driver.userId === selectedDriverUserId)) {
+      return;
+    }
+
+    setSelectedDriverUserId(driverOptions[0]?.userId ?? "");
+  }, [driverOptions, selectedDriverUserId]);
+
   if (state === "loading") {
     return <LoadingState title="Loading operations" description="Fetching admin operations." />;
   }
@@ -93,13 +109,15 @@ export function AdminOperationsBoard({
 
   return (
     <section className={styles["section"]}>
-      <div>
-        <h2>Operations board</h2>
-        <p className={styles["muted"]}>
-          Monitor shipment risk, exceptions, driver workload, and control-tower routing.
-        </p>
+      <div className={styles["pageTitleRow"]}>
+        <div>
+          <h1>Operations board</h1>
+          <p className={styles["muted"]}>
+            Monitor shipment risk, exceptions, driver workload, and control-tower routing.
+          </p>
+        </div>
+        {actionMessage === undefined ? null : <Badge tone="success">{actionMessage}</Badge>}
       </div>
-      {actionMessage === undefined ? null : <Badge tone="success">{actionMessage}</Badge>}
       <p className={styles["muted"]}>Active shipments</p>
       <ShipmentMetrics
         exceptionMix={deriveExceptionMix(operations.exceptions)}

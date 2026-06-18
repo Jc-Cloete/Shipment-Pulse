@@ -6,9 +6,7 @@ test("component gallery timelines and chart tooltips respect composed layouts an
   await page.goto("/app/dev/components");
   await setThemeMode(page, "dark");
 
-  await page
-    .getByRole("heading", { exact: true, name: "Admin shipment console" })
-    .scrollIntoViewIfNeeded();
+  await page.getByRole("heading", { exact: true, name: "SP-RISK" }).scrollIntoViewIfNeeded();
   const internalTimeline = page.getByRole("list", { name: "Internal operations timeline" });
   await expect(internalTimeline).toBeVisible();
 
@@ -92,7 +90,7 @@ async function expectThroughputLabelsAboveChart(page: Page): Promise<void> {
   const panel = page.getByRole("region", { name: "Gallery throughput" });
   const zLayers = await panel.evaluate((element) => {
     const chart = element.querySelector(
-      '[aria-label="Gallery shipment throughput"] .recharts-responsive-container',
+      '[aria-label="Gallery shipment throughput"] .recharts-wrapper',
     );
     const labelLayer = Array.from(element.querySelectorAll("ul")).find((candidate) =>
       candidate.textContent.includes("Scanned"),
@@ -154,22 +152,20 @@ async function expectDoughnutTooltipAboveCenterLabel(page: Page): Promise<void> 
   const stack = await tooltip.evaluate((element) => {
     const chartVisual = element.closest('[role="img"]');
     const centerLabel = chartVisual?.querySelector('[class*="doughnutCenter"]') ?? null;
-    const responsiveContainer =
-      chartVisual?.querySelector(".recharts-responsive-container") ?? null;
+    const chartFrame = chartVisual?.querySelector('[class*="chartFrame"]') ?? null;
     const tooltipWrapper = element.closest(".recharts-tooltip-wrapper");
 
     return {
+      chartFrame: chartFrame === null ? null : getComputedStyle(chartFrame).zIndex,
       centerLabel: centerLabel === null ? null : getComputedStyle(centerLabel).zIndex,
-      responsiveContainer:
-        responsiveContainer === null ? null : getComputedStyle(responsiveContainer).zIndex,
       tooltip: getComputedStyle(element).zIndex,
       tooltipWrapper: tooltipWrapper === null ? null : getComputedStyle(tooltipWrapper).zIndex,
     };
   });
 
   expect(stack).toEqual({
+    chartFrame: "auto",
     centerLabel: "2",
-    responsiveContainer: "auto",
     tooltip: "30",
     tooltipWrapper: "30",
   });

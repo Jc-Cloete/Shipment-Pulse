@@ -68,6 +68,11 @@ describe("CustomerShipmentPortal", () => {
     );
     expect(within(statusSegments).getByRole("button", { name: "Delayed 1" })).toBeInTheDocument();
     expect(within(filters).getByRole("combobox", { name: "Risk filter" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Active shipments: 3")).toBeInTheDocument();
+    expect(screen.getByLabelText("At risk shipments: 2")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Customer status distribution" })).toHaveTextContent(
+      "4 visible shipments by current status.",
+    );
 
     const shipmentList = screen.getByRole("table", { name: "Customer shipments" });
     expect(within(shipmentList).getByRole("link", { name: "SP-BOOKED" })).toBeInTheDocument();
@@ -93,11 +98,57 @@ describe("CustomerShipmentPortal", () => {
     fireEvent.click(within(statusSegments).getByRole("button", { name: "Delayed 1" }));
     expect(within(shipmentList).getByRole("link", { name: "SP-DELAY" })).toBeInTheDocument();
     expect(within(shipmentList).queryByRole("link", { name: "SP-BOOKED" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Active shipments: 1")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Customer status distribution" })).toHaveTextContent(
+      "1 visible shipment by current status.",
+    );
 
     fireEvent.change(within(filters).getByRole("combobox", { name: "Risk filter" }), {
       target: { value: "medium" },
     });
     expect(within(shipmentList).getByRole("link", { name: "SP-DELAY" })).toBeInTheDocument();
+  });
+
+  it("shows a distinct filtered-empty state when no shipments match filters", () => {
+    render(
+      <Screen>
+        <CustomerShipmentPortal
+          onArchiveOrCancel={async () => {}}
+          onCreate={async () => {}}
+          shipments={portalShipments}
+          state="ready"
+        />
+      </Screen>,
+    );
+
+    const filters = screen.getByRole("group", { name: "Shipment filters" });
+    fireEvent.change(within(filters).getByRole("combobox", { name: "Risk filter" }), {
+      target: { value: "none" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Booked 1" }));
+
+    expect(screen.getByRole("heading", { name: "No matching shipments" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "No route preview" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Customer shipments pagination" })).toBeNull();
+  });
+
+  it("opens the create shipment workflow from the page action", () => {
+    render(
+      <Screen>
+        <CustomerShipmentPortal
+          onArchiveOrCancel={async () => {}}
+          onCreate={async () => {}}
+          shipments={portalShipments}
+          state="ready"
+        />
+      </Screen>,
+    );
+
+    expect(screen.queryByRole("region", { name: "Create shipment workflow" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Open create shipment form" }));
+    expect(screen.getByRole("region", { name: "Create shipment workflow" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close create shipment form" }));
+    expect(screen.queryByRole("region", { name: "Create shipment workflow" })).toBeNull();
   });
 
   it("updates the map preview when a customer selects a shipment", () => {

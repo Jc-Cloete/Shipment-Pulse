@@ -1684,8 +1684,9 @@
 .dataTableScroller {
   width: 100%;
   min-width: 0;
+  max-height: min(520px, 70vh);
   max-width: 100%;
-  overflow-x: auto;
+  overflow: auto;
   border-radius: var(--ui-radius-md);
   outline: none;
   scrollbar-color: var(--ui-color-border-strong, var(--ui-color-border)) transparent;
@@ -1718,6 +1719,10 @@
 }
 
 .dataTableHeaderCell {
+  position: sticky;
+  z-index: 2;
+  inset-block-start: 0;
+  background: var(--ui-color-surface-panel, var(--ui-color-surface));
   color: var(--ui-color-text-muted);
   font-size: var(--ui-font-size-eyebrow);
   font-weight: 750;
@@ -2140,28 +2145,30 @@ button.workflowStepFrame:disabled {
 .chartViewport {
   position: relative;
   display: grid;
-  min-height: 220px;
+  height: 220px;
   min-width: 0;
+  width: 100%;
 }
 
 .chartViewport-compact {
-  min-height: 144px;
+  height: 144px;
 }
 
 .chartViewport-wide {
-  min-height: 260px;
+  height: 260px;
 }
 
 .chartViewport-telemetry {
-  min-height: 360px;
+  height: 360px;
 }
 
 .chartVisual {
   isolation: isolate;
   position: relative;
   display: grid;
-  min-height: inherit;
+  height: 100%;
   min-width: 0;
+  width: 100%;
 }
 
 .chartVisual :global(.recharts-responsive-container) {
@@ -2171,6 +2178,12 @@ button.workflowStepFrame:disabled {
 .chartVisual :global(.recharts-tooltip-wrapper) {
   z-index: 30 !important;
   pointer-events: none;
+}
+
+.chartFrame {
+  min-width: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .chartTooltip {
@@ -2294,7 +2307,7 @@ button.workflowStepFrame:disabled {
 
 .sparkline {
   width: 100%;
-  min-height: 72px;
+  height: 72px;
 }
 
 .visuallyHidden {
@@ -2370,6 +2383,22 @@ button.workflowStepFrame:disabled {
 }
 
 @media (max-width: 640px) {
+  .topBar {
+    grid-template-columns: 1fr;
+    gap: var(--ui-space-sm);
+  }
+
+  .topBarBrand,
+  .topBarCenter,
+  .topBarActions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .topBarActions {
+    flex-wrap: wrap;
+  }
+
   .timelineItem {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;

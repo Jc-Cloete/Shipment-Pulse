@@ -57,6 +57,9 @@ export function AdminOperationsRoute(): ReactNode {
             driverUserId: driverUserId as UserId,
             shipmentId: shipmentId as ShipmentId,
           });
+          const driverName =
+            driverOptions.find((driver) => driver.userId === driverUserId)?.displayName ??
+            "selected driver";
           telemetry.recordEvent({
             attributes: {
               driverUserId,
@@ -76,7 +79,7 @@ export function AdminOperationsRoute(): ReactNode {
                     }),
                   ],
           });
-          setActionMessage("Assigned to Maya Driver.");
+          setActionMessage(`Assigned to ${driverName}.`);
         } catch (error) {
           setActionMessage(toSafeErrorMessage(error));
         } finally {

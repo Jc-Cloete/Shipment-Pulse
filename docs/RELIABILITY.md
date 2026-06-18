@@ -105,7 +105,7 @@ Do not add machine-learning or fake-AI risk scoring in v0. Derived state must st
 
 Long-running local services started by `./scripts/start` write logs and PIDs under `.local/`. Prefer `./scripts/status` before starting new processes. If a PID is stale, verify the port first and then restart through `./scripts/start`.
 
-`./scripts/start` is responsible for local Convex lifecycle setup. It selects an existing local deployment when possible, initializes an anonymous local deployment when local state is absent, configures `APP_ENV`, `LOCAL_AUTH_ISSUER`, and `LOCAL_AUTH_JWKS_URL` before starting `convex dev`, and reads either `CONVEX_URL`/`CONVEX_SITE_URL` or `EXPO_PUBLIC_CONVEX_URL`/`EXPO_PUBLIC_CONVEX_SITE_URL` from `.env.local`.
+`./scripts/start` is responsible for local Convex lifecycle setup. It selects an existing local deployment when possible, initializes an anonymous local deployment when local state is absent, restarts owned Convex listeners on fresh runs, then configures `APP_ENV`, `LOCAL_AUTH_ISSUER`, and `LOCAL_AUTH_JWKS_URL` against the responding backend. `./scripts/status` reads either `CONVEX_URL`/`CONVEX_SITE_URL` or `EXPO_PUBLIC_CONVEX_URL`/`EXPO_PUBLIC_CONVEX_SITE_URL` from `.env.local` when reporting local state.
 
 When `tmux` is available, the startup script owns exactly these sessions:
 

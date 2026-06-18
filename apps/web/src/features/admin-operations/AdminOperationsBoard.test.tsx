@@ -2,7 +2,7 @@
 import "@testing-library/jest-dom/vitest";
 import { testIds } from "@starter/core";
 import { Screen } from "@starter/ui-web";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AdminOperationsBoard } from "./AdminOperationsBoard.js";
@@ -146,6 +146,47 @@ describe("AdminOperationsBoard", () => {
     const assignment = screen.getByRole("region", { name: "Driver assignment" });
     fireEvent.change(within(assignment).getByRole("combobox", { name: "Driver" }), {
       target: { value: "driver-maya" },
+    });
+    fireEvent.click(within(assignment).getByRole("button", { name: "Assign SP-NEW" }));
+
+    expect(assignments).toEqual([{ driverUserId: "driver-maya", shipmentId: "shipment-new" }]);
+  });
+
+  it("selects the first driver option when operations data arrives after initial render", async () => {
+    const assignments: { readonly driverUserId: string; readonly shipmentId: string }[] = [];
+    const { rerender } = render(
+      <Screen>
+        <AdminOperationsBoard
+          driverOptions={[]}
+          onAssignShipment={(shipmentId, driverUserId) => {
+            assignments.push({ driverUserId, shipmentId });
+            return Promise.resolve();
+          }}
+          operations={operationsView}
+          state="ready"
+        />
+      </Screen>,
+    );
+
+    const assignment = screen.getByRole("region", { name: "Driver assignment" });
+    expect(within(assignment).getByRole("button", { name: "Assign SP-NEW" })).toBeDisabled();
+
+    rerender(
+      <Screen>
+        <AdminOperationsBoard
+          driverOptions={driverOptions}
+          onAssignShipment={(shipmentId, driverUserId) => {
+            assignments.push({ driverUserId, shipmentId });
+            return Promise.resolve();
+          }}
+          operations={operationsView}
+          state="ready"
+        />
+      </Screen>,
+    );
+
+    await waitFor(() => {
+      expect(within(assignment).getByRole("button", { name: "Assign SP-NEW" })).toBeEnabled();
     });
     fireEvent.click(within(assignment).getByRole("button", { name: "Assign SP-NEW" }));
 
