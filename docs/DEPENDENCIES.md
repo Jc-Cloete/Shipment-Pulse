@@ -131,5 +131,6 @@ Denied optional build scripts:
 - `path-to-regexp@6.3.0` / `path-to-regexp@8.4.2`: override vulnerable transitive route-pattern ranges without crossing major versions unnecessarily.
 - `tar@7.5.16`: overrides vulnerable transitive ranges from provider/mobile tooling.
 - `tmp@0.2.7`: overrides vulnerable transitive ranges from Lighthouse tooling until upstream ranges catch up.
-- `undici@6.26.0`: overrides vulnerable Vercel tooling HTTP client ranges to the nearest safe major already present in the graph.
+- `undici@6.26.0` / `undici@7.28.0`: override vulnerable Vercel, jsdom, and sandbox
+  tooling HTTP client ranges to patched releases without crossing major versions unnecessarily.
 - `ws@8.21.0`: overrides vulnerable transitive websocket ranges without crossing major versions unnecessarily.
