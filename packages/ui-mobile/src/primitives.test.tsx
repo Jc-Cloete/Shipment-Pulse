@@ -189,6 +189,7 @@ describe("mobile UI primitives", () => {
   });
 
   it("renders mobile shell header and bottom tab primitives", async () => {
+    const onMenuPress = jest.fn();
     const onScan = jest.fn();
     const onMessages = jest.fn();
 
@@ -202,6 +203,7 @@ describe("mobile UI primitives", () => {
             </>
           }
           brand={<BrandLockup variant="compact" />}
+          menu={{ label: "Open menu", onPress: onMenuPress }}
           syncStatus={<StatusDot label="Synced" tone="success" />}
         />
         <BottomTabBar
@@ -215,15 +217,18 @@ describe("mobile UI primitives", () => {
     );
 
     expect(getByText("Shipment Pulse")).toBeTruthy();
+    expect(getByRole("button", { name: "Open menu" })).toBeTruthy();
     expect(getByLabelText("Maya Driver")).toBeTruthy();
     expect(getByLabelText("Shipment tab")).toBeTruthy();
     expect(getByLabelText("Messages tab, 2 updates")).toBeTruthy();
 
     await act(async () => {
+      await fireEvent.press(getByRole("button", { name: "Open menu" }));
       await fireEvent.press(getByRole("button", { name: "Scan" }));
       await fireEvent.press(getByLabelText("Messages tab, 2 updates"));
     });
 
+    expect(onMenuPress).toHaveBeenCalledTimes(1);
     expect(onScan).toHaveBeenCalledTimes(1);
     expect(onMessages).toHaveBeenCalledTimes(1);
   });

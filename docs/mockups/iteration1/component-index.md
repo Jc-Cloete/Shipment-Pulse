@@ -310,6 +310,8 @@ Source notes:
 - States: active, hover, focus-visible, disabled/local-only hidden, badge present.
 - Subelements: `SideNavItem`, `SideNavBadge`, `SideNavCollapseButton`.
 - Motion: active rail slides between items; badge count changes scale subtly.
+- Implementation: web `SideNav` now includes an optional labeled collapse/expand control so app
+  shells can wire nav compression without rebuilding the rail primitive.
 
 #### `MobileAppHeader`
 
@@ -318,6 +320,8 @@ Source notes:
 - Variants: normal, compact nested detail, offline, syncing.
 - States: synced, syncing, offline, unread notifications.
 - Mobile ownership: `packages/ui-mobile` shell primitive with driver-specific slots.
+- Implementation: mobile `MobileAppHeader` now includes an optional labeled menu control rendered
+  through the shared icon button wrapper.
 
 #### `BottomTabBar`
 

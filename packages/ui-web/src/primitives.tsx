@@ -14,6 +14,7 @@ import {
   Layers,
   LoaderCircle,
   Map,
+  Menu,
   Maximize2,
   MoreHorizontal,
   Moon,
@@ -105,6 +106,7 @@ const iconMap = {
   loader: LoaderCircle,
   layers: Layers,
   map: Map,
+  menu: Menu,
   maximize: Maximize2,
   more: MoreHorizontal,
   moon: Moon,
@@ -665,6 +667,7 @@ export type ShellNavigationItem = Omit<NavigationItemContract, "icon"> & {
 export type SideNavProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   readonly collapsed?: boolean | undefined;
   readonly items: readonly ShellNavigationItem[];
+  readonly onCollapseToggle?: (() => void) | undefined;
   readonly variant?: ShellVariant | undefined;
 };
 
@@ -672,6 +675,7 @@ export function SideNav({
   className,
   collapsed = false,
   items,
+  onCollapseToggle,
   variant = "customer",
   ...props
 }: SideNavProps): ReactNode {
@@ -689,6 +693,20 @@ export function SideNav({
           </li>
         ))}
       </ul>
+      {onCollapseToggle === undefined ? null : (
+        <button
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+          className={css("sideNavCollapseButton")}
+          onClick={onCollapseToggle}
+          type="button"
+        >
+          <Icon aria-hidden="true" name="chevronRight" size={18} />
+          <span className={css("sideNavLabel")}>
+            {collapsed ? "Expand navigation" : "Collapse navigation"}
+          </span>
+        </button>
+      )}
     </nav>
   );
 }

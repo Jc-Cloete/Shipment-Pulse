@@ -15,6 +15,7 @@ import {
   MapMarker,
   HeroHeader,
   MetadataStrip,
+  MobileAppHeader,
   Pagination,
   Panel,
   RouteMapFrame,
@@ -50,6 +51,10 @@ export function ComponentGallery(): ReactNode {
       <Container>
         <Stack gap="lg">
           <Text>Mobile components</Text>
+          <MobileAppHeader
+            actions={<IconButton icon="bell" label="Notifications" variant="ghost" />}
+            menu={{ label: "Open menu", onPress: () => undefined }}
+          />
           <Button>Primary action</Button>
           <Button variant="secondary">Secondary action</Button>
           <Button variant="warning">Acknowledge delay</Button>

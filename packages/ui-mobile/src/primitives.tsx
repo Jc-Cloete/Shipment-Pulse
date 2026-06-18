@@ -14,6 +14,7 @@ import {
   Layers,
   LoaderCircle,
   Map,
+  Menu,
   Maximize2,
   MoreHorizontal,
   Moon,
@@ -101,6 +102,7 @@ const iconMap = {
   loader: LoaderCircle,
   layers: Layers,
   map: Map,
+  menu: Menu,
   maximize: Maximize2,
   more: MoreHorizontal,
   moon: Moon,
@@ -636,6 +638,12 @@ export function CommandHint({ children, testID }: CommandHintProps): ReactNode {
 export type MobileAppHeaderProps = {
   readonly actions?: ReactNode | undefined;
   readonly brand?: ReactNode | undefined;
+  readonly menu?:
+    | {
+        readonly label: string;
+        readonly onPress?: (() => void) | undefined;
+      }
+    | undefined;
   readonly syncStatus?: ReactNode | undefined;
   readonly testID?: string | undefined;
 };
@@ -643,12 +651,18 @@ export type MobileAppHeaderProps = {
 export function MobileAppHeader({
   actions,
   brand = <BrandLockup variant="compact" />,
+  menu,
   syncStatus,
   testID,
 }: MobileAppHeaderProps): ReactNode {
   return (
     <View style={styles.mobileAppHeader} testID={testID}>
-      <View style={styles.mobileHeaderBrand}>{brand}</View>
+      <View style={styles.mobileHeaderLeading}>
+        {menu === undefined ? null : (
+          <IconButton icon="menu" label={menu.label} onPress={menu.onPress} variant="ghost" />
+        )}
+        <View style={styles.mobileHeaderBrand}>{brand}</View>
+      </View>
       <View style={styles.mobileHeaderActions}>
         {syncStatus}
         {actions}
@@ -2756,6 +2770,12 @@ const styles = StyleSheet.create({
   },
   mobileHeaderBrand: {
     flexShrink: 1,
+  },
+  mobileHeaderLeading: {
+    alignItems: "center",
+    flexDirection: "row",
+    flexShrink: 1,
+    gap: lightMobileTheme.space.sm,
   },
   panel: {
     backgroundColor: lightMobileTheme.color.surfacePanel,

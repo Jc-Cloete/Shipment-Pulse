@@ -370,6 +370,8 @@ describe("web primitives", () => {
   });
 
   it("renders composable desktop shell and navigation primitives", () => {
+    const onCollapseToggle = vi.fn();
+
     render(
       <Screen mode="dark">
         <TopBar
@@ -385,6 +387,7 @@ describe("web primitives", () => {
         />
         <SideNav
           aria-label="Workspace"
+          onCollapseToggle={onCollapseToggle}
           items={[
             {
               active: true,
@@ -414,6 +417,8 @@ describe("web primitives", () => {
     expect(screen.getByRole("link", { name: "Shipments" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: /Exceptions/u })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Settings" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Collapse navigation" }));
+    expect(onCollapseToggle).toHaveBeenCalledTimes(1);
   });
 
   it("renders data table, segmented control, pagination, and capacity primitives", () => {

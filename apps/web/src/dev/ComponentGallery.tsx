@@ -86,6 +86,7 @@ export function ComponentGallery(): ReactNode {
             },
             { href: "#settings", icon: "settings", id: "settings", label: "Settings" },
           ]}
+          onCollapseToggle={() => undefined}
           variant="admin"
         />
       </Panel>
