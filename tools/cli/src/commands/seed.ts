@@ -2,23 +2,115 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { failingCheck, passingCheck, type CommandResult } from "../lib/check-result.js";
-import { parseLifecycleTarget } from "./reset-local.js";
 
 const localServicesPath = ".local/generated/local-services.json";
+const allowRemoteSeedFlag = "--allow-remote-demo-seed";
+const confirmProductionSeedFlag = "--confirm-production-demo-seed";
+
+export type SeedTarget = "local" | "test" | "staging" | "production";
+
+export type SeedPlan = {
+  readonly command: readonly string[];
+  readonly ok: boolean;
+  readonly reason?: string;
+  readonly target: SeedTarget;
+};
 
 export function runSeed(root: string, args: readonly string[]): CommandResult {
   if (args.includes("--help")) {
     return {
-      checks: [passingCheck("usage", "./scripts/seed [--target local|test] [--help]")],
+      checks: [
+        passingCheck(
+          "usage",
+          [
+            "./scripts/seed [--target local|test|staging|production]",
+            `[${allowRemoteSeedFlag}]`,
+            `[${confirmProductionSeedFlag}]`,
+            "[--help]",
+          ].join(" "),
+        ),
+      ],
       ok: true,
       title: "Seed Help",
     };
   }
 
-  const target = parseLifecycleTarget(readFlagValue(args, "--target"));
-  const result = spawnSync(
-    "env",
-    [
+  const plan = buildSeedPlan(args);
+
+  if (!plan.ok) {
+    return {
+      checks: [failingCheck("seed", plan.reason ?? `Refusing to seed ${plan.target}`)],
+      ok: false,
+      title: "Seed",
+    };
+  }
+
+  const result = spawnSync("env", plan.command, { stdio: "inherit" });
+
+  if (result.status !== 0) {
+    return {
+      checks: [failingCheck("seed", `Convex seed failed for ${plan.target}`)],
+      ok: false,
+      title: "Seed",
+    };
+  }
+
+  if (plan.target === "local" || plan.target === "test") {
+    recordSeedStatus(root, plan.target);
+  }
+
+  return {
+    checks: [passingCheck("seed", `seeded deterministic ${plan.target} data`)],
+    ok: true,
+    title: "Seed",
+  };
+}
+
+export function buildSeedPlan(args: readonly string[]): SeedPlan {
+  const target = parseSeedTarget(readFlagValue(args, "--target"));
+  const hasRemoteAllow = args.includes(allowRemoteSeedFlag);
+  const hasProductionConfirm = args.includes(confirmProductionSeedFlag);
+
+  if ((target === "staging" || target === "production") && !hasRemoteAllow) {
+    return {
+      command: [],
+      ok: false,
+      reason: `Refusing to seed ${target} without ${allowRemoteSeedFlag}`,
+      target,
+    };
+  }
+
+  if (target === "production" && !hasProductionConfirm) {
+    return {
+      command: [],
+      ok: false,
+      reason: `Refusing to seed production without ${confirmProductionSeedFlag}`,
+      target,
+    };
+  }
+
+  return {
+    command: seedCommandForTarget(target),
+    ok: true,
+    target,
+  };
+}
+
+export function parseSeedTarget(value: string | undefined): SeedTarget {
+  if (value === undefined || value === "local") {
+    return "local";
+  }
+
+  if (value === "test" || value === "staging" || value === "production") {
+    return value;
+  }
+
+  throw new Error(`Unknown seed target: ${value}`);
+}
+
+function seedCommandForTarget(target: SeedTarget): readonly string[] {
+  if (target === "local" || target === "test") {
+    return [
       "APP_ENV=local",
       "CONVEX_AGENT_MODE=anonymous",
       "CONVEX_DEPLOYMENT=local:anonymous-agent",
@@ -27,27 +119,10 @@ export function runSeed(root: string, args: readonly string[]): CommandResult {
       "convex",
       "run",
       "internal/seed:seedLocalData",
-    ],
-    {
-      stdio: "inherit",
-    },
-  );
-
-  if (result.status !== 0) {
-    return {
-      checks: [failingCheck("seed", `Convex seed failed for ${target}`)],
-      ok: false,
-      title: "Seed",
-    };
+    ];
   }
 
-  recordSeedStatus(root, target);
-
-  return {
-    checks: [passingCheck("seed", `seeded deterministic ${target} data`)],
-    ok: true,
-    title: "Seed",
-  };
+  return ["pnpm", "convex", "run", "--deployment", target, "internal/seed:seedLocalData"];
 }
 
 function recordSeedStatus(root: string, target: string): void {

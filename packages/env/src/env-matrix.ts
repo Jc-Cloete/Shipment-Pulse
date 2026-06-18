@@ -83,6 +83,17 @@ export const envMatrix = [
     "Vercel preview/production env",
   ),
   defineEnv(
+    "ALLOW_DEMO_SEED",
+    "Allows production Convex demo seed data when production is intentionally acting as a demo.",
+    "public",
+    [],
+    ["convex", "scripts"],
+    true,
+    "false",
+    "boolean",
+    "Convex dashboard",
+  ),
+  defineEnv(
     "CLERK_SECRET_KEY",
     "Server-side Clerk secret key; never expose to app bundles.",
     "secret",

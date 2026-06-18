@@ -7,8 +7,9 @@ Reliability depends on typed config, deterministic local setup, explicit environ
 
 ## Deterministic Local Seed
 
-`convex/internal/seed.ts` provides idempotent local/test seed data and can seed staging only
-when `PUBLIC_DEMO_MODE=true`:
+`convex/internal/seed.ts` provides idempotent demo seed data. It can seed local/test by
+default, staging when `PUBLIC_DEMO_MODE=true`, and production only when both
+`PUBLIC_DEMO_MODE=true` and `ALLOW_DEMO_SEED=true` are set on the Convex deployment:
 
 - `test-customer`
 - `test-admin`
@@ -16,13 +17,22 @@ when `PUBLIC_DEMO_MODE=true`:
 - `Northstar Retail Demo` customer organization
 - `Shipment Pulse Dispatch` internal organization
 - role memberships for the customer, admin, and driver identities
-- four logistics shipments across two fictional lanes
-- eight route checkpoints with deterministic coordinates
+- four logistics shipments across four fictional lanes
+- sixteen route checkpoints with deterministic coordinates
 - one open high-severity exception
 - one proof-of-delivery receipt
 
-The seed function refuses to run outside `APP_ENV=local`, `APP_ENV=test`, and explicit
-staging demo mode. It must remain unavailable in production.
+The seed function refuses to run outside `APP_ENV=local`, `APP_ENV=test`, explicit
+staging demo mode, and explicit production demo-seed mode. Remote seed commands require
+operator confirmation flags:
+
+```bash
+./scripts/seed --target staging --allow-remote-demo-seed
+./scripts/seed --target production --allow-remote-demo-seed --confirm-production-demo-seed
+```
+
+`./scripts/reset-local` remains local/test-only and must never accept staging or production
+targets.
 
 ## Reset Expectations
 
@@ -46,7 +56,9 @@ After reset, `./scripts/start` should recreate local auth state, Convex local de
 
 If `.env.local` becomes stale, removing it manually is safe because Convex local startup can recreate it.
 
-`./scripts/seed` runs the idempotent local/test Convex seed mutation and records sanitized seed status in `.local/generated/local-services.json`.
+`./scripts/seed` runs the idempotent Convex seed mutation. Local/test runs record sanitized
+seed status in `.local/generated/local-services.json`; remote runs rely on Convex deployment
+env and do not write local service state.
 
 `./scripts/stop` uses repo-managed PID metadata and the named tmux sessions only. It must not kill unrelated user processes.
 

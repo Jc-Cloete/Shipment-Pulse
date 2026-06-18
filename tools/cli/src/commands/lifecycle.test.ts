@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildResetLocalPlan, parseLifecycleTarget } from "./reset-local.js";
+import { buildSeedPlan, parseSeedTarget } from "./seed.js";
 import { buildStopPlan } from "./stop.js";
 
 describe("local lifecycle command planning", () => {
@@ -15,6 +16,29 @@ describe("local lifecycle command planning", () => {
     expect(plan.requiresConfirmation).toBe(true);
     expect(plan.paths).toContain(".convex");
     expect(plan.afterActions).toContain("seed");
+  });
+
+  it("allows remote seed targets only through seed-specific parsing", () => {
+    expect(parseSeedTarget("local")).toBe("local");
+    expect(parseSeedTarget("test")).toBe("test");
+    expect(parseSeedTarget("staging")).toBe("staging");
+    expect(parseSeedTarget("production")).toBe("production");
+    expect(() => parseSeedTarget("preview")).toThrow("Unknown seed target");
+  });
+
+  it("requires explicit remote demo seed flags", () => {
+    expect(buildSeedPlan(["--target", "local"]).ok).toBe(true);
+    expect(buildSeedPlan(["--target", "staging"]).ok).toBe(false);
+    expect(buildSeedPlan(["--target", "staging", "--allow-remote-demo-seed"]).ok).toBe(true);
+    expect(buildSeedPlan(["--target", "production", "--allow-remote-demo-seed"]).ok).toBe(false);
+    expect(
+      buildSeedPlan([
+        "--target",
+        "production",
+        "--allow-remote-demo-seed",
+        "--confirm-production-demo-seed",
+      ]).ok,
+    ).toBe(true);
   });
 
   it("only stops repo-managed services", () => {

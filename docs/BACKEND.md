@@ -96,7 +96,9 @@ authorization checks.
 
 ## Deterministic Seed Scenario
 
-`convex/internal/seed.ts` creates a fictional, screenshot-safe local/test scenario:
+`convex/internal/seed.ts` creates a fictional, screenshot-safe demo scenario. It is available
+for local/test by default, staging when `PUBLIC_DEMO_MODE=true`, and production only when
+the deployment also sets `ALLOW_DEMO_SEED=true`:
 
 - customer organization: `Northstar Retail Demo`
 - internal organization: `Shipment Pulse Dispatch`

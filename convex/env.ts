@@ -30,7 +30,11 @@ export function canSeedData(rawEnv: Record<string, string | undefined>): boolean
     return true;
   }
 
-  return appEnv === "staging" && readDemoMode(rawEnv);
+  if (appEnv === "staging") {
+    return readDemoMode(rawEnv);
+  }
+
+  return readDemoMode(rawEnv) && rawEnv["ALLOW_DEMO_SEED"] === "true";
 }
 
 export function canSeedDataFromProcess(): boolean {

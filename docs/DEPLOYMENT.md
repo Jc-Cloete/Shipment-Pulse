@@ -49,4 +49,4 @@ Staging and production mobile builds use `@clerk/expo` with Clerk native compone
 - A Clerk native application entry for Android using `com.shipmentpulse.mobile`.
 - Mobile SSO redirect allowlist entries for the bundle/package callback URLs before OAuth is enabled.
 
-`PUBLIC_DEMO_MODE=true` should be set for staging/demo environments where signed-in users may assign themselves demo roles. Leave it unset or set it to `false` for production unless the production deployment is intentionally acting as a public demo.
+`PUBLIC_DEMO_MODE=true` should be set for staging/demo environments where signed-in users may assign themselves demo roles. Leave it unset or set it to `false` for production unless the production deployment is intentionally acting as a public demo. Production demo seeding also requires `ALLOW_DEMO_SEED=true` on the Convex deployment plus the CLI confirmation flags.

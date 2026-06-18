@@ -48,8 +48,25 @@ describe("canSeedData", () => {
     expect(canSeedData({ APP_ENV: "staging", PUBLIC_DEMO_MODE: "false" })).toBe(false);
   });
 
-  it("blocks production seed data even when demo mode is enabled", () => {
+  it("blocks production seed data when explicit seed allow is missing", () => {
     expect(canSeedData({ APP_ENV: "production", PUBLIC_DEMO_MODE: "true" })).toBe(false);
+  });
+
+  it("allows production seed data only when demo mode and explicit seed allow are enabled", () => {
+    expect(
+      canSeedData({
+        ALLOW_DEMO_SEED: "true",
+        APP_ENV: "production",
+        PUBLIC_DEMO_MODE: "true",
+      }),
+    ).toBe(true);
+    expect(
+      canSeedData({
+        ALLOW_DEMO_SEED: "false",
+        APP_ENV: "production",
+        PUBLIC_DEMO_MODE: "true",
+      }),
+    ).toBe(false);
   });
 });
 

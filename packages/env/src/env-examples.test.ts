@@ -9,6 +9,7 @@ describe("env example generation", () => {
       "PUBLIC_CONVEX_URL",
       "PUBLIC_CLERK_PUBLISHABLE_KEY",
       "PUBLIC_DEMO_MODE",
+      "ALLOW_DEMO_SEED",
       "CLERK_SECRET_KEY",
       "CLERK_JWT_ISSUER_DOMAIN",
       "CLERK_JWT_APPLICATION_ID",
