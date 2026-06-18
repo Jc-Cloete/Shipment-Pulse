@@ -98,6 +98,20 @@ export function ComponentGallery(): ReactNode {
         <Button loading>Saving</Button>
         <IconButton icon="archive" label="Archive item" variant="secondary" />
       </Stack>
+      <Stack gap="sm">
+        <Badge state="selected" tone="primary">
+          Selected route
+        </Badge>
+        <Badge state="live" tone="success">
+          Live telemetry
+        </Badge>
+        <Badge state="stale" tone="warning">
+          Stale 4m
+        </Badge>
+        <Badge state="disabled" tone="neutral">
+          Archived
+        </Badge>
+      </Stack>
       <HeroHeader
         actions={<Button variant="secondary">Back to operations</Button>}
         badges={

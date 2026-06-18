@@ -300,6 +300,26 @@ describe("web primitives", () => {
     expect(screen.getByText("High severity")).toBeInTheDocument();
   });
 
+  it("renders badge states with accessible semantics", () => {
+    render(
+      <Screen>
+        <Badge state="selected" tone="primary">
+          Selected route
+        </Badge>
+        <Badge state="live" tone="success">
+          Live telemetry
+        </Badge>
+        <Badge state="disabled" tone="neutral">
+          Archived
+        </Badge>
+      </Screen>,
+    );
+
+    expect(screen.getByText("Selected route")).toHaveAttribute("data-state", "selected");
+    expect(screen.getByText("Live telemetry")).toHaveAttribute("aria-live", "polite");
+    expect(screen.getByText("Archived")).toHaveAttribute("aria-disabled", "true");
+  });
+
   it("renders panel state messages with accessible state semantics", () => {
     render(
       <Screen mode="dark">

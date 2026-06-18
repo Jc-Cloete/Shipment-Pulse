@@ -1165,13 +1165,17 @@ export type BadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> &
 export function Badge({
   children,
   className,
+  state = "default",
   tone = "neutral",
   variant = "status",
   ...props
 }: BadgeProps): ReactNode {
   return (
     <span
+      aria-disabled={state === "disabled" ? true : undefined}
+      aria-live={state === "live" ? "polite" : undefined}
       className={classNames(css("badge"), css(`badge-${variant}`), css(`tone-${tone}`), className)}
+      data-state={state}
       {...props}
     >
       {children}

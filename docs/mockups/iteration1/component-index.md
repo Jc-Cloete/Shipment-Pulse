@@ -407,6 +407,8 @@ Source notes:
 - Tones: neutral, primary, info, success, warning, danger.
 - Accessibility: badge text must include the meaning. Color-only dots are decorative only when
   paired with visible text.
+- Implementation: web and mobile `Badge` now accept shared `state` values for selected, disabled,
+  stale, and live badges; disabled/live states expose platform-appropriate accessibility hints.
 
 #### `Avatar`
 

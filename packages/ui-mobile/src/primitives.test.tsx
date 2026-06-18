@@ -220,6 +220,30 @@ describe("mobile UI primitives", () => {
     expect(getByLabelText("High severity")).toBeTruthy();
   });
 
+  it("renders mobile badge states with accessible semantics", async () => {
+    const { getByLabelText, getByText } = await render(
+      <>
+        <Badge state="selected" tone="primary">
+          Selected route
+        </Badge>
+        <Badge state="live" tone="success">
+          Live telemetry
+        </Badge>
+        <Badge state="disabled" tone="neutral">
+          Archived
+        </Badge>
+      </>,
+    );
+
+    expect(getByLabelText("Selected route").props["accessibilityState"]).toMatchObject({
+      selected: true,
+    });
+    expect(getByText("Live telemetry").props["accessibilityLiveRegion"]).toBe("polite");
+    expect(getByLabelText("Archived").props["accessibilityState"]).toMatchObject({
+      disabled: true,
+    });
+  });
+
   it("renders mobile panel state messages with accessible state semantics", async () => {
     const { getByLabelText, getByText } = await render(
       <>

@@ -1218,16 +1218,38 @@ export type BadgeProps = Partial<BadgeContract> & {
 
 export function Badge({
   children,
+  state = "default",
   testID,
   tone = "neutral",
   variant = "status",
 }: BadgeProps): ReactNode {
+  const label = nodeText(children);
   return (
     <View
-      style={[styles.badge, badgeVariantStyle(variant), toneSurfaceStyle(tone)]}
+      accessibilityLabel={label}
+      accessibilityLiveRegion={state === "live" ? "polite" : undefined}
+      accessibilityState={{
+        disabled: state === "disabled",
+        selected: state === "selected",
+      }}
+      accessible
+      style={[
+        styles.badge,
+        badgeVariantStyle(variant),
+        toneSurfaceStyle(tone),
+        badgeStateStyle(state),
+      ]}
       testID={testID}
     >
-      <Text style={[styles.badgeText, { color: toneColor(lightMobileTheme, tone) }]}>
+      {state === "live" ? (
+        <View
+          style={[styles.badgeLiveDot, { backgroundColor: toneColor(lightMobileTheme, tone) }]}
+        />
+      ) : null}
+      <Text
+        accessibilityLiveRegion={state === "live" ? "polite" : undefined}
+        style={[styles.badgeText, { color: toneColor(lightMobileTheme, tone) }]}
+      >
         {children}
       </Text>
     </View>
@@ -2055,6 +2077,19 @@ function badgeVariantStyle(variant: BadgeContract["variant"]): StyleProp<ViewSty
   return undefined;
 }
 
+function badgeStateStyle(state: NonNullable<BadgeContract["state"]>): StyleProp<ViewStyle> {
+  if (state === "selected") {
+    return styles.badgeSelected;
+  }
+  if (state === "disabled") {
+    return styles.disabled;
+  }
+  if (state === "stale") {
+    return styles.badgeStale;
+  }
+  return undefined;
+}
+
 function buttonVariantColor(
   theme: SemanticTheme,
   variant: ButtonVariant,
@@ -2218,6 +2253,21 @@ const styles = StyleSheet.create({
   },
   badgeEnvironment: {
     borderRadius: Math.min(lightMobileTheme.radius.sm, 8),
+  },
+  badgeLiveDot: {
+    borderRadius: lightMobileTheme.radius.full,
+    height: 6,
+    width: 6,
+  },
+  badgeSelected: {
+    borderColor: lightMobileTheme.color.primary,
+    shadowColor: lightMobileTheme.color.primary,
+    shadowOffset: { height: 0, width: 0 },
+    shadowOpacity: 0.24,
+    shadowRadius: 8,
+  },
+  badgeStale: {
+    borderColor: lightMobileTheme.color.warning,
   },
   badgeText: {
     fontSize: 12,

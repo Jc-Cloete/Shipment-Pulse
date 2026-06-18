@@ -144,6 +144,7 @@ export type PanelContract = {
 };
 
 export type BadgeContract = {
+  readonly state?: ComponentState | undefined;
   readonly tone: ComponentTone;
   readonly variant: BadgeVariant;
 };
