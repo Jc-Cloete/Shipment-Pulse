@@ -182,6 +182,162 @@ test("full shipment pulse journey reaches delivered state and trace evidence", a
   await expectNoAxeViolations(page);
 });
 
+test("mobile app shell wraps navigation and filters without covering content", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-mobile", "Mobile shell layout guard.");
+
+  await switchLocalUser(page, "Riley Customer");
+  await page.goto("/app/shipments");
+  await expectCustomerShipmentsRouteReady(page);
+
+  const layout = await page.evaluate(() => {
+    const rectFor = (
+      selector: string,
+    ): null | {
+      readonly height: number;
+      readonly scrollWidth: number;
+      readonly width: number;
+      readonly x: number;
+      readonly y: number;
+    } => {
+      const element = document.querySelector(selector);
+
+      if (element === null) {
+        return null;
+      }
+
+      const rect = element.getBoundingClientRect();
+
+      return {
+        height: Math.round(rect.height),
+        scrollWidth: element.scrollWidth,
+        width: Math.round(rect.width),
+        x: Math.round(rect.x),
+        y: Math.round(rect.y),
+      };
+    };
+    const allStatuses = Array.from(document.querySelectorAll("button")).find((button) =>
+      button.textContent.includes("All statuses"),
+    );
+
+    return {
+      allStatuses:
+        allStatuses === undefined
+          ? null
+          : {
+              height: Math.round(allStatuses.getBoundingClientRect().height),
+              whiteSpace: getComputedStyle(allStatuses).whiteSpace,
+            },
+      bodyClientWidth: document.body.clientWidth,
+      bodyScrollWidth: document.body.scrollWidth,
+      content: rectFor('[class*="appContent_"]'),
+      localTools: rectFor('[class*="appLocalTools"]'),
+      sideNav: rectFor('[class*="sideNav"]'),
+      topBar: rectFor('[class*="topBar"]'),
+    };
+  });
+
+  expect(layout.topBar).not.toBeNull();
+  expect(layout.sideNav).not.toBeNull();
+  expect(layout.localTools).not.toBeNull();
+  expect(layout.content).not.toBeNull();
+  expect(layout.allStatuses).not.toBeNull();
+  expect(layout.bodyScrollWidth).toBe(layout.bodyClientWidth);
+  expect(layout.topBar?.height).toBeLessThanOrEqual(132);
+  expect(layout.sideNav?.width).toBe(layout.bodyClientWidth);
+  expect(layout.sideNav?.y).toBeGreaterThanOrEqual(
+    (layout.topBar?.y ?? 0) + (layout.topBar?.height ?? 0) - 1,
+  );
+  expect(layout.content?.y).toBeGreaterThanOrEqual(
+    (layout.localTools?.y ?? 0) + (layout.localTools?.height ?? 0) - 1,
+  );
+  expect(layout.content?.y).toBeLessThanOrEqual(260);
+  expect(layout.allStatuses?.whiteSpace).toBe("nowrap");
+  expect(layout.allStatuses?.height).toBeLessThanOrEqual(46);
+
+  await page.goto("/app/demo-access");
+  await expect(
+    page.getByRole("heading", { name: "Choose your Shipment Pulse demo access" }),
+  ).toBeVisible();
+  const shortPageLayout = await page.evaluate(() => {
+    const rectFor = (
+      selector: string,
+    ): null | {
+      readonly height: number;
+      readonly left: number;
+      readonly right: number;
+      readonly y: number;
+    } => {
+      const element = document.querySelector(selector);
+
+      if (element === null) {
+        return null;
+      }
+
+      const rect = element.getBoundingClientRect();
+
+      return {
+        height: Math.round(rect.height),
+        left: Math.round(rect.left),
+        right: Math.round(rect.right),
+        y: Math.round(rect.y),
+      };
+    };
+
+    return {
+      activeNav: rectFor('[class*="sideNavItem"][data-active="true"]'),
+      bodyClientWidth: document.body.clientWidth,
+      bodyScrollWidth: document.body.scrollWidth,
+      content: rectFor('[class*="appContent_"]'),
+      localTools: rectFor('[class*="appLocalTools"]'),
+      sideNav: rectFor('[class*="sideNav"]'),
+      topBar: rectFor('[class*="topBar"]'),
+    };
+  });
+
+  expect(shortPageLayout.bodyScrollWidth).toBe(shortPageLayout.bodyClientWidth);
+  expect(shortPageLayout.topBar?.height).toBeLessThanOrEqual(132);
+  expect(shortPageLayout.sideNav?.height).toBeLessThanOrEqual(60);
+  expect(shortPageLayout.localTools?.y).toBeGreaterThanOrEqual(
+    (shortPageLayout.sideNav?.y ?? 0) + (shortPageLayout.sideNav?.height ?? 0) - 1,
+  );
+  expect(shortPageLayout.content?.y).toBeLessThanOrEqual(260);
+  expect(shortPageLayout.activeNav?.left).toBeGreaterThanOrEqual(0);
+  expect(shortPageLayout.activeNav?.right).toBeLessThanOrEqual(shortPageLayout.bodyClientWidth);
+  await expectNoAxeViolations(page);
+});
+
+test("mobile shipment detail keeps hero actions readable", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-mobile", "Mobile hero layout guard.");
+
+  await switchLocalUser(page, "Riley Customer");
+  await page.goto("/app/shipments");
+  await expectCustomerShipmentsRouteReady(page);
+
+  const detailLink = page.locator('a[href*="/app/shipments/"]').first();
+  const detailHref = await detailLink.getAttribute("href");
+
+  if (detailHref === null) {
+    throw new Error("Expected a seeded customer shipment detail link.");
+  }
+
+  await page.goto(detailHref);
+  await expect(page.getByRole("heading", { name: /Shipment SP-/u })).toBeVisible();
+
+  const backButton = page.getByRole("button", { name: "Back to shipments" });
+  await expect(backButton).toBeVisible();
+  const backButtonBox = await backButton.boundingBox();
+
+  if (backButtonBox === null) {
+    throw new Error("Expected the back button to have a rendered box.");
+  }
+
+  expect(backButtonBox.width).toBeGreaterThan(120);
+  expect(backButtonBox.height).toBeLessThanOrEqual(52);
+  await expectNoAxeViolations(page);
+});
+
 async function expectCustomerShipmentsRouteReady(page: Page): Promise<void> {
   await expect(page.getByRole("heading", { exact: true, name: "Shipments" })).toBeVisible();
   await expect(

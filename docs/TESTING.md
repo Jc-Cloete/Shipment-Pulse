@@ -72,6 +72,11 @@ Verification modes:
 
 Checkpoint 12 verification state: `./scripts/verify` passes. Local Convex startup bootstraps anonymous local deployment state through `./scripts/start`, restarts owned Convex listeners on fresh e2e runs before probing fixed local ports, and supports the current `EXPO_PUBLIC_CONVEX_URL` keys written by the Convex CLI. The full web Playwright suite passes across desktop and mobile Chromium, and Lighthouse passes with `1.0` category assertions through the full gate.
 
+Checkpoint 13 adds mobile web layout guards to the Shipment Pulse Playwright suite. The mobile
+project verifies that the protected app shell wraps content instead of covering it, short pages do
+not stretch the top bar or navigation rail, active mobile nav items scroll into view, segmented
+filters stay single-line, and shipment detail hero actions remain readable.
+
 Phase 8 provisioning/lifecycle smokes:
 
 ```bash

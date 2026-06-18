@@ -144,6 +144,20 @@ Checkpoint 12 promotes the mockup-derived web pages into the active app shell ba
 - Chart primitives measure their own frame before rendering Recharts charts. This keeps first
   render quiet in the browser, preserves responsive resizing, and avoids hand-rolled chart logic.
 
+Checkpoint 13 tightens the mockup-driven mobile web baseline:
+
+- The protected web app shell uses explicit grid rows so the top bar and navigation rail do not
+  stretch over short pages. On phone widths, the top bar keeps search, notifications, help, and
+  active-user context visible while desktop-only environment/theme indicators are removed from the
+  cramped action row.
+- The side navigation becomes a horizontal rail on phone widths. Active items scroll into view when
+  routes change, labels remain single-line, and the app content begins below the shell, local tools,
+  and nav instead of sitting underneath them.
+- Hero headers stack title, badges, actions, and metadata on phone widths so route actions such as
+  `Back to shipments` and `Back to operations` remain readable controls rather than squeezed side
+  columns.
+- Segmented controls keep labels and count chips single-line with touch-sized mobile targets.
+
 ## Visual Direction
 
 Shipment Pulse visual modules should feel operational and deterministic:

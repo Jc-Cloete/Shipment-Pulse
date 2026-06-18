@@ -543,7 +543,9 @@
   color: var(--ui-color-text-muted);
   font-size: var(--ui-font-size-eyebrow);
   font-weight: 650;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .avatar[data-state="unavailable"] .avatarInitials {
@@ -610,6 +612,10 @@
 
 .topBarActions {
   justify-content: flex-end;
+}
+
+.topBarActions > * {
+  flex: 0 0 auto;
 }
 
 .sideNav {
@@ -1643,6 +1649,7 @@
 
 .segment {
   display: inline-flex;
+  flex: 0 0 auto;
   min-height: 34px;
   align-items: center;
   gap: 6px;
@@ -1653,6 +1660,7 @@
   cursor: pointer;
   font: inherit;
   padding: 6px 10px;
+  white-space: nowrap;
 }
 
 .segment:last-child {
@@ -2384,19 +2392,132 @@ button.workflowStepFrame:disabled {
 
 @media (max-width: 640px) {
   .topBar {
-    grid-template-columns: 1fr;
+    grid-template-areas:
+      "brand actions"
+      "center center";
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
     gap: var(--ui-space-sm);
+    align-items: center;
+    padding: var(--ui-space-sm) var(--ui-space-md);
   }
 
-  .topBarBrand,
-  .topBarCenter,
-  .topBarActions {
+  .topBarBrand {
+    grid-area: brand;
+    width: auto;
+    justify-content: flex-start;
+  }
+
+  .topBarCenter {
+    grid-area: center;
     width: 100%;
     justify-content: flex-start;
   }
 
   .topBarActions {
-    flex-wrap: wrap;
+    grid-area: actions;
+    width: 100%;
+    justify-content: flex-end;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    flex-wrap: nowrap;
+    padding-block: 2px;
+  }
+
+  .topBarActions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sideNav,
+  .sideNav[data-collapsed="true"] {
+    width: 100%;
+    min-width: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    padding: var(--ui-space-xs) var(--ui-space-md);
+    scrollbar-width: none;
+  }
+
+  .sideNav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sideNavList {
+    display: flex;
+    gap: var(--ui-space-xs);
+    min-width: max-content;
+  }
+
+  .sideNavListItem {
+    flex: 0 0 auto;
+  }
+
+  .sideNavItem,
+  .sideNav[data-collapsed="true"] .sideNavItem {
+    min-height: var(--ui-control-min-mobile, 44px);
+    min-width: 92px;
+    justify-content: center;
+    padding: 8px 12px;
+  }
+
+  .sideNavItem::before {
+    inset-block: auto 2px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    height: 3px;
+    transform: scaleX(0.6);
+  }
+
+  .sideNavItem[data-active="true"]::before {
+    transform: scaleX(1);
+  }
+
+  .sideNavCollapseButton {
+    display: none;
+  }
+
+  .sideNav[data-collapsed="true"] .sideNavLabel,
+  .sideNav[data-collapsed="true"] .badge {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: hidden;
+    clip: auto;
+    white-space: nowrap;
+  }
+
+  .segment {
+    min-height: var(--ui-control-min-mobile, 44px);
+  }
+
+  .heroHeader {
+    gap: var(--ui-space-md);
+    border-radius: var(--ui-radius-md);
+    padding: var(--ui-space-md);
+  }
+
+  .heroHeaderMain {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-md);
+  }
+
+  .heroTitle {
+    font-size: 1.5rem;
+  }
+
+  .heroActions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .heroActions > * {
+    max-width: 100%;
   }
 
   .timelineItem {

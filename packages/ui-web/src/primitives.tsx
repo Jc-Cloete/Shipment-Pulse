@@ -799,6 +799,26 @@ export function SideNav({
   variant = "customer",
   ...props
 }: SideNavProps): ReactNode {
+  const listRef = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    const activeItem = listRef.current?.querySelector<HTMLElement>('[data-active="true"]');
+    const scroller = listRef.current?.parentElement;
+
+    if (activeItem == null || scroller == null) {
+      return;
+    }
+
+    const activeRect = activeItem.getBoundingClientRect();
+    const scrollerRect = scroller.getBoundingClientRect();
+    const centeredOffset =
+      activeRect.left -
+      scrollerRect.left -
+      Math.max((scrollerRect.width - activeRect.width) / 2, 0);
+
+    scroller.scrollLeft += centeredOffset;
+  }, [items]);
+
   return (
     <nav
       className={classNames(css("sideNav"), className)}
@@ -806,7 +826,7 @@ export function SideNav({
       data-variant={variant}
       {...props}
     >
-      <ul className={css("sideNavList")}>
+      <ul className={css("sideNavList")} ref={listRef}>
         {items.map((item) => (
           <li className={css("sideNavListItem")} key={item.id}>
             <SideNavItem collapsed={collapsed} item={item} />

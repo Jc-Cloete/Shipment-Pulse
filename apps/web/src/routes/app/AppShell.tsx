@@ -69,9 +69,15 @@ export function AppShell({
       <TopBar
         actions={
           <>
-            <StatusDot label="Live data" tone="success" />
-            <EnvironmentBadge appEnv={appEnv} />
-            {themeControl}
+            <span className={styles["shellDesktopAction"]}>
+              <StatusDot label="Live data" tone="success" />
+            </span>
+            <span className={styles["shellDesktopAction"]}>
+              <EnvironmentBadge appEnv={appEnv} />
+            </span>
+            {themeControl === undefined ? null : (
+              <span className={styles["shellDesktopAction"]}>{themeControl}</span>
+            )}
             <IconButton
               aria-expanded={notificationsOpen}
               aria-controls="app-notifications-panel"
@@ -145,8 +151,13 @@ export function AppShell({
             notificationsOpen={notificationsOpen}
             onNavigate={onNavigate}
           />
-          {localTools === undefined ? null : (
-            <div className={styles["appLocalTools"]}>{localTools}</div>
+          {localTools === undefined && themeControl === undefined ? null : (
+            <div className={styles["appLocalTools"]}>
+              {localTools}
+              {themeControl === undefined ? null : (
+                <div className={styles["appMobileUtilities"]}>{themeControl}</div>
+              )}
+            </div>
           )}
           <div className={styles["appContent"]}>{children}</div>
         </div>
@@ -256,7 +267,7 @@ function AppCommandSearch({ dataLoading, onNavigate, results }: AppCommandSearch
           type="search"
           value={query}
         />
-        <CommandHint>Cmd K</CommandHint>
+        <CommandHint className={styles["commandSearchHint"]}>Cmd K</CommandHint>
       </div>
       {open ? (
         <div className={styles["commandResults"]}>

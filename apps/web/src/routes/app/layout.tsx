@@ -41,6 +41,7 @@ function LocalAppShellContent(): ReactNode {
   return (
     <AppShellFrame
       currentUserLabel={selectedUser.displayName}
+      currentUserMeta={localRoleLabel(selectedUser.externalAuthId)}
       localTools={<LocalUserSwitcher />}
       showLocalTools
     />
@@ -56,10 +57,12 @@ function ClerkAppShellContent(): ReactNode {
 
 function AppShellFrame({
   currentUserLabel,
+  currentUserMeta,
   localTools,
   showLocalTools,
 }: {
   readonly currentUserLabel: string;
+  readonly currentUserMeta?: string | undefined;
   readonly localTools?: ReactNode | undefined;
   readonly showLocalTools: boolean;
 }): ReactNode {
@@ -96,7 +99,7 @@ function AppShellFrame({
       currentPath={location.pathname}
       currentUserInitials={initialsForName(currentUserLabel)}
       currentUserLabel={currentUserLabel}
-      currentUserMeta={roleLabel(roles)}
+      currentUserMeta={currentUserMeta ?? roleLabel(roles)}
       localTools={localTools}
       onNavigate={(to) => {
         void navigate({ to });
@@ -261,6 +264,22 @@ function roleLabel(roles: readonly string[]): string {
   }
 
   return roles.map(formatLabel).join(" + ");
+}
+
+function localRoleLabel(externalAuthId: string): string | undefined {
+  if (externalAuthId === "test-customer") {
+    return "Customer";
+  }
+
+  if (externalAuthId === "test-admin") {
+    return "Admin";
+  }
+
+  if (externalAuthId === "test-driver") {
+    return "Driver";
+  }
+
+  return undefined;
 }
 
 function formatLabel(value: string): string {

@@ -32,7 +32,7 @@ export function DemoAccessPanel({
       <Stack gap="lg">
         <div>
           <p className={styles["eyebrow"]}>Demo mode</p>
-          <h2 id="demo-access-title">Choose your Shipment Pulse demo access</h2>
+          <h1 id="demo-access-title">Choose your Shipment Pulse demo access</h1>
           <p className={styles["copy"]}>
             Grant roles to the signed-in Clerk account so the demo can move between customer,
             dispatcher, and driver workflows without fake production users.
