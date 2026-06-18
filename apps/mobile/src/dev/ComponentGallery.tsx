@@ -245,6 +245,7 @@ export function ComponentGallery(): ReactNode {
                 { count: 1, label: "Current", value: "current" },
               ]}
               value="current"
+              variant="risk"
             />
             <CapacityBar label="Stop progress" max={4} tone="success" value={3} />
             <CapacityBar label="Overbooked capacity" max={4} tone="danger" value={5} />

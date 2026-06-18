@@ -531,6 +531,8 @@ Source notes:
 - Variants: route status, risk filter, audit visibility filter.
 - States: selected, hover, focus-visible, disabled.
 - Motion: selected indicator should glide between options when feasible.
+- Implementation: web and mobile `SegmentedControl` share variant contracts; mobile count labels
+  are now announced accessibly and variant styling differentiates risk, visibility, and map filters.
 
 ### Maps And Route Visualizations
 

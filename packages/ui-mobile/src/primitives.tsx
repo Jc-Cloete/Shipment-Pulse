@@ -1496,17 +1496,18 @@ export function SegmentedControl({
   options,
   testID,
   value,
+  variant = "status",
 }: SegmentedControlProps): ReactNode {
   return (
     <View
       accessibilityLabel={label}
       accessibilityRole="radiogroup"
-      style={styles.segmentedControl}
+      style={[styles.segmentedControl, segmentedControlVariantStyle(variant)]}
       testID={testID}
     >
       {options.map((option) => (
         <Pressable
-          accessibilityLabel={option.label}
+          accessibilityLabel={segmentedOptionLabel(option)}
           accessibilityRole="button"
           accessibilityState={{
             disabled: option.disabled === true,
@@ -2183,6 +2184,26 @@ function bottomTabLabel(item: BottomTabBarItem): string {
     return `${item.label} tab`;
   }
   return `${item.label} tab, ${item.badge} updates`;
+}
+
+function segmentedControlVariantStyle(variant: SegmentedControlVariant): StyleProp<ViewStyle> {
+  if (variant === "risk") {
+    return styles.segmentedControlRisk;
+  }
+  if (variant === "visibility") {
+    return styles.segmentedControlVisibility;
+  }
+  if (variant === "map") {
+    return styles.segmentedControlMap;
+  }
+  return undefined;
+}
+
+function segmentedOptionLabel(option: SegmentedControlOption): string {
+  if (option.count === undefined) {
+    return option.label;
+  }
+  return `${option.label} ${String(option.count)}`;
 }
 
 function workflowListVariantStyle(variant: WorkflowListVariant): StyleProp<ViewStyle> {
@@ -3460,6 +3481,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: lightMobileTheme.space.xs,
     padding: lightMobileTheme.space.xs,
+  },
+  segmentedControlMap: {
+    borderColor: lightMobileTheme.color.info,
+  },
+  segmentedControlRisk: {
+    borderColor: lightMobileTheme.color.warning,
+  },
+  segmentedControlVisibility: {
+    borderColor: lightMobileTheme.color.primary,
   },
   sectionActions: {
     alignItems: "center",

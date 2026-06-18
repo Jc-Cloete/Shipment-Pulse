@@ -390,6 +390,7 @@ describe("mobile UI primitives", () => {
             { count: 1, label: "Current", value: "current" },
           ]}
           value="current"
+          variant="risk"
         />
         <CapacityBar label="Stop progress" max={4} tone="success" value={3} />
         <CapacityBar label="Overbooked capacity" max={4} tone="danger" value={5} />
@@ -448,6 +449,16 @@ describe("mobile UI primitives", () => {
     });
 
     expect(onFilterChange).toHaveBeenCalledWith("all");
+    expect(getByLabelText("Current 1").props["accessibilityState"]).toMatchObject({
+      selected: true,
+    });
+    expect(getByLabelText("Stop filter").props["style"]).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          borderColor: lightMobileTheme.color.warning,
+        }),
+      ]),
+    );
     expect(onNext).toHaveBeenCalledTimes(1);
     expect(onPrevious).toHaveBeenCalledTimes(0);
     expect(getByLabelText("Stop progress, 3 of 4, 75%")).toBeTruthy();
