@@ -47,6 +47,7 @@ export function ShipmentMapLibre({
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<import("maplibre-gl").Map | null>(null);
   const mapDataRef = useRef<ReturnType<typeof buildShipmentMapData> | undefined>(undefined);
+  const fittedBoundsKeyRef = useRef<string | undefined>(undefined);
   const mapLoadedRef = useRef(false);
   const showLabelsRef = useRef(showLabels);
   const mapData = useMemo(
@@ -101,6 +102,7 @@ export function ShipmentMapLibre({
             }
 
             addShipmentLayers(nextMap, currentMapData, showLabelsRef.current, theme);
+            fittedBoundsKeyRef.current = boundsKey(currentMapData.bounds);
             mapLoaded = true;
             mapLoadedRef.current = true;
           } catch {
@@ -121,6 +123,7 @@ export function ShipmentMapLibre({
 
     return () => {
       disposed = true;
+      fittedBoundsKeyRef.current = undefined;
       mapLoadedRef.current = false;
       mapInstanceRef.current = null;
       map?.remove();
@@ -135,6 +138,12 @@ export function ShipmentMapLibre({
     }
 
     updateShipmentSources(map, mapData);
+    const nextBoundsKey = boundsKey(mapData.bounds);
+
+    if (fittedBoundsKeyRef.current !== nextBoundsKey) {
+      fittedBoundsKeyRef.current = nextBoundsKey;
+      fitShipmentBounds(map, mapData.bounds, { duration: 240 });
+    }
   }, [mapData]);
 
   useEffect(() => {
@@ -161,13 +170,7 @@ export function ShipmentMapLibre({
       return;
     }
 
-    map.fitBounds(
-      [
-        [mapData.bounds[0], mapData.bounds[1]],
-        [mapData.bounds[2], mapData.bounds[3]],
-      ],
-      { duration: 240, padding: 48 },
-    );
+    fitShipmentBounds(map, mapData.bounds, { duration: 240 });
   }, [mapData.bounds, mapViewCommand]);
 
   return (
@@ -191,6 +194,24 @@ function updateShipmentSources(
   setGeoJsonSourceData(map, "shipment-checkpoints", mapData.checkpoints);
   setGeoJsonSourceData(map, "shipment-exceptions", mapData.exceptions);
   setGeoJsonSourceData(map, "shipment-driver", mapData.driver);
+}
+
+function fitShipmentBounds(
+  map: import("maplibre-gl").Map,
+  bounds: ReturnType<typeof buildShipmentMapData>["bounds"],
+  options: { readonly duration: number },
+): void {
+  map.fitBounds(
+    [
+      [bounds[0], bounds[1]],
+      [bounds[2], bounds[3]],
+    ],
+    { duration: options.duration, padding: 48 },
+  );
+}
+
+function boundsKey(bounds: ReturnType<typeof buildShipmentMapData>["bounds"]): string {
+  return bounds.join(",");
 }
 
 function setGeoJsonSourceData(

@@ -4,9 +4,9 @@ import { useMutation, useQuery } from "convex/react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   type AdminOperationsResult,
-  type ShipmentDoc,
   type ShipmentExceptionDoc,
   type ShipmentId,
+  type ShipmentSummaryDoc,
   type UserId,
   webApi,
 } from "../../../convex/api.js";
@@ -18,6 +18,7 @@ import {
   type AdminShipmentSummary,
 } from "../../../features/admin-operations/index.js";
 import { useWebTelemetry } from "../../../telemetry/web-telemetry.js";
+import { checkpointDocsToRoutePreview } from "../shipment-route-preview.js";
 
 const routeOrScreen = "/app/admin/operations";
 
@@ -138,7 +139,7 @@ function driverOptionsFromOperations(
     }));
 }
 
-function shipmentDocToAdminSummary(shipment: ShipmentDoc): AdminShipmentSummary {
+function shipmentDocToAdminSummary(shipment: ShipmentSummaryDoc): AdminShipmentSummary {
   return {
     ...(shipment.assignedDriverUserId === undefined
       ? {}
@@ -151,7 +152,7 @@ function shipmentDocToAdminSummary(shipment: ShipmentDoc): AdminShipmentSummary 
     referenceCode: shipment.referenceCode,
     riskLevel: shipment.riskLevel,
     riskReason: shipment.riskReason,
-    routePreview: routePreviewForShipment(shipment),
+    routePreview: checkpointDocsToRoutePreview(shipment.routePreview),
     status: shipment.status,
     updatedAt: shipment.updatedAt,
   };
@@ -159,7 +160,7 @@ function shipmentDocToAdminSummary(shipment: ShipmentDoc): AdminShipmentSummary 
 
 function exceptionDocToAdminException(
   exception: ShipmentExceptionDoc,
-  shipments: readonly ShipmentDoc[],
+  shipments: readonly ShipmentSummaryDoc[],
 ): AdminExceptionItem {
   const shipment = shipments.find((candidate) => candidate._id === exception.shipmentId);
 
@@ -174,38 +175,6 @@ function exceptionDocToAdminException(
     shipmentId: exception.shipmentId,
     status: exception.status,
   };
-}
-
-function routePreviewForShipment(shipment: ShipmentDoc): AdminShipmentSummary["routePreview"] {
-  const offset = coordinateOffset(shipment.referenceCode);
-
-  return [
-    {
-      coordinates: { latitude: -33.9189 + offset, longitude: 18.4233 + offset },
-      label: shipment.originName,
-      status: shipment.status === "draft" || shipment.status === "booked" ? "pending" : "completed",
-    },
-    {
-      coordinates: { latitude: -33.9321 + offset, longitude: 18.8602 + offset },
-      label: shipment.destinationName,
-      status:
-        shipment.status === "delivered"
-          ? "completed"
-          : shipment.status === "exception"
-            ? "missed"
-            : "pending",
-    },
-  ];
-}
-
-function coordinateOffset(referenceCode: string): number {
-  let total = 0;
-
-  for (let index = 0; index < referenceCode.length; index += 1) {
-    total += referenceCode.charCodeAt(index);
-  }
-
-  return (total % 25) / 1000;
 }
 
 function driverDisplayName(driverUserId: string, index: number): string {

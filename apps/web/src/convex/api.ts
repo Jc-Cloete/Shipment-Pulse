@@ -106,6 +106,10 @@ export type ShipmentCheckpointDoc = {
   readonly updatedAt: number;
 };
 
+export type ShipmentSummaryDoc = ShipmentDoc & {
+  readonly routePreview: readonly ShipmentCheckpointDoc[];
+};
+
 export type ShipmentEventDoc = {
   readonly _creationTime: number;
   readonly _id: ShipmentEventId;
@@ -152,7 +156,7 @@ export type ShipmentDetail = {
   readonly shipment: ShipmentDoc;
 };
 
-export type ShipmentPage = PaginationResult<ShipmentDoc>;
+export type ShipmentPage = PaginationResult<ShipmentSummaryDoc>;
 export type DriverTodayResult = {
   readonly shipments: readonly ShipmentDoc[];
 };
@@ -162,7 +166,7 @@ export type AdminOperationsResult = {
     readonly driverUserId: string;
   }[];
   readonly exceptions: readonly ShipmentExceptionDoc[];
-  readonly shipments: readonly ShipmentDoc[];
+  readonly shipments: readonly ShipmentSummaryDoc[];
 };
 
 export type ShipmentCreateInput = {

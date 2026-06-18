@@ -8,6 +8,7 @@ import {
   type ShipmentCreateInput,
   type ShipmentDoc,
   type ShipmentId,
+  type ShipmentSummaryDoc,
   webApi,
 } from "../../../convex/api.js";
 import {
@@ -15,6 +16,7 @@ import {
   type CustomerShipmentSummary,
 } from "../../../features/shipments/index.js";
 import { useWebTelemetry } from "../../../telemetry/web-telemetry.js";
+import { checkpointDocsToRoutePreview } from "../shipment-route-preview.js";
 
 const initialShipmentPageSize = 25;
 const routeOrScreen = "/app/shipments";
@@ -155,8 +157,8 @@ export function ShipmentsIndexRoute(): ReactNode {
   );
 }
 
-function shipmentDocToCustomerSummary(shipment: ShipmentDoc): CustomerShipmentSummary {
-  const routePreview = routePreviewForShipment(shipment);
+function shipmentDocToCustomerSummary(shipment: ShipmentSummaryDoc): CustomerShipmentSummary {
+  const routePreview = checkpointDocsToRoutePreview(shipment.routePreview);
   const customerVisibleException =
     shipment.status === "delayed" || shipment.status === "exception"
       ? shipment.riskReason
@@ -215,39 +217,6 @@ function shipmentValuesToCreateInput(values: ShipmentCreateFormValues): Shipment
     plannedPickupWindowStart: deliveryWindowStart - hourMs,
     priority: values.priority,
   };
-}
-
-function routePreviewForShipment(shipment: ShipmentDoc): CustomerShipmentSummary["routePreview"] {
-  const offset = coordinateOffset(shipment.referenceCode);
-  const destinationStatus =
-    shipment.status === "delivered"
-      ? "completed"
-      : shipment.status === "exception"
-        ? "missed"
-        : "pending";
-
-  return [
-    {
-      coordinates: { latitude: -33.9189 + offset, longitude: 18.4233 + offset },
-      label: shipment.originName,
-      status: shipment.status === "draft" || shipment.status === "booked" ? "pending" : "completed",
-    },
-    {
-      coordinates: { latitude: -33.9321 + offset, longitude: 18.8602 + offset },
-      label: shipment.destinationName,
-      status: destinationStatus,
-    },
-  ];
-}
-
-function coordinateOffset(referenceCode: string): number {
-  let total = 0;
-
-  for (let index = 0; index < referenceCode.length; index += 1) {
-    total += referenceCode.charCodeAt(index);
-  }
-
-  return (total % 25) / 1000;
 }
 
 function customerSummaryToSnapshot(

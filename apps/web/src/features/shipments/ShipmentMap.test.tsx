@@ -8,6 +8,7 @@ import { ShipmentMap } from "./ShipmentMap.js";
 const mapLibreMock = vi.hoisted(() => {
   const remove = vi.fn();
   const addLayer = vi.fn();
+  const fitBounds = vi.fn();
   const setDataCalls: unknown[] = [];
   const source = {
     setData(this: { readonly setData: unknown }, data: unknown): void {
@@ -22,7 +23,7 @@ const mapLibreMock = vi.hoisted(() => {
     return {
       addLayer,
       addSource: vi.fn(),
-      fitBounds: vi.fn(),
+      fitBounds,
       getCanvas: () => document.createElement("canvas"),
       getSource: () => source,
       once: (_event: string, callback: () => void) => {
@@ -36,6 +37,7 @@ const mapLibreMock = vi.hoisted(() => {
 
   return {
     addLayer,
+    fitBounds,
     mapConstructor,
     remove,
     setDataCalls,
@@ -53,6 +55,7 @@ describe("ShipmentMap", () => {
   beforeEach(() => {
     mapLibreMock.mapConstructor.mockClear();
     mapLibreMock.addLayer.mockClear();
+    mapLibreMock.fitBounds.mockClear();
     mapLibreMock.remove.mockClear();
     mapLibreMock.setDataCalls.length = 0;
     mapLibreMock.setLayoutProperty.mockClear();
@@ -349,6 +352,81 @@ describe("ShipmentMap", () => {
 
     await waitFor(() => {
       expect(mapLibreMock.setDataCalls.length).toBeGreaterThan(0);
+    });
+  });
+
+  it("refits MapLibre bounds when the shipment route changes", async () => {
+    const mapProvider = {
+      kind: "maplibre" as const,
+      styleUrls: {
+        dark: "https://maps.example.invalid/dark.json",
+        light: "https://maps.example.invalid/light.json",
+      },
+    };
+    const { rerender } = render(
+      <Screen>
+        <ShipmentMap
+          checkpoints={[
+            {
+              coordinates: { latitude: -33.9189, longitude: 18.4233 },
+              label: "Cape Town Depot",
+              status: "completed",
+            },
+            {
+              coordinates: { latitude: -33.9321, longitude: 18.8602 },
+              label: "Stellenbosch Store",
+              status: "pending",
+            },
+          ]}
+          mapProvider={mapProvider}
+          routeGeometryProvider={{ kind: "none" }}
+        />
+      </Screen>,
+    );
+
+    await waitFor(() => {
+      expect(mapLibreMock.mapConstructor).toHaveBeenCalledTimes(1);
+    });
+
+    rerender(
+      <Screen>
+        <ShipmentMap
+          checkpoints={[
+            {
+              coordinates: { latitude: -29.8587, longitude: 31.0218 },
+              label: "Durban Cold Store",
+              status: "completed",
+            },
+            {
+              coordinates: { latitude: -29.8136, longitude: 30.8594 },
+              label: "Pinetown Ramp",
+              status: "completed",
+            },
+            {
+              coordinates: { latitude: -29.7271, longitude: 30.5385 },
+              label: "Camperdown Checkpoint",
+              status: "pending",
+            },
+            {
+              coordinates: { latitude: -29.6006, longitude: 30.3794 },
+              label: "Pietermaritzburg Clinic",
+              status: "missed",
+            },
+          ]}
+          mapProvider={mapProvider}
+          routeGeometryProvider={{ kind: "none" }}
+        />
+      </Screen>,
+    );
+
+    await waitFor(() => {
+      expect(mapLibreMock.fitBounds).toHaveBeenCalledWith(
+        [
+          [30.3794, -29.8587],
+          [31.0218, -29.6006],
+        ],
+        { duration: 240, padding: 48 },
+      );
     });
   });
 });

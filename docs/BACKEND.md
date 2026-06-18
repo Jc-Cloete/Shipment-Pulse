@@ -46,8 +46,13 @@ The generated table/index summary is committed at `docs/generated/schema-summary
 ## Access Patterns
 
 - Users are looked up through `users.by_external_auth`.
-- Customer shipment lists resolve a `customer` membership and return non-archived shipments owned by that organization.
-- Admin shipment operations require an `admin` membership and can assign drivers, acknowledge/resolve exceptions, adjust ETAs/status, and write internal notes.
+- Customer shipment lists resolve a `customer` membership and return non-archived shipment summaries
+  owned by that organization. Each summary includes ordered checkpoint route-preview data from
+  `shipmentCheckpoints`; frontend routes must not synthesize preview geometry from origin and
+  destination names.
+- Admin shipment operations require an `admin` membership and return shipment summaries with the same
+  ordered checkpoint route-preview data. Admins can assign drivers, acknowledge/resolve exceptions,
+  adjust ETAs/status, and write internal notes.
 - Driver shipment actions require a `driver` membership and the shipment `assignedDriverUserId` to match the internal driver user ID.
 - Shipment checkpoint completion writes a checkpoint update, shipment status update, and customer/internal event.
 - Public detail projections return shipment, checkpoints, customer-safe events, exceptions, and proof-of-delivery state.

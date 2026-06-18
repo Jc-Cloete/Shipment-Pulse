@@ -20,13 +20,17 @@ export type ShipmentDetail = {
   readonly shipment: ShipmentDoc;
 };
 
+export type ShipmentSummaryDoc = ShipmentDoc & {
+  readonly routePreview: readonly ShipmentCheckpointDoc[];
+};
+
 export type AdminOperationsSummary = {
   readonly driverWorkload: readonly {
     readonly activeShipmentCount: number;
     readonly driverUserId: string;
   }[];
   readonly exceptions: readonly ShipmentExceptionDoc[];
-  readonly shipments: readonly ShipmentDoc[];
+  readonly shipments: readonly ShipmentSummaryDoc[];
 };
 
 type ShipmentPageInput = {
@@ -216,7 +220,7 @@ export async function listCustomerShipments(
   ctx: QueryCtx,
   userId: Id<"users">,
   input: ShipmentPageInput,
-): Promise<PaginationResult<ShipmentDoc>> {
+): Promise<PaginationResult<ShipmentSummaryDoc>> {
   const membership = await requireMembership(ctx, userId, "customer");
   const shipments = await ctx.db.query("shipments").collect();
   const visibleShipments = shipments
@@ -227,8 +231,12 @@ export async function listCustomerShipments(
         shipment.status !== "archived",
     )
     .sort((left, right) => right.updatedAt - left.updatedAt);
+  const page = pageShipments(visibleShipments, input);
 
-  return pageShipments(visibleShipments, input);
+  return {
+    ...page,
+    page: await buildShipmentSummaries(ctx, page.page),
+  };
 }
 
 export async function getCustomerShipment(
@@ -270,7 +278,7 @@ export async function listAdminOperations(
   return {
     driverWorkload: deriveDriverAssignmentWorkload(shipments),
     exceptions,
-    shipments,
+    shipments: await buildShipmentSummaries(ctx, shipments),
   };
 }
 
@@ -745,10 +753,7 @@ async function buildShipmentDetail(
   shipment: ShipmentDoc,
   visibility: "customer" | "driver" | "internal",
 ): Promise<ShipmentDetail> {
-  const checkpoints = await ctx.db
-    .query("shipmentCheckpoints")
-    .withIndex("by_shipment_sequence", (query) => query.eq("shipmentId", shipment._id))
-    .collect();
+  const checkpoints = await listShipmentCheckpoints(ctx, shipment._id);
   const events = await ctx.db
     .query("shipmentEvents")
     .withIndex("by_shipment_createdAt", (query) => query.eq("shipmentId", shipment._id))
@@ -759,7 +764,7 @@ async function buildShipmentDetail(
     .collect();
 
   return {
-    checkpoints: checkpoints.sort((left, right) => left.sequence - right.sequence),
+    checkpoints,
     events: [...filterEventsByVisibility(events, visibility)].sort(
       (left, right) => left.createdAt - right.createdAt,
     ),
@@ -767,6 +772,30 @@ async function buildShipmentDetail(
     proofOfDelivery: await getProofOfDelivery(ctx, shipment._id),
     shipment,
   };
+}
+
+async function buildShipmentSummaries(
+  ctx: QueryCtx,
+  shipments: readonly ShipmentDoc[],
+): Promise<ShipmentSummaryDoc[]> {
+  return await Promise.all(
+    shipments.map(async (shipment) => ({
+      ...shipment,
+      routePreview: await listShipmentCheckpoints(ctx, shipment._id),
+    })),
+  );
+}
+
+async function listShipmentCheckpoints(
+  ctx: QueryCtx,
+  shipmentId: Id<"shipments">,
+): Promise<readonly ShipmentCheckpointDoc[]> {
+  const checkpoints = await ctx.db
+    .query("shipmentCheckpoints")
+    .withIndex("by_shipment_sequence", (query) => query.eq("shipmentId", shipmentId))
+    .collect();
+
+  return checkpoints.sort((left, right) => left.sequence - right.sequence);
 }
 
 async function getProofOfDelivery(

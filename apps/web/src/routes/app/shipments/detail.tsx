@@ -15,6 +15,7 @@ import {
   type ShipmentTimelineEvent,
 } from "../../../features/shipments/index.js";
 import { useWebTelemetry } from "../../../telemetry/web-telemetry.js";
+import { checkpointDocsToRoutePreview } from "../shipment-route-preview.js";
 
 export function ShipmentDetailRoute(): ReactNode {
   const telemetry = useWebTelemetry();
@@ -138,11 +139,7 @@ function shipmentDetailToCustomerDetail(detail: ShipmentDetail): CustomerShipmen
     referenceCode: detail.shipment.referenceCode,
     riskLevel: detail.shipment.riskLevel,
     riskReason: detail.shipment.riskReason,
-    routePreview: detail.checkpoints.map((checkpoint) => ({
-      coordinates: checkpoint.coordinates,
-      label: checkpoint.label,
-      status: checkpoint.status === "arrived" ? "completed" : checkpoint.status,
-    })),
+    routePreview: checkpointDocsToRoutePreview(detail.checkpoints),
     status: detail.shipment.status,
     timelineEvents: detail.events.map(shipmentEventToTimelineEvent),
   };

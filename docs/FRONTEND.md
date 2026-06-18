@@ -126,6 +126,8 @@ Checkpoint 8 replaces the customer route fixtures with live customer route conta
 - The customer portal composes shared web primitives for its create panel, segmented status filter,
   risk select, shipment table, pagination, row badges, selected-row state, and route preview
   metadata while route code owns shipment filtering, action payloads, and customer-safe projection.
+  Route previews must come from the checkpoint previews returned by `shipments.customerList`; route
+  code must not synthesize map geometry from origin/destination names.
 - The create shipment form uses native `datetime-local` controls for delivery windows and converts
   those local input values to ISO datetimes before calling the shipment create mutation.
 - `/app/shipments/$shipmentId` calls `webApi.shipments.customerGet`, renders `CustomerShipmentDetail`, shows customer-safe route, ETA, risk, proof-of-delivery, and customer-visible timeline data, and archives/cancels through `webApi.shipments.archiveOrCancel`.
@@ -140,7 +142,8 @@ Checkpoint 9 replaces the admin route fixtures with live admin operations route 
 - The admin operations board composes shared web primitives for assignment, exception queue,
   workload capacity, row badges, recently updated shipment records, control-tower map framing,
   stacked throughput bars, and the throughput trend sparkline while feature code owns sorting,
-  metric derivation, and mutation payloads.
+  metric derivation, and mutation payloads. Control-tower route previews must use checkpoint previews
+  returned by `shipments.adminOperations`, not locally generated placeholder coordinates.
 - `/app/admin/shipments/$shipmentId` calls `webApi.shipments.adminGet`, renders `AdminShipmentConsole`, shows route map, audit waterfall, risk breakdown, assignment, internal notes, ETA/status controls, and exception acknowledgement/resolution panels.
 - Admin telemetry emits detail viewed, assignment changed, exception acknowledged/resolved, and shipment updated events with safe identifiers/counts/lengths. Internal note text is sent only to Convex mutations, not telemetry attributes.
 - The admin shipment console composes shared web primitives for its shipment hero, metadata, audit

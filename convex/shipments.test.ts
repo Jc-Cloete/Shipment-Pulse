@@ -328,6 +328,36 @@ describe("shipments public API", () => {
     expect(seeded.exceptions).toHaveLength(1);
     expect(seeded.proofsOfDelivery).toHaveLength(1);
   });
+
+  it("returns seeded checkpoint previews from customer and admin list queries", async () => {
+    const t = convexTest({ schema, modules });
+    await t.mutation(internal.internal.seed.seedLocalData);
+
+    const customer = t.withIdentity(customerIdentity);
+    const admin = t.withIdentity(adminIdentity);
+    const customerPage = await customer.query(api.shipments.customerList, { numItems: 10 });
+    const adminOperations = await admin.query(api.shipments.adminOperations, {});
+
+    const expectedDurbanRoute = [
+      "Durban Cold Store",
+      "Pinetown Ramp",
+      "Camperdown Checkpoint",
+      "Pietermaritzburg Clinic",
+    ];
+    const customerShipment = customerPage.page.find(
+      (shipment) => shipment.referenceCode === "SP-DEMO-1003",
+    );
+    const adminShipment = adminOperations.shipments.find(
+      (shipment) => shipment.referenceCode === "SP-DEMO-1003",
+    );
+
+    expect(customerShipment?.routePreview.map((checkpoint) => checkpoint.label)).toEqual(
+      expectedDurbanRoute,
+    );
+    expect(adminShipment?.routePreview.map((checkpoint) => checkpoint.label)).toEqual(
+      expectedDurbanRoute,
+    );
+  });
 });
 
 async function seedAccessFixture(t: ReturnType<typeof convexTest>): Promise<{
