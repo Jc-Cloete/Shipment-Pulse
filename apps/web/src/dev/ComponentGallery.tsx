@@ -227,6 +227,7 @@ export function ComponentGallery(): ReactNode {
           id="gallery-resolution-note"
           label="Internal resolution note"
           maxLength={280}
+          pending
           required
           value="Temperature alert acknowledged at checkpoint."
           variant="operational"

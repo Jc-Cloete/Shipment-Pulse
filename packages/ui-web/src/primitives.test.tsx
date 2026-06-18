@@ -138,6 +138,12 @@ describe("web primitives", () => {
           required
           value="Check seals."
         />
+        <TextArea
+          id="pending-resolution-note"
+          label="Pending resolution note"
+          pending
+          value="Submitting dispatcher update."
+        />
         <SelectField
           helpText="Assign the closest available driver."
           id="driver-select"
@@ -169,6 +175,10 @@ describe("web primitives", () => {
       "Visible to operations only. Resolution note is required 12 / 280",
     );
     expect(textarea).toHaveAttribute("aria-invalid", "true");
+    const pendingTextarea = screen.getByRole("textbox", { name: "Pending resolution note" });
+    expect(pendingTextarea).toHaveAttribute("aria-busy", "true");
+    expect(pendingTextarea).toHaveAttribute("data-pending", "true");
+    expect(pendingTextarea).toHaveAttribute("readonly");
     expect(screen.getByText("12 / 280")).toBeInTheDocument();
     expect(screen.getByTestId("driver-select-leading-icon")).toBeInTheDocument();
 

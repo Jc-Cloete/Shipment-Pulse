@@ -97,6 +97,12 @@ describe("mobile UI primitives", () => {
           maxLength={160}
           value="Traffic queue"
         />
+        <TextArea
+          id="pending-issue-note"
+          label="Pending issue note"
+          pending
+          value="Queued for dispatch."
+        />
         <SelectField
           helpText="Choose the safest issue kind."
           id="issue-kind"
@@ -123,6 +129,10 @@ describe("mobile UI primitives", () => {
     );
 
     expect(getByLabelText("Issue note")).toBeTruthy();
+    expect(getByLabelText("Pending issue note").props["accessibilityState"]).toMatchObject({
+      busy: true,
+    });
+    expect(getByLabelText("Pending issue note").props["editable"]).toBe(false);
     expect(getByText("13 / 160")).toBeTruthy();
     expect(getByText("Issue note is required").props["accessibilityRole"]).toBe("alert");
     expect(getByTestId("issue-kind-leading-icon")).toBeTruthy();

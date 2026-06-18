@@ -262,7 +262,9 @@ export function TextInput({
 
 export type TextAreaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "id"> &
   Pick<FieldContract, "id" | "error" | "helpText" | "label" | "required"> &
-  Partial<Pick<TextAreaContract, "variant">>;
+  Partial<Pick<TextAreaContract, "variant">> & {
+    readonly pending?: boolean | undefined;
+  };
 
 export function TextArea({
   error,
@@ -270,6 +272,7 @@ export function TextArea({
   id,
   label,
   maxLength,
+  pending = false,
   readOnly,
   required = false,
   variant = "note",
@@ -284,12 +287,14 @@ export function TextArea({
   return (
     <FormField error={error} helpText={helpText} id={id} label={label} required={required}>
       <textarea
+        aria-busy={pending ? true : undefined}
         aria-describedby={[helpId, errorId, counterId].filter(Boolean).join(" ") || undefined}
         aria-invalid={error === undefined ? undefined : true}
         className={classNames(css("input"), css("textArea"), css(`textArea-${variant}`))}
+        data-pending={pending ? "true" : "false"}
         id={id}
         maxLength={maxLength}
-        readOnly={readOnly ?? (value !== undefined && props.onChange === undefined)}
+        readOnly={pending || (readOnly ?? (value !== undefined && props.onChange === undefined))}
         required={required}
         value={value}
         {...props}

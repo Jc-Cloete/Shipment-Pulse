@@ -509,6 +509,8 @@ Source notes:
 - Anatomy: label, input area, optional counter/help, validation.
 - Variants: compact note, operational note, customer-visible note.
 - States: focused, invalid, disabled, pending submit.
+- Implementation: web and mobile `TextArea` now expose a pending state that announces busy
+  semantics and makes the field read-only/non-editable during submit without losing the note value.
 
 #### `Select`
 

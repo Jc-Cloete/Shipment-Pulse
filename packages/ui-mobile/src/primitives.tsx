@@ -281,24 +281,31 @@ export function TextInput({
 
 export type TextAreaProps = Omit<NativeTextInputProps, "accessibilityLabel" | "multiline"> &
   Pick<FieldContract, "id" | "error" | "helpText" | "label" | "required"> &
-  Partial<Pick<TextAreaContract, "variant">>;
+  Partial<Pick<TextAreaContract, "variant">> & {
+    readonly pending?: boolean | undefined;
+  };
 
 export function TextArea({
+  editable,
   error,
   helpText,
   id,
   label,
   maxLength,
+  pending = false,
   required = false,
   value,
   variant = "note",
   ...props
 }: TextAreaProps): ReactNode {
+  const inputEditable = pending ? false : editable;
+
   return (
     <FormField error={error} helpText={helpText} id={id} label={label} required={required}>
       <NativeTextInput
         accessibilityLabel={label}
-        accessibilityState={{ disabled: props.editable === false }}
+        accessibilityState={{ busy: pending, disabled: inputEditable === false && !pending }}
+        editable={inputEditable}
         maxLength={maxLength}
         multiline
         style={[
@@ -306,6 +313,7 @@ export function TextArea({
           styles.textArea,
           textAreaVariantStyle(variant),
           error === undefined ? undefined : styles.inputError,
+          pending ? styles.inputPending : undefined,
         ]}
         testID={props.testID ?? id}
         textAlignVertical="top"
@@ -2899,6 +2907,10 @@ const styles = StyleSheet.create({
   },
   inputError: {
     borderColor: lightMobileTheme.color.danger,
+  },
+  inputPending: {
+    backgroundColor: lightMobileTheme.color.primarySoft,
+    borderColor: lightMobileTheme.color.primary,
   },
   inputFrame: {
     justifyContent: "center",

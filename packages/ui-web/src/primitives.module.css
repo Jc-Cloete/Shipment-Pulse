@@ -316,6 +316,11 @@
   border-color: color-mix(in srgb, var(--ui-color-info) 44%, var(--ui-color-border));
 }
 
+.textArea[data-pending="true"] {
+  border-color: color-mix(in srgb, var(--ui-color-primary) 58%, var(--ui-color-border));
+  background: color-mix(in srgb, var(--ui-color-primary-soft) 42%, var(--ui-color-surface));
+}
+
 .select {
   padding-right: 34px;
 }

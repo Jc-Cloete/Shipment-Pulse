@@ -162,6 +162,7 @@ export function ComponentGallery(): ReactNode {
               id="gallery-issue-note"
               label="Issue note"
               maxLength={160}
+              pending
               value="Traffic queue near checkpoint."
               variant="operational"
             />
