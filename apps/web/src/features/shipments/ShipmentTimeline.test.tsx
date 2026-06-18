@@ -32,9 +32,13 @@ describe("ShipmentTimeline", () => {
 
     const customerSection = screen.getByRole("region", { name: "Customer-visible timeline" });
     const internalSection = screen.getByRole("region", { name: "Internal operations timeline" });
+    const customerTimeline = screen.getByRole("list", { name: "Customer-visible timeline" });
+    const internalTimeline = screen.getByRole("list", { name: "Internal operations timeline" });
 
     expect(within(customerSection).getByText("Checkpoint completed")).toBeInTheDocument();
     expect(within(customerSection).queryByText("Internal note added")).not.toBeInTheDocument();
     expect(within(internalSection).getByText("Internal note added")).toBeInTheDocument();
+    expect(within(customerTimeline).getByRole("listitem", { name: /Checkpoint completed/u }));
+    expect(within(internalTimeline).getByRole("listitem", { name: /Internal note added/u }));
   });
 });

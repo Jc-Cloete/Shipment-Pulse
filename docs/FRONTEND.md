@@ -93,6 +93,9 @@ Checkpoint 8 replaces the customer route fixtures with live customer route conta
 - `/app/shipments` calls `webApi.shipments.customerList`, renders `CustomerShipmentPortal`, supports status/risk filters, selects the highest-risk or manually previewed route map, creates shipments through `webApi.shipments.create`, and exposes archive/cancel only for `draft` and `booked` shipments.
 - The customer portal composes shared web primitives for its create panel, filter selects, shipment table, row badges, selected-row state, and route preview metadata while route code owns shipment filtering, action payloads, and customer-safe projection.
 - `/app/shipments/$shipmentId` calls `webApi.shipments.customerGet`, renders `CustomerShipmentDetail`, shows customer-safe route, ETA, risk, proof-of-delivery, and customer-visible timeline data, and archives/cancels through `webApi.shipments.archiveOrCancel`.
+- The customer detail route composes shared web primitives for its shipment hero, summary metadata,
+  route map panel, delivery window, exception card, POD summary, and customer-visible timeline
+  while product code owns visibility filtering and mutation payloads.
 - Customer telemetry emits `shipment.list.viewed`, `shipment.detail.viewed`, `shipment.created`, and `shipment.updated` with safe attributes and shipment snapshots only. Raw origin/destination/contact values are never sent as telemetry attributes.
 
 Checkpoint 9 replaces the admin route fixtures with live admin operations route containers:

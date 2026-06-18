@@ -372,11 +372,11 @@ export function formatRiskLevel(riskLevel: ShipmentRiskView): string {
   return riskLevel.charAt(0).toUpperCase() + riskLevel.slice(1);
 }
 
-function formatPriority(priority: CustomerShipmentSummary["priority"]): string {
+export function formatPriority(priority: CustomerShipmentSummary["priority"]): string {
   return priority.charAt(0).toUpperCase() + priority.slice(1);
 }
 
-function statusTone(
+export function statusTone(
   status: ShipmentStatusView,
 ): "neutral" | "primary" | "success" | "warning" | "danger" {
   if (status === "delivered") {
@@ -394,7 +394,9 @@ function statusTone(
   return "neutral";
 }
 
-function riskTone(riskLevel: ShipmentRiskView): "neutral" | "success" | "warning" | "danger" {
+export function riskTone(
+  riskLevel: ShipmentRiskView,
+): "neutral" | "success" | "warning" | "danger" {
   if (riskLevel === "high") {
     return "danger";
   }
@@ -407,7 +409,7 @@ function riskTone(riskLevel: ShipmentRiskView): "neutral" | "success" | "warning
   return "neutral";
 }
 
-function priorityTone(
+export function priorityTone(
   priority: CustomerShipmentSummary["priority"],
 ): "neutral" | "primary" | "danger" {
   if (priority === "critical") {

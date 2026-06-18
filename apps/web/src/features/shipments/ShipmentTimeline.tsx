@@ -1,4 +1,5 @@
 import { formatDateTime } from "@starter/core";
+import { Panel, SectionHeader, Timeline } from "@starter/ui-web";
 import type { ReactNode } from "react";
 import styles from "./shipment-components.module.css";
 import type { ShipmentTimelineEvent } from "./shipment-types.js";
@@ -43,17 +44,19 @@ function TimelineSection({
   readonly title: string;
 }): ReactNode {
   return (
-    <section aria-label={label} className={styles["panel"]}>
-      <h3>{title}</h3>
-      <ol className={styles["timelineList"]}>
-        {events.map((event) => (
-          <li className={styles["timelineItem"]} key={`${event.label}-${String(event.createdAt)}`}>
-            <strong>{event.label}</strong>
-            <span className={styles["timelineMeta"]}>{formatDateTime(event.createdAt)}</span>
-            <span>{event.description}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
+    <Panel aria-label={label} header={<SectionHeader title={title} />}>
+      <Timeline
+        events={events.map((event) => ({
+          id: `${event.label}-${String(event.createdAt)}`,
+          meta: event.description,
+          timestamp: formatDateTime(event.createdAt),
+          title: event.label,
+          tone: event.visibility === "customer" ? "success" : "info",
+          visibility: event.visibility === "customer" ? "Customer-visible" : "Internal",
+        }))}
+        label={label}
+        variant={events.every((event) => event.visibility === "customer") ? "customer" : "internal"}
+      />
+    </Panel>
   );
 }

@@ -2,7 +2,7 @@
 import "@testing-library/jest-dom/vitest";
 import { testIds } from "@starter/core";
 import { Screen } from "@starter/ui-web";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { CustomerShipmentDetail } from "./CustomerShipmentDetail.js";
 import type { CustomerShipmentDetailView } from "./shipment-types.js";
@@ -61,11 +61,20 @@ describe("CustomerShipmentDetail", () => {
       </Screen>,
     );
 
-    expect(screen.getByRole("heading", { name: "Shipment SP-DELAY" })).toBeInTheDocument();
+    const hero = screen.getByRole("region", { name: "Shipment SP-DELAY" });
+    expect(within(hero).getByRole("heading", { name: "Shipment SP-DELAY" })).toBeInTheDocument();
+    expect(within(hero).getByText("Delayed", { selector: "span" })).toBeInTheDocument();
+    expect(within(hero).getByText("Risk Medium")).toBeInTheDocument();
+    const summary = screen.getByLabelText("Customer shipment summary");
+    expect(within(summary).getByRole("definition", { name: "Current ETA" })).toBeInTheDocument();
+    expect(within(summary).getByRole("definition", { name: "Risk" })).toHaveTextContent("Medium");
     expect(screen.getByTestId(testIds.shipments.map)).toBeInTheDocument();
-    expect(screen.getByText("Current ETA")).toBeInTheDocument();
-    expect(screen.getByText("Risk: Medium")).toBeInTheDocument();
-    expect(screen.getByText("Traffic delay shared with customer")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Route map" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Delivery window" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Customer-visible exception" })).toHaveTextContent(
+      "Traffic delay shared with customer",
+    );
+    expect(screen.getByRole("list", { name: "Customer-visible timeline" })).toBeInTheDocument();
     expect(screen.getByText("Driver left the depot.")).toBeInTheDocument();
     expect(screen.queryByText("Ops note: dispatch is monitoring driver handoff.")).toBeNull();
   });
@@ -82,8 +91,13 @@ describe("CustomerShipmentDetail", () => {
       </Screen>,
     );
 
-    expect(screen.getByText("Proof of delivery")).toBeInTheDocument();
-    expect(screen.getByText("Signed by Jordan Naidoo")).toBeInTheDocument();
+    const proofOfDelivery = screen.getByRole("region", { name: "Proof of delivery" });
+    expect(
+      within(proofOfDelivery).getByRole("definition", { name: "Recipient" }),
+    ).toHaveTextContent("Jordan Naidoo");
+    expect(
+      within(proofOfDelivery).getByRole("definition", { name: "Confirmation" }),
+    ).toHaveTextContent("Signature on file");
     expect(screen.queryByRole("button", { name: "Archive or cancel shipment" })).toBeNull();
   });
 

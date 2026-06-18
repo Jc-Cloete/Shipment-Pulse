@@ -3,15 +3,6 @@
   gap: var(--ui-space-lg);
 }
 
-.panel {
-  display: grid;
-  gap: var(--ui-space-md);
-  border: 1px solid var(--ui-color-border);
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-color-surface-raised);
-  padding: var(--ui-space-lg);
-}
-
 .mapShell {
   display: grid;
   gap: var(--ui-space-sm);
@@ -69,21 +60,6 @@
   gap: var(--ui-space-md);
 }
 
-.timelineList {
-  display: grid;
-  gap: var(--ui-space-sm);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.timelineItem {
-  display: grid;
-  gap: 2px;
-  border-left: 3px solid var(--ui-color-accent);
-  padding-left: var(--ui-space-sm);
-}
-
 .formActions {
   display: flex;
   flex-wrap: wrap;
@@ -117,34 +93,11 @@
   text-decoration: underline;
 }
 
-.customerException {
-  display: grid;
-  gap: 4px;
-  border: 1px solid var(--ui-color-danger);
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-color-surface-raised);
-  padding: var(--ui-space-md);
-}
-
 .customerExceptionCompact {
   margin: var(--ui-space-xs) 0 0;
   color: var(--ui-color-danger);
   font-size: 0.8125rem;
   font-weight: 650;
-}
-
-.detailHeader {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--ui-space-md);
-  align-items: flex-start;
-}
-
-.detailGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--ui-space-sm);
 }
 
 .fieldLabel {
@@ -167,7 +120,6 @@
 @media (max-width: 700px) {
   .chartGrid,
   .customerPortalGrid,
-  .detailGrid,
   .metricsGrid,
   .timelineGrid {
     grid-template-columns: 1fr;

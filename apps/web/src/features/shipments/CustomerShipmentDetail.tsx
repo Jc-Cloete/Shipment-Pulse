@@ -1,12 +1,28 @@
 import { formatDateTime, testIds } from "@starter/core";
-import { Button, EmptyState, ErrorState, LoadingState } from "@starter/ui-web";
+import {
+  ActionCard,
+  Badge,
+  Button,
+  EmptyState,
+  ErrorState,
+  FormActions,
+  HeroHeader,
+  LoadingState,
+  MetadataStrip,
+  Panel,
+  SectionHeader,
+} from "@starter/ui-web";
 import type { ReactNode } from "react";
 import { ShipmentMap } from "./ShipmentMap.js";
 import { ShipmentTimeline } from "./ShipmentTimeline.js";
 import {
   canCustomerArchiveOrCancel,
+  formatPriority,
   formatRiskLevel,
   formatShipmentStatus,
+  priorityTone,
+  riskTone,
+  statusTone,
 } from "./CustomerShipmentPortal.js";
 import styles from "./shipment-components.module.css";
 import type {
@@ -60,91 +76,152 @@ export function CustomerShipmentDetail({
 
   return (
     <section className={styles["section"]}>
-      <div className={styles["detailHeader"]}>
-        <div>
-          <h2>Shipment {detail.referenceCode}</h2>
-          <p className={styles["timelineMeta"]}>
-            {detail.originName} to {detail.destinationName}
-          </p>
-        </div>
-        <div className={styles["shipmentActions"]}>
-          <Button onClick={onBack} variant="secondary">
-            Back to shipments
-          </Button>
-          {canCustomerArchiveOrCancel(detail.status) ? (
-            <Button
-              loading={pendingArchiveOrCancel}
-              onClick={() => {
-                void onArchiveOrCancel(detail.id);
-              }}
-              tone="danger"
-              variant="secondary"
-            >
-              Archive or cancel shipment
+      <HeroHeader
+        actions={
+          <FormActions align="start" label="Shipment detail actions">
+            <Button onClick={onBack} variant="secondary">
+              Back to shipments
             </Button>
-          ) : null}
-        </div>
-      </div>
+            {canCustomerArchiveOrCancel(detail.status) ? (
+              <Button
+                loading={pendingArchiveOrCancel}
+                onClick={() => {
+                  void onArchiveOrCancel(detail.id);
+                }}
+                tone="danger"
+                variant="secondary"
+              >
+                Archive or cancel shipment
+              </Button>
+            ) : null}
+          </FormActions>
+        }
+        badges={
+          <>
+            <Badge tone={statusTone(detail.status)}>{formatShipmentStatus(detail.status)}</Badge>
+            <Badge tone={riskTone(detail.riskLevel)} variant="risk">
+              Risk {formatRiskLevel(detail.riskLevel)}
+            </Badge>
+          </>
+        }
+        eyebrow="Customer shipment"
+        metadata={
+          <MetadataStrip
+            items={[
+              {
+                id: "status",
+                label: "Status",
+                tone: statusTone(detail.status),
+                value: formatShipmentStatus(detail.status),
+              },
+              {
+                id: "eta",
+                label: "Current ETA",
+                value: formatDateTime(detail.currentEta),
+              },
+              {
+                id: "risk",
+                label: "Risk",
+                tone: riskTone(detail.riskLevel),
+                value: formatRiskLevel(detail.riskLevel),
+              },
+              {
+                id: "priority",
+                label: "Priority",
+                tone: priorityTone(detail.priority),
+                value: formatPriority(detail.priority),
+              },
+            ]}
+            label="Customer shipment summary"
+            variant="grid"
+          />
+        }
+        subtitle={`${detail.originName} to ${detail.destinationName}`}
+        title={`Shipment ${detail.referenceCode}`}
+        variant="shipment"
+      />
       {actionError === undefined ? null : (
         <ErrorState title="Shipment action failed" description={actionError} />
       )}
-      <section aria-label="Shipment summary" className={styles["detailGrid"]}>
-        <DetailMetric label="Status" value={formatShipmentStatus(detail.status)} />
-        <DetailMetric label="Current ETA" value={formatDateTime(detail.currentEta)} />
-        <DetailMetric label="Risk" value={`Risk: ${formatRiskLevel(detail.riskLevel)}`} />
-        <DetailMetric label="Priority" value={detail.priority} />
-      </section>
       {detail.customerVisibleException === undefined ? null : (
-        <section className={styles["customerException"]}>
-          <strong>Customer-visible exception</strong>
-          <p>{detail.customerVisibleException}</p>
-        </section>
+        <ActionCard
+          description={detail.customerVisibleException}
+          icon="alert"
+          title="Customer-visible exception"
+          tone="danger"
+          variant="danger"
+        />
       )}
-      <ShipmentMap
-        checkpoints={detail.routePreview}
-        exceptionMarkers={detail.exceptionMarkers ?? []}
-      />
-      <section className={styles["panel"]}>
-        <h3>Delivery window</h3>
-        <p>
-          {formatDateTime(detail.deliveryWindowStart)} to {formatDateTime(detail.deliveryWindowEnd)}
-        </p>
-        <p className={styles["timelineMeta"]}>{detail.riskReason}</p>
-      </section>
+      <Panel aria-label="Route map" header={<SectionHeader title="Route map" />} variant="map">
+        <ShipmentMap
+          checkpoints={detail.routePreview}
+          exceptionMarkers={detail.exceptionMarkers ?? []}
+        />
+      </Panel>
+      <Panel
+        aria-label="Delivery window"
+        header={<SectionHeader description={detail.riskReason} title="Delivery window" />}
+      >
+        <MetadataStrip
+          items={[
+            {
+              id: "start",
+              label: "Start",
+              value: formatDateTime(detail.deliveryWindowStart),
+            },
+            {
+              id: "end",
+              label: "End",
+              value: formatDateTime(detail.deliveryWindowEnd),
+            },
+          ]}
+          label="Delivery window metadata"
+          variant="grid"
+        />
+      </Panel>
       {detail.proofOfDelivery === null ? (
-        <section className={styles["panel"]}>
-          <h3>Proof of delivery</h3>
+        <Panel
+          aria-label="Proof of delivery"
+          header={<SectionHeader title="Proof of delivery" />}
+          variant="workflow"
+        >
           <p className={styles["timelineMeta"]}>Proof of delivery has not been submitted yet.</p>
-        </section>
+        </Panel>
       ) : (
-        <section aria-label="Proof of delivery" className={styles["panel"]}>
-          <h3>Proof of delivery</h3>
-          <p>Signed by {detail.proofOfDelivery.recipientName}</p>
-          <p className={styles["timelineMeta"]}>
-            {formatDateTime(detail.proofOfDelivery.receivedAt)} ·{" "}
-            {formatProofConfirmation(detail.proofOfDelivery.confirmationType)}
-          </p>
-        </section>
+        <Panel
+          aria-label="Proof of delivery"
+          header={<SectionHeader title="Proof of delivery" />}
+          variant="workflow"
+        >
+          <MetadataStrip
+            items={[
+              {
+                id: "recipient",
+                label: "Recipient",
+                tone: "success",
+                value: detail.proofOfDelivery.recipientName,
+              },
+              {
+                id: "received",
+                label: "Received",
+                value: formatDateTime(detail.proofOfDelivery.receivedAt),
+              },
+              {
+                id: "confirmation",
+                label: "Confirmation",
+                tone: "success",
+                value: formatProofConfirmation(detail.proofOfDelivery.confirmationType),
+              },
+            ]}
+            label="Proof of delivery metadata"
+            variant="grid"
+          />
+        </Panel>
       )}
       <div data-testid={testIds.shipments.timeline}>
         <ShipmentTimeline events={customerTimelineEvents} showInternalEvents={false} />
       </div>
     </section>
-  );
-}
-
-function DetailMetric({
-  label,
-  value,
-}: {
-  readonly label: string;
-  readonly value: string;
-}): ReactNode {
-  return (
-    <div className={styles["metric"]}>
-      <span className={styles["metricLabel"]}>{label}</span>
-      <strong>{value}</strong>
-    </div>
   );
 }
 

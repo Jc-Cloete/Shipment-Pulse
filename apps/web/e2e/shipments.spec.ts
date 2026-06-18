@@ -40,8 +40,9 @@ test("customer shipment flow creates a customer-safe shipment detail", async ({
   await expect(routeMap.getByText(`${shipmentName} origin`, { exact: true })).toBeVisible();
   await expect(routeMap.getByText(`${shipmentName} destination`, { exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Customer-visible timeline" })).toBeVisible();
-  await expect(page.getByText("Current ETA")).toBeVisible();
-  await expect(page.getByText("Risk: Low")).toBeVisible();
+  const summary = page.getByLabel("Customer shipment summary");
+  await expect(summary.getByLabel("Current ETA")).toBeVisible();
+  await expect(summary.getByLabel("Risk")).toContainText("Low");
   await expect(page.getByRole("button", { name: "Archive or cancel shipment" })).toBeVisible();
   await expectNoAxeViolations(page);
 });
@@ -157,10 +158,12 @@ test("full shipment pulse journey reaches delivered state and trace evidence", a
   await expect(
     page.getByRole("heading", { name: `Shipment ${createdReferenceCode}` }),
   ).toBeVisible();
-  await expect(page.getByText("Delivered", { exact: true })).toBeVisible();
-  await expect(page.getByText("Risk: None")).toBeVisible();
-  await expect(page.getByText("Signed by Casey Receiver")).toBeVisible();
-  await expect(page.getByText("Signature on file")).toBeVisible();
+  const summary = page.getByLabel("Customer shipment summary");
+  await expect(summary.getByLabel("Status")).toContainText("Delivered");
+  await expect(summary.getByLabel("Risk")).toContainText("None");
+  const proofOfDelivery = page.getByRole("region", { name: "Proof of delivery" });
+  await expect(proofOfDelivery.getByLabel("Recipient")).toContainText("Casey Receiver");
+  await expect(proofOfDelivery.getByLabel("Confirmation")).toContainText("Signature on file");
 
   await page.waitForTimeout(2_500);
   await waitForDeliveredShipmentTrace(shipmentId);

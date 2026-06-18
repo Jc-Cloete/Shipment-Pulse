@@ -594,6 +594,9 @@ Source notes:
 - States: filtered, selected event, expanded payload, empty, loading, error.
 - Charting note: start with a composable timeline/list component. If horizontal timing bars become
   dense or interactive, use the selected chart library instead of custom SVG math.
+- Implementation: customer shipment detail and admin shipment console now render shipment events
+  through shared `Timeline` inside shared `Panel` regions; product code only filters visibility and
+  maps shipment event data into timeline items.
 
 ### Workflow Components
 
@@ -678,6 +681,9 @@ Source notes:
 - States: exception, delayed, in transit, delivered, archived.
 - Ownership: shared UI owns generic `HeroHeader`, `MetadataStrip`, and `ActionCard` primitives;
   product routes own shipment-specific copy, badge derivation, and action wiring.
+- Implementation: customer shipment detail uses `HeroHeader` with status/risk badges, a
+  `MetadataStrip` summary, and grouped actions so the customer and admin detail pages share the
+  same composable header anatomy.
 
 #### `RiskBreakdown`
 
@@ -723,6 +729,8 @@ Source notes:
   recipient and confirmation controls.
 - Variants: summary, editable proof form, received proof.
 - States: pending, submitted, rejected, offline queued.
+- Implementation: customer detail renders the read-only POD state with shared `Panel` and
+  `MetadataStrip`; mobile driver keeps the editable POD workflow in native form primitives.
 
 #### `DriverActiveShipment`
 
