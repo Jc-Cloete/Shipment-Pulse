@@ -82,13 +82,18 @@ component behind the local/test environment gate and a Clerk-backed component fo
 environments. `ProtectedShell` proves Convex auth/bootstrap readiness; it does not imply the local
 auth provider exists.
 
-`apps/web/src/route-tree.tsx` must lazy-load sign-in, sign-up, protected app, product, profile, telemetry, and component-gallery route modules. The public shell may statically import root and home route code only.
+`apps/web/src/route-tree.tsx` must lazy-load sign-in, sign-up, protected app, product,
+profile, telemetry, and component-gallery route modules. The public shell may statically import
+root and home route code only.
 
 The public `/` route redirects to `/sign-in` so unauthenticated demo visitors start at the account
 entry point instead of a marketing page. In real Clerk environments, `/sign-in` is written as the
 demo start surface: it supports Clerk sign-in or sign-up and redirects completed auth to
 `/app/admin/operations`. When Clerk already has a signed-in session, `/sign-in` and `/sign-up`
 show continue/sign-out actions instead of rendering another sign-in or account-creation prompt.
+TanStack Router must also keep `/sign-in/$` and `/sign-up/$` wildcard routes mounted to the same
+Clerk surfaces so OAuth callback paths such as `/sign-in/sso-callback` are handled by Clerk instead
+of the global not-found boundary.
 
 Protected `/app/...` routes render through `ProtectedShell`, which waits for Convex auth readiness and the `users.ensureCurrentUser` bootstrap mutation before rendering product content.
 

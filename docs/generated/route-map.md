@@ -1,6 +1,6 @@
 # Route Map
 
-Generated: 2026-06-17
+Generated: 2026-06-18
 Source command: `./scripts/verify`
 Edit policy: Do not edit manually after generators are implemented.
 
@@ -8,7 +8,9 @@ Edit policy: Do not edit manually after generators are implemented.
 | ---------------------------------- | ------- | --------------------------- | ----------------------------------- |
 | `/`                                | web     | `app.home`                  | Local-first shell entry             |
 | `/sign-in`                         | web     | `auth.signIn`               | Clerk default sign-in or local auth |
+| `/sign-in/$`                       | web     | `auth.signIn`               | Clerk sign-in callback paths        |
 | `/sign-up`                         | web     | `auth.signUp`               | Clerk default sign-up or local note |
+| `/sign-up/$`                       | web     | `auth.signUp`               | Clerk sign-up callback paths        |
 | `/app`                             | web     | `app.home`                  | Protected app shell                 |
 | `/app/shipments`                   | web     | `app.shipments.index`       | Customer shipment portal            |
 | `/app/shipments/$shipmentId`       | web     | `app.shipments.detail`      | Customer-safe shipment detail       |
