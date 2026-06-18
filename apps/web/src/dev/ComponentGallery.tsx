@@ -61,7 +61,7 @@ export function ComponentGallery(): ReactNode {
                 label="Notifications"
                 variant="ghost"
               />
-              <Avatar initials="AD" label="Admin Dispatcher" meta="Ops" />
+              <Avatar initials="AD" label="Admin Dispatcher" meta="Ops" state="impersonating" />
             </>
           }
           brand={<BrandLockup />}

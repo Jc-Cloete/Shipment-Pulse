@@ -558,7 +558,7 @@ describe("web primitives", () => {
             <>
               <CommandHint>Cmd K</CommandHint>
               <IconButton icon="bell" label="Notifications" variant="ghost" />
-              <Avatar initials="AD" label="Admin Dispatcher" meta="Ops" />
+              <Avatar initials="AD" label="Admin Dispatcher" meta="Ops" state="impersonating" />
             </>
           }
           brand={<BrandLockup />}
@@ -588,10 +588,14 @@ describe("web primitives", () => {
       </Screen>,
     );
 
+    const avatar = screen.getByRole("img", {
+      name: "Admin Dispatcher, impersonating local role",
+    });
+    expect(avatar).toHaveAttribute("data-state", "impersonating");
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(screen.getByText("Shipment Pulse")).toBeInTheDocument();
     expect(screen.getByText("Cmd K")).toBeInTheDocument();
-    expect(screen.getByLabelText("Admin Dispatcher")).toBeInTheDocument();
+    expect(avatar).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Workspace" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Shipments" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: /Exceptions/u })).toBeInTheDocument();

@@ -676,15 +676,31 @@ export function BrandLockup({
   );
 }
 
+export type AvatarState = "default" | "unavailable" | "impersonating";
+
 export type AvatarProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   readonly initials: string;
   readonly label: string;
   readonly meta?: ReactNode | undefined;
+  readonly state?: AvatarState | undefined;
 };
 
-export function Avatar({ className, initials, label, meta, ...props }: AvatarProps): ReactNode {
+export function Avatar({
+  className,
+  initials,
+  label,
+  meta,
+  state = "default",
+  ...props
+}: AvatarProps): ReactNode {
   return (
-    <span aria-label={label} className={classNames(css("avatar"), className)} role="img" {...props}>
+    <span
+      aria-label={avatarAccessibleLabel(label, state)}
+      className={classNames(css("avatar"), className)}
+      data-state={state}
+      role="img"
+      {...props}
+    >
       <span aria-hidden="true" className={css("avatarInitials")}>
         {initials}
       </span>
@@ -1731,6 +1747,16 @@ export function Icon({ className, name, size = 20, ...props }: IconProps): React
   return (
     <Component className={className} focusable="false" size={size} strokeWidth={2} {...props} />
   );
+}
+
+function avatarAccessibleLabel(label: string, state: AvatarState): string {
+  if (state === "unavailable") {
+    return `${label}, unavailable`;
+  }
+  if (state === "impersonating") {
+    return `${label}, impersonating local role`;
+  }
+  return label;
 }
 
 function StateFrame({

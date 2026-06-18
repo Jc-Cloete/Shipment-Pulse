@@ -416,6 +416,8 @@ Source notes:
 - Anatomy: initials, optional image, label, dropdown chevron.
 - Variants: customer, admin, driver/local test user.
 - States: menu open, unavailable, impersonating/local role.
+- Implementation: web and mobile `Avatar` now expose shared unavailable and impersonating state
+  labels with token-based visual treatment for local/test identity cues.
 
 #### `CommandHint`
 

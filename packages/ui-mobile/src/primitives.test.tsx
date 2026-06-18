@@ -341,7 +341,8 @@ describe("mobile UI primitives", () => {
           actions={
             <>
               <CommandHint>Synced</CommandHint>
-              <Avatar initials="MD" label="Maya Driver" />
+              <Avatar initials="MD" label="Maya Driver" meta="Offline" state="unavailable" />
+              <Avatar initials="LT" label="Local test dispatcher" state="impersonating" />
             </>
           }
           brand={<BrandLockup variant="compact" />}
@@ -360,7 +361,10 @@ describe("mobile UI primitives", () => {
 
     expect(getByText("Shipment Pulse")).toBeTruthy();
     expect(getByRole("button", { name: "Open menu" })).toBeTruthy();
-    expect(getByLabelText("Maya Driver")).toBeTruthy();
+    expect(getByLabelText("Maya Driver, unavailable").props["accessibilityState"]).toMatchObject({
+      disabled: true,
+    });
+    expect(getByLabelText("Local test dispatcher, impersonating local role")).toBeTruthy();
     expect(getByLabelText("Shipment tab")).toBeTruthy();
     expect(getByLabelText("Messages tab, 2 updates")).toBeTruthy();
 

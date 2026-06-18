@@ -530,6 +530,20 @@
   overflow-wrap: anywhere;
 }
 
+.avatar[data-state="unavailable"] .avatarInitials {
+  border-color: var(--ui-color-text-disabled);
+  background: var(--ui-color-surface);
+  color: var(--ui-color-text-muted);
+  opacity: 0.74;
+}
+
+.avatar[data-state="impersonating"] .avatarInitials {
+  border-color: var(--ui-color-primary);
+  background: var(--ui-color-primary-soft);
+  color: var(--ui-color-primary);
+  box-shadow: 0 0 0 3px var(--ui-color-primary-soft);
+}
+
 .commandHint {
   display: inline-flex;
   width: fit-content;

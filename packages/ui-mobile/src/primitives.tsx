@@ -672,17 +672,32 @@ export function BrandLockup({
   );
 }
 
+export type AvatarState = "default" | "unavailable" | "impersonating";
+
 export type AvatarProps = {
   readonly initials: string;
   readonly label: string;
   readonly meta?: ReactNode | undefined;
+  readonly state?: AvatarState | undefined;
   readonly testID?: string | undefined;
 };
 
-export function Avatar({ initials, label, meta, testID }: AvatarProps): ReactNode {
+export function Avatar({
+  initials,
+  label,
+  meta,
+  state = "default",
+  testID,
+}: AvatarProps): ReactNode {
   return (
-    <View accessible accessibilityLabel={label} style={styles.avatar} testID={testID}>
-      <Text style={styles.avatarInitials}>{initials}</Text>
+    <View
+      accessible
+      accessibilityLabel={avatarAccessibleLabel(label, state)}
+      accessibilityState={{ disabled: state === "unavailable" }}
+      style={[styles.avatar, avatarStateStyle(state)]}
+      testID={testID}
+    >
+      <Text style={[styles.avatarInitials, avatarInitialsStateStyle(state)]}>{initials}</Text>
       {meta === undefined ? null : <Text style={styles.avatarMeta}>{meta}</Text>}
     </View>
   );
@@ -2186,6 +2201,33 @@ function bottomTabLabel(item: BottomTabBarItem): string {
   return `${item.label} tab, ${item.badge} updates`;
 }
 
+function avatarAccessibleLabel(label: string, state: AvatarState): string {
+  if (state === "unavailable") {
+    return `${label}, unavailable`;
+  }
+  if (state === "impersonating") {
+    return `${label}, impersonating local role`;
+  }
+  return label;
+}
+
+function avatarStateStyle(state: AvatarState): StyleProp<ViewStyle> {
+  if (state === "unavailable") {
+    return styles.avatarUnavailable;
+  }
+  return undefined;
+}
+
+function avatarInitialsStateStyle(state: AvatarState): StyleProp<TextStyle> {
+  if (state === "unavailable") {
+    return styles.avatarInitialsUnavailable;
+  }
+  if (state === "impersonating") {
+    return styles.avatarInitialsImpersonating;
+  }
+  return undefined;
+}
+
 function segmentedControlVariantStyle(variant: SegmentedControlVariant): StyleProp<ViewStyle> {
   if (variant === "risk") {
     return styles.segmentedControlRisk;
@@ -2501,6 +2543,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: lightMobileTheme.space.sm,
   },
+  avatarUnavailable: {
+    opacity: 0.74,
+  },
+  avatarInitialsImpersonating: {
+    backgroundColor: lightMobileTheme.color.primarySoft,
+    borderColor: lightMobileTheme.color.primary,
+    color: lightMobileTheme.color.primary,
+  },
   avatarInitials: {
     ...textBase,
     backgroundColor: lightMobileTheme.color.surfacePanelRaised,
@@ -2515,6 +2565,11 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     textAlign: "center",
     width: 34,
+  },
+  avatarInitialsUnavailable: {
+    backgroundColor: lightMobileTheme.color.surface,
+    borderColor: lightMobileTheme.color.textDisabled,
+    color: lightMobileTheme.color.textMuted,
   },
   avatarMeta: {
     ...textBase,
