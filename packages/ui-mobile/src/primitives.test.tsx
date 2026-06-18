@@ -190,6 +190,13 @@ describe("mobile UI primitives", () => {
     expect(lightMobileTheme.color.surface).toBe("#ffffff");
   });
 
+  it("renders disabled mobile command hints as unavailable", async () => {
+    const { getByText } = await render(<CommandHint disabled>Cmd K</CommandHint>);
+
+    const hint = getByText("Cmd K");
+    expect(hint.parent?.props["accessibilityState"]).toMatchObject({ disabled: true });
+  });
+
   it("renders composable operational panels, badges, metrics, and records", async () => {
     const { getAllByText, getByLabelText, getByText } = await render(
       <Panel

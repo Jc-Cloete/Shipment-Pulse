@@ -693,11 +693,22 @@ export function Avatar({ className, initials, label, meta, ...props }: AvatarPro
 
 export type CommandHintProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   readonly children: ReactNode;
+  readonly disabled?: boolean | undefined;
 };
 
-export function CommandHint({ children, className, ...props }: CommandHintProps): ReactNode {
+export function CommandHint({
+  children,
+  className,
+  disabled = false,
+  ...props
+}: CommandHintProps): ReactNode {
   return (
-    <span className={classNames(css("commandHint"), className)} {...props}>
+    <span
+      aria-disabled={disabled ? true : undefined}
+      className={classNames(css("commandHint"), className)}
+      data-disabled={disabled ? "true" : "false"}
+      {...props}
+    >
       {children}
     </span>
   );

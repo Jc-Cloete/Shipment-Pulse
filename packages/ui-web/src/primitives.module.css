@@ -549,6 +549,11 @@
   padding: 3px 7px;
 }
 
+.commandHint[data-disabled="true"] {
+  border-style: dashed;
+  opacity: var(--ui-opacity-disabled);
+}
+
 .topBar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);

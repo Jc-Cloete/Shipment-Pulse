@@ -423,6 +423,8 @@ Source notes:
 - Anatomy: key group text such as `⌘ K` or a submit shortcut.
 - Variants: inline input hint, button trailing hint.
 - States: disabled when command unavailable.
+- Implementation: web and mobile `CommandHint` now accept `disabled` and expose unavailable
+  shortcut hints through `aria-disabled`/native accessibility state with muted styling.
 
 ### Layout And Data Containers
 

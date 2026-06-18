@@ -97,6 +97,7 @@ export function ComponentGallery(): ReactNode {
         <Button variant="destructive-outline">Arm cancellation</Button>
         <Button loading>Saving</Button>
         <IconButton icon="archive" label="Archive item" variant="secondary" />
+        <CommandHint disabled>Cmd K unavailable</CommandHint>
       </Stack>
       <Stack gap="sm">
         <Badge state="selected" tone="primary">

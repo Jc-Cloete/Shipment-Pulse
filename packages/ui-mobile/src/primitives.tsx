@@ -688,13 +688,22 @@ export function Avatar({ initials, label, meta, testID }: AvatarProps): ReactNod
 
 export type CommandHintProps = {
   readonly children: ReactNode;
+  readonly disabled?: boolean | undefined;
   readonly testID?: string | undefined;
 };
 
-export function CommandHint({ children, testID }: CommandHintProps): ReactNode {
+export function CommandHint({ children, disabled = false, testID }: CommandHintProps): ReactNode {
   return (
-    <View style={styles.commandHint} testID={testID}>
-      <Text style={styles.commandHintText}>{children}</Text>
+    <View
+      accessibilityLabel={nodeText(children)}
+      accessibilityState={{ disabled }}
+      accessible
+      style={[styles.commandHint, disabled ? styles.commandHintDisabled : undefined]}
+      testID={testID}
+    >
+      <Text style={[styles.commandHintText, disabled ? styles.disabled : undefined]}>
+        {children}
+      </Text>
     </View>
   );
 }
@@ -2402,6 +2411,9 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: lightMobileTheme.space.sm,
     paddingVertical: lightMobileTheme.space.xs,
+  },
+  commandHintDisabled: {
+    borderColor: lightMobileTheme.color.textDisabled,
   },
   commandHintText: {
     color: lightMobileTheme.color.textMuted,

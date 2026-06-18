@@ -240,6 +240,17 @@ describe("web primitives", () => {
     expect(onModeChange).toHaveBeenCalledWith("dark");
   });
 
+  it("renders disabled command hints as unavailable", () => {
+    render(
+      <Screen>
+        <CommandHint disabled>Cmd K</CommandHint>
+      </Screen>,
+    );
+
+    expect(screen.getByText("Cmd K")).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByText("Cmd K")).toHaveAttribute("data-disabled", "true");
+  });
+
   it("renders accessible state fixtures", () => {
     render(
       <Screen>

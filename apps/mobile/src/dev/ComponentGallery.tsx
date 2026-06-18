@@ -4,6 +4,7 @@ import {
   Button,
   CapacityBar,
   CheckboxField,
+  CommandHint,
   Container,
   EmptyState,
   ErrorState,
@@ -68,6 +69,7 @@ export function ComponentGallery(): ReactNode {
             label="Notifications"
             variant="ghost"
           />
+          <CommandHint disabled>Offline shortcut unavailable</CommandHint>
           <Stack gap="sm">
             <Badge state="selected" tone="primary">
               Selected route
