@@ -597,6 +597,20 @@ describe("web primitives", () => {
               id: "sp-1046",
               selected: true,
             },
+            {
+              cells: {
+                action: (
+                  <Button disabled variant="secondary">
+                    Resolve
+                  </Button>
+                ),
+                age: "Queued",
+                severity: <Badge tone="neutral">Low</Badge>,
+                shipment: "SP-1047",
+              },
+              disabled: true,
+              id: "sp-1047",
+            },
           ]}
         />
         <CapacityBar label="Maya driver capacity" max={8} tone="warning" value={6} />
@@ -622,6 +636,10 @@ describe("web primitives", () => {
     expect(screen.getByRole("table", { name: "Open exception queue" })).toBeInTheDocument();
     expect(screen.getByRole("row", { name: /SP-1046 High 2h 17m Resolve/u })).toHaveAttribute(
       "aria-selected",
+      "true",
+    );
+    expect(screen.getByRole("row", { name: /SP-1047 Low Queued Resolve/u })).toHaveAttribute(
+      "aria-disabled",
       "true",
     );
     expect(screen.getByRole("progressbar", { name: "Maya driver capacity" })).toHaveAttribute(

@@ -1660,6 +1660,10 @@
   box-shadow: inset 3px 0 0 var(--ui-color-primary);
 }
 
+.dataTableRow[data-disabled="true"] {
+  opacity: var(--ui-opacity-disabled);
+}
+
 .dataTableEmpty {
   min-width: 0;
 }

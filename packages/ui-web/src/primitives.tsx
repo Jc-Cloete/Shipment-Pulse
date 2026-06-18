@@ -1416,8 +1416,10 @@ export function DataTable({
         <tbody>
           {rows.map((row) => (
             <tr
+              aria-disabled={row.disabled === true ? "true" : undefined}
               aria-selected={row.selected === true ? "true" : undefined}
               className={css("dataTableRow")}
+              data-disabled={row.disabled === true ? "true" : "false"}
               data-selected={row.selected === true ? "true" : "false"}
               key={row.id}
             >

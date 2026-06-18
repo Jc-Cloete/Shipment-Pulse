@@ -465,6 +465,8 @@ Source notes:
   newly-updated row.
 - Motion: row selection uses left rail and background fade; live-updated row can briefly highlight.
 - Mobile: do not force full dense tables into native mobile. Use `List` or `RecordCard`.
+- Implementation: web `DataTable` maps shared selected and disabled row contracts to ARIA and
+  data attributes for accessible dense-table states.
 
 #### `RecordList`
 
