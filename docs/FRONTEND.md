@@ -98,6 +98,9 @@ Checkpoint 8 replaces the customer route fixtures with live customer route conta
 Checkpoint 9 replaces the admin route fixtures with live admin operations route containers:
 
 - `/app/admin/operations` calls `webApi.shipments.adminOperations`, renders `AdminOperationsBoard`, derives active/risk/delivered/on-time metrics, renders exception queue ordering by severity/risk/age, shows driver workload, exposes deterministic control-tower maps, and assigns shipments through `webApi.shipments.assignDriver`.
+- The admin operations board composes shared web primitives for assignment, exception queue,
+  workload capacity, row badges, control-tower map framing, and throughput chart panels while
+  feature code owns sorting, metric derivation, and mutation payloads.
 - `/app/admin/shipments/$shipmentId` calls `webApi.shipments.adminGet`, renders `AdminShipmentConsole`, shows route map, audit waterfall, risk breakdown, assignment, internal notes, ETA/status controls, and exception acknowledgement/resolution panels.
 - Admin telemetry emits detail viewed, assignment changed, exception acknowledged/resolved, and shipment updated events with safe identifiers/counts/lengths. Internal note text is sent only to Convex mutations, not telemetry attributes.
 - The admin shipment console composes shared web primitives for its shipment hero, metadata, audit

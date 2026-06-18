@@ -1,4 +1,13 @@
 import { formatDateTime, testIds } from "@starter/core";
+import {
+  Badge,
+  DataTable,
+  EmptyState,
+  Panel,
+  SectionHeader,
+  type DataTableColumn,
+  type DataTableRow,
+} from "@starter/ui-web";
 import type { ReactNode } from "react";
 import styles from "./admin-operations.module.css";
 import type { AdminExceptionItem } from "./admin-operation-types.js";
@@ -9,37 +18,70 @@ export type ExceptionQueueProps = {
 
 export function ExceptionQueue({ exceptions }: ExceptionQueueProps): ReactNode {
   const sortedExceptions = [...exceptions].sort(compareExceptions);
+  const rows: readonly DataTableRow[] = sortedExceptions.map((exception) => ({
+    cells: {
+      issue: (
+        <div>
+          <p>{exception.description}</p>
+          <p className={styles["muted"]}>{formatExceptionKind(exception.kind)}</p>
+        </div>
+      ),
+      reported: formatDateTime(exception.createdAt),
+      risk: (
+        <Badge tone={riskTone(exception.riskLevel)} variant="risk">
+          {formatLabel(exception.riskLevel)}
+        </Badge>
+      ),
+      severity: (
+        <Badge tone={severityTone(exception.severity)} variant="severity">
+          {formatLabel(exception.severity)}
+        </Badge>
+      ),
+      shipment: (
+        <a className={styles["queueLink"]} href={`/app/admin/shipments/${exception.shipmentId}`}>
+          {exception.referenceCode}
+        </a>
+      ),
+      status: <Badge tone={statusTone(exception.status)}>{formatLabel(exception.status)}</Badge>,
+    },
+    id: exception.id,
+  }));
 
   return (
-    <section className={styles["panel"]} data-testid={testIds.adminOperations.exceptionQueue}>
-      <h3>Exception queue</h3>
-      {sortedExceptions.length === 0 ? (
-        <p className={styles["muted"]}>No open exceptions require dispatcher action.</p>
-      ) : (
-        <ul className={styles["queueList"]}>
-          {sortedExceptions.map((exception) => (
-            <li className={styles["queueItem"]} key={exception.id}>
-              <h4>
-                <a
-                  className={styles["queueLink"]}
-                  href={`/app/admin/shipments/${exception.shipmentId}`}
-                >
-                  {exception.referenceCode}
-                </a>
-              </h4>
-              <p>{exception.description}</p>
-              <p className={styles["muted"]}>
-                {formatExceptionKind(exception.kind)} · Severity {exception.severity} · Risk{" "}
-                {exception.riskLevel} · {exception.status}
-              </p>
-              <p className={styles["muted"]}>Reported {formatDateTime(exception.createdAt)}</p>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <Panel
+      data-testid={testIds.adminOperations.exceptionQueue}
+      header={
+        <SectionHeader
+          badge={<Badge tone="danger">{String(sortedExceptions.length)}</Badge>}
+          description="Sorted by severity, SLA risk, then oldest report."
+          title="Exception queue"
+        />
+      }
+    >
+      <DataTable
+        caption="Open exceptions"
+        columns={exceptionColumns}
+        emptyState={
+          <EmptyState
+            title="No open exceptions"
+            description="No open exceptions require dispatcher action."
+          />
+        }
+        rows={rows}
+        variant="queue"
+      />
+    </Panel>
   );
 }
+
+const exceptionColumns = [
+  { header: "Shipment", id: "shipment" },
+  { header: "Issue", id: "issue" },
+  { header: "Severity", id: "severity" },
+  { header: "Risk", id: "risk" },
+  { header: "Status", id: "status" },
+  { align: "end", header: "Reported", id: "reported" },
+] satisfies readonly DataTableColumn[];
 
 function compareExceptions(left: AdminExceptionItem, right: AdminExceptionItem): number {
   return (
@@ -74,8 +116,50 @@ function riskRank(riskLevel: AdminExceptionItem["riskLevel"]): number {
 }
 
 function formatExceptionKind(kind: AdminExceptionItem["kind"]): string {
-  return kind
-    .split("_")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
+  return sentenceCase(kind);
+}
+
+function formatLabel(value: string): string {
+  return sentenceCase(value);
+}
+
+function sentenceCase(value: string): string {
+  const spaced = value.split("_").join(" ");
+
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
+function severityTone(severity: AdminExceptionItem["severity"]): "danger" | "warning" | "neutral" {
+  if (severity === "high") {
+    return "danger";
+  }
+  if (severity === "medium") {
+    return "warning";
+  }
+  return "neutral";
+}
+
+function riskTone(
+  riskLevel: AdminExceptionItem["riskLevel"],
+): "danger" | "warning" | "success" | "neutral" {
+  if (riskLevel === "high") {
+    return "danger";
+  }
+  if (riskLevel === "medium") {
+    return "warning";
+  }
+  if (riskLevel === "low") {
+    return "success";
+  }
+  return "neutral";
+}
+
+function statusTone(status: AdminExceptionItem["status"]): "danger" | "primary" | "success" {
+  if (status === "open") {
+    return "danger";
+  }
+  if (status === "acknowledged") {
+    return "primary";
+  }
+  return "success";
 }

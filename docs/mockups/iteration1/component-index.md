@@ -625,6 +625,9 @@ Source notes:
   `AssignDriverPanel`, `DoughnutChart`, `StackedBarChart`, `RecentlyUpdatedList`.
 - Variants: full desktop, mobile web stacked, filtered by status/risk, local/test seeded.
 - States: live, stale, assignment pending, exception action pending.
+- Implementation: `AdminOperationsBoard` composes shared `Panel`, `SectionHeader`, `SelectField`,
+  `DataTable`, `Badge`, `FormActions`, and chart wrappers while product code owns metric
+  derivation, assignment mutation payloads, and route-map projection.
 
 #### `ExceptionQueue`
 
@@ -633,6 +636,8 @@ Source notes:
 - Variants: compact dashboard queue, full exception list, empty no-alerts.
 - States: sorted, acknowledged, resolving, disabled, SLA breach.
 - Motion: new exception enters with a short highlight; count badge bumps once.
+- Implementation: queue rows render through shared `DataTable` inside a `Panel`; severity, risk,
+  status badges, empty state, and stable sorting are covered by the web feature tests.
 
 #### `DriverWorkloadBoard`
 
@@ -640,6 +645,8 @@ Source notes:
 - Anatomy: driver rows, status badge, active count, capacity bar, next availability, location.
 - Variants: compact dashboard, expanded driver roster.
 - States: available, on-route, break, unavailable, over capacity.
+- Implementation: driver workload renders as a shared `DataTable` with `CapacityBar` load
+  indicators; native mobile keeps driver work as list/workflow primitives rather than dense tables.
 
 #### `AssignDriverPanel`
 
@@ -647,6 +654,9 @@ Source notes:
 - Anatomy: shipment field, route summary, driver select, phone field in detail context, submit.
 - Variants: dashboard quick assignment, shipment detail assignment.
 - States: dirty, pending, success, disabled when no driver, validation error.
+- Implementation: dashboard assignment uses shared `Panel`, `SelectField`, `DataTable`, and
+  per-row `FormActions`; shipment-detail assignment keeps the same shared form primitives in the
+  admin console.
 
 #### `AdminShipmentConsole`
 

@@ -1,4 +1,18 @@
-import { Button, EmptyState, ErrorState, LoadingState, Stack } from "@starter/ui-web";
+import {
+  Badge,
+  Button,
+  DataTable,
+  EmptyState,
+  ErrorState,
+  FormActions,
+  LoadingState,
+  Panel,
+  SectionHeader,
+  SelectField,
+  Stack,
+  type DataTableColumn,
+  type DataTableRow,
+} from "@starter/ui-web";
 import {
   ChartPanel,
   StackedBarChart,
@@ -81,9 +95,7 @@ export function AdminOperationsBoard({
           Monitor shipment risk, exceptions, driver workload, and control-tower routing.
         </p>
       </div>
-      {actionMessage === undefined ? null : (
-        <p className={styles["successMessage"]}>{actionMessage}</p>
-      )}
+      {actionMessage === undefined ? null : <Badge tone="success">{actionMessage}</Badge>}
       <p className={styles["muted"]}>Active shipments</p>
       <ShipmentMetrics
         exceptionMix={deriveExceptionMix(operations.exceptions)}
@@ -104,8 +116,7 @@ export function AdminOperationsBoard({
           <ExceptionQueue exceptions={operations.exceptions} />
         </Stack>
         <Stack gap="lg">
-          <section className={styles["panel"]}>
-            <h3>Control-tower map</h3>
+          <Panel header={<SectionHeader title="Control-tower map" />} variant="map">
             {previewShipment === undefined ? (
               <p className={styles["muted"]}>No shipment route is available.</p>
             ) : (
@@ -124,7 +135,7 @@ export function AdminOperationsBoard({
                   }))}
               />
             )}
-          </section>
+          </Panel>
           <DriverWorkloadBoard workloads={operations.driverWorkload} />
           <ChartPanel
             summary={`${String(metrics.deliveredThisWeekCount)} delivered this week · ${String(metrics.onTimeRate)}% on-time rate`}
@@ -159,50 +170,84 @@ function AssignmentBoard({
   readonly shipments: readonly AdminShipmentSummary[];
 }): ReactNode {
   const assignableShipments = shipments.filter((shipment) => shipment.status !== "delivered");
+  const rows: readonly DataTableRow[] = assignableShipments.map((shipment) => ({
+    cells: {
+      action: (
+        <FormActions label={`Assignment actions for ${shipment.referenceCode}`}>
+          <Button
+            disabled={selectedDriverUserId.length === 0}
+            loading={pendingAssignmentShipmentId === shipment.id}
+            onClick={() => {
+              void onAssignShipment(shipment.id, selectedDriverUserId);
+            }}
+            size="sm"
+            variant="secondary"
+          >
+            Assign {shipment.referenceCode}
+          </Button>
+        </FormActions>
+      ),
+      risk: (
+        <Badge tone={riskTone(shipment.riskLevel)} variant="risk">
+          Risk {formatLabel(shipment.riskLevel)}
+        </Badge>
+      ),
+      shipment: (
+        <div>
+          <a className={styles["queueLink"]} href={`/app/admin/shipments/${shipment.id}`}>
+            {shipment.referenceCode}
+          </a>
+          <p className={styles["muted"]}>{shipment.laneLabel}</p>
+        </div>
+      ),
+      status: <Badge tone={statusTone(shipment.status)}>{formatStatus(shipment.status)}</Badge>,
+    },
+    id: shipment.id,
+  }));
 
   return (
-    <section className={styles["panel"]}>
-      <h3>Assignment</h3>
-      <label className={styles["fieldLabel"]} htmlFor="admin-driver-select">
-        Driver
-        <select
-          className={styles["select"]}
-          disabled={driverOptions.length === 0}
-          id="admin-driver-select"
-          onChange={(event) => {
-            setSelectedDriverUserId(event.target.value);
-          }}
-          value={selectedDriverUserId}
-        >
-          {driverOptions.map((driver) => (
-            <option key={driver.userId} value={driver.userId}>
-              {driver.displayName}
-            </option>
-          ))}
-        </select>
-      </label>
-      <ul className={styles["shipmentList"]}>
-        {assignableShipments.map((shipment) => (
-          <li className={styles["shipmentItem"]} key={shipment.id}>
-            <strong>{shipment.referenceCode}</strong>
-            <span className={styles["muted"]}>{shipment.laneLabel}</span>
-            <Button
-              disabled={selectedDriverUserId.length === 0}
-              loading={pendingAssignmentShipmentId === shipment.id}
-              onClick={() => {
-                void onAssignShipment(shipment.id, selectedDriverUserId);
-              }}
-              size="sm"
-              variant="secondary"
-            >
-              Assign {shipment.referenceCode}
-            </Button>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Panel
+      header={
+        <SectionHeader
+          description="Assign active shipments to the selected driver without leaving the board."
+          title="Assignment"
+        />
+      }
+      variant="workflow"
+    >
+      <SelectField
+        disabled={driverOptions.length === 0}
+        id="admin-driver-select"
+        label="Driver"
+        onValueChange={setSelectedDriverUserId}
+        options={driverOptions.map((driver) => ({
+          label: driver.displayName,
+          value: driver.userId,
+        }))}
+        value={selectedDriverUserId}
+      />
+      <DataTable
+        caption="Assignable shipments"
+        columns={assignmentColumns}
+        emptyState={
+          <EmptyState
+            title="No assignable shipments"
+            description="Delivered shipments are removed from the assignment queue."
+          />
+        }
+        rows={rows}
+        variant="queue"
+      />
+    </Panel>
   );
 }
+
+const assignmentColumns = [
+  { header: "Shipment", id: "shipment" },
+  { header: "Status", id: "status" },
+  { header: "Risk", id: "risk" },
+  { align: "end", header: "Action", id: "action" },
+] satisfies readonly DataTableColumn[];
 
 function deriveMetrics(shipments: readonly AdminShipmentSummary[]): ShipmentMetricSummary {
   const activeShipments = shipments.filter((shipment) => activeStatuses.has(shipment.status));
@@ -302,6 +347,10 @@ function formatStatus(status: AdminShipmentSummary["status"]): string {
 }
 
 function statusTone(status: AdminShipmentSummary["status"]): ShipmentChartDatum["tone"] {
+  if (status === "delivered") {
+    return "success";
+  }
+
   if (status === "exception") {
     return "danger";
   }
@@ -310,7 +359,15 @@ function statusTone(status: AdminShipmentSummary["status"]): ShipmentChartDatum[
     return "warning";
   }
 
-  return "info";
+  if (status === "assigned" || status === "in_transit") {
+    return "info";
+  }
+
+  return "neutral";
+}
+
+function formatLabel(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
 function riskShipmentCount(shipments: readonly AdminShipmentSummary[]): number {

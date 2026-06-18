@@ -63,14 +63,23 @@ describe("AdminOperationsBoard", () => {
       </Screen>,
     );
 
-    const queueItems = screen.getAllByRole("listitem");
+    const queue = screen.getByRole("table", { name: "Open exceptions" });
+    const queueRows = within(queue).getAllByRole("row").slice(1);
 
-    expect(queueItems.map((item) => within(item).getByRole("heading").textContent)).toEqual([
+    expect(queueRows.map((row) => within(row).getByRole("link").textContent)).toEqual([
       "SP-HIGH-OLD",
       "SP-HIGH-NEW",
       "SP-MEDIUM",
       "SP-LOW",
     ]);
+    const [firstQueueRow] = queueRows;
+
+    if (firstQueueRow === undefined) {
+      throw new Error("Expected at least one exception row.");
+    }
+
+    expect(within(firstQueueRow).getAllByText("High")).toHaveLength(2);
+    expect(within(firstQueueRow).getByText("Vehicle issue")).toBeInTheDocument();
   });
 
   it("renders operations metrics, driver workload, queue, and control-tower map", () => {
@@ -89,14 +98,22 @@ describe("AdminOperationsBoard", () => {
     expect(screen.getByText("Active shipments")).toBeInTheDocument();
     expect(screen.getByText("SLA risk")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "SLA risk distribution chart" })).toBeInTheDocument();
-    expect(screen.getByText("Driver workload")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Assignment" })).toBeInTheDocument();
+    expect(screen.getByRole("table", { name: "Assignable shipments" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Control-tower map" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Driver workload" })).toBeInTheDocument();
+    expect(screen.getByRole("table", { name: "Driver workload" })).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Maya Driver capacity" })).toHaveAttribute(
+      "aria-valuenow",
+      "3",
+    );
     expect(screen.getByRole("region", { name: "Throughput" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Shipment throughput" })).toBeInTheDocument();
     expect(screen.getByText("Scanned")).toBeInTheDocument();
     expect(screen.getByText("Delivered")).toBeInTheDocument();
     expect(screen.getByText("Exceptions")).toBeInTheDocument();
     expect(screen.getByTestId(testIds.shipments.map)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "SP-HIGH-OLD" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "SP-HIGH-OLD" })).toBeInTheDocument();
   });
 
   it("assigns selected shipments to the selected driver", () => {
@@ -116,10 +133,11 @@ describe("AdminOperationsBoard", () => {
       </Screen>,
     );
 
-    fireEvent.change(screen.getByLabelText("Driver"), {
+    const assignment = screen.getByRole("region", { name: "Assignment" });
+    fireEvent.change(within(assignment).getByRole("combobox", { name: "Driver" }), {
       target: { value: "driver-maya" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Assign SP-NEW" }));
+    fireEvent.click(within(assignment).getByRole("button", { name: "Assign SP-NEW" }));
 
     expect(assignments).toEqual([{ driverUserId: "driver-maya", shipmentId: "shipment-new" }]);
   });

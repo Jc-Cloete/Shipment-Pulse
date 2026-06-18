@@ -70,7 +70,7 @@ test("admin operations flow assigns a shipment and resolves an exception", async
   await expect(page.getByRole("heading", { name: "Operations board" })).toBeVisible();
   await expect(page.getByText("Exception queue")).toBeVisible();
 
-  await page.getByLabel("Driver").selectOption({ label: "Maya Driver" });
+  await selectAssignmentDriver(page, "Maya Driver");
   await page.getByRole("button", { name: `Assign ${createdReferenceCode}` }).click();
   await expect(page.getByText("Assigned to Maya Driver.")).toBeVisible();
 
@@ -118,7 +118,7 @@ test("full shipment pulse journey reaches delivered state and trace evidence", a
   await switchLocalUser(page, "Avery Dispatcher");
   await page.goto("/app/admin/operations");
   await expect(page.getByRole("heading", { name: "Operations board" })).toBeVisible();
-  await page.getByLabel("Driver").selectOption({ label: "Maya Driver" });
+  await selectAssignmentDriver(page, "Maya Driver");
   await page.getByRole("button", { name: `Assign ${createdReferenceCode}` }).click();
   await expect(page.getByText("Assigned to Maya Driver.")).toBeVisible();
 
@@ -194,6 +194,11 @@ async function createCustomerShipment(page: Page, shipmentName: string): Promise
   await page.getByLabel("Contact reference").fill(`PO ${shipmentName}`);
   await page.getByTestId(testIds.shipments.submitButton).click();
   await expect(page).toHaveURL(/\/app\/shipments\/.+/u);
+}
+
+async function selectAssignmentDriver(page: Page, driverName: string): Promise<void> {
+  const assignment = page.getByRole("region", { name: "Assignment" });
+  await assignment.getByRole("combobox", { name: "Driver" }).selectOption({ label: driverName });
 }
 
 async function switchLocalUser(page: Page, displayName: string): Promise<void> {
