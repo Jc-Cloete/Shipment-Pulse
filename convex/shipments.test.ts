@@ -413,6 +413,34 @@ describe("shipments public API", () => {
 
   it("seeds the deterministic logistics scenario idempotently", async () => {
     const t = convexTest({ schema, modules });
+    const staleShipmentId = await t.run(async (ctx) => {
+      const organizationId = await ctx.db.insert("organizations", {
+        displayName: "Northstar Retail Demo",
+        organizationType: "customer",
+        createdAt: 1,
+        updatedAt: 1,
+      });
+
+      return await ctx.db.insert("shipments", {
+        archived: false,
+        currentEta: 1,
+        deliveryWindowEnd: 1,
+        deliveryWindowStart: 1,
+        destinationName: "Legacy Text Destination",
+        laneLabel: "Legacy Text Origin to Legacy Text Destination",
+        originName: "Legacy Text Origin",
+        ownerOrganizationId: organizationId,
+        plannedPickupWindowEnd: 1,
+        plannedPickupWindowStart: 1,
+        priority: "standard",
+        referenceCode: "SP-DEMO-0999",
+        riskLevel: "low",
+        riskReason: "Legacy non-geo seed row",
+        status: "booked",
+        createdAt: 1,
+        updatedAt: 1,
+      });
+    });
 
     await t.mutation(internal.internal.seed.seedLocalData);
     await t.mutation(internal.internal.seed.seedLocalData);
@@ -425,6 +453,7 @@ describe("shipments public API", () => {
       const checkpoints = await ctx.db.query("shipmentCheckpoints").collect();
       const exceptions = await ctx.db.query("shipmentExceptions").collect();
       const proofsOfDelivery = await ctx.db.query("proofsOfDelivery").collect();
+      const routeGeometries = await ctx.db.query("shipmentRouteGeometries").collect();
 
       return {
         checkpoints,
@@ -432,6 +461,7 @@ describe("shipments public API", () => {
         memberships,
         organizations,
         proofsOfDelivery,
+        routeGeometries,
         shipments,
         users,
       };
@@ -447,23 +477,56 @@ describe("shipments public API", () => {
       "Shipment Pulse Dispatch",
     ]);
     expect(seeded.memberships).toHaveLength(3);
-    expect(seeded.shipments).toHaveLength(4);
-    expect(seeded.shipments.map((shipment) => shipment.laneLabel).sort()).toEqual([
-      "Cape Town Depot to Stellenbosch Store",
-      "Durban Cold Store to Pietermaritzburg Clinic",
-      "George DC to Knysna Waterfront",
-      "Johannesburg Fulfilment to Pretoria Flagship",
-    ]);
-    expect(seeded.checkpoints).toHaveLength(16);
+    expect(seeded.shipments).toHaveLength(50);
+    expect(seeded.shipments.some((shipment) => shipment._id === staleShipmentId)).toBe(false);
+    expect(seeded.shipments.map((shipment) => shipment.referenceCode).sort()).toEqual(
+      Array.from({ length: 50 }, (_, index) => `SP-DEMO-${String(1001 + index)}`),
+    );
+    expect(new Set(seeded.shipments.map((shipment) => shipment.status))).toEqual(
+      new Set(["assigned", "booked", "delayed", "delivered", "draft", "exception", "in_transit"]),
+    );
+    expect(new Set(seeded.shipments.map((shipment) => shipment.priority))).toEqual(
+      new Set(["critical", "expedited", "standard"]),
+    );
+    expect(new Set(seeded.shipments.map((shipment) => shipment.riskLevel))).toEqual(
+      new Set(["high", "low", "medium", "none"]),
+    );
+    expect(seeded.routeGeometries).toHaveLength(50);
     for (const shipment of seeded.shipments) {
       const checkpoints = seeded.checkpoints.filter(
         (checkpoint) => checkpoint.shipmentId === shipment._id,
       );
-      expect(checkpoints).toHaveLength(4);
-      expect(checkpoints.map((checkpoint) => checkpoint.sequence).sort()).toEqual([1, 2, 3, 4]);
+      const routeGeometry = seeded.routeGeometries.find(
+        (geometry) => geometry.shipmentId === shipment._id,
+      );
+
+      expect(shipment.originPlace).toBeDefined();
+      expect(shipment.destinationPlace).toBeDefined();
+      expect(shipment.routeStatus).toBe("established");
+      expect(shipment.routeProvider).toBe("seed");
+      expect(shipment.routeDistanceMeters).toBeGreaterThan(0);
+      expect(shipment.routeDurationSeconds).toBeGreaterThan(0);
+      expect(checkpoints.length).toBeGreaterThanOrEqual(3);
+      expect(checkpoints.length).toBeLessThanOrEqual(5);
+      expect(
+        checkpoints.map((checkpoint) => checkpoint.sequence).sort((left, right) => left - right),
+      ).toEqual(Array.from({ length: checkpoints.length }, (_, index) => index + 1));
+      expect(routeGeometry).toBeDefined();
+      expect(routeGeometry?.coordinates).toHaveLength(checkpoints.length);
+      expect(routeGeometry?.distanceMeters).toBe(shipment.routeDistanceMeters);
+      expect(routeGeometry?.durationSeconds).toBe(shipment.routeDurationSeconds);
+
+      for (const coordinate of [
+        shipment.originPlace?.coordinates,
+        shipment.destinationPlace?.coordinates,
+        ...checkpoints.map((checkpoint) => checkpoint.coordinates),
+        ...(routeGeometry?.coordinates ?? []),
+      ]) {
+        expect(isSouthAfricaCoordinate(coordinate)).toBe(true);
+      }
     }
-    expect(seeded.exceptions).toHaveLength(1);
-    expect(seeded.proofsOfDelivery).toHaveLength(1);
+    expect(seeded.exceptions).toHaveLength(9);
+    expect(seeded.proofsOfDelivery).toHaveLength(8);
   });
 
   it("returns seeded checkpoint previews from customer and admin list queries", async () => {
@@ -496,6 +559,18 @@ describe("shipments public API", () => {
     );
   });
 });
+
+function isSouthAfricaCoordinate(
+  coordinate: { readonly latitude: number; readonly longitude: number } | undefined,
+): boolean {
+  return (
+    coordinate !== undefined &&
+    coordinate.latitude >= -35 &&
+    coordinate.latitude <= -22 &&
+    coordinate.longitude >= 16 &&
+    coordinate.longitude <= 33
+  );
+}
 
 async function seedAccessFixture(t: ReturnType<typeof convexTest>): Promise<{
   readonly adminUserId: Id<"users">;
