@@ -65,16 +65,20 @@ describe("mobile UI primitives", () => {
   });
 
   it("connects text input label and error behavior", async () => {
-    const { getByLabelText, getByText } = await render(
+    const { getByLabelText, getByTestId, getByText } = await render(
       <TextInput
         error="Project name is required"
         id="project-name"
         label="Project name"
+        leadingIcon="user"
+        trailingIcon="calendar"
         value=""
       />,
     );
 
     expect(getByLabelText("Project name")).toBeTruthy();
+    expect(getByTestId("project-name-leading-icon")).toBeTruthy();
+    expect(getByTestId("project-name-trailing-icon")).toBeTruthy();
     expect(getByText("Project name is required").props["accessibilityRole"]).toBe("alert");
   });
 

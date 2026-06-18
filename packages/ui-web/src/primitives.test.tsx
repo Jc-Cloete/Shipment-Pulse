@@ -109,7 +109,9 @@ describe("web primitives", () => {
           helpText="Use a short recognizable name."
           id="project-name"
           label="Project name"
+          leadingIcon="user"
           required
+          trailingIcon="calendar"
         />
       </Screen>,
     );
@@ -117,6 +119,8 @@ describe("web primitives", () => {
     const input = screen.getByRole("textbox", { name: /Project name/u });
     expect(input).toHaveAccessibleDescription("Use a short recognizable name. Name is required");
     expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByTestId("project-name-leading-icon")).toBeInTheDocument();
+    expect(screen.getByTestId("project-name-trailing-icon")).toBeInTheDocument();
   });
 
   it("renders textarea, select, checkbox, and form action primitives", () => {

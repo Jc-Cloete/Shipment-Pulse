@@ -471,6 +471,8 @@ Source notes:
 - Anatomy: label, control, optional leading/trailing icon, help text, validation message.
 - Variants: text, datetime, phone, read-only display, command input.
 - States: default, focused, filled, invalid, disabled, pending.
+- Implementation: web and mobile `TextInput` now support decorative leading and trailing icon
+  adornments while keeping labels, help text, and validation messages as the accessibility source.
 
 #### `Textarea`
 

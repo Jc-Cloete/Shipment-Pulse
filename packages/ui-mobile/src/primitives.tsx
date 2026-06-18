@@ -209,25 +209,67 @@ export function IconButton({
 }
 
 export type TextInputProps = Omit<NativeTextInputProps, "accessibilityLabel"> &
-  Pick<FieldContract, "id" | "error" | "helpText" | "label" | "required">;
+  Pick<FieldContract, "id" | "error" | "helpText" | "label" | "required"> & {
+    readonly leadingIcon?: IconName | undefined;
+    readonly trailingIcon?: IconName | undefined;
+  };
 
 export function TextInput({
   error,
   helpText,
   id,
   label,
+  leadingIcon,
   required = false,
+  style,
+  trailingIcon,
   ...props
 }: TextInputProps): ReactNode {
+  const input = (
+    <NativeTextInput
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: props.editable === false }}
+      style={[
+        styles.input,
+        leadingIcon === undefined ? undefined : styles.inputWithLeadingIcon,
+        trailingIcon === undefined ? undefined : styles.inputWithTrailingIcon,
+        error === undefined ? undefined : styles.inputError,
+        style,
+      ]}
+      testID={props.testID ?? id}
+      {...props}
+    />
+  );
+
   return (
     <FormField error={error} helpText={helpText} id={id} label={label} required={required}>
-      <NativeTextInput
-        accessibilityLabel={label}
-        accessibilityState={{ disabled: props.editable === false }}
-        style={[styles.input, error === undefined ? undefined : styles.inputError]}
-        testID={props.testID ?? id}
-        {...props}
-      />
+      {leadingIcon === undefined && trailingIcon === undefined ? (
+        input
+      ) : (
+        <View style={styles.inputFrame}>
+          {leadingIcon === undefined ? null : (
+            <View
+              accessible={false}
+              importantForAccessibility="no"
+              style={[styles.inputIcon, styles.inputIconLeading]}
+              testID={`${id}-leading-icon`}
+            >
+              <Icon color={lightMobileTheme.color.textMuted} name={leadingIcon} size={16} />
+            </View>
+          )}
+          {input}
+          {trailingIcon === undefined ? null : (
+            <View
+              accessible={false}
+              importantForAccessibility="no"
+              style={[styles.inputIcon, styles.inputIconTrailing]}
+              testID={`${id}-trailing-icon`}
+            >
+              <Icon color={lightMobileTheme.color.textMuted} name={trailingIcon} size={16} />
+            </View>
+          )}
+        </View>
+      )}
     </FormField>
   );
 }
@@ -2397,6 +2439,26 @@ const styles = StyleSheet.create({
   },
   inputError: {
     borderColor: lightMobileTheme.color.danger,
+  },
+  inputFrame: {
+    justifyContent: "center",
+    minWidth: 0,
+  },
+  inputIcon: {
+    position: "absolute",
+    zIndex: 1,
+  },
+  inputIconLeading: {
+    left: lightMobileTheme.space.md,
+  },
+  inputIconTrailing: {
+    right: lightMobileTheme.space.md,
+  },
+  inputWithLeadingIcon: {
+    paddingLeft: lightMobileTheme.space.xxl,
+  },
+  inputWithTrailingIcon: {
+    paddingRight: lightMobileTheme.space.xxl,
   },
   selectField: {
     borderColor: lightMobileTheme.color.border,

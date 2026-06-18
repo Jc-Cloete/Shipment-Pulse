@@ -203,6 +203,8 @@ export function ComponentGallery(): ReactNode {
           helpText="Shared text input fixture."
           id="gallery-reference"
           label="Shipment reference"
+          leadingIcon="route"
+          trailingIcon="calendar"
         />
         <TextArea
           helpText="Visible to operations only."

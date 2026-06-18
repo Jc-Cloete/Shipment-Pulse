@@ -191,29 +191,66 @@ export function IconButton({
 }
 
 export type TextInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> &
-  Pick<FieldContract, "id" | "error" | "helpText" | "label" | "required">;
+  Pick<FieldContract, "id" | "error" | "helpText" | "label" | "required"> & {
+    readonly leadingIcon?: IconName | undefined;
+    readonly trailingIcon?: IconName | undefined;
+  };
 
 export function TextInput({
+  className,
   error,
   helpText,
   id,
   label,
+  leadingIcon,
   required = false,
+  trailingIcon,
   ...props
 }: TextInputProps): ReactNode {
   const helpId = helpText === undefined ? undefined : `${id}-help`;
   const errorId = error === undefined ? undefined : `${id}-error`;
+  const input = (
+    <input
+      aria-describedby={[helpId, errorId].filter(Boolean).join(" ") || undefined}
+      aria-invalid={error === undefined ? undefined : true}
+      className={classNames(css("input"), className)}
+      id={id}
+      required={required}
+      {...props}
+    />
+  );
 
   return (
     <FormField error={error} helpText={helpText} id={id} label={label} required={required}>
-      <input
-        aria-describedby={[helpId, errorId].filter(Boolean).join(" ") || undefined}
-        aria-invalid={error === undefined ? undefined : true}
-        className={css("input")}
-        id={id}
-        required={required}
-        {...props}
-      />
+      {leadingIcon === undefined && trailingIcon === undefined ? (
+        input
+      ) : (
+        <span
+          className={css("inputFrame")}
+          data-has-leading-icon={leadingIcon === undefined ? "false" : "true"}
+          data-has-trailing-icon={trailingIcon === undefined ? "false" : "true"}
+        >
+          {leadingIcon === undefined ? null : (
+            <span
+              aria-hidden="true"
+              className={classNames(css("inputIcon"), css("inputIcon-leading"))}
+              data-testid={`${id}-leading-icon`}
+            >
+              <Icon aria-hidden="true" name={leadingIcon} size={16} />
+            </span>
+          )}
+          {input}
+          {trailingIcon === undefined ? null : (
+            <span
+              aria-hidden="true"
+              className={classNames(css("inputIcon"), css("inputIcon-trailing"))}
+              data-testid={`${id}-trailing-icon`}
+            >
+              <Icon aria-hidden="true" name={trailingIcon} size={16} />
+            </span>
+          )}
+        </span>
+      )}
     </FormField>
   );
 }

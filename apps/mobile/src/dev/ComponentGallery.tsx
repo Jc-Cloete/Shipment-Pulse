@@ -25,6 +25,7 @@ import {
   Screen,
   Stack,
   TextArea,
+  TextInput,
   Timeline,
   WorkflowList,
 } from "@starter/ui-mobile";
@@ -129,6 +130,12 @@ export function ComponentGallery(): ReactNode {
               maxLength={160}
               value="Traffic queue near checkpoint."
               variant="operational"
+            />
+            <TextInput
+              id="gallery-recipient"
+              label="Recipient"
+              leadingIcon="user"
+              value="Casey Receiver"
             />
             <CheckboxField
               checked

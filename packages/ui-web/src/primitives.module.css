@@ -266,6 +266,42 @@
   border-color: var(--ui-color-danger);
 }
 
+.inputFrame {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.inputFrame .input {
+  width: 100%;
+}
+
+.inputFrame[data-has-leading-icon="true"] .input {
+  padding-inline-start: 34px;
+}
+
+.inputFrame[data-has-trailing-icon="true"] .input {
+  padding-inline-end: 34px;
+}
+
+.inputIcon {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: inline-flex;
+  color: var(--ui-color-text-muted);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.inputIcon-leading {
+  left: 10px;
+}
+
+.inputIcon-trailing {
+  right: 10px;
+}
+
 .textArea {
   min-height: 112px;
   line-height: 1.45;
