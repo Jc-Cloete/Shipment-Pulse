@@ -69,6 +69,13 @@ Apps import common controls from `@starter/ui-mobile`. Apps must not import `luc
 
 Clerk and Convex stay out of the root public shell. `apps/web/src/auth/WebAuthProvider.tsx` wraps sign-in, sign-up, and protected app routes only when a real Clerk environment needs it. `apps/web/src/app/AppConvexProvider.tsx` is loaded inside the protected app layout so public routes do not load backend auth providers or open backend subscriptions.
 
+Provider invariant: `LocalAuthProvider` exists only for `local` and `test` app environments.
+Generic route shells, profile routes, and product routes that can render in staging or production must
+not call `useLocalAuth`. If a route needs local identity UI, split that path into a `Local*`
+component behind the local/test environment gate and a Clerk-backed component for real
+environments. `ProtectedShell` proves Convex auth/bootstrap readiness; it does not imply the local
+auth provider exists.
+
 `apps/web/src/route-tree.tsx` must lazy-load sign-in, sign-up, protected app, product, profile, telemetry, and component-gallery route modules. The public shell may statically import root and home route code only.
 
 Protected `/app/...` routes render through `ProtectedShell`, which waits for Convex auth readiness and the `users.ensureCurrentUser` bootstrap mutation before rendering product content.

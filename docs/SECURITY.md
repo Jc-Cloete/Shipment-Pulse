@@ -1,7 +1,7 @@
 # Security
 
 Status: Shipment Pulse Clerk auth and authorization boundary
-Last reviewed: 2026-06-17
+Last reviewed: 2026-06-18
 
 Security controls include secret scanning, typed env validation, supply-chain checks, auth boundary tests, and telemetry redaction.
 
@@ -66,6 +66,11 @@ The deterministic local auth issuer is intentionally not a production security p
 
 Do not allow deterministic local auth in staging or production. If a future change broadens local auth trust, add failing tests before changing runtime behavior.
 
+Implementation rule: `useLocalAuth` is a local/test hook, not a generic account hook. It may appear
+only inside the local auth boundary itself or explicitly `Local*` components/functions that are
+rendered behind a local/test environment gate. Staging and production account/profile UI must use
+Clerk hooks for provider identity and Convex `users`/membership APIs for domain identity.
+
 The local/test role fixtures are only identity fixtures. Clerk remains the real auth boundary for non-local environments, and Shipment Pulse authorization must still be enforced by Convex membership/model helpers rather than by trusting UI-selected role labels.
 
 ## Source Boundary Enforcement
@@ -74,6 +79,7 @@ The local/test role fixtures are only identity fixtures. Clerk remains the real 
 
 - no raw env reads outside approved env boundary modules
 - no direct `localStorage` or `sessionStorage` access outside the web storage wrapper
+- no `useLocalAuth` calls outside the local auth boundary or explicitly `Local*` local/test components
 - no direct telemetry vendor SDK imports in app/backend source
 - no positional arbitrary telemetry calls
 - no `console.log` in app/backend source

@@ -27,12 +27,23 @@ export function checkSourcePolicy(root: string): readonly CheckResult[] {
     const source = readFileSync(join(root, file), "utf8");
     return containsRawBrowserStorageAccess(source);
   });
+  const localAuthHookViolations = files.filter((file) => {
+    if (file.endsWith("/auth/local-auth.tsx") || file.endsWith("/auth/local-auth.ts")) {
+      return false;
+    }
 
-  const violations = [...envViolations, ...browserStorageViolations];
+    const source = readFileSync(join(root, file), "utf8");
+    return containsUnsafeLocalAuthHookAccess(source);
+  });
+
+  const violations = [...envViolations, ...browserStorageViolations, ...localAuthHookViolations];
 
   if (violations.length === 0) {
     return [
-      passingCheck("source-policy", "no raw env or browser storage access outside boundaries"),
+      passingCheck(
+        "source-policy",
+        "no raw env, browser storage, or real-environment local auth access outside boundaries",
+      ),
     ];
   }
 
@@ -40,6 +51,12 @@ export function checkSourcePolicy(root: string): readonly CheckResult[] {
     ...envViolations.map((file) => failingCheck("source-policy", `${file} uses raw env access`)),
     ...browserStorageViolations.map((file) =>
       failingCheck("source-policy", `${file} uses raw browser storage access`),
+    ),
+    ...localAuthHookViolations.map((file) =>
+      failingCheck(
+        "source-policy",
+        `${file} calls useLocalAuth outside a Local* local/test-only component`,
+      ),
     ),
   ];
 }
@@ -54,6 +71,99 @@ export function containsRawEnvAccess(source: string): boolean {
 
 export function containsRawBrowserStorageAccess(source: string): boolean {
   return containsSourcePattern(source, isRawBrowserStorageNode);
+}
+
+export function containsUnsafeLocalAuthHookAccess(source: string): boolean {
+  const sourceFile = ts.createSourceFile(
+    "source.tsx",
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+  const localAuthHookNames = new Set(["useLocalAuth"]);
+  const localAuthNamespaceNames = new Set<string>();
+
+  let found = false;
+
+  collectLocalAuthImports(sourceFile, localAuthHookNames, localAuthNamespaceNames);
+
+  function visit(node: ts.Node): void {
+    if (found) {
+      return;
+    }
+
+    if (
+      isUseLocalAuthCall(node, localAuthHookNames, localAuthNamespaceNames) &&
+      !isInsideLocalOnlyFunction(node)
+    ) {
+      found = true;
+      return;
+    }
+
+    ts.forEachChild(node, visit);
+  }
+
+  visit(sourceFile);
+  return found;
+}
+
+function collectLocalAuthImports(
+  node: ts.Node,
+  localAuthHookNames: Set<string>,
+  localAuthNamespaceNames: Set<string>,
+): void {
+  if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+    collectLocalAuthImportClause(
+      node.moduleSpecifier.text,
+      node.importClause,
+      localAuthHookNames,
+      localAuthNamespaceNames,
+    );
+  }
+
+  ts.forEachChild(node, (child) => {
+    collectLocalAuthImports(child, localAuthHookNames, localAuthNamespaceNames);
+  });
+}
+
+function collectLocalAuthImportClause(
+  moduleSpecifier: string,
+  importClause: ts.ImportClause | undefined,
+  localAuthHookNames: Set<string>,
+  localAuthNamespaceNames: Set<string>,
+): void {
+  if (importClause === undefined || !isLocalAuthModule(moduleSpecifier)) {
+    return;
+  }
+
+  const namedBindings = importClause.namedBindings;
+
+  if (namedBindings === undefined) {
+    return;
+  }
+
+  if (ts.isNamespaceImport(namedBindings)) {
+    localAuthNamespaceNames.add(namedBindings.name.text);
+    return;
+  }
+
+  for (const element of namedBindings.elements) {
+    const importedName = element.propertyName?.text ?? element.name.text;
+
+    if (importedName === "useLocalAuth") {
+      localAuthHookNames.add(element.name.text);
+    }
+  }
+}
+
+function isLocalAuthModule(moduleSpecifier: string): boolean {
+  return (
+    moduleSpecifier === "local-auth" ||
+    moduleSpecifier === "local-auth.js" ||
+    moduleSpecifier.endsWith("/local-auth") ||
+    moduleSpecifier.endsWith("/local-auth.js")
+  );
 }
 
 function containsSourcePattern(source: string, predicate: (node: ts.Node) => boolean): boolean {
@@ -82,6 +192,60 @@ function containsSourcePattern(source: string, predicate: (node: ts.Node) => boo
 
   visit(sourceFile);
   return found;
+}
+
+function isUseLocalAuthCall(
+  node: ts.Node,
+  localAuthHookNames: Set<string>,
+  localAuthNamespaceNames: Set<string>,
+): boolean {
+  if (!ts.isCallExpression(node)) {
+    return false;
+  }
+
+  if (ts.isIdentifier(node.expression)) {
+    return localAuthHookNames.has(node.expression.text);
+  }
+
+  return (
+    ts.isPropertyAccessExpression(node.expression) &&
+    node.expression.name.text === "useLocalAuth" &&
+    ts.isIdentifier(node.expression.expression) &&
+    localAuthNamespaceNames.has(node.expression.expression.text)
+  );
+}
+
+function isInsideLocalOnlyFunction(node: ts.Node): boolean {
+  const functionName = getEnclosingFunctionName(node);
+  return functionName !== undefined && functionName.startsWith("Local");
+}
+
+function getEnclosingFunctionName(node: ts.Node): string | undefined {
+  for (let current = node.parent; !ts.isSourceFile(current); current = current.parent) {
+    if (ts.isFunctionDeclaration(current) || ts.isFunctionExpression(current)) {
+      return current.name?.text;
+    }
+
+    if (ts.isArrowFunction(current)) {
+      return getArrowFunctionName(current);
+    }
+  }
+
+  return undefined;
+}
+
+function getArrowFunctionName(node: ts.ArrowFunction): string | undefined {
+  const parent = node.parent;
+
+  if (ts.isVariableDeclaration(parent) && ts.isIdentifier(parent.name)) {
+    return parent.name.text;
+  }
+
+  if (ts.isPropertyAssignment(parent) && ts.isIdentifier(parent.name)) {
+    return parent.name.text;
+  }
+
+  return undefined;
 }
 
 function isRawEnvNode(node: ts.Node): boolean {

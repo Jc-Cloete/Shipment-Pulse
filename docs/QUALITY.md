@@ -1,7 +1,7 @@
 # Quality
 
 Status: Shipment Pulse checkpoint 12 final verification state
-Last reviewed: 2026-06-17
+Last reviewed: 2026-06-18
 
 Quality is enforced through strict TypeScript, linting, tests, boundary checks, docs checks, and verification scripts.
 
@@ -48,6 +48,9 @@ Quality is enforced through strict TypeScript, linting, tests, boundary checks, 
 - CI/public-release modes add bounded runtime dependency audit; public-release mode adds bounded gitleaks, reachable-history, and current-tree publish-safety scans.
 - The local trace viewer and component gallery are registered only in local/test route trees and must not be reachable in staging/production.
 - Web performance policy blocks eager Clerk/Convex root-shell imports and static imports of shipment/admin/profile/local non-public route modules from the route tree.
+- Source policy blocks `useLocalAuth` outside the local auth boundary and explicitly `Local*`
+  local/test components so staging/production shells cannot accidentally depend on local auth
+  providers.
 - Mobile scorecard checks cover typed Expo config, Hermes, zero sensitive permissions, deterministic prebuild, iOS/Android driver Maestro flow wiring, SecureStore wrapper isolation, Lucide wrapper use, and absence of warning allowlists.
 
 ## Phase 8 Provisioning Baseline

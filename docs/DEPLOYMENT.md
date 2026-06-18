@@ -25,6 +25,17 @@ The root `vercel.json` is repo-safe and deploys only `apps/web`:
 
 Vercel project IDs, org IDs, env values, and `.vercel/` state must not be committed. `main` maps to staging/preview behavior and `prod` maps to production once provisioning links the project.
 
+## Deployed Auth Smoke
+
+App-shell, auth-provider, profile, and protected-route changes require a real-environment smoke after
+deployment. Sign in through Clerk on the target deployment, then open `/app/shipments` and
+`/app/profile`. Authenticated pages must render product/profile content, not an unauthenticated
+fallback, route-unavailable state, or `useLocalAuth must be used within LocalAuthProvider` runtime
+error.
+
+Deterministic local Playwright and static route checks are not enough for this boundary because local
+tests run under `LocalAuthProvider`, while staging and production run under Clerk.
+
 The mobile app includes EAS profile configuration for development, staging, and production. EAS local builds remain available through `eas build --local`; EAS cloud credentials and release-build account readiness are guided manual confirmations. The local telemetry collector and integrated trace viewer are development/test tooling and are not production observability infrastructure; `/app/telemetry` is registered only in local/test route trees.
 
 ## Clerk Mobile Requirements

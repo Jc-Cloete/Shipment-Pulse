@@ -1,7 +1,7 @@
 # Testing
 
 Status: Shipment Pulse checkpoint 12 final journey coverage
-Last reviewed: 2026-06-17
+Last reviewed: 2026-06-18
 
 Testing is layered. The current baseline verifies repository tooling, shared packages, Convex backend behavior, local auth, typed telemetry contracts, the local telemetry collector, generated documentation checks, web component behavior, mobile component behavior, web browser smokes, mobile smoke-flow definitions, and Expo prebuild determinism.
 
@@ -104,6 +104,19 @@ mise exec -- pnpm --filter @starter/mobile test -- LocalUserSwitcher
 ```
 
 These fixtures prove local role switching and token issuance only. Backend authorization coverage belongs in Convex tests.
+
+## Real Auth Boundary Coverage
+
+Deterministic local web tests run under `LocalAuthProvider`, so they cannot prove Clerk provider
+wiring for staging or production. The fast source-policy gate blocks `useLocalAuth` in generic
+route/app-shell code and should get a failing regression test before any future exception is added.
+
+After changing web auth, app-shell, profile, or protected-route provider code, run at least one
+deployed staging or production smoke with a real Clerk session. The smoke must sign in through
+Clerk, open `/app/shipments`, open `/app/profile`, and verify the page renders authenticated content
+instead of an unauthenticated fallback or a `useLocalAuth must be used within LocalAuthProvider`
+runtime error. Static route checks and deterministic local Playwright passes are not sufficient for
+that class of change.
 
 ## Telemetry Coverage
 

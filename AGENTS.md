@@ -10,6 +10,7 @@ This repository is Shipment Pulse, a logistics control-tower demo built on an ag
 - Use strict TypeScript and named exports.
 - Do not introduce JavaScript or JSX source files.
 - Do not access raw env values outside env boundary modules.
+- Do not call local/test auth hooks from routes or shells that can render in staging or production.
 - Do not commit real env files, local generated state, traces, logs, screenshots, or machine-specific provisioning data.
 
 ## Commands

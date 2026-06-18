@@ -7,6 +7,7 @@ import {
   checkSourcePolicy,
   containsRawBrowserStorageAccess,
   containsRawEnvAccess,
+  containsUnsafeLocalAuthHookAccess,
 } from "./source-policy.js";
 
 describe("source policy", () => {
@@ -22,6 +23,59 @@ describe("source policy", () => {
 
   it("allows typed config imports", () => {
     expect(containsRawEnvAccess("import { config } from '@starter/env';")).toBe(false);
+  });
+
+  it("detects local auth hook calls inside generic route functions", () => {
+    expect(
+      containsUnsafeLocalAuthHookAccess(`
+        function AppShellContent() {
+          const { selectedUser } = useLocalAuth();
+          return selectedUser.displayName;
+        }
+      `),
+    ).toBe(true);
+  });
+
+  it("detects aliased local auth hook imports inside generic route functions", () => {
+    expect(
+      containsUnsafeLocalAuthHookAccess(`
+        import { useLocalAuth as useAccount } from "../../auth/local-auth.js";
+
+        function AppShellContent() {
+          const { selectedUser } = useAccount();
+          return selectedUser.displayName;
+        }
+      `),
+    ).toBe(true);
+    expect(
+      containsUnsafeLocalAuthHookAccess(`
+        import * as localAuth from "../../auth/local-auth.js";
+
+        function AppShellContent() {
+          const { selectedUser } = localAuth.useLocalAuth();
+          return selectedUser.displayName;
+        }
+      `),
+    ).toBe(true);
+  });
+
+  it("allows local auth hook calls inside Local-prefixed local-only functions", () => {
+    expect(
+      containsUnsafeLocalAuthHookAccess(`
+        function LocalAppShellContent() {
+          const { selectedUser } = useLocalAuth();
+          return selectedUser.displayName;
+        }
+      `),
+    ).toBe(false);
+    expect(
+      containsUnsafeLocalAuthHookAccess(`
+        const LocalProfileDiagnostics = () => {
+          const { selectedUser } = useLocalAuth();
+          return selectedUser.displayName;
+        };
+      `),
+    ).toBe(false);
   });
 
   it("detects direct localStorage access", () => {
@@ -76,6 +130,30 @@ describe("source policy", () => {
     const results = checkSourcePolicy(root);
 
     expect(results.some((result) => !result.ok)).toBe(true);
+  });
+
+  it("rejects local auth hooks in real-environment route shells", () => {
+    const root = join(tmpdir(), `shipment-pulse-source-policy-local-auth-${randomUUID()}`);
+    writeSourceFile(
+      root,
+      "apps/web/src/routes/app/layout.tsx",
+      `
+        function AppShellContent() {
+          const { selectedUser } = useLocalAuth();
+          return selectedUser.displayName;
+        }
+      `,
+    );
+
+    const results = checkSourcePolicy(root);
+
+    expect(results).toContainEqual(
+      expect.objectContaining({
+        ok: false,
+        message:
+          "apps/web/src/routes/app/layout.tsx calls useLocalAuth outside a Local* local/test-only component",
+      }),
+    );
   });
 });
 
