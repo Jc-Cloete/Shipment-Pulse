@@ -1,4 +1,10 @@
 import { Button, EmptyState, ErrorState, LoadingState, Stack } from "@starter/ui-web";
+import {
+  ChartPanel,
+  StackedBarChart,
+  type StackedBarDatum,
+  type StackedBarSeries,
+} from "@starter/ui-web/charts";
 import { useMemo, useState, type ReactNode } from "react";
 import {
   ShipmentMap,
@@ -120,11 +126,17 @@ export function AdminOperationsBoard({
             )}
           </section>
           <DriverWorkloadBoard workloads={operations.driverWorkload} />
-          <section className={styles["panel"]}>
-            <h3>Throughput</h3>
-            <p>{metrics.deliveredThisWeekCount} delivered this week</p>
-            <p className={styles["muted"]}>{metrics.onTimeRate}% on-time rate</p>
-          </section>
+          <ChartPanel
+            summary={`${String(metrics.deliveredThisWeekCount)} delivered this week · ${String(metrics.onTimeRate)}% on-time rate`}
+            title="Throughput"
+            variant="wide"
+          >
+            <StackedBarChart
+              bars={deriveThroughputBars(metrics, operations.exceptions.length)}
+              label="Shipment throughput"
+              series={throughputSeries}
+            />
+          </ChartPanel>
         </Stack>
       </div>
     </section>
@@ -251,6 +263,26 @@ function deriveExceptionMix(
       .join(" "),
     tone: "danger",
   }));
+}
+
+const throughputSeries: readonly StackedBarSeries[] = [
+  { id: "scanned", label: "Scanned", tone: "primary" },
+  { id: "delivered", label: "Delivered", tone: "success" },
+  { id: "exceptions", label: "Exceptions", tone: "danger" },
+];
+
+function deriveThroughputBars(
+  metrics: ShipmentMetricSummary,
+  exceptionCount: number,
+): readonly StackedBarDatum[] {
+  return [
+    {
+      delivered: metrics.deliveredThisWeekCount,
+      exceptions: exceptionCount,
+      label: "This week",
+      scanned: metrics.activeCount + metrics.deliveredThisWeekCount,
+    },
+  ];
 }
 
 const statusLabels: readonly AdminShipmentSummary["status"][] = [

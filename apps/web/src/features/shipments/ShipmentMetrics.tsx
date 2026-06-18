@@ -1,3 +1,9 @@
+import {
+  ChartPanel,
+  DoughnutChart,
+  type ChartLegendItem,
+  type ChartSegment,
+} from "@starter/ui-web/charts";
 import type { ReactNode } from "react";
 import styles from "./shipment-components.module.css";
 import type { ShipmentChartDatum, ShipmentMetricSummary } from "./shipment-types.js";
@@ -24,21 +30,82 @@ export function ShipmentMetrics({
         <Metric label="Delivered this week" value={metrics.deliveredThisWeekCount} />
       </div>
       <div className={styles["chartGrid"]}>
-        <BarChart data={statusDistribution} title="Status distribution" />
-        <BarChart data={exceptionMix} title="Exception mix" />
-        <div className={styles["panel"]}>
-          <h3>On-time rate</h3>
-          <div aria-label={`${String(metrics.onTimeRate)}% on-time`} className={styles["chart"]}>
-            <div className={styles["barTrack"]}>
-              <span
-                className={`${styles["bar"] ?? ""} ${styles["toneSuccess"] ?? ""}`}
-                style={{ width: `${String(Math.max(0, Math.min(100, metrics.onTimeRate)))}%` }}
-              />
-            </div>
-            <span className={styles["metricValue"]}>{metrics.onTimeRate}%</span>
-          </div>
-        </div>
-        <BarChart data={slaRisk} title="SLA risk" />
+        <ChartPanel
+          legend={chartLegend(statusDistribution, "No statuses")}
+          summary={`${String(totalCount(statusDistribution))} visible shipments by current status.`}
+          title="Status distribution"
+          variant="compact"
+        >
+          <DoughnutChart
+            centerLabel="Shipments"
+            centerValue={String(totalCount(statusDistribution))}
+            label="Status distribution chart"
+            segments={chartSegments(statusDistribution, "No statuses")}
+          />
+        </ChartPanel>
+        <ChartPanel
+          legend={chartLegend(exceptionMix, "No exceptions")}
+          summary={`${String(totalCount(exceptionMix))} active customer-visible exception signals.`}
+          title="Exception mix"
+          variant="compact"
+        >
+          <DoughnutChart
+            centerLabel="Exceptions"
+            centerValue={String(totalCount(exceptionMix))}
+            label="Exception mix chart"
+            segments={chartSegments(exceptionMix, "No exceptions")}
+          />
+        </ChartPanel>
+        <ChartPanel
+          legend={[
+            {
+              label: "On time",
+              tone: "success",
+              value: `${String(clampedRate(metrics.onTimeRate))}%`,
+            },
+            {
+              label: "At risk",
+              tone: "warning",
+              value: `${String(100 - clampedRate(metrics.onTimeRate))}%`,
+            },
+          ]}
+          summary={`${String(clampedRate(metrics.onTimeRate))}% of visible shipments are currently on time.`}
+          title="On-time rate"
+          variant="compact"
+        >
+          <DoughnutChart
+            centerLabel="On time"
+            centerValue={`${String(clampedRate(metrics.onTimeRate))}%`}
+            label="On-time rate chart"
+            segments={[
+              {
+                id: "on-time",
+                label: "On time",
+                tone: "success",
+                value: clampedRate(metrics.onTimeRate),
+              },
+              {
+                id: "at-risk",
+                label: "At risk",
+                tone: "warning",
+                value: 100 - clampedRate(metrics.onTimeRate),
+              },
+            ]}
+          />
+        </ChartPanel>
+        <ChartPanel
+          legend={chartLegend(slaRisk, "No SLA risk")}
+          summary={`${String(totalCount(slaRisk.filter((item) => item.label !== "None")))} shipments need SLA attention.`}
+          title="SLA risk"
+          variant="compact"
+        >
+          <DoughnutChart
+            centerLabel="At risk"
+            centerValue={String(totalCount(slaRisk.filter((item) => item.label !== "None")))}
+            label="SLA risk distribution chart"
+            segments={chartSegments(slaRisk, "No SLA risk")}
+          />
+        </ChartPanel>
       </div>
     </section>
   );
@@ -53,52 +120,41 @@ function Metric({ label, value }: { readonly label: string; readonly value: numb
   );
 }
 
-function BarChart({
-  data,
-  title,
-}: {
-  readonly data: readonly ShipmentChartDatum[];
-  readonly title: string;
-}): ReactNode {
-  const maxCount = Math.max(1, ...data.map((item) => item.count));
+function chartSegments(
+  data: readonly ShipmentChartDatum[],
+  emptyLabel: string,
+): readonly ChartSegment[] {
+  if (data.length === 0 || totalCount(data) === 0) {
+    return [{ id: "empty", label: emptyLabel, tone: "neutral", value: 1 }];
+  }
 
-  return (
-    <div className={styles["panel"]}>
-      <h3>{title}</h3>
-      <div className={styles["chart"]}>
-        {data.map((item) => (
-          <div className={styles["barRow"]} key={item.label}>
-            <span className={styles["chartMeta"]}>{item.label}</span>
-            <span className={styles["barTrack"]}>
-              <span
-                className={`${styles["bar"] ?? ""} ${toneClassName(item.tone)}`}
-                style={{ width: `${String(Math.max(6, (item.count / maxCount) * 100))}%` }}
-              />
-            </span>
-            <strong>{item.count}</strong>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+  return data.map((item) => ({
+    id: item.label.toLowerCase().replaceAll(" ", "-"),
+    label: item.label,
+    tone: item.tone,
+    value: item.count,
+  }));
 }
 
-function toneClassName(tone: ShipmentChartDatum["tone"]): string {
-  if (tone === "danger") {
-    return styles["toneDanger"] ?? "";
+function chartLegend(
+  data: readonly ShipmentChartDatum[],
+  emptyLabel: string,
+): readonly ChartLegendItem[] {
+  if (data.length === 0 || totalCount(data) === 0) {
+    return [{ label: emptyLabel, tone: "neutral", value: "0" }];
   }
 
-  if (tone === "info") {
-    return styles["toneInfo"] ?? "";
-  }
+  return data.map((item) => ({
+    label: item.label,
+    tone: item.tone,
+    value: String(item.count),
+  }));
+}
 
-  if (tone === "success") {
-    return styles["toneSuccess"] ?? "";
-  }
+function totalCount(data: readonly ShipmentChartDatum[]): number {
+  return data.reduce((total, item) => total + item.count, 0);
+}
 
-  if (tone === "warning") {
-    return styles["toneWarning"] ?? "";
-  }
-
-  return styles["toneNeutral"] ?? "";
+function clampedRate(value: number): number {
+  return Math.max(0, Math.min(100, value));
 }

@@ -3,10 +3,55 @@ import "@testing-library/jest-dom/vitest";
 import { testIds } from "@starter/core";
 import { Screen } from "@starter/ui-web";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import type { ReactNode } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AdminOperationsBoard } from "./AdminOperationsBoard.js";
 import { ExceptionQueue } from "./ExceptionQueue.js";
 import type { AdminDriverOption, AdminOperationsView } from "./admin-operation-types.js";
+
+vi.mock("@starter/ui-web/charts", () => ({
+  ChartPanel: ({
+    children,
+    legend,
+    summary,
+    title,
+  }: {
+    readonly children: ReactNode;
+    readonly legend?: readonly { readonly label: string; readonly value?: string }[];
+    readonly summary?: ReactNode;
+    readonly title: string;
+  }) => (
+    <section aria-label={title}>
+      <h3>{title}</h3>
+      {summary === undefined ? null : <p>{summary}</p>}
+      {children}
+      {legend === undefined ? null : (
+        <ul>
+          {legend.map((item) => (
+            <li key={`${item.label}-${item.value ?? ""}`}>
+              {item.label}
+              {item.value === undefined ? null : ` ${item.value}`}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  ),
+  DoughnutChart: ({ label }: { readonly label: string }) => <div aria-label={label} role="img" />,
+  StackedBarChart: ({
+    label,
+    series,
+  }: {
+    readonly label: string;
+    readonly series: readonly { readonly label: string }[];
+  }) => (
+    <div aria-label={label} role="img">
+      {series.map((item) => (
+        <span key={item.label}>{item.label}</span>
+      ))}
+    </div>
+  ),
+}));
 
 afterEach(cleanup);
 
@@ -43,8 +88,13 @@ describe("AdminOperationsBoard", () => {
     expect(screen.getByRole("heading", { name: "Operations board" })).toBeInTheDocument();
     expect(screen.getByText("Active shipments")).toBeInTheDocument();
     expect(screen.getByText("SLA risk")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "SLA risk distribution chart" })).toBeInTheDocument();
     expect(screen.getByText("Driver workload")).toBeInTheDocument();
-    expect(screen.getByText("Throughput")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Throughput" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Shipment throughput" })).toBeInTheDocument();
+    expect(screen.getByText("Scanned")).toBeInTheDocument();
+    expect(screen.getByText("Delivered")).toBeInTheDocument();
+    expect(screen.getByText("Exceptions")).toBeInTheDocument();
     expect(screen.getByTestId(testIds.shipments.map)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "SP-HIGH-OLD" })).toBeInTheDocument();
   });

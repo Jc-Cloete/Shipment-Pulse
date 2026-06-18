@@ -122,8 +122,10 @@ Route maps remain deterministic SVG/CSS/native visualizations for v0. Shared UI 
 marker, legend, and control primitives; product routes own coordinate projection, route geometry,
 and shipment-specific marker data. `@starter/ui-web/charts` uses `recharts` for the first web chart
 wrappers and is exported as a separate subpath so chart imports can stay isolated to lazy
-product/tooling routes. Continue treating heavier charting, native charting, or mapping libraries
-as explicit design decisions.
+product/tooling routes. Customer/admin shipment metrics and the admin throughput panel use those
+wrappers for status distribution, exception mix, on-time rate, SLA risk, and throughput charts.
+Continue treating heavier charting, native charting, or mapping libraries as explicit design
+decisions.
 
 ## Telemetry And Trace Viewer
 

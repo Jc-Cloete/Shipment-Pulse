@@ -546,6 +546,8 @@ Source notes:
 - Variants: compact, standard, wide, tall telemetry.
 - States: loading, empty, error, stale, animated-in, reduced-motion static.
 - Ownership: web chart wrapper in `ui-web`; native mobile equivalent only when product needs it.
+- Implementation: `ShipmentMetrics` and `AdminOperationsBoard` consume `@starter/ui-web/charts`
+  for status distribution, exception mix, on-time, SLA risk, and throughput chart panels.
 
 #### `DoughnutChart`
 
@@ -554,6 +556,8 @@ Source notes:
 - Variants: status distribution, risk distribution, exception mix.
 - States: loading, empty, all-zero, selected segment, hover tooltip.
 - Motion: segments can sweep in once on first paint; hover should lift segment subtly.
+- Implementation: product metrics use doughnut wrappers with accessible `role="img"` labels and
+  stable neutral empty segments.
 
 #### `StackedBarChart`
 
@@ -562,6 +566,8 @@ Source notes:
 - Variants: throughput over time, exception mix over time, telemetry item counts.
 - States: loading, empty, hover focus, selected interval.
 - Motion: bars reveal upward with stagger capped under `motion.duration.base`.
+- Implementation: the admin operations throughput panel uses the stacked bar wrapper from the
+  lazy web chart subpath; mobile keeps dense analytical charts out of native scope for now.
 
 #### `Sparkline`
 
