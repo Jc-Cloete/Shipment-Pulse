@@ -1384,6 +1384,24 @@
   border-color: color-mix(in srgb, var(--ui-tone) 54%, var(--ui-color-border));
 }
 
+.metricCard[data-state="selected"] {
+  border-color: var(--ui-tone);
+  box-shadow: var(--ui-shadow-glow-primary);
+}
+
+.metricCard[data-state="loading"],
+.metricCard[data-state="pending"] {
+  cursor: progress;
+}
+
+.metricCard[data-state="stale"] {
+  border-style: dashed;
+}
+
+.metricCard[data-state="success"] {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-color-success) 34%, transparent);
+}
+
 .metricLabel {
   color: var(--ui-color-text-muted);
   font-size: var(--ui-font-size-eyebrow);

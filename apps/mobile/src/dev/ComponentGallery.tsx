@@ -16,6 +16,8 @@ import {
   MapMarker,
   HeroHeader,
   MetadataStrip,
+  MetricCard,
+  MetricStrip,
   MobileAppHeader,
   Pagination,
   Panel,
@@ -102,6 +104,13 @@ export function ComponentGallery(): ReactNode {
             title="SP-1046"
             variant="mobile"
           />
+          <Panel header={<SectionHeader title="Metric states" />}>
+            <MetricStrip>
+              <MetricCard label="Open exceptions" state="selected" tone="danger" value="14" />
+              <MetricCard label="On-time performance" state="loading" tone="success" value="91%" />
+              <MetricCard label="Telemetry freshness" state="stale" tone="warning" value="4m" />
+            </MetricStrip>
+          </Panel>
           <ActionCard
             action={<Button>Complete checkpoint</Button>}
             description="Temperature checkpoint"

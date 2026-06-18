@@ -156,6 +156,7 @@ export type MetricTrendContract = {
 
 export type MetricCardContract = {
   readonly label: string;
+  readonly state?: ComponentState | undefined;
   readonly tone: ComponentTone;
   readonly trend?: MetricTrendContract | undefined;
   readonly value: string;

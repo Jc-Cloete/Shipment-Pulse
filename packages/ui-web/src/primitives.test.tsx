@@ -331,6 +331,29 @@ describe("web primitives", () => {
     expect(screen.getByText("Archived")).toHaveAttribute("aria-disabled", "true");
   });
 
+  it("renders metric card states with accessible semantics", () => {
+    render(
+      <Screen>
+        <MetricCard label="Open exceptions" state="selected" tone="danger" value="14" />
+        <MetricCard label="On-time performance" state="loading" tone="success" value="91%" />
+        <MetricCard label="Telemetry freshness" state="stale" tone="warning" value="4m" />
+      </Screen>,
+    );
+
+    expect(screen.getByText("Open exceptions").closest("[data-state]")).toHaveAttribute(
+      "data-state",
+      "selected",
+    );
+    expect(screen.getByText("On-time performance").closest("[data-state]")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    expect(screen.getByText("Telemetry freshness").closest("[data-state]")).toHaveAttribute(
+      "aria-live",
+      "polite",
+    );
+  });
+
   it("renders panel state messages with accessible state semantics", () => {
     render(
       <Screen mode="dark">

@@ -1284,14 +1284,49 @@ export function StatusDot({ label, tone = "neutral" }: StatusDotProps): ReactNod
 export type MetricCardProps = Omit<MetricCardContract, "tone"> &
   Partial<Pick<MetricCardContract, "tone">>;
 
-export function MetricCard({ label, tone = "neutral", trend, value }: MetricCardProps): ReactNode {
+export function MetricCard({
+  label,
+  state = "default",
+  tone = "neutral",
+  trend,
+  value,
+}: MetricCardProps): ReactNode {
   return (
-    <View style={[styles.metricCard, toneSurfaceStyle(tone)]}>
+    <View
+      accessibilityLabel={`${label} ${value}`}
+      accessibilityLiveRegion={state === "stale" || state === "live" ? "polite" : undefined}
+      accessibilityRole="summary"
+      accessibilityState={{
+        busy: state === "loading" || state === "pending",
+        disabled: state === "disabled",
+        selected: state === "selected",
+      }}
+      style={[styles.metricCard, toneSurfaceStyle(tone), metricCardStateStyle(state, tone)]}
+    >
       <Text style={styles.metricLabel}>{label}</Text>
       <Text style={styles.metricValue}>{value}</Text>
       {trend === undefined ? null : <MetricTrend trend={trend} />}
     </View>
   );
+}
+
+function metricCardStateStyle(
+  state: NonNullable<MetricCardContract["state"]>,
+  tone: ComponentTone,
+): StyleProp<ViewStyle> {
+  if (state === "selected") {
+    return [styles.metricCardSelected, { borderColor: toneColor(lightMobileTheme, tone) }];
+  }
+  if (state === "loading" || state === "pending") {
+    return styles.metricCardLoading;
+  }
+  if (state === "stale") {
+    return styles.metricCardStale;
+  }
+  if (state === "disabled") {
+    return styles.disabled;
+  }
+  return undefined;
 }
 
 export type MetricStripProps = {
@@ -2907,6 +2942,18 @@ const styles = StyleSheet.create({
     gap: lightMobileTheme.space.sm,
     minWidth: 144,
     padding: lightMobileTheme.space.md,
+  },
+  metricCardLoading: {
+    opacity: 0.78,
+  },
+  metricCardSelected: {
+    shadowColor: lightMobileTheme.color.primary,
+    shadowOffset: { height: 0, width: 0 },
+    shadowOpacity: 0.22,
+    shadowRadius: 8,
+  },
+  metricCardStale: {
+    borderColor: lightMobileTheme.color.warning,
   },
   metricLabel: {
     ...textBase,

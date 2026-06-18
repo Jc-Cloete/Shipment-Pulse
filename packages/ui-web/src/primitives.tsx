@@ -1220,13 +1220,20 @@ export type MetricCardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> &
 export function MetricCard({
   className,
   label,
+  state = "default",
   tone = "neutral",
   trend,
   value,
   ...props
 }: MetricCardProps): ReactNode {
   return (
-    <div className={classNames(css("metricCard"), css(`tone-${tone}`), className)} {...props}>
+    <div
+      aria-busy={state === "loading" || state === "pending" ? true : undefined}
+      aria-live={state === "stale" || state === "live" ? "polite" : undefined}
+      className={classNames(css("metricCard"), css(`tone-${tone}`), className)}
+      data-state={state}
+      {...props}
+    >
       <span className={css("metricLabel")}>{label}</span>
       <span className={css("metricValue")}>{value}</span>
       {trend === undefined ? null : <MetricTrend trend={trend} />}

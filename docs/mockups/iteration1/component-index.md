@@ -435,6 +435,8 @@ Source notes:
 - Variants: count, percentage, throughput, danger/risk, delivered/success.
 - States: loading, stale, value changed up/down, selected filter source.
 - Motion: count-up on fresh load; trend arrow can slide in; changed cards can pulse border once.
+- Implementation: web and mobile `MetricCard` accept shared `state` values for selected,
+  loading/pending, stale, disabled, and success metrics with busy/live accessibility semantics.
 
 #### `MetricStrip`
 
