@@ -1,13 +1,57 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { Screen } from "@starter/ui-web";
-import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ShipmentMap } from "./ShipmentMap.js";
+
+const mapLibreMock = vi.hoisted(() => {
+  const remove = vi.fn();
+  const setData = vi.fn();
+  const setLayoutProperty = vi.fn();
+  const source = { setData };
+  const mapConstructor = vi.fn().mockImplementation(() => ({
+    addLayer: vi.fn(),
+    addSource: vi.fn(),
+    fitBounds: vi.fn(),
+    getCanvas: () => document.createElement("canvas"),
+    getSource: () => source,
+    once: (_event: string, callback: () => void) => {
+      callback();
+    },
+    remove,
+    setLayoutProperty,
+    zoomIn: vi.fn(),
+  }));
+
+  return {
+    mapConstructor,
+    remove,
+    setData,
+    setLayoutProperty,
+  };
+});
+
+vi.mock("maplibre-gl", () => ({
+  Map: mapLibreMock.mapConstructor,
+}));
 
 afterEach(cleanup);
 
 describe("ShipmentMap", () => {
+  beforeEach(() => {
+    mapLibreMock.mapConstructor.mockClear();
+    mapLibreMock.remove.mockClear();
+    mapLibreMock.setData.mockClear();
+    mapLibreMock.setLayoutProperty.mockClear();
+    vi.stubGlobal("Worker", function TestWorker() {});
+    vi.stubGlobal("WebGLRenderingContext", function TestWebGLRenderingContext() {});
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("renders deterministic route, checkpoint, driver, and exception markers", () => {
     render(
       <Screen>
@@ -140,5 +184,60 @@ describe("ShipmentMap", () => {
       .querySelector("[data-map-provider='maplibre']");
 
     expect(realMap).toHaveAttribute("data-map-style-url", "https://maps.example.invalid/dark.json");
+  });
+
+  it("keeps the MapLibre instance mounted when parent forms re-render with equivalent route data", async () => {
+    const checkpoints = [
+      {
+        coordinates: { latitude: -33.9189, longitude: 18.4233 },
+        label: "Cape Town Depot",
+        status: "completed" as const,
+      },
+      {
+        coordinates: { latitude: -33.9321, longitude: 18.8602 },
+        label: "Stellenbosch Store",
+        status: "pending" as const,
+      },
+    ];
+    const mapProvider = {
+      kind: "maplibre" as const,
+      styleUrls: {
+        dark: "https://maps.example.invalid/dark.json",
+        light: "https://maps.example.invalid/light.json",
+      },
+    };
+
+    const { rerender } = render(
+      <Screen>
+        <ShipmentMap
+          checkpoints={checkpoints}
+          exceptionMarkers={[{ latitude: -33.93, longitude: 18.74, label: "Vehicle issue" }]}
+          mapProvider={mapProvider}
+          routeGeometryProvider={{ kind: "none" }}
+        />
+      </Screen>,
+    );
+
+    await waitFor(() => {
+      expect(mapLibreMock.mapConstructor).toHaveBeenCalledTimes(1);
+    });
+
+    rerender(
+      <Screen>
+        <ShipmentMap
+          checkpoints={checkpoints.map((checkpoint) => ({ ...checkpoint }))}
+          exceptionMarkers={[{ latitude: -33.93, longitude: 18.74, label: "Vehicle issue" }]}
+          mapProvider={mapProvider}
+          routeGeometryProvider={{ kind: "none" }}
+        />
+      </Screen>,
+    );
+
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
+
+    expect(mapLibreMock.mapConstructor).toHaveBeenCalledTimes(1);
+    expect(mapLibreMock.remove).not.toHaveBeenCalled();
   });
 });

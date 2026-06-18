@@ -42,10 +42,15 @@ export function ShipmentMapLibre({
 }: ShipmentMapLibreProps): ReactNode {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<import("maplibre-gl").Map | null>(null);
+  const mapDataRef = useRef<ReturnType<typeof buildShipmentMapData> | undefined>(undefined);
+  const mapLoadedRef = useRef(false);
+  const showLabelsRef = useRef(showLabels);
   const mapData = useMemo(
     () => buildShipmentMapData({ activeDriver, checkpoints, exceptionMarkers, routeGeometry }),
     [activeDriver, checkpoints, exceptionMarkers, routeGeometry],
   );
+  mapDataRef.current = mapData;
+  showLabelsRef.current = showLabels;
 
   useEffect(() => {
     if (!canInitializeMapLibre() || mapContainerRef.current === null) {
@@ -84,8 +89,16 @@ export function ShipmentMapLibre({
           }
 
           try {
-            addShipmentLayers(nextMap, mapData, showLabels, theme);
+            const currentMapData = mapDataRef.current;
+
+            if (currentMapData === undefined) {
+              onUnavailable();
+              return;
+            }
+
+            addShipmentLayers(nextMap, currentMapData, showLabelsRef.current, theme);
             mapLoaded = true;
+            mapLoadedRef.current = true;
           } catch {
             onUnavailable();
           }
@@ -104,10 +117,33 @@ export function ShipmentMapLibre({
 
     return () => {
       disposed = true;
+      mapLoadedRef.current = false;
       mapInstanceRef.current = null;
       map?.remove();
     };
-  }, [mapData, onUnavailable, showLabels, styleUrl, theme]);
+  }, [onUnavailable, styleUrl, theme]);
+
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+
+    if (map === null || !mapLoadedRef.current) {
+      return;
+    }
+
+    updateShipmentSources(map, mapData);
+  }, [mapData]);
+
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+
+    if (map === null || !mapLoadedRef.current) {
+      return;
+    }
+
+    const visibility = showLabels ? "visible" : "none";
+    map.setLayoutProperty("shipment-checkpoint-labels", "visibility", visibility);
+    map.setLayoutProperty("shipment-exception-labels", "visibility", visibility);
+  }, [showLabels]);
 
   useEffect(() => {
     const map = mapInstanceRef.current;
@@ -141,6 +177,29 @@ export function ShipmentMapLibre({
       <span className={styles["realMapFallbackLabel"]}>{label}</span>
     </div>
   );
+}
+
+function updateShipmentSources(
+  map: import("maplibre-gl").Map,
+  mapData: ReturnType<typeof buildShipmentMapData>,
+): void {
+  setGeoJsonSourceData(map, "shipment-route", mapData.route);
+  setGeoJsonSourceData(map, "shipment-checkpoints", mapData.checkpoints);
+  setGeoJsonSourceData(map, "shipment-exceptions", mapData.exceptions);
+  setGeoJsonSourceData(map, "shipment-driver", mapData.driver);
+}
+
+function setGeoJsonSourceData(
+  map: import("maplibre-gl").Map,
+  sourceId: string,
+  data: unknown,
+): void {
+  const source = map.getSource(sourceId);
+  const setData = (source as { readonly setData?: unknown } | undefined)?.setData;
+
+  if (typeof setData === "function") {
+    (setData as (nextData: unknown) => void)(data);
+  }
 }
 
 function addShipmentLayers(

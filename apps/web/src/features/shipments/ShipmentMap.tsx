@@ -6,7 +6,7 @@ import {
   RouteMapFrame,
   type RouteMapFrameProps,
 } from "@starter/ui-web";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   webConfig,
   type WebMapProviderConfig,
@@ -45,7 +45,7 @@ type MapViewCommand = {
   readonly kind: "centerRoute" | "zoomIn";
 };
 
-export function ShipmentMap({
+function ShipmentMapComponent({
   activeDriver,
   checkpoints,
   exceptionMarkers = [],
@@ -317,6 +317,120 @@ export function ShipmentMap({
         )}
       </ul>
     </RouteMapFrame>
+  );
+}
+
+export const ShipmentMap = memo(ShipmentMapComponent, areShipmentMapPropsEqual);
+
+function areShipmentMapPropsEqual(previous: ShipmentMapProps, next: ShipmentMapProps): boolean {
+  return (
+    previous.label === next.label &&
+    previous.resolvedTheme === next.resolvedTheme &&
+    previous.variant === next.variant &&
+    coordinatesEqual(previous.activeDriver, next.activeDriver) &&
+    mapProvidersEqual(previous.mapProvider, next.mapProvider) &&
+    routeGeometryProvidersEqual(previous.routeGeometryProvider, next.routeGeometryProvider) &&
+    coordinateListsEqual(previous.routeGeometry, next.routeGeometry) &&
+    checkpointsEqual(previous.checkpoints, next.checkpoints) &&
+    exceptionMarkersEqual(previous.exceptionMarkers ?? [], next.exceptionMarkers ?? [])
+  );
+}
+
+function mapProvidersEqual(
+  previous: WebMapProviderConfig | undefined,
+  next: WebMapProviderConfig | undefined,
+): boolean {
+  if (previous === next) {
+    return true;
+  }
+  if (previous === undefined || next === undefined || previous.kind !== next.kind) {
+    return false;
+  }
+  if (previous.kind !== "maplibre" || next.kind !== "maplibre") {
+    return true;
+  }
+
+  return (
+    previous.styleUrls.dark === next.styleUrls.dark &&
+    previous.styleUrls.light === next.styleUrls.light
+  );
+}
+
+function routeGeometryProvidersEqual(
+  previous: WebRouteGeometryProviderConfig | undefined,
+  next: WebRouteGeometryProviderConfig | undefined,
+): boolean {
+  if (previous === next) {
+    return true;
+  }
+  if (previous === undefined || next === undefined || previous.kind !== next.kind) {
+    return false;
+  }
+
+  return previous.kind !== "osrm" || next.kind !== "osrm" || previous.baseUrl === next.baseUrl;
+}
+
+function checkpointsEqual(
+  previous: readonly ShipmentMapCheckpoint[],
+  next: readonly ShipmentMapCheckpoint[],
+): boolean {
+  return (
+    previous.length === next.length &&
+    previous.every((checkpoint, index) => {
+      const nextCheckpoint = next[index];
+
+      return (
+        nextCheckpoint !== undefined &&
+        checkpoint.label === nextCheckpoint.label &&
+        checkpoint.status === nextCheckpoint.status &&
+        coordinatesEqual(checkpoint.coordinates, nextCheckpoint.coordinates)
+      );
+    })
+  );
+}
+
+function exceptionMarkersEqual(
+  previous: readonly ShipmentMapExceptionMarker[],
+  next: readonly ShipmentMapExceptionMarker[],
+): boolean {
+  return (
+    previous.length === next.length &&
+    previous.every((marker, index) => {
+      const nextMarker = next[index];
+
+      return (
+        nextMarker !== undefined &&
+        marker.label === nextMarker.label &&
+        coordinatesEqual(marker, nextMarker)
+      );
+    })
+  );
+}
+
+function coordinateListsEqual(
+  previous: readonly ShipmentCoordinate[] | undefined,
+  next: readonly ShipmentCoordinate[] | undefined,
+): boolean {
+  if (previous === next) {
+    return true;
+  }
+  if (previous === undefined || next === undefined || previous.length !== next.length) {
+    return false;
+  }
+
+  return previous.every((coordinate, index) => coordinatesEqual(coordinate, next[index]));
+}
+
+function coordinatesEqual(
+  previous: ShipmentCoordinate | undefined,
+  next: ShipmentCoordinate | undefined,
+): boolean {
+  return (
+    previous === next ||
+    (previous !== undefined &&
+      next !== undefined &&
+      previous.latitude === next.latitude &&
+      previous.longitude === next.longitude)
   );
 }
 

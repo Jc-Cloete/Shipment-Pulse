@@ -18,7 +18,7 @@ import {
   TextInput,
   Timeline,
 } from "@starter/ui-web";
-import { useEffect, useState, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ShipmentMap,
   ShipmentTimeline,
@@ -182,13 +182,7 @@ export function AdminShipmentConsole({
       {actionMessage === undefined ? null : <Badge tone="success">{actionMessage}</Badge>}
       <div className={styles["consoleGrid"]}>
         <Stack gap="lg">
-          <Panel header={<SectionHeader title="Route map" />} variant="map">
-            <ShipmentMap
-              checkpoints={detail.routePreview}
-              exceptionMarkers={exceptionMarkersForDetail(detail)}
-              label={`${detail.referenceCode} route map`}
-            />
-          </Panel>
+          <AdminShipmentRouteMap detail={detail} />
           <Panel
             header={
               <SectionHeader
@@ -395,6 +389,24 @@ export function AdminShipmentConsole({
     </section>
   );
 }
+
+const AdminShipmentRouteMap = memo(function AdminShipmentRouteMap({
+  detail,
+}: {
+  readonly detail: AdminShipmentDetailView;
+}): ReactNode {
+  const exceptionMarkers = useMemo(() => exceptionMarkersForDetail(detail), [detail]);
+
+  return (
+    <Panel header={<SectionHeader title="Route map" />} variant="map">
+      <ShipmentMap
+        checkpoints={detail.routePreview}
+        exceptionMarkers={exceptionMarkers}
+        label={`${detail.referenceCode} route map`}
+      />
+    </Panel>
+  );
+});
 
 function exceptionMarkersForDetail(
   detail: AdminShipmentDetailView,
