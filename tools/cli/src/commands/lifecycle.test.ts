@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { buildResetLocalPlan, parseLifecycleTarget } from "./reset-local.js";
-import { buildSeedPlan, parseSeedTarget } from "./seed.js";
+import {
+  buildSeedPlan,
+  parseConvexEnvList,
+  validateRemoteSeedEnv,
+  parseSeedTarget,
+} from "./seed.js";
 import { buildStopPlan } from "./stop.js";
 
 describe("local lifecycle command planning", () => {
@@ -39,6 +44,42 @@ describe("local lifecycle command planning", () => {
         "--confirm-production-demo-seed",
       ]).ok,
     ).toBe(true);
+  });
+
+  it("uses production Convex target semantics and validates remote seed env", () => {
+    expect(
+      buildSeedPlan([
+        "--target",
+        "production",
+        "--allow-remote-demo-seed",
+        "--confirm-production-demo-seed",
+      ]).preflightCommand,
+    ).toEqual(["pnpm", "convex", "env", "list", "--prod"]);
+    expect(
+      buildSeedPlan([
+        "--target",
+        "production",
+        "--allow-remote-demo-seed",
+        "--confirm-production-demo-seed",
+      ]).command,
+    ).toEqual(["pnpm", "convex", "run", "--prod", "internal/seed:seedLocalData"]);
+    expect(
+      parseConvexEnvList("APP_ENV=production\nPUBLIC_DEMO_MODE=true\nALLOW_DEMO_SEED=true\n"),
+    ).toEqual({
+      ALLOW_DEMO_SEED: "true",
+      APP_ENV: "production",
+      PUBLIC_DEMO_MODE: "true",
+    });
+    expect(validateRemoteSeedEnv("production", { APP_ENV: "local" })).toContain(
+      "APP_ENV=production",
+    );
+    expect(
+      validateRemoteSeedEnv("production", {
+        ALLOW_DEMO_SEED: "true",
+        APP_ENV: "production",
+        PUBLIC_DEMO_MODE: "true",
+      }),
+    ).toBeNull();
   });
 
   it("only stops repo-managed services", () => {

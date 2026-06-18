@@ -24,12 +24,16 @@ default, staging when `PUBLIC_DEMO_MODE=true`, and production only when both
 
 The seed function refuses to run outside `APP_ENV=local`, `APP_ENV=test`, explicit
 staging demo mode, and explicit production demo-seed mode. Remote seed commands require
-operator confirmation flags:
+operator confirmation flags and verify the target Convex deployment env before mutating data:
 
 ```bash
 ./scripts/seed --target staging --allow-remote-demo-seed
 ./scripts/seed --target production --allow-remote-demo-seed --confirm-production-demo-seed
 ```
+
+The staging command refuses to run unless Convex reports `APP_ENV=staging` and
+`PUBLIC_DEMO_MODE=true`. The production command refuses to run unless Convex reports
+`APP_ENV=production`, `PUBLIC_DEMO_MODE=true`, and `ALLOW_DEMO_SEED=true`.
 
 `./scripts/reset-local` remains local/test-only and must never accept staging or production
 targets.

@@ -12,6 +12,7 @@ export type SeedTarget = "local" | "test" | "staging" | "production";
 export type SeedPlan = {
   readonly command: readonly string[];
   readonly ok: boolean;
+  readonly preflightCommand?: readonly string[];
   readonly reason?: string;
   readonly target: SeedTarget;
 };
@@ -43,6 +44,28 @@ export function runSeed(root: string, args: readonly string[]): CommandResult {
       ok: false,
       title: "Seed",
     };
+  }
+
+  if (plan.preflightCommand !== undefined) {
+    const preflight = spawnSync("env", plan.preflightCommand, { encoding: "utf8" });
+
+    if (preflight.status !== 0) {
+      return {
+        checks: [failingCheck("seed", `Convex env preflight failed for ${plan.target}`)],
+        ok: false,
+        title: "Seed",
+      };
+    }
+
+    const preflightError = validateRemoteSeedEnv(plan.target, parseConvexEnvList(preflight.stdout));
+
+    if (preflightError !== null) {
+      return {
+        checks: [failingCheck("seed", preflightError)],
+        ok: false,
+        title: "Seed",
+      };
+    }
   }
 
   const result = spawnSync("env", plan.command, { stdio: "inherit" });
@@ -92,6 +115,9 @@ export function buildSeedPlan(args: readonly string[]): SeedPlan {
   return {
     command: seedCommandForTarget(target),
     ok: true,
+    ...(target === "staging" || target === "production"
+      ? { preflightCommand: seedPreflightCommandForTarget(target) }
+      : {}),
     target,
   };
 }
@@ -122,7 +148,57 @@ function seedCommandForTarget(target: SeedTarget): readonly string[] {
     ];
   }
 
+  if (target === "production") {
+    return ["pnpm", "convex", "run", "--prod", "internal/seed:seedLocalData"];
+  }
+
   return ["pnpm", "convex", "run", "--deployment", target, "internal/seed:seedLocalData"];
+}
+
+function seedPreflightCommandForTarget(target: "staging" | "production"): readonly string[] {
+  if (target === "production") {
+    return ["pnpm", "convex", "env", "list", "--prod"];
+  }
+
+  return ["pnpm", "convex", "env", "list", "--deployment", target];
+}
+
+export function parseConvexEnvList(output: string): Record<string, string> {
+  return Object.fromEntries(
+    output
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0)
+      .map((line) => {
+        const separatorIndex = line.indexOf("=");
+        return separatorIndex === -1
+          ? [line, ""]
+          : [line.slice(0, separatorIndex), line.slice(separatorIndex + 1)];
+      }),
+  );
+}
+
+export function validateRemoteSeedEnv(
+  target: SeedTarget,
+  env: Record<string, string | undefined>,
+): string | null {
+  if (target !== "staging" && target !== "production") {
+    return null;
+  }
+
+  if (env["APP_ENV"] !== target) {
+    return `Refusing to seed ${target}: Convex env must include APP_ENV=${target}`;
+  }
+
+  if (env["PUBLIC_DEMO_MODE"] !== "true") {
+    return `Refusing to seed ${target}: Convex env must include PUBLIC_DEMO_MODE=true`;
+  }
+
+  if (target === "production" && env["ALLOW_DEMO_SEED"] !== "true") {
+    return "Refusing to seed production: Convex env must include ALLOW_DEMO_SEED=true";
+  }
+
+  return null;
 }
 
 function recordSeedStatus(root: string, target: string): void {
