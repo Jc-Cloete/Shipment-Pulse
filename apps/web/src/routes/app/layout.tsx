@@ -1,15 +1,16 @@
+import { useUser } from "@clerk/clerk-react";
 import { ThemeControl } from "@starter/ui-web";
 import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "convex/react";
 import type { ReactNode } from "react";
 import { AppConvexProvider } from "../../app/AppConvexProvider.js";
 import { LocalUserSwitcher, shouldShowLocalUserSwitcher } from "../../auth/LocalUserSwitcher.js";
 import { useLocalAuth } from "../../auth/local-auth.js";
 import { ProtectedShell } from "../../auth/ProtectedShell.js";
 import { WebAuthProvider } from "../../auth/WebAuthProvider.js";
-import { type AdminOperationsResult, type ShipmentPage, webApi } from "../../convex/api.js";
 import { webConfig } from "../../config/env.js";
+import { type AdminOperationsResult, type ShipmentPage, webApi } from "../../convex/api.js";
 import { useTheme } from "../../theme/ThemeProvider.js";
-import { useQuery } from "convex/react";
 import { AppShell, type AppSearchResult } from "./AppShell.js";
 
 export function AppLayoutRoute(): ReactNode {
@@ -25,11 +26,46 @@ export function AppLayoutRoute(): ReactNode {
 }
 
 function AppShellContent(): ReactNode {
+  const showLocalTools = shouldShowLocalUserSwitcher(webConfig.appEnv);
+
+  if (showLocalTools) {
+    return <LocalAppShellContent />;
+  }
+
+  return <ClerkAppShellContent />;
+}
+
+function LocalAppShellContent(): ReactNode {
+  const { selectedUser } = useLocalAuth();
+
+  return (
+    <AppShellFrame
+      currentUserLabel={selectedUser.displayName}
+      localTools={<LocalUserSwitcher />}
+      showLocalTools
+    />
+  );
+}
+
+function ClerkAppShellContent(): ReactNode {
+  const { isLoaded, user } = useUser();
+  const currentUserLabel = clerkUserLabel(user, isLoaded);
+
+  return <AppShellFrame currentUserLabel={currentUserLabel} showLocalTools={false} />;
+}
+
+function AppShellFrame({
+  currentUserLabel,
+  localTools,
+  showLocalTools,
+}: {
+  readonly currentUserLabel: string;
+  readonly localTools?: ReactNode | undefined;
+  readonly showLocalTools: boolean;
+}): ReactNode {
   const navigate = useNavigate();
   const location = useLocation();
   const theme = useTheme();
-  const { selectedUser } = useLocalAuth();
-  const showLocalTools = shouldShowLocalUserSwitcher(webConfig.appEnv);
   const showDemoAccess = webConfig.featureFlags.demoMode;
   const demoAccess = useQuery(webApi.users.currentDemoAccess, {});
   const roles = demoAccess?.roles ?? [];
@@ -58,10 +94,10 @@ function AppShellContent(): ReactNode {
     <AppShell
       appEnv={webConfig.appEnv}
       currentPath={location.pathname}
-      currentUserInitials={initialsForName(selectedUser.displayName)}
-      currentUserLabel={selectedUser.displayName}
+      currentUserInitials={initialsForName(currentUserLabel)}
+      currentUserLabel={currentUserLabel}
       currentUserMeta={roleLabel(roles)}
-      localTools={showLocalTools ? <LocalUserSwitcher /> : undefined}
+      localTools={localTools}
       onNavigate={(to) => {
         void navigate({ to });
       }}
@@ -73,6 +109,19 @@ function AppShellContent(): ReactNode {
     >
       <Outlet />
     </AppShell>
+  );
+}
+
+function clerkUserLabel(user: ReturnType<typeof useUser>["user"], isLoaded: boolean): string {
+  if (!isLoaded) {
+    return "Loading account";
+  }
+
+  return (
+    user?.fullName ??
+    user?.primaryEmailAddress?.emailAddress ??
+    user?.username ??
+    "Shipment Pulse user"
   );
 }
 
