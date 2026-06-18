@@ -14,14 +14,14 @@ export type DemoAccessPanelProps = {
   readonly currentRoles: readonly DemoRole[] | undefined;
   readonly error?: string | undefined;
   readonly isSaving: boolean;
-  readonly onGrantRoles: (roles: readonly DemoRole[]) => void;
+  readonly onSelectRoles: (roles: readonly DemoRole[]) => void;
 };
 
 export function DemoAccessPanel({
   currentRoles,
   error,
   isSaving,
-  onGrantRoles,
+  onSelectRoles,
 }: DemoAccessPanelProps): ReactNode {
   if (currentRoles === undefined) {
     return <LoadingState title="Loading demo access" description="Checking your current roles." />;
@@ -34,8 +34,8 @@ export function DemoAccessPanel({
           <p className={styles["eyebrow"]}>Demo mode</p>
           <h1 id="demo-access-title">Choose your Shipment Pulse demo access</h1>
           <p className={styles["copy"]}>
-            Grant roles to the signed-in Clerk account so the demo can move between customer,
-            dispatcher, and driver workflows without fake production users.
+            Select the role set for the signed-in Clerk account so the demo can move between
+            customer, dispatcher, and driver workflows without fake production users.
           </p>
         </div>
 
@@ -49,7 +49,7 @@ export function DemoAccessPanel({
               key={option.label}
               loading={isSaving}
               onClick={() => {
-                onGrantRoles(option.roles);
+                onSelectRoles(option.roles);
               }}
               variant={
                 option.roles.every((role) => currentRoles.includes(role)) ? "secondary" : "primary"

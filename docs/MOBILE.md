@@ -68,7 +68,7 @@ Staging and production require `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` and `EXPO_PUB
 
 Local/test auth uses deterministic users and the local JWT issuer. Staging/production use `ClerkProvider` from `@clerk/expo` and render Clerk's native `AuthView` from `@clerk/expo/native` for sign-in and sign-up. `apps/mobile/app.config.ts` registers the `@clerk/expo` and `expo-secure-store` config plugins for native builds.
 
-Demo mode exposes the protected `/(app)/demo` tab. The tab grants customer, dispatcher/admin, driver, or all demo memberships to the currently signed-in Clerk account through `users.assignDemoRoles`; shipment APIs still enforce the normal Convex membership checks.
+Demo mode exposes the protected `/(app)/demo` tab. The tab selects exactly customer, dispatcher/admin, driver, or all demo memberships for the currently signed-in Clerk account through `users.assignDemoRoles`; shipment APIs still enforce the normal Convex membership checks.
 
 Authenticated mobile routes are wrapped by `MobileProtectedRouteBoundary` inside `ProtectedShell`. Known Convex auth and membership errors render a native `Access denied` state with `Go back` and `Open driver work` actions instead of a raw route error. Unrelated route failures render a generic `Route unavailable` state.
 

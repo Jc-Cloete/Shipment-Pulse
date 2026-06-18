@@ -2,10 +2,14 @@ import { fireEvent, render } from "@testing-library/react-native";
 import { DemoAccessChoices } from "./DemoAccessChoices";
 
 describe("DemoAccessChoices", () => {
-  it("offers visible role grants for demo users", async () => {
-    const onGrantRoles = jest.fn();
+  it("offers visible role selection for demo users", async () => {
+    const onSelectRoles = jest.fn();
     const { getByText } = await render(
-      <DemoAccessChoices currentRoles={["driver"]} isSaving={false} onGrantRoles={onGrantRoles} />,
+      <DemoAccessChoices
+        currentRoles={["driver"]}
+        isSaving={false}
+        onSelectRoles={onSelectRoles}
+      />,
     );
 
     expect(getByText("Demo access")).toBeTruthy();
@@ -15,6 +19,6 @@ describe("DemoAccessChoices", () => {
 
     await fireEvent.press(getByText("All demo roles"));
 
-    expect(onGrantRoles).toHaveBeenCalledWith(["customer", "admin", "driver"]);
+    expect(onSelectRoles).toHaveBeenCalledWith(["customer", "admin", "driver"]);
   });
 });

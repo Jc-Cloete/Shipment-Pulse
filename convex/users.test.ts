@@ -131,4 +131,30 @@ describe("users API", () => {
       "driver",
     ]);
   });
+
+  it("replaces existing demo roles when a narrower demo role set is selected", async () => {
+    const t = convexTest({ schema, modules });
+    const authed = t.withIdentity(clerkIdentity);
+
+    await t.mutation(internal.internal.seed.seedLocalData);
+    await authed.mutation(usersApi.assignDemoRoles, {
+      roles: ["customer", "admin", "driver"],
+    });
+
+    const result = await authed.mutation(usersApi.assignDemoRoles, {
+      roles: ["customer"],
+    });
+    const currentAccess = await authed.query(api.users.currentDemoAccess);
+    const memberships = await t.run(
+      async (ctx) =>
+        await ctx.db
+          .query("memberships")
+          .withIndex("by_user", (query) => query.eq("userId", result.userId))
+          .collect(),
+    );
+
+    expect(result.roles).toEqual(["customer"]);
+    expect(currentAccess?.roles).toEqual(["customer"]);
+    expect(memberships.map((membership) => membership.role)).toEqual(["customer"]);
+  });
 });

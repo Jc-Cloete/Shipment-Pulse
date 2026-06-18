@@ -14,14 +14,14 @@ export type DemoAccessChoicesProps = {
   readonly currentRoles: readonly DemoRole[] | undefined;
   readonly error?: string | undefined;
   readonly isSaving: boolean;
-  readonly onGrantRoles: (roles: readonly DemoRole[]) => void;
+  readonly onSelectRoles: (roles: readonly DemoRole[]) => void;
 };
 
 export function DemoAccessChoices({
   currentRoles,
   error,
   isSaving,
-  onGrantRoles,
+  onSelectRoles,
 }: DemoAccessChoicesProps): ReactNode {
   if (currentRoles === undefined) {
     return <LoadingState title="Loading demo access" description="Checking your current roles." />;
@@ -32,8 +32,8 @@ export function DemoAccessChoices({
       <View>
         <Text>Demo access</Text>
         <Text>
-          Grant roles to the signed-in Clerk account for customer, dispatcher, and driver demo
-          workflows.
+          Select the role set for the signed-in Clerk account across customer, dispatcher, and
+          driver demo workflows.
         </Text>
       </View>
 
@@ -45,7 +45,7 @@ export function DemoAccessChoices({
             key={option.label}
             loading={isSaving}
             onPress={() => {
-              onGrantRoles(option.roles);
+              onSelectRoles(option.roles);
             }}
             variant={
               option.roles.every((role) => currentRoles.includes(role)) ? "secondary" : "primary"

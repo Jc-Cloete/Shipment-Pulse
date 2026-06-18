@@ -8,12 +8,16 @@ import { DemoAccessPanel } from "./DemoAccessPanel.js";
 afterEach(cleanup);
 
 describe("DemoAccessPanel", () => {
-  it("offers obvious role grants for Shipment Pulse demo access", () => {
-    const onGrantRoles = vi.fn();
+  it("offers obvious role selection for Shipment Pulse demo access", () => {
+    const onSelectRoles = vi.fn();
 
     render(
       <Screen>
-        <DemoAccessPanel currentRoles={["customer"]} isSaving={false} onGrantRoles={onGrantRoles} />
+        <DemoAccessPanel
+          currentRoles={["customer"]}
+          isSaving={false}
+          onSelectRoles={onSelectRoles}
+        />
       </Screen>,
     );
 
@@ -26,6 +30,6 @@ describe("DemoAccessPanel", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "All demo roles" }));
 
-    expect(onGrantRoles).toHaveBeenCalledWith(["customer", "admin", "driver"]);
+    expect(onSelectRoles).toHaveBeenCalledWith(["customer", "admin", "driver"]);
   });
 });

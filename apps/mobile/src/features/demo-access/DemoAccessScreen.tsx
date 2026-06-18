@@ -33,7 +33,7 @@ export function DemoAccessScreen(): ReactNode {
           currentRoles={demoAccess?.roles}
           error={error}
           isSaving={isSaving}
-          onGrantRoles={(roles) => {
+          onSelectRoles={(roles) => {
             setIsSaving(true);
             setError(undefined);
             void assignDemoRoles({ roles })

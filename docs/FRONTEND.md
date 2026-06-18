@@ -102,8 +102,9 @@ no search affordance is decorative.
 When demo mode is enabled for a real Clerk environment, the protected app shell checks
 `users.currentDemoAccess` before rendering route content. A signed-in account with no demo roles is
 granted customer, dispatcher/admin, and driver demo roles through `users.assignDemoRoles`, then the
-requested route renders. Local/test environments keep the deterministic user switcher instead of the
-automatic Clerk demo grant.
+requested route renders. The `/app/demo-access` route uses the same mutation to replace the current
+demo membership set with the selected role or all demo roles. Local/test environments keep the
+deterministic user switcher instead of the automatic Clerk demo grant.
 
 The protected app route tree also owns the route error boundary in `apps/web/src/routes/app/AccessDeniedRouteFallback.tsx`. Known Convex auth and membership failures render an `Access denied` state with a `Go back` action and an `/app/shipments` fallback link instead of TanStack Router's raw error page. Unrecognized route failures remain generic so product bugs are still visible during development.
 

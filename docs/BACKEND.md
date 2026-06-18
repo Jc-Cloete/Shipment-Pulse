@@ -90,7 +90,7 @@ Every public shipment handler calls `requireCurrentUser(ctx)` and then delegates
 
 ## Demo Role Access
 
-Demo mode is controlled by `PUBLIC_DEMO_MODE` through `convex/env.ts`; it defaults on outside production and defaults off in production. When enabled, `users.assignDemoRoles` lets the currently authenticated Clerk or local/test user grant themselves `customer`, `admin`, `driver`, or all demo memberships. The mutation creates or reuses the `Northstar Retail Demo` customer organization and `Shipment Pulse Dispatch` internal organization, then writes ordinary membership rows. Shipment APIs are unchanged and continue to enforce their normal membership and driver-assignment checks.
+Demo mode is controlled by `PUBLIC_DEMO_MODE` through `convex/env.ts`; it defaults on outside production and defaults off in production. When enabled, `users.assignDemoRoles` lets the currently authenticated Clerk or local/test user select exactly `customer`, `admin`, `driver`, or all demo memberships. The mutation creates or reuses the `Northstar Retail Demo` customer organization and `Shipment Pulse Dispatch` internal organization, deletes omitted demo memberships for that user, then writes ordinary membership rows for the selected roles. Shipment APIs are unchanged and continue to enforce their normal membership and driver-assignment checks.
 
 The web protected app shell may call `users.assignDemoRoles` automatically for signed-in real Clerk
 accounts with no demo roles when demo mode is enabled. This is onboarding only: it creates ordinary

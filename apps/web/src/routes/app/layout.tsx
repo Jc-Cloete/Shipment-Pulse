@@ -225,7 +225,7 @@ function appSearchResults({
     ? [
         {
           category: "Route",
-          description: "Switch local demo roles.",
+          description: "Select demo role access.",
           id: "route-demo-access",
           label: "Demo access",
           to: "/app/demo-access",

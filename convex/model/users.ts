@@ -104,9 +104,23 @@ export async function grantDemoMembershipRoles(
   roles: readonly DemoMembershipRole[],
 ): Promise<DemoAccessSummary> {
   const uniqueRoles = sortDemoRoles(roles);
+  const selectedRoleSet = new Set(uniqueRoles);
 
   if (uniqueRoles.length === 0) {
     throw new Error("Choose at least one demo role");
+  }
+
+  const existingMemberships = await ctx.db
+    .query("memberships")
+    .withIndex("by_user", (query) => query.eq("userId", userId))
+    .collect();
+  const staleDemoMemberships = existingMemberships.filter(
+    (membership) =>
+      demoMembershipRoles.includes(membership.role) && !selectedRoleSet.has(membership.role),
+  );
+
+  for (const membership of staleDemoMemberships) {
+    await ctx.db.delete(membership._id);
   }
 
   const membershipIds: Id<"memberships">[] = [];
