@@ -1297,6 +1297,18 @@
   line-height: 1.4;
 }
 
+.sectionHeader[data-state="live"] .sectionTitle {
+  color: var(--ui-color-success);
+}
+
+.sectionHeader[data-state="stale"] .sectionTitle {
+  color: var(--ui-color-warning);
+}
+
+.sectionHeader[data-state="countChanged"] .sectionTitle {
+  color: var(--ui-color-primary);
+}
+
 .sectionActions {
   display: inline-flex;
   flex: 0 0 auto;

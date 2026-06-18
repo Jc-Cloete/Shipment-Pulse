@@ -270,7 +270,14 @@ describe("web primitives", () => {
       <Screen mode="dark">
         <Panel
           footer={<Button variant="secondary">View all</Button>}
-          header={<SectionHeader badge={<Badge tone="danger">14</Badge>} title="Open exceptions" />}
+          header={
+            <SectionHeader
+              badge={<Badge tone="danger">14</Badge>}
+              expanded={false}
+              state="countChanged"
+              title="Open exceptions"
+            />
+          }
           variant="raised"
         >
           <MetricStrip>
@@ -302,6 +309,12 @@ describe("web primitives", () => {
     );
 
     expect(screen.getByRole("region", { name: "Open exceptions" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Open exceptions" }).closest("[data-section-header]"),
+    ).toHaveAttribute("data-state", "countChanged");
+    expect(
+      screen.getByRole("heading", { name: "Open exceptions" }).closest("[data-section-header]"),
+    ).toHaveAttribute("data-expanded", "false");
     expect(screen.getAllByText("Open exceptions")).toHaveLength(2);
     expect(screen.getAllByText("14")).toHaveLength(2);
     expect(screen.getByText("91%")).toBeInTheDocument();

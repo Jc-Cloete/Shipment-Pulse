@@ -1156,11 +1156,15 @@ export function MapControls({ className, controls, label, ...props }: MapControl
   );
 }
 
+export type SectionHeaderState = "default" | "live" | "stale" | "countChanged";
+
 export type SectionHeaderProps = {
   readonly actions?: ReactNode | undefined;
   readonly badge?: ReactNode | undefined;
   readonly description?: ReactNode | undefined;
+  readonly expanded?: boolean | undefined;
   readonly id?: string | undefined;
+  readonly state?: SectionHeaderState | undefined;
   readonly title: ReactNode;
 };
 
@@ -1168,11 +1172,19 @@ export function SectionHeader({
   actions,
   badge,
   description,
+  expanded,
   id,
+  state = "default",
   title,
 }: SectionHeaderProps): ReactNode {
   return (
-    <div className={css("sectionHeader")}>
+    <div
+      aria-live={state === "live" || state === "countChanged" ? "polite" : undefined}
+      className={css("sectionHeader")}
+      data-expanded={expanded === undefined ? undefined : expanded ? "true" : "false"}
+      data-section-header
+      data-state={state}
+    >
       <div className={css("sectionHeaderText")}>
         <div className={css("sectionHeaderTitleRow")}>
           <h2 className={css("sectionTitle")} id={id}>

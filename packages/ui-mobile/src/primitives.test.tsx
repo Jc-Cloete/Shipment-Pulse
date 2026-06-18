@@ -202,7 +202,14 @@ describe("mobile UI primitives", () => {
     const { getAllByText, getByLabelText, getByText } = await render(
       <Panel
         footer={<Button variant="secondary">View all</Button>}
-        header={<SectionHeader badge={<Badge tone="danger">14</Badge>} title="Open exceptions" />}
+        header={
+          <SectionHeader
+            badge={<Badge tone="danger">14</Badge>}
+            expanded={false}
+            state="countChanged"
+            title="Open exceptions"
+          />
+        }
         variant="raised"
       >
         <MetricStrip>
@@ -223,6 +230,9 @@ describe("mobile UI primitives", () => {
     );
 
     expect(getAllByText("Open exceptions")).toHaveLength(2);
+    expect(
+      getByLabelText("Open exceptions, count changed, collapsed").props["accessibilityState"],
+    ).toMatchObject({ expanded: false });
     expect(getByText("91%")).toBeTruthy();
     expect(getByText("SP-1046 Temperature alert")).toBeTruthy();
     expect(getByLabelText("High severity")).toBeTruthy();

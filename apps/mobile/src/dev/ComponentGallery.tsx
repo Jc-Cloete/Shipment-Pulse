@@ -104,7 +104,9 @@ export function ComponentGallery(): ReactNode {
             title="SP-1046"
             variant="mobile"
           />
-          <Panel header={<SectionHeader title="Metric states" />}>
+          <Panel
+            header={<SectionHeader expanded={false} state="countChanged" title="Metric states" />}
+          >
             <MetricStrip
               accessibilityLabel="Gallery shipment metrics"
               state="loading"

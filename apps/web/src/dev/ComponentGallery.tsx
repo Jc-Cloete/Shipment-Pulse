@@ -264,7 +264,14 @@ export function ComponentGallery(): ReactNode {
         </FormActions>
       </Panel>
       <Panel
-        header={<SectionHeader badge={<Badge tone="danger">14</Badge>} title="Open exceptions" />}
+        header={
+          <SectionHeader
+            badge={<Badge tone="danger">14</Badge>}
+            expanded={false}
+            state="countChanged"
+            title="Open exceptions"
+          />
+        }
       >
         <MetricStrip state="loading" stateMessage="Refreshing metrics">
           <MetricCard label="Open exceptions" state="selected" tone="danger" value="14" />

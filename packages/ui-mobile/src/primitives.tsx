@@ -1217,17 +1217,30 @@ export type SectionHeaderProps = {
   readonly actions?: ReactNode | undefined;
   readonly badge?: ReactNode | undefined;
   readonly description?: ReactNode | undefined;
+  readonly expanded?: boolean | undefined;
+  readonly state?: SectionHeaderState | undefined;
   readonly title: ReactNode;
 };
+
+export type SectionHeaderState = "default" | "live" | "stale" | "countChanged";
 
 export function SectionHeader({
   actions,
   badge,
   description,
+  expanded,
+  state = "default",
   title,
 }: SectionHeaderProps): ReactNode {
+  const accessibilityLabel = sectionHeaderAccessibilityLabel(title, state, expanded);
+
   return (
-    <View style={styles.sectionHeader}>
+    <View
+      accessible={accessibilityLabel !== undefined}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ expanded }}
+      style={[styles.sectionHeader, sectionHeaderStateStyle(state)]}
+    >
       <View style={styles.sectionHeaderText}>
         <View style={styles.sectionHeaderTitleRow}>
           <Text style={styles.sectionTitle}>{title}</Text>
@@ -2224,6 +2237,52 @@ function avatarInitialsStateStyle(state: AvatarState): StyleProp<TextStyle> {
   }
   if (state === "impersonating") {
     return styles.avatarInitialsImpersonating;
+  }
+  return undefined;
+}
+
+function sectionHeaderAccessibilityLabel(
+  title: ReactNode,
+  state: SectionHeaderState,
+  expanded: boolean | undefined,
+): string | undefined {
+  const titleText = nodeText(title);
+  if (titleText === undefined) {
+    return undefined;
+  }
+  if (state === "default" && expanded === undefined) {
+    return undefined;
+  }
+
+  const stateText = sectionHeaderStateLabel(state);
+  const expandedText = expanded === undefined ? undefined : expanded ? "expanded" : "collapsed";
+  return [titleText, stateText, expandedText]
+    .filter((value): value is string => value !== undefined)
+    .join(", ");
+}
+
+function sectionHeaderStateLabel(state: SectionHeaderState): string | undefined {
+  if (state === "live") {
+    return "live";
+  }
+  if (state === "stale") {
+    return "stale";
+  }
+  if (state === "countChanged") {
+    return "count changed";
+  }
+  return undefined;
+}
+
+function sectionHeaderStateStyle(state: SectionHeaderState): StyleProp<ViewStyle> {
+  if (state === "live") {
+    return styles.sectionHeaderLive;
+  }
+  if (state === "stale") {
+    return styles.sectionHeaderStale;
+  }
+  if (state === "countChanged") {
+    return styles.sectionHeaderCountChanged;
   }
   return undefined;
 }
@@ -3560,6 +3619,21 @@ const styles = StyleSheet.create({
     gap: lightMobileTheme.space.md,
     justifyContent: "space-between",
     width: "100%",
+  },
+  sectionHeaderCountChanged: {
+    borderLeftColor: lightMobileTheme.color.primary,
+    borderLeftWidth: 2,
+    paddingLeft: lightMobileTheme.space.sm,
+  },
+  sectionHeaderLive: {
+    borderLeftColor: lightMobileTheme.color.success,
+    borderLeftWidth: 2,
+    paddingLeft: lightMobileTheme.space.sm,
+  },
+  sectionHeaderStale: {
+    borderLeftColor: lightMobileTheme.color.warning,
+    borderLeftWidth: 2,
+    paddingLeft: lightMobileTheme.space.sm,
   },
   sectionHeaderText: {
     flex: 1,

@@ -396,6 +396,8 @@ Source notes:
 - Anatomy: title, optional count badge, optional status/live dot, optional actions.
 - Variants: page section, panel section, mobile section.
 - States: live, stale, count changed, collapsed/expanded.
+- Implementation: web and mobile `SectionHeader` now expose shared state and expanded hints so
+  composed panels can represent live, stale, and changed-count contexts without owning disclosure.
 
 #### `Badge`
 
