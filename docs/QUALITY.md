@@ -43,9 +43,9 @@ Quality is enforced through strict TypeScript, linting, tests, boundary checks, 
 
 - `lefthook` runs staged gitleaks protection, lint-staged formatting/linting, and `verify --fast` before commits.
 - Pre-push runs `verify --changed`; CI remains the full authority.
-- `./scripts/verify` supports default, `--fast`, `--changed`, `--ci`, `--public-release`, and JSON output with mode/timing metadata.
-- Default verification includes dependency inventory drift, license policy, forbidden direct dependencies, branch/environment policy, web performance policy, mobile scorecard policy, and a gitleaks git scan.
-- CI/public-release modes add bounded runtime dependency audit; public-release mode adds bounded gitleaks, reachable-history, and current-tree publish-safety scans.
+- `./scripts/verify` supports default, `--fast`, `--changed`, `--full`, `--ci`, `--public-release`, and JSON output with mode/timing metadata.
+- Default verification includes dependency inventory drift, license policy, forbidden direct dependencies, branch/environment policy, web performance policy, mobile scorecard policy, a gitleaks git scan, format, lint, typecheck, and unit/component tests.
+- `--full`, CI, and public-release modes add mobile prebuild, web build, Playwright, and Lighthouse. CI/public-release modes also add bounded runtime dependency audit; public-release mode adds bounded gitleaks, reachable-history, and current-tree publish-safety scans.
 - The local trace viewer and component gallery are registered only in local/test route trees and must not be reachable in staging/production.
 - Web performance policy blocks eager Clerk/Convex root-shell imports and static imports of shipment/admin/profile/local non-public route modules from the route tree.
 - Source policy blocks `useLocalAuth` outside the local auth boundary and explicitly `Local*`
@@ -64,4 +64,4 @@ Quality is enforced through strict TypeScript, linting, tests, boundary checks, 
 
 - Precise web byte budgets remain a future specialization. The current enforced Shipment Pulse baseline includes Lighthouse 100, lazy web loading-boundary checks, and forbidden dependency checks.
 - Shipment Pulse customer/admin web routes and driver mobile routes are live Convex-backed surfaces. Checkpoint 11 removed the previous demo slice and updated route, parity, telemetry, generated schema, visual component, mobile scorecard, and smoke-flow docs to match the logistics product surface.
-- Checkpoint 12 adds browser and Maestro smoke coverage for the full shipment demo journey. The local startup harness now bootstraps anonymous Convex local state, `./scripts/verify` passes, full web Playwright passes 6 tests across desktop/mobile Chromium, and Lighthouse passes through the full gate. Mobile Maestro smokes pass startup but remain a local device gap until a simulator, emulator, or device is connected with an installed Expo development build.
+- Checkpoint 12 adds browser and Maestro smoke coverage for the full shipment demo journey. The local startup harness now bootstraps anonymous Convex local state, `./scripts/verify --full` passes, full web Playwright passes 6 tests across desktop/mobile Chromium, and Lighthouse passes through the full gate. Mobile Maestro smokes pass startup but remain a local device gap until a simulator, emulator, or device is connected with an installed Expo development build.

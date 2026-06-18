@@ -34,6 +34,10 @@ Shipment Pulse role authorization is enforced through Convex memberships and mod
 
 The web and mobile access-denied route fallbacks are usability boundaries only. They catch known auth and membership errors after Convex rejects a protected route query, then offer recovery actions such as `Go back`, `/app/shipments`, or `Open driver work`; they must never replace backend membership checks.
 
+The web demo onboarding gate is also a usability boundary. In demo mode, it may grant the signed-in
+Clerk account ordinary demo memberships before rendering protected route content, but Convex
+membership checks remain authoritative for every shipment query and mutation.
+
 ## Customer Shipment View Boundary
 
 The customer web routes are safe-view routes, not internal operations consoles.

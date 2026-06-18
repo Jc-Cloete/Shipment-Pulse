@@ -56,21 +56,22 @@ Run before commits:
 ./scripts/verify
 ```
 
-The shell verification gate includes docs structure, generated docs presence, schema summary drift, package boundaries, mobile config checks, web/mobile parity checks, forbidden generated/source file checks, raw env/browser-storage source policy, telemetry policy checks, dependency inventory, license policy, forbidden dependency policy, branch/environment policy, secret scanning, public-release checks when requested, format, lint, typecheck, unit/component tests, mobile prebuild check, web build, Playwright web smokes, axe checks, and Lighthouse.
+The default shell verification gate is the lean local gate. It includes docs structure, generated docs presence, schema summary drift, package boundaries, mobile config checks, web/mobile parity checks, forbidden generated/source file checks, raw env/browser-storage source policy, telemetry policy checks, dependency inventory, license policy, forbidden dependency policy, branch/environment policy, secret scanning, format, lint, typecheck, and unit/component tests. Use `--full` for the long mobile prebuild, web build, Playwright web smokes, axe checks, and Lighthouse pass.
 
 Verification modes:
 
 ```bash
 ./scripts/verify --fast
 ./scripts/verify --changed
+./scripts/verify --full
 ./scripts/verify --ci
 ./scripts/verify --public-release
 ./scripts/verify --json
 ```
 
-`--fast` is hook-friendly and limited to docs/source/forbidden-file boundaries. `--changed` is the pre-push gate. `--ci` adds bounded runtime dependency audit to the full local gate. `--public-release` adds bounded gitleaks, reachable-history, and current-tree publish-safety scans.
+`--fast` is hook-friendly and limited to docs/source/forbidden-file boundaries. The default gate and `--changed` run format, lint, typecheck, and unit/component tests after static policy checks. `--full` adds mobile prebuild, web build, Playwright, and Lighthouse. `--ci` adds bounded runtime dependency audit to the full gate. `--public-release` adds bounded gitleaks, reachable-history, and current-tree publish-safety scans.
 
-Checkpoint 12 verification state: `./scripts/verify` passes. Local Convex startup bootstraps anonymous local deployment state through `./scripts/start`, restarts owned Convex listeners on fresh e2e runs before probing fixed local ports, and supports the current `EXPO_PUBLIC_CONVEX_URL` keys written by the Convex CLI. The full web Playwright suite passes across desktop and mobile Chromium, and Lighthouse passes with `1.0` category assertions through the full gate.
+Checkpoint 12 verification state: `./scripts/verify --full` passes. Local Convex startup bootstraps anonymous local deployment state through `./scripts/start`, restarts owned Convex listeners on fresh e2e runs before probing fixed local ports, and supports the current `EXPO_PUBLIC_CONVEX_URL` keys written by the Convex CLI. The full web Playwright suite passes across desktop and mobile Chromium, and Lighthouse passes with `1.0` category assertions through the full gate.
 
 Checkpoint 13 adds mobile web layout guards to the Shipment Pulse Playwright suite. The mobile
 project verifies that the protected app shell wraps content instead of covering it, short pages do

@@ -78,6 +78,11 @@ auth provider exists.
 
 `apps/web/src/route-tree.tsx` must lazy-load sign-in, sign-up, protected app, product, profile, telemetry, and component-gallery route modules. The public shell may statically import root and home route code only.
 
+The public `/` route redirects to `/sign-in` so unauthenticated demo visitors start at the account
+entry point instead of a marketing page. In real Clerk environments, `/sign-in` is written as the
+demo start surface: it supports Clerk sign-in or sign-up and redirects completed auth to
+`/app/admin/operations`.
+
 Protected `/app/...` routes render through `ProtectedShell`, which waits for Convex auth readiness and the `users.ensureCurrentUser` bootstrap mutation before rendering product content.
 
 Protected app routes now render inside a product shell composed from shared `@starter/ui-web`
@@ -87,6 +92,12 @@ Pulse chrome. The shell owns a functional global command search: `Cmd+K`/`Ctrl+K
 combobox, route results are always available, and shipment/exception/driver results are added only
 from queries permitted by the current demo role. Search results navigate through TanStack Router;
 no search affordance is decorative.
+
+When demo mode is enabled for a real Clerk environment, the protected app shell checks
+`users.currentDemoAccess` before rendering route content. A signed-in account with no demo roles is
+granted customer, dispatcher/admin, and driver demo roles through `users.assignDemoRoles`, then the
+requested route renders. Local/test environments keep the deterministic user switcher instead of the
+automatic Clerk demo grant.
 
 The protected app route tree also owns the route error boundary in `apps/web/src/routes/app/AccessDeniedRouteFallback.tsx`. Known Convex auth and membership failures render an `Access denied` state with a `Go back` action and an `/app/shipments` fallback link instead of TanStack Router's raw error page. Unrecognized route failures remain generic so product bugs are still visible during development.
 

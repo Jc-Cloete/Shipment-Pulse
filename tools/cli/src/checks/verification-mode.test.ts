@@ -7,10 +7,18 @@ import {
 
 describe("verification mode", () => {
   it("parses the supported verification flags", () => {
-    expect(verificationModes).toEqual(["default", "fast", "changed", "ci", "public-release"]);
+    expect(verificationModes).toEqual([
+      "default",
+      "fast",
+      "changed",
+      "full",
+      "ci",
+      "public-release",
+    ]);
     expect(parseVerificationMode([])).toEqual({ mode: "default", passthroughArgs: [] });
     expect(parseVerificationMode(["--fast"])).toEqual({ mode: "fast", passthroughArgs: [] });
     expect(parseVerificationMode(["--changed"])).toEqual({ mode: "changed", passthroughArgs: [] });
+    expect(parseVerificationMode(["--full"])).toEqual({ mode: "full", passthroughArgs: [] });
     expect(parseVerificationMode(["--ci"])).toEqual({ mode: "ci", passthroughArgs: [] });
     expect(parseVerificationMode(["--public-release"])).toEqual({
       mode: "public-release",
@@ -33,9 +41,10 @@ describe("verification mode", () => {
 
   it("defines increasingly broad command plans", () => {
     expect(commandLabelsForMode("fast")).toEqual([]);
+    expect(commandLabelsForMode("default")).toEqual(["format", "lint", "typecheck", "test"]);
     expect(commandLabelsForMode("changed")).toEqual(["format", "lint", "typecheck", "test"]);
-    expect(commandLabelsForMode("default")).toContain("web lighthouse");
-    expect(commandLabelsForMode("ci")).toEqual(commandLabelsForMode("default"));
-    expect(commandLabelsForMode("public-release")).toEqual(commandLabelsForMode("default"));
+    expect(commandLabelsForMode("full")).toContain("web lighthouse");
+    expect(commandLabelsForMode("ci")).toEqual(commandLabelsForMode("full"));
+    expect(commandLabelsForMode("public-release")).toEqual(commandLabelsForMode("full"));
   });
 });

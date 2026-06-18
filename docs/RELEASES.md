@@ -12,6 +12,6 @@ Branch/environment policy:
 - validated `main` -> PR -> `prod`
 - `prod` -> production/public-release checks
 
-Run `./scripts/verify` before merging to `main`. Run `./scripts/verify --public-release` before promoting to `prod`. Mobile release steps may remain manually approved while simulator/emulator CI hardening evolves.
+Run `./scripts/verify` before committing routine changes. Run `./scripts/verify --full` before merging browser/mobile-sensitive work to `main`. Run `./scripts/verify --public-release` before promoting to `prod`. Mobile release steps may remain manually approved while simulator/emulator CI hardening evolves.
 
 Do not add public contribution workflow files, issue templates, PR templates, contribution guides, code of conduct, or package publishing/versioning files to the baseline unless the project explicitly chooses to become community-maintained.

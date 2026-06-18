@@ -1,9 +1,11 @@
 import { SignIn, SignUp } from "@clerk/clerk-react";
-import { Container, EmptyState } from "@starter/ui-web";
+import { Container, EmptyState, Stack } from "@starter/ui-web";
 import type { ReactNode } from "react";
 import { webConfig } from "../config/env.js";
 import { RouteActionLink } from "../routes/root.js";
 import { LocalUserSwitcher, shouldShowLocalUserSwitcher } from "./LocalUserSwitcher.js";
+
+const demoStartPath = "/app/admin/operations";
 
 export function SignInSurface(): ReactNode {
   if (shouldShowLocalUserSwitcher(webConfig.appEnv)) {
@@ -21,7 +23,21 @@ export function SignInSurface(): ReactNode {
 
   return (
     <Container size="narrow">
-      <SignIn path="/sign-in" routing="path" signUpUrl="/sign-up" />
+      <Stack gap="lg">
+        <div>
+          <h1>Start the Shipment Pulse demo</h1>
+          <p>Sign in or create an account, then explore the operations board.</p>
+        </div>
+        <SignIn
+          fallbackRedirectUrl={demoStartPath}
+          forceRedirectUrl={demoStartPath}
+          path="/sign-in"
+          routing="path"
+          signUpFallbackRedirectUrl={demoStartPath}
+          signUpForceRedirectUrl={demoStartPath}
+          signUpUrl="/sign-up"
+        />
+      </Stack>
     </Container>
   );
 }
@@ -41,7 +57,15 @@ export function SignUpSurface(): ReactNode {
 
   return (
     <Container size="narrow">
-      <SignUp path="/sign-up" routing="path" signInUrl="/sign-in" />
+      <SignUp
+        fallbackRedirectUrl={demoStartPath}
+        forceRedirectUrl={demoStartPath}
+        path="/sign-up"
+        routing="path"
+        signInFallbackRedirectUrl={demoStartPath}
+        signInForceRedirectUrl={demoStartPath}
+        signInUrl="/sign-in"
+      />
     </Container>
   );
 }

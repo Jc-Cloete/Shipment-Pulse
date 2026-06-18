@@ -1,8 +1,8 @@
 import { useUser } from "@clerk/clerk-react";
-import { ThemeControl } from "@starter/ui-web";
+import { Button, ErrorState, LoadingState, ThemeControl } from "@starter/ui-web";
 import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "convex/react";
-import type { ReactNode } from "react";
+import { useMutation, useQuery } from "convex/react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AppConvexProvider } from "../../app/AppConvexProvider.js";
 import { LocalUserSwitcher, shouldShowLocalUserSwitcher } from "../../auth/LocalUserSwitcher.js";
 import { useLocalAuth } from "../../auth/local-auth.js";
@@ -10,6 +10,7 @@ import { ProtectedShell } from "../../auth/ProtectedShell.js";
 import { WebAuthProvider } from "../../auth/WebAuthProvider.js";
 import { webConfig } from "../../config/env.js";
 import { type AdminOperationsResult, type ShipmentPage, webApi } from "../../convex/api.js";
+import { demoOnboardingStatus } from "../../features/demo-access/demo-onboarding.js";
 import { useTheme } from "../../theme/ThemeProvider.js";
 import { AppShell, type AppSearchResult } from "./AppShell.js";
 
@@ -71,7 +72,15 @@ function AppShellFrame({
   const theme = useTheme();
   const showDemoAccess = webConfig.featureFlags.demoMode;
   const demoAccess = useQuery(webApi.users.currentDemoAccess, {});
+  const assignDemoRoles = useMutation(webApi.users.assignDemoRoles);
+  const [demoOnboardingAttempt, setDemoOnboardingAttempt] = useState(0);
+  const [demoOnboardingError, setDemoOnboardingError] = useState<string | undefined>();
   const roles = demoAccess?.roles ?? [];
+  const onboardingStatus = demoOnboardingStatus({
+    currentRoles: demoAccess?.roles,
+    showDemoAccess,
+    showLocalTools,
+  });
   const canSearchCustomerShipments = roles.includes("customer");
   const canSearchAdminOperations = roles.includes("admin");
   const customerPage = useQuery(
@@ -93,6 +102,56 @@ function AppShellFrame({
     showLocalTools,
   });
 
+  useEffect(() => {
+    if (onboardingStatus !== "grant") {
+      return;
+    }
+
+    let isCurrent = true;
+    setDemoOnboardingError(undefined);
+    void assignDemoRoles({ roles: ["customer", "admin", "driver"] }).catch(
+      (caughtError: unknown) => {
+        if (!isCurrent) {
+          return;
+        }
+
+        setDemoOnboardingError(
+          caughtError instanceof Error ? caughtError.message : "Unknown demo onboarding error",
+        );
+      },
+    );
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [assignDemoRoles, demoOnboardingAttempt, onboardingStatus]);
+
+  const content =
+    demoOnboardingError !== undefined ? (
+      <ErrorState
+        title="Demo access setup failed"
+        description={demoOnboardingError}
+        action={
+          <Button
+            onClick={() => {
+              setDemoOnboardingError(undefined);
+              setDemoOnboardingAttempt((currentAttempt) => currentAttempt + 1);
+            }}
+            variant="secondary"
+          >
+            Retry
+          </Button>
+        }
+      />
+    ) : onboardingStatus === "ready" ? (
+      <Outlet />
+    ) : (
+      <LoadingState
+        title="Preparing demo workspace"
+        description="Granting customer, dispatcher, and driver access to this signed-in demo account."
+      />
+    );
+
   return (
     <AppShell
       appEnv={webConfig.appEnv}
@@ -110,7 +169,7 @@ function AppShellFrame({
       showLocalTools={showLocalTools}
       themeControl={<ThemeControl mode={theme.mode} onModeChange={theme.setMode} />}
     >
-      <Outlet />
+      {content}
     </AppShell>
   );
 }

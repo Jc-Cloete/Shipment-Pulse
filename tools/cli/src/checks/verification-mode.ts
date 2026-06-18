@@ -1,7 +1,14 @@
 import { spawnSync } from "node:child_process";
 import { failingCheck, passingCheck, type CheckResult } from "../lib/check-result.js";
 
-export const verificationModes = ["default", "fast", "changed", "ci", "public-release"] as const;
+export const verificationModes = [
+  "default",
+  "fast",
+  "changed",
+  "full",
+  "ci",
+  "public-release",
+] as const;
 
 export type VerificationMode = (typeof verificationModes)[number];
 
@@ -20,27 +27,25 @@ const modeFlags = {
   "--changed": "changed",
   "--ci": "ci",
   "--fast": "fast",
+  "--full": "full",
   "--public-release": "public-release",
 } satisfies Record<string, VerificationMode>;
 
-const defaultCommands: readonly VerificationCommand[] = [
+const leanCommands: readonly VerificationCommand[] = [
   { args: ["format"], label: "format" },
   { args: ["lint"], label: "lint" },
   { args: ["typecheck"], label: "typecheck" },
   { args: ["test"], label: "test" },
+] as const;
+
+const fullCommands: readonly VerificationCommand[] = [
+  ...leanCommands,
   { args: ["--filter", "@starter/ui-mobile", "test"], label: "ui-mobile test" },
   { args: ["--filter", "@starter/mobile", "test"], label: "mobile test" },
   { args: ["--filter", "@starter/mobile", "prebuild:check"], label: "mobile prebuild" },
   { args: ["--filter", "@starter/web", "build"], label: "web build" },
   { args: ["--filter", "@starter/web", "e2e"], label: "web e2e" },
   { args: ["--filter", "@starter/web", "lighthouse"], label: "web lighthouse" },
-] as const;
-
-const changedCommands: readonly VerificationCommand[] = [
-  { args: ["format"], label: "format" },
-  { args: ["lint"], label: "lint" },
-  { args: ["typecheck"], label: "typecheck" },
-  { args: ["test"], label: "test" },
 ] as const;
 
 export function parseVerificationMode(args: readonly string[]): ParsedVerificationMode {
@@ -67,11 +72,11 @@ export function commandsForMode(mode: VerificationMode): readonly VerificationCo
     return [];
   }
 
-  if (mode === "changed") {
-    return changedCommands;
+  if (mode === "default" || mode === "changed") {
+    return leanCommands;
   }
 
-  return defaultCommands;
+  return fullCommands;
 }
 
 export function commandLabelsForMode(mode: VerificationMode): readonly string[] {
