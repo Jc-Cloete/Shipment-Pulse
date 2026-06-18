@@ -67,9 +67,16 @@ Local/test defaults:
 - deterministic local auth uses `http://127.0.0.1:4522`.
 - LAN mode may override local/test auth through `VITE_PUBLIC_LOCAL_AUTH_URL`.
 - local/test telemetry uses `http://127.0.0.1:4510` through `VITE_PUBLIC_TELEMETRY_COLLECTOR_URL`.
+- route maps use the deterministic SVG renderer unless `VITE_PUBLIC_MAP_STYLE_URL` provides a
+  public MapLibre style URL.
 - the local web app binds to `http://127.0.0.1:5173`, or `0.0.0.0:5173` only when `./scripts/start --lan` is used.
 
 Staging and production require a Clerk publishable key through `VITE_PUBLIC_CLERK_PUBLISHABLE_KEY` and an explicit telemetry collector or adapter URL through `VITE_PUBLIC_TELEMETRY_COLLECTOR_URL`. Components and routes must import typed config, not raw Vite env.
+
+`PUBLIC_MAP_STYLE_URL` is optional in every environment. When present for web, it is exposed to the
+client bundle as `VITE_PUBLIC_MAP_STYLE_URL` and enables MapLibre basemap rendering inside the
+shipment map component. Provider keys embedded in public style URLs are client-visible and must be
+restricted in the provider console; no private map keys belong in committed env files.
 
 ## Mobile Runtime Config
 

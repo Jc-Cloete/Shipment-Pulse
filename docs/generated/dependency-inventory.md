@@ -63,6 +63,7 @@
 | `lint-staged`                       | `17.0.7`      | root                                                                     | devDependencies | dev     | MIT            | none         |
 | `lucide-react`                      | `1.18.0`      | @starter/ui-web, root                                                    | dependencies    | runtime | ISC            | none         |
 | `lucide-react-native`               | `1.18.0`      | @starter/ui-mobile, root                                                 | dependencies    | runtime | ISC            | none         |
+| `maplibre-gl`                       | `5.24.0`      | @starter/web                                                             | dependencies    | runtime | BSD-3-Clause   | none         |
 | `playwright`                        | `1.60.0`      | root                                                                     | devDependencies | dev     | Apache-2.0     | none         |
 | `prettier`                          | `3.8.4`       | root                                                                     | devDependencies | dev     | MIT            | none         |
 | `react`                             | `19.2.3`      | @starter/mobile, @starter/ui-mobile, @starter/ui-web, @starter/web, root | dependencies    | runtime | MIT            | none         |

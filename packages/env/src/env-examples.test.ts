@@ -16,6 +16,7 @@ describe("env example generation", () => {
       "LOCAL_AUTH_JWKS_URL",
       "LOCAL_AUTH_URL",
       "PUBLIC_TELEMETRY_COLLECTOR_URL",
+      "PUBLIC_MAP_STYLE_URL",
       "VERCEL_PROJECT_ID",
       "VERCEL_ORG_ID",
       "EAS_PROJECT_ID",

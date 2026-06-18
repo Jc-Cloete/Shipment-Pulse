@@ -119,25 +119,32 @@ The driver mobile routes are live Convex-backed workflows after checkpoint 10. C
 
 Shipment Pulse visual modules should feel operational and deterministic:
 
-- SVG/CSS route maps with seeded coordinates, route line, depot/customer/checkpoint markers, active driver marker, and status badges.
+- Route maps with seeded coordinates, route line, depot/customer/checkpoint markers, active driver marker, and status badges.
 - SLA/risk summaries for delayed, at-risk, on-time, and exception counts.
 - Exception queues with severity, age, route lane, assigned driver, and next action.
 - Timeline/waterfall components that distinguish customer-visible events from internal operational events.
 - Lightweight chart wrappers for exception mix, on-time rate, active shipment status, SLA risk, and
   telemetry timelines.
 
-Do not add an external map provider for v0. MapLibre/Mapbox can be evaluated only after the deterministic local renderer is working and the dependency/privacy tradeoffs are documented.
-
-Route maps remain deterministic SVG/CSS/native visualizations for v0. Shared UI owns the frame,
-marker, legend, and control primitives; product routes own coordinate projection, route geometry,
+Route maps remain product-owned visualizations. Shared UI owns the frame, marker, legend, and
+control primitives; product routes own coordinate projection, route geometry, provider selection,
 and shipment-specific marker data. Web shipment maps compose shared `RouteMapFrame`, `MapLegend`,
-and `MapControls` around product-owned SVG route geometry and expose route checkpoints as an
-accessible list fallback. `@starter/ui-web/charts` uses `recharts` for the first web chart wrappers
-and is exported as a separate subpath so chart imports can stay isolated to lazy product/tooling
-routes. Customer/admin shipment metrics and the admin throughput panel use those wrappers for
-status distribution, exception mix, on-time rate, SLA risk, throughput bars, and trend sparklines.
-Continue treating heavier charting, native charting, or mapping libraries as explicit design
-decisions.
+and `MapControls` around either the deterministic SVG route renderer or an optional MapLibre
+basemap renderer enabled by `PUBLIC_MAP_STYLE_URL`. Both renderers expose route checkpoints as an
+accessible list fallback.
+
+The MapLibre path uses GeoJSON route, checkpoint, exception, and driver overlays. It is optional so
+local/test runs, offline reviews, and CI stay deterministic when no public map style URL is
+configured. Route geometry can be supplied as a richer line string when a future OSRM, Valhalla,
+Mapbox Directions, or seeded-route service is accepted; geocoding and route optimization remain out
+of current scope.
+
+`@starter/ui-web/charts` uses `recharts` for the first web chart wrappers and is exported as a
+separate subpath so chart imports can stay isolated to lazy product/tooling routes. Customer/admin
+shipment metrics and the admin throughput panel use those wrappers for status distribution,
+exception mix, on-time rate, SLA risk, throughput bars, and trend sparklines. Continue treating
+heavier charting, native charting, native mobile maps, geocoding, and route optimization providers
+as explicit design decisions.
 
 ## Telemetry And Trace Viewer
 

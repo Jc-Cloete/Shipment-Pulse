@@ -77,7 +77,10 @@ Recommended baseline visual modules:
 - shipment timeline/waterfall showing customer events, admin actions, driver updates, and system-derived risk changes
 - compact graphs for exception mix, on-time rate, and active shipments by status
 
-For v0, the map should use a deterministic local renderer with seeded coordinates. Prefer SVG/canvas/CSS over an external map provider so the demo works without API keys, network tile dependencies, or privacy surprises. A later specialization can swap the map panel to MapLibre/Mapbox if the product needs real maps.
+The default map uses a deterministic local renderer with seeded coordinates so the demo works
+without API keys, network tile dependencies, or privacy surprises. The web map can also render a
+real MapLibre basemap when `PUBLIC_MAP_STYLE_URL` is configured. Shipment overlays remain
+product-owned GeoJSON data: route line, checkpoints, driver position, and exception markers.
 
 Graphs should be lightweight and purposeful. CSS/SVG charts are acceptable for v0 when they are easier to keep fast, deterministic, and dependency-light.
 
@@ -361,7 +364,7 @@ Acceptance criteria:
 ## Out Of Scope For V0
 
 - real carrier integrations
-- real map provider/API keys
+- private map provider keys
 - geocoding
 - route optimization
 - billing

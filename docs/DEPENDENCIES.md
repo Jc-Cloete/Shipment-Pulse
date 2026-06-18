@@ -29,6 +29,9 @@ Runtime dependencies require written justification. Dependency versions are pinn
 - `@tanstack/react-router`: typed web routing without adding TanStack Start.
 - `react-hook-form` and `@hookform/resolvers`: typed web form state and Zod integration.
 - `lucide-react`: web icon source, wrapped by `@starter/ui-web`.
+- `maplibre-gl`: optional web map renderer for real basemap tiles behind the shipment map boundary.
+  It is only activated when `PUBLIC_MAP_STYLE_URL` is configured; deterministic SVG maps remain the
+  default local/test fallback.
 - `recharts`: web dashboard charting behind the `@starter/ui-web/charts` subpath for responsive
   doughnut, stacked bar, and sparkline wrappers without hand-rolling chart mechanics.
 - `lucide-react-native` and `react-native-svg`: mobile icon source, wrapped by `@starter/ui-mobile`.
@@ -63,42 +66,43 @@ Allowed by default: `MIT`, `Apache-2.0`, `BSD`, `BSD-2-Clause`, `BSD-3-Clause`, 
 
 Review-required licenses fail verification until this document records package, version, license, reason, and review date.
 
-| Package                           | Version            | License                            | Reason                                                                                          | Reviewed   |
-| --------------------------------- | ------------------ | ---------------------------------- | ----------------------------------------------------------------------------------------------- | ---------- |
-| `@segment/loosely-validate-event` | `2.0.0`            | `Unknown`                          | Transitive dependency of Clerk/Solana auth tooling paths; reviewed as provider tooling only.    | 2026-06-15 |
-| `@bytecodealliance/preview2-shim` | `0.17.6`           | `(Apache-2.0 WITH LLVM-exception)` | Transitive dependency of pinned Vercel tooling; used only for provisioning/dev tooling.         | 2026-06-15 |
-| `@edge-runtime/format`            | `2.2.1`            | `MPL-2.0`                          | Transitive dependency of Vercel tooling; MPL applies at package boundary.                       | 2026-06-15 |
-| `@edge-runtime/node-utils`        | `2.3.0`            | `MPL-2.0`                          | Transitive dependency of Vercel tooling; MPL applies at package boundary.                       | 2026-06-15 |
-| `@edge-runtime/ponyfill`          | `2.4.2`            | `MPL-2.0`                          | Transitive dependency of Vercel tooling; MPL applies at package boundary.                       | 2026-06-15 |
-| `@edge-runtime/primitives`        | `4.1.0`            | `MPL-2.0`                          | Transitive dependency of Vercel tooling; MPL applies at package boundary.                       | 2026-06-15 |
-| `@expo/logger`                    | `20.0.0`           | `BUSL-1.1`                         | Transitive dependency of pinned EAS CLI; used only for provisioning/dev tooling.                | 2026-06-15 |
-| `@expo/steps`                     | `20.1.0`           | `BUSL-1.1`                         | Transitive dependency of pinned EAS CLI; used only for provisioning/dev tooling.                | 2026-06-15 |
-| `@expo/turtle-spawn`              | `20.0.0`           | `BUSL-1.1`                         | Transitive dependency of pinned EAS CLI; used only for provisioning/dev tooling.                | 2026-06-15 |
-| `@vercel/cli-auth`                | `0.3.0`            | `Unknown`                          | Transitive dependency of pinned Vercel CLI; reviewed as provider tooling only.                  | 2026-06-15 |
-| `@axe-core/playwright`            | `4.11.3`           | `MPL-2.0`                          | Dev-only accessibility testing wrapper.                                                         | 2026-06-15 |
-| `argparse`                        | `2.0.1`            | `Python-2.0`                       | Transitive CLI parser in tooling-only dependency paths.                                         | 2026-06-15 |
-| `axe-core`                        | `4.11.4`, `4.12.1` | `MPL-2.0`                          | Dev-only accessibility engine used by axe checks.                                               | 2026-06-15 |
-| `big-integer`                     | `1.6.52`           | `Unlicense`                        | Transitive dependency in auth/tooling paths; permissive public-domain style license.            | 2026-06-15 |
-| `caniuse-lite`                    | `1.0.30001799`     | `CC-BY-4.0`                        | Browser compatibility metadata used by build/test tooling.                                      | 2026-06-15 |
-| `chownr`                          | `3.0.0`            | `BlueOak-1.0.0`                    | Transitive dependency of pinned Vercel/EAS tooling.                                             | 2026-06-15 |
-| `edge-runtime`                    | `2.5.9`            | `MPL-2.0`                          | Transitive dependency of Vercel tooling; MPL applies at package boundary.                       | 2026-06-15 |
-| `golden-fleece`                   | `1.0.9`            | `Unknown`                          | Transitive dependency of pinned EAS CLI; reviewed as provider tooling only.                     | 2026-06-15 |
-| `glob`                            | `13.0.6`           | `BlueOak-1.0.0`                    | Tooling transitive used for file discovery.                                                     | 2026-06-15 |
-| `isbot`                           | `5.1.42`           | `Unlicense`                        | Transitive runtime helper from routing/rendering stack; permissive public-domain style license. | 2026-06-15 |
-| `jackspeak`                       | `3.4.3`            | `BlueOak-1.0.0`                    | Transitive dependency of pinned provider CLIs.                                                  | 2026-06-15 |
-| `lightningcss`                    | `1.32.0`           | `MPL-2.0`                          | Build-tool CSS transformer; MPL applies at package boundary.                                    | 2026-06-15 |
-| `lightningcss-darwin-arm64`       | `1.32.0`           | `MPL-2.0`                          | Platform binary for build-tool CSS transformer.                                                 | 2026-06-15 |
-| `lru-cache`                       | `11.5.1`           | `BlueOak-1.0.0`                    | Tooling transitive cache implementation.                                                        | 2026-06-15 |
-| `mdn-data`                        | `2.0.14`, `2.27.1` | `CC0-1.0`                          | Browser/CSS metadata used by build/test tooling.                                                | 2026-06-15 |
-| `minimatch`                       | `10.2.5`           | `BlueOak-1.0.0`                    | Tooling transitive glob matcher.                                                                | 2026-06-15 |
-| `minipass`                        | `7.1.3`            | `BlueOak-1.0.0`                    | Tooling transitive stream helper.                                                               | 2026-06-15 |
-| `package-json-from-dist`          | `1.0.1`            | `BlueOak-1.0.0`                    | Transitive dependency of pinned provider CLIs.                                                  | 2026-06-15 |
-| `path-scurry`                     | `2.0.2`            | `BlueOak-1.0.0`                    | Tooling transitive path walker.                                                                 | 2026-06-15 |
-| `qrcode-terminal`                 | `0.12.0`           | `Apache 2.0`                       | Transitive dependency of pinned provider CLIs; equivalent permissive Apache notice.             | 2026-06-15 |
-| `sax`                             | `1.6.0`            | `BlueOak-1.0.0`                    | Transitive parser in tooling paths.                                                             | 2026-06-15 |
-| `stream-buffers`                  | `2.2.0`            | `Unlicense`                        | Transitive test/tooling helper; permissive public-domain style license.                         | 2026-06-15 |
-| `tar`                             | `7.5.7`, `7.5.16`  | `BlueOak-1.0.0`                    | Transitive dependency of pinned provider CLIs.                                                  | 2026-06-15 |
-| `yallist`                         | `5.0.0`            | `BlueOak-1.0.0`                    | Transitive dependency of pinned provider CLIs.                                                  | 2026-06-15 |
+| Package                             | Version            | License                            | Reason                                                                                           | Reviewed   |
+| ----------------------------------- | ------------------ | ---------------------------------- | ------------------------------------------------------------------------------------------------ | ---------- |
+| `@segment/loosely-validate-event`   | `2.0.0`            | `Unknown`                          | Transitive dependency of Clerk/Solana auth tooling paths; reviewed as provider tooling only.     | 2026-06-15 |
+| `@bytecodealliance/preview2-shim`   | `0.17.6`           | `(Apache-2.0 WITH LLVM-exception)` | Transitive dependency of pinned Vercel tooling; used only for provisioning/dev tooling.          | 2026-06-15 |
+| `@edge-runtime/format`              | `2.2.1`            | `MPL-2.0`                          | Transitive dependency of Vercel tooling; MPL applies at package boundary.                        | 2026-06-15 |
+| `@edge-runtime/node-utils`          | `2.3.0`            | `MPL-2.0`                          | Transitive dependency of Vercel tooling; MPL applies at package boundary.                        | 2026-06-15 |
+| `@edge-runtime/ponyfill`            | `2.4.2`            | `MPL-2.0`                          | Transitive dependency of Vercel tooling; MPL applies at package boundary.                        | 2026-06-15 |
+| `@edge-runtime/primitives`          | `4.1.0`            | `MPL-2.0`                          | Transitive dependency of Vercel tooling; MPL applies at package boundary.                        | 2026-06-15 |
+| `@expo/logger`                      | `20.0.0`           | `BUSL-1.1`                         | Transitive dependency of pinned EAS CLI; used only for provisioning/dev tooling.                 | 2026-06-15 |
+| `@expo/steps`                       | `20.1.0`           | `BUSL-1.1`                         | Transitive dependency of pinned EAS CLI; used only for provisioning/dev tooling.                 | 2026-06-15 |
+| `@expo/turtle-spawn`                | `20.0.0`           | `BUSL-1.1`                         | Transitive dependency of pinned EAS CLI; used only for provisioning/dev tooling.                 | 2026-06-15 |
+| `@mapbox/jsonlint-lines-primitives` | `2.0.2`            | `Unknown`                          | Transitive dependency of MapLibre style parsing; reviewed as client-side map rendering metadata. | 2026-06-18 |
+| `@vercel/cli-auth`                  | `0.3.0`            | `Unknown`                          | Transitive dependency of pinned Vercel CLI; reviewed as provider tooling only.                   | 2026-06-15 |
+| `@axe-core/playwright`              | `4.11.3`           | `MPL-2.0`                          | Dev-only accessibility testing wrapper.                                                          | 2026-06-15 |
+| `argparse`                          | `2.0.1`            | `Python-2.0`                       | Transitive CLI parser in tooling-only dependency paths.                                          | 2026-06-15 |
+| `axe-core`                          | `4.11.4`, `4.12.1` | `MPL-2.0`                          | Dev-only accessibility engine used by axe checks.                                                | 2026-06-15 |
+| `big-integer`                       | `1.6.52`           | `Unlicense`                        | Transitive dependency in auth/tooling paths; permissive public-domain style license.             | 2026-06-15 |
+| `caniuse-lite`                      | `1.0.30001799`     | `CC-BY-4.0`                        | Browser compatibility metadata used by build/test tooling.                                       | 2026-06-15 |
+| `chownr`                            | `3.0.0`            | `BlueOak-1.0.0`                    | Transitive dependency of pinned Vercel/EAS tooling.                                              | 2026-06-15 |
+| `edge-runtime`                      | `2.5.9`            | `MPL-2.0`                          | Transitive dependency of Vercel tooling; MPL applies at package boundary.                        | 2026-06-15 |
+| `golden-fleece`                     | `1.0.9`            | `Unknown`                          | Transitive dependency of pinned EAS CLI; reviewed as provider tooling only.                      | 2026-06-15 |
+| `glob`                              | `13.0.6`           | `BlueOak-1.0.0`                    | Tooling transitive used for file discovery.                                                      | 2026-06-15 |
+| `isbot`                             | `5.1.42`           | `Unlicense`                        | Transitive runtime helper from routing/rendering stack; permissive public-domain style license.  | 2026-06-15 |
+| `jackspeak`                         | `3.4.3`            | `BlueOak-1.0.0`                    | Transitive dependency of pinned provider CLIs.                                                   | 2026-06-15 |
+| `lightningcss`                      | `1.32.0`           | `MPL-2.0`                          | Build-tool CSS transformer; MPL applies at package boundary.                                     | 2026-06-15 |
+| `lightningcss-darwin-arm64`         | `1.32.0`           | `MPL-2.0`                          | Platform binary for build-tool CSS transformer.                                                  | 2026-06-15 |
+| `lru-cache`                         | `11.5.1`           | `BlueOak-1.0.0`                    | Tooling transitive cache implementation.                                                         | 2026-06-15 |
+| `mdn-data`                          | `2.0.14`, `2.27.1` | `CC0-1.0`                          | Browser/CSS metadata used by build/test tooling.                                                 | 2026-06-15 |
+| `minimatch`                         | `10.2.5`           | `BlueOak-1.0.0`                    | Tooling transitive glob matcher.                                                                 | 2026-06-15 |
+| `minipass`                          | `7.1.3`            | `BlueOak-1.0.0`                    | Tooling transitive stream helper.                                                                | 2026-06-15 |
+| `package-json-from-dist`            | `1.0.1`            | `BlueOak-1.0.0`                    | Transitive dependency of pinned provider CLIs.                                                   | 2026-06-15 |
+| `path-scurry`                       | `2.0.2`            | `BlueOak-1.0.0`                    | Tooling transitive path walker.                                                                  | 2026-06-15 |
+| `qrcode-terminal`                   | `0.12.0`           | `Apache 2.0`                       | Transitive dependency of pinned provider CLIs; equivalent permissive Apache notice.              | 2026-06-15 |
+| `sax`                               | `1.6.0`            | `BlueOak-1.0.0`                    | Transitive parser in tooling paths.                                                              | 2026-06-15 |
+| `stream-buffers`                    | `2.2.0`            | `Unlicense`                        | Transitive test/tooling helper; permissive public-domain style license.                          | 2026-06-15 |
+| `tar`                               | `7.5.7`, `7.5.16`  | `BlueOak-1.0.0`                    | Transitive dependency of pinned provider CLIs.                                                   | 2026-06-15 |
+| `yallist`                           | `5.0.0`            | `BlueOak-1.0.0`                    | Transitive dependency of pinned provider CLIs.                                                   | 2026-06-15 |
 
 Blocked by default for runtime additions: `GPL*`, `AGPL*`, unknown, unlicensed, or custom restrictive licenses. `MPL*`, `LGPL*`, `EPL*`, and `CC*` require explicit review unless an allowed `OR` alternative applies.
 

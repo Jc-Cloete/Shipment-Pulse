@@ -11,6 +11,26 @@
   background: var(--ui-color-surface);
 }
 
+.realMapCanvas {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-width: min(420px, 100%);
+  min-height: 280px;
+  border: 1px solid var(--ui-color-border-subtle);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface);
+  isolation: isolate;
+}
+
+.realMapFallbackLabel {
+  position: absolute;
+  z-index: -1;
+  inset: var(--ui-space-sm);
+  color: var(--ui-color-text-muted);
+  font-size: 0.8125rem;
+}
+
 .mapLabel {
   fill: var(--ui-color-text);
   font-size: 12px;

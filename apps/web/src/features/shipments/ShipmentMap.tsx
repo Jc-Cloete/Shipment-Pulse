@@ -6,7 +6,9 @@ import {
   RouteMapFrame,
   type RouteMapFrameProps,
 } from "@starter/ui-web";
-import { useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { webConfig, type WebMapProviderConfig } from "../../config/env.js";
+import { ShipmentMapLibre } from "./ShipmentMapLibre.js";
 import styles from "./shipment-components.module.css";
 import type {
   ShipmentCoordinate,
@@ -22,6 +24,8 @@ export type ShipmentMapProps = {
   readonly checkpoints: readonly ShipmentMapCheckpoint[];
   readonly exceptionMarkers?: readonly ShipmentMapExceptionMarker[] | undefined;
   readonly label?: string | undefined;
+  readonly mapProvider?: WebMapProviderConfig | undefined;
+  readonly routeGeometry?: readonly ShipmentCoordinate[] | undefined;
   readonly variant?: ShipmentMapVariant | undefined;
 };
 
@@ -33,20 +37,40 @@ export function ShipmentMap({
   checkpoints,
   exceptionMarkers = [],
   label = "Shipment route map",
+  mapProvider = webConfig.mapProvider,
+  routeGeometry,
   variant = "shipmentDetail",
 }: ShipmentMapProps): ReactNode {
   const [zoomed, setZoomed] = useState(false);
   const [showLabels, setShowLabels] = useState(true);
+  const [realMapUnavailable, setRealMapUnavailable] = useState(false);
+  const handleRealMapUnavailable = useCallback(() => {
+    setRealMapUnavailable(true);
+  }, []);
+  const routeCoordinates =
+    routeGeometry === undefined || routeGeometry.length === 0
+      ? checkpoints.map((checkpoint) => checkpoint.coordinates)
+      : routeGeometry;
   const points = [
+    ...routeCoordinates,
     ...checkpoints.map((checkpoint) => checkpoint.coordinates),
     ...exceptionMarkers,
     ...(activeDriver === undefined ? [] : [activeDriver]),
   ];
   const project = projector(points);
-  const routePoints = checkpoints
-    .map((checkpoint) => project(checkpoint.coordinates))
+  const routePoints = routeCoordinates
+    .map((coordinate) => project(coordinate))
     .map((point) => `${String(point.x)},${String(point.y)}`)
     .join(" ");
+  const showRealMap = mapProvider.kind === "maplibre" && !realMapUnavailable;
+  const mapProviderKey =
+    mapProvider.kind === "maplibre"
+      ? `${mapProvider.kind}:${mapProvider.styleUrl}`
+      : mapProvider.kind;
+
+  useEffect(() => {
+    setRealMapUnavailable(false);
+  }, [mapProviderKey]);
 
   return (
     <RouteMapFrame
@@ -93,74 +117,87 @@ export function ShipmentMap({
       }
       variant={variant}
     >
-      <svg
-        aria-label={label}
-        className={styles["mapSvg"]}
-        role="img"
-        viewBox={zoomed ? "10 10 80 80" : `0 0 ${String(viewBoxSize)} ${String(viewBoxSize)}`}
-      >
-        <polyline
-          aria-hidden="true"
-          fill="none"
-          points={routePoints}
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
+      {showRealMap ? (
+        <ShipmentMapLibre
+          activeDriver={activeDriver}
+          checkpoints={checkpoints}
+          exceptionMarkers={exceptionMarkers}
+          label={label}
+          mapProvider={mapProvider}
+          onUnavailable={handleRealMapUnavailable}
+          routeGeometry={routeGeometry}
+          showLabels={showLabels}
         />
-        {checkpoints.map((checkpoint, index) => {
-          const point = project(checkpoint.coordinates);
-          return (
-            <g key={`${checkpoint.label}-${String(index)}`}>
-              <circle
-                aria-hidden="true"
-                cx={point.x}
-                cy={point.y}
-                fill={checkpoint.status === "completed" ? "currentColor" : "white"}
-                r="3"
-                stroke="currentColor"
-                strokeWidth="2"
-              />
-              {showLabels ? (
-                <text className={styles["mapLabel"]} x={point.x + 3} y={point.y - 4}>
-                  {checkpoint.label}
-                </text>
-              ) : null}
-            </g>
-          );
-        })}
-        {activeDriver === undefined ? null : (
-          <circle
+      ) : (
+        <svg
+          aria-label={label}
+          className={styles["mapSvg"]}
+          role="img"
+          viewBox={zoomed ? "10 10 80 80" : `0 0 ${String(viewBoxSize)} ${String(viewBoxSize)}`}
+        >
+          <polyline
             aria-hidden="true"
-            cx={project(activeDriver).x}
-            cy={project(activeDriver).y}
-            fill="currentColor"
-            r="2.5"
+            fill="none"
+            points={routePoints}
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
           />
-        )}
-        {exceptionMarkers.map((marker) => {
-          const point = project(marker);
-          return (
-            <path
+          {checkpoints.map((checkpoint, index) => {
+            const point = project(checkpoint.coordinates);
+            return (
+              <g key={`${checkpoint.label}-${String(index)}`}>
+                <circle
+                  aria-hidden="true"
+                  cx={point.x}
+                  cy={point.y}
+                  fill={checkpoint.status === "completed" ? "currentColor" : "white"}
+                  r="3"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                />
+                {showLabels ? (
+                  <text className={styles["mapLabel"]} x={point.x + 3} y={point.y - 4}>
+                    {checkpoint.label}
+                  </text>
+                ) : null}
+              </g>
+            );
+          })}
+          {activeDriver === undefined ? null : (
+            <circle
               aria-hidden="true"
-              d={[
-                "M",
-                String(point.x),
-                String(point.y - 4),
-                "L",
-                String(point.x + 4),
-                String(point.y + 4),
-                "L",
-                String(point.x - 4),
-                String(point.y + 4),
-                "Z",
-              ].join(" ")}
+              cx={project(activeDriver).x}
+              cy={project(activeDriver).y}
               fill="currentColor"
-              key={marker.label}
+              r="2.5"
             />
-          );
-        })}
-      </svg>
+          )}
+          {exceptionMarkers.map((marker) => {
+            const point = project(marker);
+            return (
+              <path
+                aria-hidden="true"
+                d={[
+                  "M",
+                  String(point.x),
+                  String(point.y - 4),
+                  "L",
+                  String(point.x + 4),
+                  String(point.y + 4),
+                  "L",
+                  String(point.x - 4),
+                  String(point.y + 4),
+                  "Z",
+                ].join(" ")}
+                fill="currentColor"
+                key={marker.label}
+              />
+            );
+          })}
+        </svg>
+      )}
       <ul aria-label="Route checkpoints" className={styles["mapCheckpointList"]}>
         {checkpoints.map((checkpoint) => (
           <li

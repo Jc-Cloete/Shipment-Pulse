@@ -160,6 +160,17 @@ export const envMatrix = [
     "Vercel preview/production env",
   ),
   defineEnv(
+    "PUBLIC_MAP_STYLE_URL",
+    "Optional public MapLibre style URL used to enable real web map basemaps.",
+    "public",
+    [],
+    ["web", "vercel"],
+    true,
+    "https://maps.example.invalid/style.json",
+    "optional-url",
+    "Vercel preview/production env",
+  ),
+  defineEnv(
     "VERCEL_PROJECT_ID",
     "Vercel project identifier stored only in ignored/provider state.",
     "public",

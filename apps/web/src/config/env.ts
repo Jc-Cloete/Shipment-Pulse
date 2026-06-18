@@ -11,8 +11,13 @@ export type WebPublicConfig = {
   readonly clerkPublishableKey?: string;
   readonly localAuthUrl?: string;
   readonly featureFlags: FeatureFlagSet;
+  readonly mapProvider: WebMapProviderConfig;
   readonly telemetryCollectorUrl: string;
 };
+
+export type WebMapProviderConfig =
+  | { readonly kind: "deterministic" }
+  | { readonly kind: "maplibre"; readonly styleUrl: string };
 
 export const webConfig = readWebPublicConfig();
 
@@ -27,6 +32,7 @@ export function readWebPublicConfigFromImportMeta(
   const convexUrl = stringValue(rawEnv["VITE_PUBLIC_CONVEX_URL"]) ?? defaultLocalConvexUrl;
   const clerkPublishableKey = stringValue(rawEnv["VITE_PUBLIC_CLERK_PUBLISHABLE_KEY"]);
   const localAuthUrl = stringValue(rawEnv["VITE_PUBLIC_LOCAL_AUTH_URL"]) ?? defaultLocalAuthUrl;
+  const mapStyleUrl = stringValue(rawEnv["VITE_PUBLIC_MAP_STYLE_URL"]);
   const telemetryCollectorUrl =
     stringValue(rawEnv["VITE_PUBLIC_TELEMETRY_COLLECTOR_URL"]) ??
     (appEnv === "local" || appEnv === "test" ? defaultLocalTelemetryCollectorUrl : undefined);
@@ -48,6 +54,10 @@ export function readWebPublicConfigFromImportMeta(
     ...(clerkPublishableKey === undefined ? {} : { clerkPublishableKey }),
     featureFlags,
     ...(appEnv === "local" || appEnv === "test" ? { localAuthUrl } : {}),
+    mapProvider:
+      mapStyleUrl === undefined
+        ? { kind: "deterministic" }
+        : { kind: "maplibre", styleUrl: mapStyleUrl },
     telemetryCollectorUrl,
   };
 }

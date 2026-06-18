@@ -70,4 +70,34 @@ describe("ShipmentMap", () => {
       within(checkpointList).getByRole("listitem", { name: "Active driver, Current" }),
     ).toBeInTheDocument();
   });
+
+  it("renders a real basemap region when a MapLibre provider is configured", () => {
+    render(
+      <Screen>
+        <ShipmentMap
+          checkpoints={[
+            {
+              coordinates: { latitude: -33.9189, longitude: 18.4233 },
+              label: "Cape Town Depot",
+              status: "completed",
+            },
+            {
+              coordinates: { latitude: -33.9321, longitude: 18.8602 },
+              label: "Stellenbosch Store",
+              status: "pending",
+            },
+          ]}
+          mapProvider={{
+            kind: "maplibre",
+            styleUrl: "https://maps.example.invalid/style.json",
+          }}
+        />
+      </Screen>,
+    );
+
+    const map = screen.getByTestId("shipments.map");
+
+    expect(within(map).getByRole("img", { name: "Real shipment basemap" })).toBeInTheDocument();
+    expect(within(map).getByRole("list", { name: "Route checkpoints" })).toBeInTheDocument();
+  });
 });
