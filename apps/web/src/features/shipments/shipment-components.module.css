@@ -3,15 +3,10 @@
   gap: var(--ui-space-lg);
 }
 
-.mapShell {
-  display: grid;
-  gap: var(--ui-space-sm);
-}
-
 .mapSvg {
   width: 100%;
-  min-height: 260px;
-  border: 1px solid var(--ui-color-border);
+  min-width: min(420px, 100%);
+  min-height: 280px;
   border-radius: var(--ui-radius-md);
   background: var(--ui-color-surface);
 }
@@ -20,6 +15,31 @@
   fill: var(--ui-color-text);
   font-size: 12px;
   font-weight: 700;
+}
+
+.mapCheckpointList {
+  display: grid;
+  min-width: min(220px, 100%);
+  gap: var(--ui-space-xs);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mapCheckpointItem {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ui-space-sm);
+  border: 1px solid var(--ui-color-border-subtle);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-surface-panel-glass);
+  color: var(--ui-color-text);
+  padding: var(--ui-space-xs) var(--ui-space-sm);
+}
+
+.mapCheckpointItem strong {
+  color: var(--ui-color-text-muted);
+  font-size: 0.8125rem;
 }
 
 .metricsGrid {

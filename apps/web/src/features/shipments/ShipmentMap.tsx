@@ -1,5 +1,12 @@
 import { testIds } from "@starter/core";
-import type { ReactNode } from "react";
+import {
+  MapControls,
+  MapLegend,
+  type MapLegendProps,
+  RouteMapFrame,
+  type RouteMapFrameProps,
+} from "@starter/ui-web";
+import { useState, type ReactNode } from "react";
 import styles from "./shipment-components.module.css";
 import type {
   ShipmentCoordinate,
@@ -7,10 +14,15 @@ import type {
   ShipmentMapExceptionMarker,
 } from "./shipment-types.js";
 
+type ShipmentMapVariant = NonNullable<RouteMapFrameProps["variant"]>;
+type ShipmentMapLegendItem = MapLegendProps["items"][number];
+
 export type ShipmentMapProps = {
   readonly activeDriver?: ShipmentCoordinate | undefined;
   readonly checkpoints: readonly ShipmentMapCheckpoint[];
   readonly exceptionMarkers?: readonly ShipmentMapExceptionMarker[] | undefined;
+  readonly label?: string | undefined;
+  readonly variant?: ShipmentMapVariant | undefined;
 };
 
 const viewBoxSize = 100;
@@ -20,7 +32,11 @@ export function ShipmentMap({
   activeDriver,
   checkpoints,
   exceptionMarkers = [],
+  label = "Shipment route map",
+  variant = "shipmentDetail",
 }: ShipmentMapProps): ReactNode {
+  const [zoomed, setZoomed] = useState(false);
+  const [showLabels, setShowLabels] = useState(true);
   const points = [
     ...checkpoints.map((checkpoint) => checkpoint.coordinates),
     ...exceptionMarkers,
@@ -33,12 +49,55 @@ export function ShipmentMap({
     .join(" ");
 
   return (
-    <section className={styles["mapShell"]} data-testid={testIds.shipments.map}>
+    <RouteMapFrame
+      controls={
+        <MapControls
+          controls={[
+            {
+              active: zoomed,
+              icon: "plus",
+              label: "Zoom in",
+              onClick: () => {
+                setZoomed(true);
+              },
+              variant: "zoom",
+            },
+            {
+              icon: "route",
+              label: "Center route",
+              onClick: () => {
+                setZoomed(false);
+              },
+              variant: "currentLocation",
+            },
+            {
+              active: showLabels,
+              icon: "layers",
+              label: "Toggle labels",
+              onClick: () => {
+                setShowLabels((value) => !value);
+              },
+              variant: "layers",
+            },
+          ]}
+          label="Route map controls"
+        />
+      }
+      data-testid={testIds.shipments.map}
+      label={label}
+      legend={
+        <MapLegend
+          items={legendItems(checkpoints, exceptionMarkers, activeDriver)}
+          label="Route map legend"
+        />
+      }
+      variant={variant}
+    >
       <svg
-        aria-label="Shipment route map"
+        aria-label={label}
         className={styles["mapSvg"]}
         role="img"
-        viewBox={`0 0 ${String(viewBoxSize)} ${String(viewBoxSize)}`}
+        viewBox={zoomed ? "10 10 80 80" : `0 0 ${String(viewBoxSize)} ${String(viewBoxSize)}`}
       >
         <polyline
           aria-hidden="true"
@@ -62,9 +121,11 @@ export function ShipmentMap({
                 stroke="currentColor"
                 strokeWidth="2"
               />
-              <text className={styles["mapLabel"]} x={point.x + 3} y={point.y - 4}>
-                {checkpoint.label}
-              </text>
+              {showLabels ? (
+                <text className={styles["mapLabel"]} x={point.x + 3} y={point.y - 4}>
+                  {checkpoint.label}
+                </text>
+              ) : null}
             </g>
           );
         })}
@@ -100,8 +161,122 @@ export function ShipmentMap({
           );
         })}
       </svg>
-    </section>
+      <ul aria-label="Route checkpoints" className={styles["mapCheckpointList"]}>
+        {checkpoints.map((checkpoint) => (
+          <li
+            aria-label={`${checkpoint.label}, ${checkpointStatusLabel(checkpoint.status)}`}
+            className={styles["mapCheckpointItem"]}
+            key={checkpoint.label}
+          >
+            <span>{checkpoint.label}</span>
+            <strong>{checkpointStatusLabel(checkpoint.status)}</strong>
+          </li>
+        ))}
+        {exceptionMarkers.map((marker) => (
+          <li
+            aria-label={`${marker.label}, Exception`}
+            className={styles["mapCheckpointItem"]}
+            key={marker.label}
+          >
+            <span>{marker.label}</span>
+            <strong>Exception</strong>
+          </li>
+        ))}
+        {activeDriver === undefined ? null : (
+          <li aria-label="Active driver, Current" className={styles["mapCheckpointItem"]}>
+            <span>Active driver</span>
+            <strong>Current</strong>
+          </li>
+        )}
+      </ul>
+    </RouteMapFrame>
   );
+}
+
+function legendItems(
+  checkpoints: readonly ShipmentMapCheckpoint[],
+  exceptionMarkers: readonly ShipmentMapExceptionMarker[],
+  activeDriver: ShipmentCoordinate | undefined,
+): readonly ShipmentMapLegendItem[] {
+  const checkpointStatusCounts = checkpoints.reduce<
+    Record<ShipmentMapCheckpoint["status"], number>
+  >(
+    (counts, checkpoint) => ({
+      ...counts,
+      [checkpoint.status]: counts[checkpoint.status] + 1,
+    }),
+    { arrived: 0, completed: 0, missed: 0, pending: 0 },
+  );
+
+  return [
+    ...(checkpointStatusCounts.completed > 0
+      ? [
+          {
+            id: "completed",
+            label: "Completed",
+            marker: "completed" as const,
+            tone: "success" as const,
+            value: String(checkpointStatusCounts.completed),
+          },
+        ]
+      : []),
+    ...(checkpointStatusCounts.arrived > 0
+      ? [
+          {
+            id: "current",
+            label: "Current",
+            marker: "current" as const,
+            tone: "primary" as const,
+            value: String(checkpointStatusCounts.arrived),
+          },
+        ]
+      : []),
+    ...(checkpointStatusCounts.pending > 0
+      ? [
+          {
+            id: "pending",
+            label: "Pending",
+            marker: "pending" as const,
+            tone: "neutral" as const,
+            value: String(checkpointStatusCounts.pending),
+          },
+        ]
+      : []),
+    ...(checkpointStatusCounts.missed + exceptionMarkers.length > 0
+      ? [
+          {
+            id: "exception",
+            label: "Exception",
+            marker: "exception" as const,
+            tone: "danger" as const,
+            value: String(checkpointStatusCounts.missed + exceptionMarkers.length),
+          },
+        ]
+      : []),
+    ...(activeDriver === undefined
+      ? []
+      : [
+          {
+            id: "driver",
+            label: "Driver",
+            marker: "driver" as const,
+            tone: "primary" as const,
+          },
+        ]),
+  ];
+}
+
+function checkpointStatusLabel(status: ShipmentMapCheckpoint["status"]): string {
+  switch (status) {
+    case "arrived":
+      return "Current";
+    case "completed":
+      return "Completed";
+    case "missed":
+      return "Exception";
+    case "pending":
+      return "Pending";
+  }
 }
 
 function projector(points: readonly ShipmentCoordinate[]): (point: ShipmentCoordinate) => {

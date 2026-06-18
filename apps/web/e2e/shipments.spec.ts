@@ -37,8 +37,13 @@ test("customer shipment flow creates a customer-safe shipment detail", async ({
   await expect(page.getByRole("heading", { name: /Shipment SP-/u })).toBeVisible();
   const routeMap = page.getByTestId(testIds.shipments.map);
   await expect(routeMap).toBeVisible();
-  await expect(routeMap.getByText(`${shipmentName} origin`, { exact: true })).toBeVisible();
-  await expect(routeMap.getByText(`${shipmentName} destination`, { exact: true })).toBeVisible();
+  const routeCheckpoints = routeMap.getByLabel("Route checkpoints");
+  await expect(
+    routeCheckpoints.getByRole("listitem", { name: `${shipmentName} origin, Pending` }),
+  ).toBeVisible();
+  await expect(
+    routeCheckpoints.getByRole("listitem", { name: `${shipmentName} destination, Pending` }),
+  ).toBeVisible();
   await expect(page.getByRole("region", { name: "Customer-visible timeline" })).toBeVisible();
   const summary = page.getByLabel("Customer shipment summary");
   await expect(summary.getByLabel("Current ETA")).toBeVisible();

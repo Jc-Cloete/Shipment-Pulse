@@ -68,7 +68,13 @@ describe("CustomerShipmentPortal", () => {
     expect(within(shipmentList).getByRole("link", { name: "SP-BOOKED" })).toBeInTheDocument();
     expect(screen.getByText("Customs hold reported")).toBeInTheDocument();
     const preview = screen.getByRole("region", { name: "Shipment map preview" });
-    expect(within(preview).getByText("Durban Depot")).toBeInTheDocument();
+    expect(
+      within(preview).getByRole("listitem", { name: "Durban Depot, Completed" }),
+    ).toBeInTheDocument();
+    expect(within(preview).getByTestId("shipments.map")).toHaveAttribute(
+      "data-variant",
+      "customerPreview",
+    );
     expect(within(preview).getByRole("definition", { name: "Risk" })).toHaveTextContent("High");
 
     fireEvent.change(within(filters).getByRole("combobox", { name: "Status filter" }), {
@@ -96,15 +102,17 @@ describe("CustomerShipmentPortal", () => {
     );
 
     expect(
-      within(screen.getByRole("region", { name: "Shipment map preview" })).getByText(
-        "Durban Depot",
-      ),
+      within(screen.getByRole("region", { name: "Shipment map preview" })).getByRole("listitem", {
+        name: "Durban Depot, Completed",
+      }),
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Preview SP-BOOKED" }));
 
     const preview = screen.getByRole("region", { name: "Shipment map preview" });
-    expect(within(preview).getByText("Cape Town Depot")).toBeInTheDocument();
+    expect(
+      within(preview).getByRole("listitem", { name: "Cape Town Depot, Pending" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("row", { name: /SP-BOOKED/u })).toHaveAttribute(
       "aria-selected",
       "true",

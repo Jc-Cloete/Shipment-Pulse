@@ -32,8 +32,42 @@ describe("ShipmentMap", () => {
 
     const map = screen.getByTestId("shipments.map");
 
+    expect(screen.getByRole("region", { name: "Shipment route map" })).toHaveAttribute(
+      "data-variant",
+      "shipmentDetail",
+    );
     expect(within(map).getByRole("img", { name: "Shipment route map" })).toBeInTheDocument();
-    expect(screen.getByText("Cape Town Depot")).toBeInTheDocument();
-    expect(screen.getByText("Stellenbosch Store")).toBeInTheDocument();
+    expect(within(map).getByRole("toolbar", { name: "Route map controls" })).toBeInTheDocument();
+    expect(within(map).getByRole("button", { name: "Zoom in" })).toBeInTheDocument();
+    expect(within(map).getByRole("button", { name: "Center route" })).toBeInTheDocument();
+    expect(within(map).getByRole("button", { name: "Toggle labels" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(within(map).getByRole("list", { name: "Route map legend" })).toHaveTextContent(
+      "Completed",
+    );
+    expect(within(map).getByRole("list", { name: "Route map legend" })).toHaveTextContent(
+      "Pending",
+    );
+    expect(within(map).getByRole("list", { name: "Route map legend" })).toHaveTextContent("Driver");
+    expect(within(map).getByRole("list", { name: "Route map legend" })).toHaveTextContent(
+      "Exception",
+    );
+    const checkpointList = within(map).getByRole("list", { name: "Route checkpoints" });
+    expect(
+      within(checkpointList).getByRole("listitem", { name: "Cape Town Depot, Completed" }),
+    ).toBeInTheDocument();
+    expect(
+      within(checkpointList).getByRole("listitem", {
+        name: "Stellenbosch Store, Pending",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(checkpointList).getByRole("listitem", { name: "Vehicle issue, Exception" }),
+    ).toBeInTheDocument();
+    expect(
+      within(checkpointList).getByRole("listitem", { name: "Active driver, Current" }),
+    ).toBeInTheDocument();
   });
 });

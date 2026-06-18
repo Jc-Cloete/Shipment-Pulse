@@ -326,6 +326,7 @@ function ShipmentPreview({
       <ShipmentMap
         checkpoints={shipment.routePreview}
         exceptionMarkers={shipment.exceptionMarkers ?? []}
+        variant="customerPreview"
       />
       <MetadataStrip
         items={[

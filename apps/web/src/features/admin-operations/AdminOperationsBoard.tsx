@@ -133,6 +133,7 @@ export function AdminOperationsBoard({
                       previewShipment.routePreview[previewShipment.routePreview.length - 1]
                         ?.coordinates.longitude ?? 18.42,
                   }))}
+                variant="operationsOverview"
               />
             )}
           </Panel>

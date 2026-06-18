@@ -112,7 +112,10 @@ describe("AdminOperationsBoard", () => {
     expect(screen.getByText("Scanned")).toBeInTheDocument();
     expect(screen.getByText("Delivered")).toBeInTheDocument();
     expect(screen.getByText("Exceptions")).toBeInTheDocument();
-    expect(screen.getByTestId(testIds.shipments.map)).toBeInTheDocument();
+    expect(screen.getByTestId(testIds.shipments.map)).toHaveAttribute(
+      "data-variant",
+      "operationsOverview",
+    );
     expect(screen.getByRole("link", { name: "SP-HIGH-OLD" })).toBeInTheDocument();
   });
 

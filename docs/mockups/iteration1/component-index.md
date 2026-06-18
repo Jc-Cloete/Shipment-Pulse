@@ -502,6 +502,9 @@ Source notes:
 - States: loading, no route, selected shipment, live, stale, exception, fullscreen.
 - Ownership: shared UI owns frame, marker, legend, and control primitives. Product routes own
   projection, route geometry, and shipment-specific map data.
+- Implementation: web `ShipmentMap` now renders its product-owned SVG geometry inside shared
+  `RouteMapFrame`, with customer preview and operations overview callers selecting their map
+  variants explicitly.
 
 #### `RouteLine`
 
@@ -528,6 +531,8 @@ Source notes:
 - Anatomy: marker sample and label pairs.
 - Variants: customer, operations, route detail, mobile compact.
 - States: hidden/collapsed on small screens, expanded, keyboard reachable.
+- Implementation: web shipment maps derive a shared `MapLegend` from checkpoint, driver, and
+  exception data so visual marker states have text equivalents.
 
 #### `MapControls`
 
@@ -535,6 +540,8 @@ Source notes:
 - Anatomy: zoom in/out, current location/center, layers, fullscreen, settings.
 - Variants: vertical overlay, horizontal toolbar, mobile fullscreen only.
 - States: pressed, disabled, active layer.
+- Implementation: web shipment maps use shared `MapControls` for deterministic zoom, recenter, and
+  label-layer toggles without introducing an external map provider.
 
 ### Charts And Analytical Visuals
 

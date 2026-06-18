@@ -888,6 +888,7 @@ export function RouteMapFrame({
       aria-label={label}
       className={classNames(css("routeMapFrame"), css(`routeMapFrame-${variant}`), className)}
       data-state={state}
+      data-variant={variant}
       role="region"
       {...props}
     >
