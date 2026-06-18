@@ -23,6 +23,7 @@ import {
   type StackedBarDatum,
   type StackedBarSeries,
 } from "@starter/ui-web/charts";
+import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ShipmentMap,
@@ -224,9 +225,13 @@ function RecentlyUpdatedList({
         aria-label="Recently updated shipments"
         items={recentShipments.map((shipment) => ({
           action: (
-            <a className={styles["queueLink"]} href={`/app/admin/shipments/${shipment.id}`}>
+            <Link
+              className={styles["queueLink"]}
+              params={{ shipmentId: shipment.id }}
+              to="/app/admin/shipments/$shipmentId"
+            >
               Open
-            </a>
+            </Link>
           ),
           id: shipment.id,
           meta: `${shipment.laneLabel} · Updated ${formatDateTime(shipment.updatedAt)}`,
@@ -283,9 +288,13 @@ function AssignmentBoard({
       ),
       shipment: (
         <div>
-          <a className={styles["queueLink"]} href={`/app/admin/shipments/${shipment.id}`}>
+          <Link
+            className={styles["queueLink"]}
+            params={{ shipmentId: shipment.id }}
+            to="/app/admin/shipments/$shipmentId"
+          >
             {shipment.referenceCode}
-          </a>
+          </Link>
           <p className={styles["muted"]}>{shipment.laneLabel}</p>
         </div>
       ),

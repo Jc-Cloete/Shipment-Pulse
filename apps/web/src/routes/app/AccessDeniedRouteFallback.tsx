@@ -1,4 +1,5 @@
 import { Button, ErrorState } from "@starter/ui-web";
+import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 const accessDeniedMessage =
@@ -28,7 +29,7 @@ export function AccessDeniedRouteFallback({
           <Button onClick={onGoBack} variant="secondary">
             Go back
           </Button>{" "}
-          <a href="/app/shipments">Open shipments</a>
+          <Link to="/app/shipments">Open shipments</Link>
         </>
       }
     />

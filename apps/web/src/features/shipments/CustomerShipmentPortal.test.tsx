@@ -2,9 +2,33 @@
 import "@testing-library/jest-dom/vitest";
 import { Screen } from "@starter/ui-web";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import type { ReactNode } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CustomerShipmentPortal } from "./CustomerShipmentPortal.js";
 import type { CustomerShipmentSummary } from "./shipment-types.js";
+
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({
+    children,
+    className,
+    params,
+    to,
+  }: {
+    readonly children: ReactNode;
+    readonly className?: string | undefined;
+    readonly params?: Readonly<Record<string, string>> | undefined;
+    readonly to: string;
+  }) => {
+    const href =
+      params?.["shipmentId"] === undefined ? to : to.replace("$shipmentId", params["shipmentId"]);
+
+    return (
+      <a className={className} data-router-link="true" href={href}>
+        {children}
+      </a>
+    );
+  },
+}));
 
 afterEach(cleanup);
 
@@ -107,6 +131,25 @@ describe("CustomerShipmentPortal", () => {
       target: { value: "medium" },
     });
     expect(within(shipmentList).getByRole("link", { name: "SP-DELAY" })).toBeInTheDocument();
+  });
+
+  it("uses client-side router links for shipment detail navigation", () => {
+    render(
+      <Screen>
+        <CustomerShipmentPortal
+          onArchiveOrCancel={async () => {}}
+          onCreate={async () => {}}
+          shipments={portalShipments}
+          state="ready"
+        />
+      </Screen>,
+    );
+
+    const shipmentList = screen.getByRole("table", { name: "Customer shipments" });
+    const detailLink = within(shipmentList).getByRole("link", { name: "SP-BOOKED" });
+
+    expect(detailLink).toHaveAttribute("data-router-link", "true");
+    expect(detailLink).toHaveAttribute("href", "/app/shipments/shipment-booked");
   });
 
   it("shows a distinct filtered-empty state when no shipments match filters", () => {

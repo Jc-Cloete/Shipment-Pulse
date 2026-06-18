@@ -8,6 +8,7 @@ import {
   type DataTableColumn,
   type DataTableRow,
 } from "@starter/ui-web";
+import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import styles from "./admin-operations.module.css";
 import type { AdminExceptionItem } from "./admin-operation-types.js";
@@ -38,9 +39,13 @@ export function ExceptionQueue({ exceptions }: ExceptionQueueProps): ReactNode {
         </Badge>
       ),
       shipment: (
-        <a className={styles["queueLink"]} href={`/app/admin/shipments/${exception.shipmentId}`}>
+        <Link
+          className={styles["queueLink"]}
+          params={{ shipmentId: exception.shipmentId }}
+          to="/app/admin/shipments/$shipmentId"
+        >
           {exception.referenceCode}
-        </a>
+        </Link>
       ),
       status: <Badge tone={statusTone(exception.status)}>{formatLabel(exception.status)}</Badge>,
     },

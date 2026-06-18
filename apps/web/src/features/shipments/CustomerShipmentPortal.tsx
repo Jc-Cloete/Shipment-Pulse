@@ -29,6 +29,7 @@ import {
   type ChartLegendItem,
   type ChartSegment,
 } from "@starter/ui-web/charts";
+import { Link } from "@tanstack/react-router";
 import { useMemo, useState, type ReactNode } from "react";
 import { ShipmentForm } from "./ShipmentForm.js";
 import { ShipmentMap } from "./ShipmentMap.js";
@@ -499,9 +500,13 @@ function ShipmentList({
       ),
       shipment: (
         <div>
-          <a className={styles["shipmentLink"]} href={`/app/shipments/${shipment.id}`}>
+          <Link
+            className={styles["shipmentLink"]}
+            params={{ shipmentId: shipment.id }}
+            to="/app/shipments/$shipmentId"
+          >
             {shipment.referenceCode}
-          </a>
+          </Link>
           <p className={styles["timelineMeta"]}>{shipment.laneLabel}</p>
         </div>
       ),

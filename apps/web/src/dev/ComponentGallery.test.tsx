@@ -27,6 +27,29 @@ vi.mock("@starter/ui-web/charts", () => ({
   StackedBarChart: ({ label }: { readonly label: string }) => <div aria-label={label} role="img" />,
 }));
 
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({
+    children,
+    className,
+    params,
+    to,
+  }: {
+    readonly children: ReactNode;
+    readonly className?: string | undefined;
+    readonly params?: Readonly<Record<string, string>> | undefined;
+    readonly to: string;
+  }) => {
+    const href =
+      params?.["shipmentId"] === undefined ? to : to.replace("$shipmentId", params["shipmentId"]);
+
+    return (
+      <a className={className} data-router-link="true" href={href}>
+        {children}
+      </a>
+    );
+  },
+}));
+
 afterEach(cleanup);
 
 describe("ComponentGallery", () => {

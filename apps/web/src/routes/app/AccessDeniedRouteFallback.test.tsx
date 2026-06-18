@@ -2,8 +2,17 @@
 import "@testing-library/jest-dom/vitest";
 import { Screen } from "@starter/ui-web";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AccessDeniedRouteFallback, isAccessDeniedError } from "./AccessDeniedRouteFallback.js";
+
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({ children, to }: { readonly children: ReactNode; readonly to: string }) => (
+    <a data-router-link="true" href={to}>
+      {children}
+    </a>
+  ),
+}));
 
 afterEach(cleanup);
 
@@ -24,6 +33,10 @@ describe("AccessDeniedRouteFallback", () => {
     expect(screen.getByRole("link", { name: "Open shipments" })).toHaveAttribute(
       "href",
       "/app/shipments",
+    );
+    expect(screen.getByRole("link", { name: "Open shipments" })).toHaveAttribute(
+      "data-router-link",
+      "true",
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Go back" }));
