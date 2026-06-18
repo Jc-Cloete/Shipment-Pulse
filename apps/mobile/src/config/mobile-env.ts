@@ -24,6 +24,7 @@ export type MobilePublicConfig = {
   readonly scheme: string;
   readonly slug: string;
   readonly telemetryCollectorUrl?: string | undefined;
+  readonly usesDevelopmentClerkKey: boolean;
 };
 
 export type MobileFeatureFlagSet = {
@@ -67,6 +68,7 @@ export function readMobilePublicConfigFromRawEnv(
   const telemetryCollectorUrl =
     resolveTelemetryCollectorUrl(rawTelemetryCollectorUrl) ??
     (appEnv === "local" || appEnv === "test" ? defaultLocalTelemetryCollectorUrl : undefined);
+  const usesDevelopmentClerkKey = clerkPublishableKey?.startsWith("pk_test_") === true;
   const easProjectId = firstString(rawEnv, ["EXPO_PUBLIC_EAS_PROJECT_ID", "EAS_PROJECT_ID"]);
   const featureFlags = resolveMobileFeatureFlags(
     appEnv,
@@ -75,10 +77,6 @@ export function readMobilePublicConfigFromRawEnv(
 
   if ((appEnv === "staging" || appEnv === "production") && clerkPublishableKey === undefined) {
     throw new Error("EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY is required outside local/test");
-  }
-
-  if (appEnv === "production" && clerkPublishableKey?.startsWith("pk_test_") === true) {
-    throw new Error("EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY must use a live Clerk key in production");
   }
 
   if (
@@ -113,6 +111,7 @@ export function readMobilePublicConfigFromRawEnv(
     scheme,
     slug,
     ...(telemetryCollectorUrl === undefined ? {} : { telemetryCollectorUrl }),
+    usesDevelopmentClerkKey,
   };
 }
 

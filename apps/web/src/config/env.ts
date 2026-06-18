@@ -14,6 +14,7 @@ export type WebPublicConfig = {
   readonly mapProvider: WebMapProviderConfig;
   readonly routeGeometryProvider: WebRouteGeometryProviderConfig;
   readonly telemetryCollectorUrl?: string | undefined;
+  readonly usesDevelopmentClerkKey: boolean;
 };
 
 export type WebMapProviderConfig =
@@ -52,16 +53,13 @@ export function readWebPublicConfigFromImportMeta(
   const telemetryCollectorUrl =
     resolveTelemetryCollectorUrl(rawTelemetryCollectorUrl) ??
     (appEnv === "local" || appEnv === "test" ? defaultLocalTelemetryCollectorUrl : undefined);
+  const usesDevelopmentClerkKey = clerkPublishableKey?.startsWith("pk_test_") === true;
   const featureFlags = resolveFeatureFlags(appEnv, {
     demoMode: stringValue(rawEnv["VITE_PUBLIC_DEMO_MODE"]),
   });
 
   if ((appEnv === "staging" || appEnv === "production") && clerkPublishableKey === undefined) {
     throw new Error("VITE_PUBLIC_CLERK_PUBLISHABLE_KEY is required outside local/test");
-  }
-
-  if (appEnv === "production" && clerkPublishableKey?.startsWith("pk_test_") === true) {
-    throw new Error("VITE_PUBLIC_CLERK_PUBLISHABLE_KEY must use a live Clerk key in production");
   }
 
   if (
@@ -85,6 +83,7 @@ export function readWebPublicConfigFromImportMeta(
         ? { kind: "none" }
         : { baseUrl: routeGeometryUrl, kind: "osrm" },
     ...(telemetryCollectorUrl === undefined ? {} : { telemetryCollectorUrl }),
+    usesDevelopmentClerkKey,
   };
 }
 

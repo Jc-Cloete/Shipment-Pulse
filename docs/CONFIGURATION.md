@@ -75,11 +75,12 @@ Local/test defaults:
 - the local web app binds to `http://127.0.0.1:5173`, or `0.0.0.0:5173` only when `./scripts/start --lan` is used.
 
 Staging and production require a Clerk publishable key through `VITE_PUBLIC_CLERK_PUBLISHABLE_KEY`.
-Production rejects Clerk development publishable keys beginning with `pk_test_`; production
-deployments must use a live Clerk application key. Real environments also require an explicit
-telemetry setting through `VITE_PUBLIC_TELEMETRY_COLLECTOR_URL`: set it to a collector or adapter URL
-to emit telemetry, or to `disabled` to use the no-op telemetry adapter without browser network
-requests. Components and routes must import typed config, not raw Vite env.
+Production deployments should use a live Clerk application key; development keys beginning with
+`pk_test_` keep the app bootable but remain diagnostic debt and Clerk will warn in the browser. Real
+environments also require an explicit telemetry setting through
+`VITE_PUBLIC_TELEMETRY_COLLECTOR_URL`: set it to a collector or adapter URL to emit telemetry, or to
+`disabled` to use the no-op telemetry adapter without browser network requests. Components and
+routes must import typed config, not raw Vite env.
 
 `PUBLIC_MAP_STYLE_URL`, `PUBLIC_MAP_LIGHT_STYLE_URL`, `PUBLIC_MAP_DARK_STYLE_URL`, and
 `PUBLIC_ROUTE_GEOMETRY_URL` are optional in every environment. When present for web, they are
@@ -102,11 +103,11 @@ Local/test defaults:
 - the Expo dev-client server binds to `http://localhost:8081`, or LAN mode through `expo start --dev-client --host lan --port 8081`.
 
 Staging and production require a Clerk publishable key through
-`EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`. Production rejects Clerk development publishable keys beginning
-with `pk_test_`; production builds must use a live Clerk application key. Real environments also
-require an explicit telemetry setting through `EXPO_PUBLIC_TELEMETRY_COLLECTOR_URL`: set it to a
-collector or adapter URL to emit telemetry, or to `disabled` to use the no-op telemetry adapter
-without network requests.
+`EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`. Production builds should use a live Clerk application key;
+development keys beginning with `pk_test_` keep the app bootable but remain diagnostic debt. Real
+environments also require an explicit telemetry setting through
+`EXPO_PUBLIC_TELEMETRY_COLLECTOR_URL`: set it to a collector or adapter URL to emit telemetry, or to
+`disabled` to use the no-op telemetry adapter without network requests.
 
 ## Generated Env Examples
 

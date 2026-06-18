@@ -62,7 +62,7 @@ export const envMatrix = [
   ),
   defineEnv(
     "PUBLIC_CLERK_PUBLISHABLE_KEY",
-    "Public Clerk publishable key for real auth environments. Production must use a live key.",
+    "Public Clerk publishable key for real auth environments. Production should use a live key.",
     "public",
     ["staging", "production"],
     ["web", "mobile", "vercel", "eas"],

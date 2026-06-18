@@ -58,13 +58,13 @@ describe("readWebPublicConfigFromImportMeta", () => {
     ).toBeUndefined();
   });
 
-  it("rejects Clerk development keys in production", () => {
-    expect(() =>
+  it("keeps production bootable with Clerk development keys while flagging the diagnostic state", () => {
+    expect(
       readWebPublicConfigFromImportMeta({
         VITE_APP_ENV: "production",
         VITE_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_development",
         VITE_PUBLIC_TELEMETRY_COLLECTOR_URL: "disabled",
-      }),
-    ).toThrow("VITE_PUBLIC_CLERK_PUBLISHABLE_KEY must use a live Clerk key in production");
+      }).usesDevelopmentClerkKey,
+    ).toBe(true);
   });
 });
