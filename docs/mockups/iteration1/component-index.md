@@ -644,6 +644,9 @@ Source notes:
   `PodSummaryPanel`.
 - Variants: exception shipment, delayed shipment, delivered shipment, mobile web stacked.
 - States: live, stale, resolving, update pending, customer update enabled.
+- Implementation: `apps/web/src/features/admin-operations/AdminShipmentConsole.tsx` composes
+  shared `HeroHeader`, `MetadataStrip`, `Panel`, `Timeline`, form controls, and grouped
+  `FormActions`; product code still owns admin mutation wiring and route-map projection data.
 
 #### `ShipmentHeroHeader`
 
@@ -660,6 +663,8 @@ Source notes:
 - Anatomy: status, risk, priority, reason, row actions.
 - Variants: compact card, expanded risk details, customer-safe risk summary.
 - States: low, medium, high, priority P1/P2/P3.
+- Implementation: admin console uses shared `MetadataStrip` inside a `Panel`; risk and priority
+  copy/tone derivation remains product-owned.
 
 #### `EtaStatusPanel`
 
@@ -667,6 +672,7 @@ Source notes:
 - Anatomy: ETA input, date icon, customer status select, visibility helper.
 - Variants: editable admin, read-only customer.
 - States: dirty, invalid ETA, pending, success.
+- Implementation: admin console uses shared `TextInput`, `SelectField`, and `FormActions`.
 
 #### `InternalNotePanel`
 
@@ -674,6 +680,8 @@ Source notes:
 - Anatomy: note textarea/display, last-updated metadata, actor.
 - Variants: editable, read-only audit snapshot.
 - States: dirty, pending, saved, validation error.
+- Implementation: admin console uses shared `TextArea` and `FormActions`; note text stays out of
+  telemetry attributes.
 
 #### `ResolveExceptionPanel`
 
@@ -683,6 +691,8 @@ Source notes:
 - Variants: unacknowledged, acknowledged, resolving, resolved read-only.
 - States: pending acknowledge, pending resolve, validation error, customer update enabled.
 - Motion: acknowledge should visually move the workflow from danger-outline to resolution-ready.
+- Implementation: admin console uses shared `Panel`, `TextArea`, `CheckboxField`, and
+  `FormActions`; exception id and mutation payload construction remain product-owned.
 
 #### `PodSummaryPanel`
 

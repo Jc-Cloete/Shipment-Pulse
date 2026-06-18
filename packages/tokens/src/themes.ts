@@ -132,7 +132,7 @@ export const lightTheme: SemanticTheme = {
     primaryText: "#ffffff",
     info: "#0369a1",
     infoText: "#ffffff",
-    success: "#15803d",
+    success: "#166534",
     successText: "#ffffff",
     warning: "#92400e",
     warningText: "#ffffff",

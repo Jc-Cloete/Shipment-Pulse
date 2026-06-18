@@ -99,6 +99,9 @@ Checkpoint 9 replaces the admin route fixtures with live admin operations route 
 - `/app/admin/operations` calls `webApi.shipments.adminOperations`, renders `AdminOperationsBoard`, derives active/risk/delivered/on-time metrics, renders exception queue ordering by severity/risk/age, shows driver workload, exposes deterministic control-tower maps, and assigns shipments through `webApi.shipments.assignDriver`.
 - `/app/admin/shipments/$shipmentId` calls `webApi.shipments.adminGet`, renders `AdminShipmentConsole`, shows route map, audit waterfall, risk breakdown, assignment, internal notes, ETA/status controls, and exception acknowledgement/resolution panels.
 - Admin telemetry emits detail viewed, assignment changed, exception acknowledged/resolved, and shipment updated events with safe identifiers/counts/lengths. Internal note text is sent only to Convex mutations, not telemetry attributes.
+- The admin shipment console composes shared web primitives for its shipment hero, metadata, audit
+  waterfall, risk breakdown, assignment, ETA/status, internal note, and exception-resolution
+  workflows while product code owns mutation payloads and route projection data.
 
 The driver mobile routes are live Convex-backed workflows after checkpoint 10. Checkpoint 11 removed the previous demo routes, components, API wrappers, and mobile tab entries, so the active product navigation is customer shipments, admin operations, driver work, profile diagnostics, and local/test tooling.
 

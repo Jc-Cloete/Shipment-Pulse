@@ -40,6 +40,16 @@ describe("themes", () => {
       contrastRatio(darkTheme.color.dangerText, darkTheme.color.danger),
     ).toBeGreaterThanOrEqual(4.5);
   });
+
+  it("keeps light success foreground accessible over soft success fills", () => {
+    const softSuccessFill = compositeHexOver(
+      darkTheme.color.success,
+      0.16,
+      lightTheme.color.surfacePanelRaised,
+    );
+
+    expect(contrastRatio(lightTheme.color.success, softSuccessFill)).toBeGreaterThanOrEqual(4.5);
+  });
 });
 
 function contrastRatio(foregroundHex: string, backgroundHex: string): number {
@@ -62,4 +72,31 @@ function relativeLuminance(hexColor: string): number {
 function channelLuminance(hexChannel: string): number {
   const channel = Number.parseInt(hexChannel, 16) / 255;
   return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+}
+
+function compositeHexOver(foregroundHex: string, alpha: number, backgroundHex: string): string {
+  const foreground = hexToRgb(foregroundHex);
+  const background = hexToRgb(backgroundHex);
+
+  return rgbToHex([
+    compositeChannel(foreground[0], alpha, background[0]),
+    compositeChannel(foreground[1], alpha, background[1]),
+    compositeChannel(foreground[2], alpha, background[2]),
+  ]);
+}
+
+function compositeChannel(foreground: number, alpha: number, background: number): number {
+  return Math.round(foreground * alpha + background * (1 - alpha));
+}
+
+function hexToRgb(hexColor: string): readonly [number, number, number] {
+  return [
+    Number.parseInt(hexColor.slice(1, 3), 16),
+    Number.parseInt(hexColor.slice(3, 5), 16),
+    Number.parseInt(hexColor.slice(5, 7), 16),
+  ];
+}
+
+function rgbToHex(rgb: readonly [number, number, number]): string {
+  return `#${rgb.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
 }

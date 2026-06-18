@@ -27,16 +27,23 @@ describe("AdminShipmentConsole", () => {
       </Screen>,
     );
 
-    expect(screen.getByRole("heading", { name: "Admin shipment console" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "SP-1003" })).toBeInTheDocument();
+    expect(screen.getByRole("definition", { name: "Risk" })).toHaveTextContent("High");
+    expect(screen.getByRole("definition", { name: "Priority" })).toHaveTextContent("Critical");
+    expect(screen.getByRole("region", { name: "Route map" })).toBeInTheDocument();
     expect(screen.getByTestId(testIds.shipments.map)).toBeInTheDocument();
-    expect(screen.getByText("Audit waterfall")).toBeInTheDocument();
-    expect(screen.getByText("Risk breakdown")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Admin audit waterfall" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Risk breakdown" })).toBeInTheDocument();
     expect(screen.getAllByText("Customer can see this update.")).toHaveLength(2);
     expect(
       screen.getAllByText("Ops note: hold at checkpoint until supervisor review."),
     ).toHaveLength(2);
-    expect(screen.getByRole("heading", { name: "Assignment" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Resolve exception" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Assignment" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Assignment actions" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Internal note actions" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "ETA status actions" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Resolve exception" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Resolve exception actions" })).toBeInTheDocument();
   });
 
   it("shows assignment pending and success states", () => {
@@ -102,16 +109,16 @@ describe("AdminShipmentConsole", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Acknowledge exception" }));
 
-    fireEvent.change(screen.getByLabelText("Internal note"), {
+    fireEvent.change(screen.getByRole("textbox", { name: "Internal note" }), {
       target: { value: "Escalated to supervisor." },
     });
     fireEvent.click(screen.getByRole("button", { name: "Add internal note" }));
 
-    fireEvent.change(screen.getByLabelText("Resolution note"), {
+    fireEvent.change(screen.getByRole("textbox", { name: "Resolution note" }), {
       target: { value: "Vehicle replaced." },
     });
-    fireEvent.click(screen.getByLabelText("Send customer update"));
-    fireEvent.change(screen.getByLabelText("Customer-visible update"), {
+    fireEvent.click(screen.getByRole("checkbox", { name: "Send customer update" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Customer-visible update" }), {
       target: { value: "A replacement vehicle is on the way." },
     });
     fireEvent.click(screen.getByRole("button", { name: "Resolve exception" }));

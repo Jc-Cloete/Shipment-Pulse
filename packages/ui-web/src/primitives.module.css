@@ -272,6 +272,7 @@
 }
 
 .checkboxLabel {
+  position: relative;
   display: inline-flex;
   min-width: 0;
   align-items: center;
@@ -285,10 +286,15 @@
 
 .checkboxInput {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  margin: 0;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  cursor: inherit;
+  opacity: 0;
   white-space: nowrap;
 }
 
@@ -305,6 +311,7 @@
   color: var(--ui-color-primary-text);
   font-size: var(--ui-font-size-eyebrow);
   font-weight: 800;
+  pointer-events: none;
   transition:
     background-color var(--ui-motion-fast) var(--ui-motion-easing-standard),
     border-color var(--ui-motion-fast) var(--ui-motion-easing-standard),

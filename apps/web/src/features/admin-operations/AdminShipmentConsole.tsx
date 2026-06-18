@@ -1,6 +1,23 @@
 import { formatDateTime } from "@starter/core";
 import { shipmentStatuses } from "@starter/domain";
-import { Button, EmptyState, ErrorState, LoadingState, Stack, TextInput } from "@starter/ui-web";
+import {
+  Badge,
+  Button,
+  CheckboxField,
+  EmptyState,
+  ErrorState,
+  FormActions,
+  HeroHeader,
+  LoadingState,
+  MetadataStrip,
+  Panel,
+  SectionHeader,
+  SelectField,
+  Stack,
+  TextArea,
+  TextInput,
+  Timeline,
+} from "@starter/ui-web";
 import { useState, type ReactNode } from "react";
 import { ShipmentMap, ShipmentTimeline } from "../shipments/index.js";
 import styles from "./admin-operations.module.css";
@@ -89,110 +106,141 @@ export function AdminShipmentConsole({
 
   return (
     <section className={styles["section"]}>
-      <div className={styles["actionRow"]}>
-        <div>
-          <h2>Admin shipment console</h2>
-          <p className={styles["muted"]}>
-            {detail.referenceCode} · {detail.laneLabel}
-          </p>
-        </div>
-        <Button onClick={onBack} variant="secondary">
-          Back to operations
-        </Button>
-      </div>
-      {actionMessage === undefined ? null : (
-        <p className={styles["successMessage"]}>{actionMessage}</p>
-      )}
+      <h2>Admin shipment console</h2>
+      <HeroHeader
+        actions={
+          <Button onClick={onBack} variant="secondary">
+            Back to operations
+          </Button>
+        }
+        badges={
+          <>
+            <Badge tone={statusTone(detail.status)}>{formatStatus(detail.status)}</Badge>
+            <Badge tone={riskTone(detail.riskLevel)}>Risk {formatLabel(detail.riskLevel)}</Badge>
+          </>
+        }
+        eyebrow="Admin shipment console"
+        metadata={
+          <MetadataStrip
+            items={[
+              { id: "eta", label: "Current ETA", value: formatDateTime(detail.currentEta) },
+              { id: "origin", label: "Origin", value: detail.originName },
+              { id: "destination", label: "Destination", value: detail.destinationName },
+            ]}
+            label="Admin shipment metadata"
+            variant="grid"
+          />
+        }
+        subtitle={detail.laneLabel}
+        title={detail.referenceCode}
+        variant="shipment"
+      />
+      {actionMessage === undefined ? null : <Badge tone="success">{actionMessage}</Badge>}
       <div className={styles["consoleGrid"]}>
         <Stack gap="lg">
-          <section className={styles["panel"]}>
-            <h3>Route map</h3>
+          <Panel header={<SectionHeader title="Route map" />} variant="map">
             <ShipmentMap checkpoints={detail.routePreview} />
-          </section>
-          <section className={styles["panel"]}>
-            <h3>Audit waterfall</h3>
-            <ol className={styles["waterfallList"]}>
-              {detail.events.map((event) => (
-                <li
-                  className={styles["waterfallItem"]}
-                  key={`${event.label}-${String(event.createdAt)}`}
-                >
-                  <strong>{event.label}</strong>
-                  <span className={styles["muted"]}>{formatDateTime(event.createdAt)}</span>
-                  <span>{event.description}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
+          </Panel>
+          <Panel
+            header={
+              <SectionHeader
+                description="Internal and customer-visible events ordered by occurrence."
+                title="Audit waterfall"
+              />
+            }
+          >
+            <Timeline
+              events={detail.events.map((event) => ({
+                id: `${event.label}-${String(event.createdAt)}`,
+                meta: event.description,
+                timestamp: formatDateTime(event.createdAt),
+                title: event.label,
+                tone: event.visibility === "customer" ? "success" : "info",
+                visibility:
+                  event.visibility === "customer" ? "Customer-visible" : "Internal operations",
+              }))}
+              label="Admin audit waterfall"
+              variant="audit"
+            />
+          </Panel>
           <ShipmentTimeline events={detail.events} />
         </Stack>
         <Stack gap="lg">
-          <section className={styles["panel"]}>
-            <h3>Risk breakdown</h3>
-            <div className={styles["riskGrid"]}>
-              <RiskItem label="Status" value={formatStatus(detail.status)} />
-              <RiskItem label="Risk" value={detail.riskLevel} />
-              <RiskItem label="Priority" value={detail.priority} />
-            </div>
-            <p className={styles["muted"]}>{detail.riskReason}</p>
-          </section>
-          <section className={styles["panel"]}>
-            <h3>Assignment</h3>
-            <label className={styles["fieldLabel"]} htmlFor="admin-console-driver">
-              Driver
-              <select
-                className={styles["select"]}
-                disabled={pendingAction === "assign"}
-                id="admin-console-driver"
-                onChange={(event) => {
-                  setSelectedDriverUserId(event.target.value);
+          <Panel header={<SectionHeader description={detail.riskReason} title="Risk breakdown" />}>
+            <MetadataStrip
+              items={[
+                {
+                  id: "status",
+                  label: "Status",
+                  tone: statusTone(detail.status),
+                  value: formatStatus(detail.status),
+                },
+                {
+                  id: "risk",
+                  label: "Risk",
+                  tone: riskTone(detail.riskLevel),
+                  value: formatLabel(detail.riskLevel),
+                },
+                {
+                  id: "priority",
+                  label: "Priority",
+                  tone: priorityTone(detail.priority),
+                  value: formatLabel(detail.priority),
+                },
+              ]}
+              label="Admin risk breakdown"
+              variant="grid"
+            />
+          </Panel>
+          <Panel header={<SectionHeader title="Assignment" />} variant="workflow">
+            <SelectField
+              disabled={pendingAction === "assign"}
+              id="admin-console-driver"
+              label="Driver"
+              onValueChange={setSelectedDriverUserId}
+              options={driverOptions.map((driver) => ({
+                label: driver.displayName,
+                value: driver.userId,
+              }))}
+              value={selectedDriverUserId}
+            />
+            <FormActions label="Assignment actions">
+              <Button
+                disabled={selectedDriverUserId.length === 0}
+                loading={pendingAction === "assign"}
+                onClick={() => {
+                  void onAssignDriver(selectedDriverUserId);
                 }}
-                value={selectedDriverUserId}
               >
-                {driverOptions.map((driver) => (
-                  <option key={driver.userId} value={driver.userId}>
-                    {driver.displayName}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <Button
-              disabled={selectedDriverUserId.length === 0}
-              loading={pendingAction === "assign"}
-              onClick={() => {
-                void onAssignDriver(selectedDriverUserId);
+                Assign driver
+              </Button>
+            </FormActions>
+          </Panel>
+          <Panel header={<SectionHeader title="Internal note" />} variant="workflow">
+            <TextArea
+              id="admin-internal-note"
+              label="Internal note"
+              onChange={(event) => {
+                setInternalNote(event.currentTarget.value);
               }}
-            >
-              Assign driver
-            </Button>
-          </section>
-          <section className={styles["panel"]}>
-            <h3>Internal note</h3>
-            <label className={styles["fieldLabel"]} htmlFor="admin-internal-note">
-              Internal note
-              <textarea
-                className={styles["textarea"]}
-                id="admin-internal-note"
-                onChange={(event) => {
-                  setInternalNote(event.target.value);
+              value={internalNote}
+              variant="operational"
+            />
+            <FormActions label="Internal note actions">
+              <Button
+                disabled={internalNote.trim().length === 0}
+                loading={pendingAction === "note"}
+                onClick={() => {
+                  void onAddInternalNote(internalNote.trim());
+                  setInternalNote("");
                 }}
-                value={internalNote}
-              />
-            </label>
-            <Button
-              disabled={internalNote.trim().length === 0}
-              loading={pendingAction === "note"}
-              onClick={() => {
-                void onAddInternalNote(internalNote.trim());
-                setInternalNote("");
-              }}
-              variant="secondary"
-            >
-              Add internal note
-            </Button>
-          </section>
-          <section className={styles["panel"]}>
-            <h3>ETA and customer status</h3>
+                variant="secondary"
+              >
+                Add internal note
+              </Button>
+            </FormActions>
+          </Panel>
+          <Panel header={<SectionHeader title="ETA and customer status" />} variant="workflow">
             <TextInput
               id="admin-current-eta"
               label="Current ETA"
@@ -201,47 +249,43 @@ export function AdminShipmentConsole({
               }}
               value={currentEta}
             />
-            <label className={styles["fieldLabel"]} htmlFor="admin-status">
-              Status
-              <select
-                className={styles["select"]}
-                id="admin-status"
-                onChange={(event) => {
-                  setStatus(event.target.value as AdminShipmentDetailView["status"]);
-                }}
-                value={status}
-              >
-                {shipmentStatuses.map((shipmentStatus) => (
-                  <option key={shipmentStatus} value={shipmentStatus}>
-                    {formatStatus(shipmentStatus)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <Button
-              loading={pendingAction === "eta"}
-              onClick={() => {
-                void onAdjustEtaAndStatus({
-                  currentEta,
-                  ...(customerVisibleUpdate.trim().length === 0
-                    ? {}
-                    : { customerVisibleMessage: customerVisibleUpdate.trim() }),
-                  status,
-                });
+            <SelectField
+              id="admin-status"
+              label="Status"
+              onValueChange={(value) => {
+                setStatus(value as AdminShipmentDetailView["status"]);
               }}
-              variant="secondary"
-            >
-              Update customer status
-            </Button>
-          </section>
-          <section className={styles["panel"]}>
-            <h3>Resolve exception</h3>
+              options={shipmentStatuses.map((shipmentStatus) => ({
+                label: formatStatus(shipmentStatus),
+                value: shipmentStatus,
+              }))}
+              value={status}
+            />
+            <FormActions label="ETA status actions">
+              <Button
+                loading={pendingAction === "eta"}
+                onClick={() => {
+                  void onAdjustEtaAndStatus({
+                    currentEta,
+                    ...(customerVisibleUpdate.trim().length === 0
+                      ? {}
+                      : { customerVisibleMessage: customerVisibleUpdate.trim() }),
+                    status,
+                  });
+                }}
+                variant="secondary"
+              >
+                Update customer status
+              </Button>
+            </FormActions>
+          </Panel>
+          <Panel header={<SectionHeader title="Resolve exception" />} variant="workflow">
             {actionableException === undefined ? (
               <p className={styles["muted"]}>No open exception is available.</p>
             ) : (
               <>
                 <p>{actionableException.description}</p>
-                <div className={styles["formActions"]}>
+                <FormActions align="start" label="Acknowledge exception actions">
                   <Button
                     loading={pendingAction === "acknowledge"}
                     onClick={() => {
@@ -251,77 +295,111 @@ export function AdminShipmentConsole({
                   >
                     Acknowledge exception
                   </Button>
-                </div>
-                <label className={styles["fieldLabel"]} htmlFor="admin-resolution-note">
-                  Resolution note
-                  <textarea
-                    className={styles["textarea"]}
-                    id="admin-resolution-note"
-                    onChange={(event) => {
-                      setResolutionNote(event.target.value);
-                    }}
-                    value={resolutionNote}
-                  />
-                </label>
-                <label className={styles["actionRow"]} htmlFor="admin-send-customer-update">
-                  <input
-                    checked={sendCustomerUpdate}
-                    id="admin-send-customer-update"
-                    onChange={(event) => {
-                      setSendCustomerUpdate(event.target.checked);
-                    }}
-                    type="checkbox"
-                  />
-                  Send customer update
-                </label>
-                {sendCustomerUpdate ? (
-                  <label className={styles["fieldLabel"]} htmlFor="admin-customer-update">
-                    Customer-visible update
-                    <textarea
-                      className={styles["textarea"]}
-                      id="admin-customer-update"
-                      onChange={(event) => {
-                        setCustomerVisibleUpdate(event.target.value);
-                      }}
-                      value={customerVisibleUpdate}
-                    />
-                  </label>
-                ) : null}
-                <Button
-                  disabled={resolutionNote.trim().length === 0}
-                  loading={pendingAction === "resolve"}
-                  onClick={() => {
-                    void onResolveException(actionableException.id, {
-                      ...(sendCustomerUpdate && customerVisibleUpdate.trim().length > 0
-                        ? { customerVisibleUpdate: customerVisibleUpdate.trim() }
-                        : {}),
-                      internalNote: resolutionNote.trim(),
-                    });
+                </FormActions>
+                <TextArea
+                  id="admin-resolution-note"
+                  label="Resolution note"
+                  onChange={(event) => {
+                    setResolutionNote(event.currentTarget.value);
                   }}
-                >
-                  Resolve exception
-                </Button>
+                  value={resolutionNote}
+                  variant="operational"
+                />
+                <CheckboxField
+                  checked={sendCustomerUpdate}
+                  id="admin-send-customer-update"
+                  label="Send customer update"
+                  onCheckedChange={setSendCustomerUpdate}
+                  variant="confirmation"
+                />
+                {sendCustomerUpdate ? (
+                  <TextArea
+                    id="admin-customer-update"
+                    label="Customer-visible update"
+                    onChange={(event) => {
+                      setCustomerVisibleUpdate(event.currentTarget.value);
+                    }}
+                    value={customerVisibleUpdate}
+                    variant="customer"
+                  />
+                ) : null}
+                <FormActions label="Resolve exception actions">
+                  <Button
+                    disabled={resolutionNote.trim().length === 0}
+                    loading={pendingAction === "resolve"}
+                    onClick={() => {
+                      void onResolveException(actionableException.id, {
+                        ...(sendCustomerUpdate && customerVisibleUpdate.trim().length > 0
+                          ? { customerVisibleUpdate: customerVisibleUpdate.trim() }
+                          : {}),
+                        internalNote: resolutionNote.trim(),
+                      });
+                    }}
+                  >
+                    Resolve exception
+                  </Button>
+                </FormActions>
               </>
             )}
-          </section>
+          </Panel>
         </Stack>
       </div>
     </section>
   );
 }
 
-function RiskItem({ label, value }: { readonly label: string; readonly value: string }): ReactNode {
-  return (
-    <div className={styles["riskItem"]}>
-      <span className={styles["muted"]}>{label}</span>
-      <strong>{value}</strong>
-    </div>
-  );
+function formatStatus(status: AdminShipmentDetailView["status"]): string {
+  return formatLabel(status);
 }
 
-function formatStatus(status: AdminShipmentDetailView["status"]): string {
-  return status
+function formatLabel(value: string): string {
+  return value
     .split("_")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
+}
+
+function statusTone(
+  status: AdminShipmentDetailView["status"],
+): "neutral" | "primary" | "success" | "warning" | "danger" {
+  if (status === "delivered") {
+    return "success";
+  }
+  if (status === "delayed") {
+    return "warning";
+  }
+  if (status === "exception") {
+    return "danger";
+  }
+  if (status === "assigned" || status === "in_transit") {
+    return "primary";
+  }
+  return "neutral";
+}
+
+function riskTone(
+  riskLevel: AdminShipmentDetailView["riskLevel"],
+): "neutral" | "success" | "warning" | "danger" {
+  if (riskLevel === "high") {
+    return "danger";
+  }
+  if (riskLevel === "medium") {
+    return "warning";
+  }
+  if (riskLevel === "low") {
+    return "success";
+  }
+  return "neutral";
+}
+
+function priorityTone(
+  priority: AdminShipmentDetailView["priority"],
+): "neutral" | "primary" | "danger" {
+  if (priority === "critical") {
+    return "danger";
+  }
+  if (priority === "expedited") {
+    return "primary";
+  }
+  return "neutral";
 }
