@@ -66,6 +66,14 @@ describe("CustomerShipmentPortal", () => {
 
     const shipmentList = screen.getByRole("table", { name: "Customer shipments" });
     expect(within(shipmentList).getByRole("link", { name: "SP-BOOKED" })).toBeInTheDocument();
+    expect(within(shipmentList).queryByRole("link", { name: "SP-DELIVERED" })).toBeNull();
+    const pagination = screen.getByRole("navigation", { name: "Customer shipments pagination" });
+    expect(within(pagination).getByText("1-3 of 4")).toBeInTheDocument();
+    fireEvent.click(within(pagination).getByRole("button", { name: "Next page" }));
+    expect(within(shipmentList).getByRole("link", { name: "SP-DELIVERED" })).toBeInTheDocument();
+    expect(within(shipmentList).queryByRole("link", { name: "SP-BOOKED" })).toBeNull();
+    fireEvent.click(within(pagination).getByRole("button", { name: "Previous page" }));
+    expect(within(shipmentList).getByRole("link", { name: "SP-BOOKED" })).toBeInTheDocument();
     expect(screen.getByText("Customs hold reported")).toBeInTheDocument();
     const preview = screen.getByRole("region", { name: "Shipment map preview" });
     expect(

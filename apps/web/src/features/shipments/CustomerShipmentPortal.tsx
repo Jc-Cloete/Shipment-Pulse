@@ -12,6 +12,7 @@ import {
   ErrorState,
   LoadingState,
   MetadataStrip,
+  Pagination,
   Panel,
   SectionHeader,
   SelectField,
@@ -44,6 +45,7 @@ export type CustomerShipmentPortalProps = {
 
 type StatusFilter = "all" | ShipmentStatusView;
 type RiskFilter = "all" | ShipmentRiskView;
+const customerShipmentPageSize = 3;
 
 export function CustomerShipmentPortal({
   actionError,
@@ -58,6 +60,7 @@ export function CustomerShipmentPortal({
 }: CustomerShipmentPortalProps): ReactNode {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [riskFilter, setRiskFilter] = useState<RiskFilter>("all");
+  const [page, setPage] = useState(1);
   const [selectedShipmentId, setSelectedShipmentId] = useState<string>();
   const filteredShipments = useMemo(
     () =>
@@ -68,6 +71,16 @@ export function CustomerShipmentPortal({
         return matchesStatus && matchesRisk;
       }),
     [riskFilter, shipments, statusFilter],
+  );
+  const pageCount = Math.max(1, Math.ceil(filteredShipments.length / customerShipmentPageSize));
+  const currentPage = Math.min(page, pageCount);
+  const paginatedShipments = useMemo(
+    () =>
+      filteredShipments.slice(
+        (currentPage - 1) * customerShipmentPageSize,
+        currentPage * customerShipmentPageSize,
+      ),
+    [currentPage, filteredShipments],
   );
   const previewShipment =
     filteredShipments.find((shipment) => shipment.id === selectedShipmentId) ??
@@ -124,17 +137,32 @@ export function CustomerShipmentPortal({
         <Stack gap="lg">
           <ShipmentFilters
             riskFilter={riskFilter}
-            setRiskFilter={setRiskFilter}
-            setStatusFilter={setStatusFilter}
+            setRiskFilter={(value) => {
+              setRiskFilter(value);
+              setPage(1);
+            }}
+            setStatusFilter={(value) => {
+              setStatusFilter(value);
+              setPage(1);
+            }}
             statusFilter={statusFilter}
           />
           <div className={styles["customerPortalGrid"]}>
             <ShipmentList
               onArchiveOrCancel={onArchiveOrCancel}
+              onNextPage={() => {
+                setPage((current) => Math.min(current + 1, pageCount));
+              }}
+              onPreviousPage={() => {
+                setPage((current) => Math.max(current - 1, 1));
+              }}
               onPreview={setSelectedShipmentId}
+              page={currentPage}
+              pageCount={pageCount}
               pendingArchiveOrCancelShipmentId={pendingArchiveOrCancelShipmentId}
               selectedShipmentId={previewShipment?.id}
-              shipments={filteredShipments}
+              shipments={paginatedShipments}
+              totalShipmentCount={filteredShipments.length}
             />
             <ShipmentPreview shipment={previewShipment} />
           </div>
@@ -203,16 +231,26 @@ const shipmentColumns = [
 
 function ShipmentList({
   onArchiveOrCancel,
+  onNextPage,
+  onPreviousPage,
   onPreview,
+  page,
+  pageCount,
   pendingArchiveOrCancelShipmentId,
   selectedShipmentId,
   shipments,
+  totalShipmentCount,
 }: {
   readonly onArchiveOrCancel: (shipmentId: string) => Promise<void>;
+  readonly onNextPage: () => void;
+  readonly onPreviousPage: () => void;
   readonly onPreview: (shipmentId: string) => void;
+  readonly page: number;
+  readonly pageCount: number;
   readonly pendingArchiveOrCancelShipmentId?: string | undefined;
   readonly selectedShipmentId?: string | undefined;
   readonly shipments: readonly CustomerShipmentSummary[];
+  readonly totalShipmentCount: number;
 }): ReactNode {
   const rows: readonly DataTableRow[] = shipments.map((shipment) => ({
     cells: {
@@ -282,20 +320,39 @@ function ShipmentList({
   }));
 
   return (
-    <DataTable
-      caption="Customer shipments"
-      columns={shipmentColumns}
-      data-testid={testIds.shipments.list}
-      emptyState={
-        <EmptyState
-          title="No matching shipments"
-          description="Adjust the status or risk filters to broaden the customer shipment list."
+    <Stack gap="md">
+      <DataTable
+        caption="Customer shipments"
+        columns={shipmentColumns}
+        data-testid={testIds.shipments.list}
+        emptyState={
+          <EmptyState
+            title="No matching shipments"
+            description="Adjust the status or risk filters to broaden the customer shipment list."
+          />
+        }
+        rows={rows}
+        variant="queue"
+      />
+      {totalShipmentCount === 0 ? null : (
+        <Pagination
+          label="Customer shipments pagination"
+          onNext={onNextPage}
+          onPrevious={onPreviousPage}
+          page={page}
+          pageCount={pageCount}
+          rangeLabel={shipmentPageRangeLabel(page, totalShipmentCount)}
         />
-      }
-      rows={rows}
-      variant="queue"
-    />
+      )}
+    </Stack>
   );
+}
+
+function shipmentPageRangeLabel(page: number, totalShipmentCount: number): string {
+  const start = (page - 1) * customerShipmentPageSize + 1;
+  const end = Math.min(page * customerShipmentPageSize, totalShipmentCount);
+
+  return `${String(start)}-${String(end)} of ${String(totalShipmentCount)}`;
 }
 
 function ShipmentPreview({

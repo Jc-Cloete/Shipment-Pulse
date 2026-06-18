@@ -618,8 +618,8 @@ Source notes:
   `DoughnutChart`, `Button`, `Pagination`.
 - Variants: desktop, mobile web, loading, empty, filtered-empty, create-pending.
 - Implementation: web customer portal composes `Panel`, `SectionHeader`, `SelectField`,
-  `DataTable`, `Badge`, and `MetadataStrip`; route code owns filtering, selected shipment state,
-  create/archive actions, and customer-safe projection.
+  `DataTable`, `Pagination`, `Badge`, and `MetadataStrip`; route code owns filtering, paginated
+  table state, selected shipment state, create/archive actions, and customer-safe projection.
 
 #### `ShipmentPreviewPanel`
 
