@@ -8,9 +8,12 @@ const customerDetailTelemetryOperations = new Set([
   "shipments.customerDetail",
   "shipments.customerGet",
 ]);
+const e2eDeliveryWindowEnd = "2026-07-01T12:00";
+const e2eDeliveryWindowStart = "2026-07-01T10:00";
 
-test.beforeEach(async () => {
+test.beforeEach(async ({ page }) => {
   await clearLocalTelemetry();
+  await installE2eProviderRoutes(page);
 });
 
 test("customer shipment flow creates a customer-safe shipment detail", async ({
@@ -26,10 +29,14 @@ test("customer shipment flow creates a customer-safe shipment detail", async ({
   await expectNoAxeViolations(page);
 
   await openCreateShipmentForm(page);
-  await page.getByTestId(testIds.shipments.originInput).fill(`${shipmentName} origin`);
-  await page.getByTestId(testIds.shipments.destinationInput).fill(`${shipmentName} destination`);
-  await page.getByLabel("Delivery window start").fill("2026-07-01T10:00:00.000Z");
-  await page.getByLabel("Delivery window end").fill("2026-07-01T12:00:00.000Z");
+  await selectShipmentPlace(page, testIds.shipments.originInput, `${shipmentName} origin`);
+  await selectShipmentPlace(
+    page,
+    testIds.shipments.destinationInput,
+    `${shipmentName} destination`,
+  );
+  await page.getByLabel("Delivery window start").fill(e2eDeliveryWindowStart);
+  await page.getByLabel("Delivery window end").fill(e2eDeliveryWindowEnd);
   await page.getByLabel("Priority").selectOption("critical");
   await page.getByLabel("Contact reference").fill(`PO ${shipmentName}`);
   await page.getByTestId(testIds.shipments.submitButton).click();
@@ -40,10 +47,14 @@ test("customer shipment flow creates a customer-safe shipment detail", async ({
   await expect(routeMap).toBeVisible();
   const routeCheckpoints = routeMap.getByLabel("Route checkpoints");
   await expect(
-    routeCheckpoints.getByRole("listitem", { name: `${shipmentName} origin, Pending` }),
+    routeCheckpoints.getByRole("listitem", {
+      name: `${e2ePlaceLabel(`${shipmentName} origin`)}, Pending`,
+    }),
   ).toBeVisible();
   await expect(
-    routeCheckpoints.getByRole("listitem", { name: `${shipmentName} destination, Pending` }),
+    routeCheckpoints.getByRole("listitem", {
+      name: `${e2ePlaceLabel(`${shipmentName} destination`)}, Pending`,
+    }),
   ).toBeVisible();
   await expect(page.getByRole("region", { name: "Customer-visible timeline" })).toBeVisible();
   const summary = page.getByLabel("Customer shipment summary");
@@ -352,14 +363,118 @@ async function expectNoAxeViolations(page: Page): Promise<void> {
 
 async function createCustomerShipment(page: Page, shipmentName: string): Promise<void> {
   await openCreateShipmentForm(page);
-  await page.getByTestId(testIds.shipments.originInput).fill(`${shipmentName} origin`);
-  await page.getByTestId(testIds.shipments.destinationInput).fill(`${shipmentName} destination`);
-  await page.getByLabel("Delivery window start").fill("2026-07-01T10:00:00.000Z");
-  await page.getByLabel("Delivery window end").fill("2026-07-01T12:00:00.000Z");
+  await selectShipmentPlace(page, testIds.shipments.originInput, `${shipmentName} origin`);
+  await selectShipmentPlace(
+    page,
+    testIds.shipments.destinationInput,
+    `${shipmentName} destination`,
+  );
+  await page.getByLabel("Delivery window start").fill(e2eDeliveryWindowStart);
+  await page.getByLabel("Delivery window end").fill(e2eDeliveryWindowEnd);
   await page.getByLabel("Priority").selectOption("critical");
   await page.getByLabel("Contact reference").fill(`PO ${shipmentName}`);
   await page.getByTestId(testIds.shipments.submitButton).click();
   await expect(page).toHaveURL(/\/app\/shipments\/.+/u);
+}
+
+async function selectShipmentPlace(page: Page, testId: string, query: string): Promise<void> {
+  await page.getByTestId(testId).fill(query);
+  await page.getByRole("option", { name: e2ePlaceLabel(query) }).click();
+}
+
+async function installE2eProviderRoutes(page: Page): Promise<void> {
+  await page.route("**/__e2e-geocode**", async (route) => {
+    const url = new URL(route.request().url());
+    const query = url.searchParams.get("q")?.trim() ?? "Shipment Pulse E2E";
+    const coordinate = e2eCoordinate(query);
+
+    await route.fulfill({
+      contentType: "application/json",
+      json: {
+        features: [
+          {
+            geometry: {
+              coordinates: [coordinate.longitude, coordinate.latitude],
+            },
+            properties: {
+              city: "Cape Town",
+              country: "South Africa",
+              name: query,
+              osm_id: e2eNumericId(query),
+              osm_type: "N",
+            },
+          },
+        ],
+      },
+    });
+  });
+
+  await page.route("**/__e2e-route/**", async (route) => {
+    const url = new URL(route.request().url());
+    const coordinateSegment = url.pathname.split("/").at(-1) ?? "";
+    const [origin, destination] = coordinateSegment
+      .split(";")
+      .map((coordinateText) => e2eCoordinateFromOsrmCoordinate(coordinateText));
+    const start = origin ?? { latitude: -33.92, longitude: 18.42 };
+    const end = destination ?? { latitude: -33.94, longitude: 18.86 };
+    const midpoint = {
+      latitude: (start.latitude + end.latitude) / 2,
+      longitude: (start.longitude + end.longitude) / 2,
+    };
+
+    await route.fulfill({
+      contentType: "application/json",
+      json: {
+        routes: [
+          {
+            distance: 54_183.2,
+            duration: 2_507.7,
+            geometry: {
+              coordinates: [
+                [start.longitude, start.latitude],
+                [midpoint.longitude, midpoint.latitude],
+                [end.longitude, end.latitude],
+              ],
+            },
+          },
+        ],
+      },
+    });
+  });
+}
+
+function e2ePlaceLabel(query: string): string {
+  return `${query}, Cape Town, South Africa`;
+}
+
+function e2eCoordinate(query: string): { readonly latitude: number; readonly longitude: number } {
+  const offset = (e2eNumericId(query) % 1000) / 100_000;
+
+  return {
+    latitude: -33.92 - offset,
+    longitude: 18.42 + offset,
+  };
+}
+
+function e2eNumericId(value: string): number {
+  return Array.from(value).reduce(
+    (hash, character) => (hash * 31 + character.charCodeAt(0)) % 1_000_000,
+    17,
+  );
+}
+
+function e2eCoordinateFromOsrmCoordinate(
+  value: string,
+): { readonly latitude: number; readonly longitude: number } | undefined {
+  const [longitudeText, latitudeText] = value.split(",");
+  const longitude = Number(longitudeText);
+  const latitude = Number(latitudeText);
+
+  if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) {
+    return undefined;
+  }
+
+  return { latitude, longitude };
 }
 
 async function selectAssignmentDriver(page: Page, driverName: string): Promise<void> {
@@ -421,7 +536,9 @@ async function selectCustomerTraceForShipment(
 }
 
 function webE2eShipmentName(testInfo: TestInfo): string {
-  return `E2E ${testInfo.project.name} ${String(Date.now())}`;
+  const projectLabel = testInfo.project.name.includes("mobile") ? "m" : "d";
+
+  return `E2E ${projectLabel} ${String(Date.now()).slice(-8)}`;
 }
 
 type LocalE2eUserId = "test-admin" | "test-driver";

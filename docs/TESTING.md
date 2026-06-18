@@ -78,6 +78,11 @@ project verifies that the protected app shell wraps content instead of covering 
 not stretch the top bar or navigation rail, active mobile nav items scroll into view, segmented
 filters stay single-line, and shipment detail hero actions remain readable.
 
+The web Playwright suite starts the local web app with deterministic e2e Photon/OSRM-compatible
+provider URLs. The tests fulfill those provider requests through Playwright routes so shipment
+creation exercises selected geocoded places and route geometry without depending on external
+geocoding or routing services.
+
 Phase 8 provisioning/lifecycle smokes:
 
 ```bash

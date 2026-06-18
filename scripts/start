@@ -447,10 +447,44 @@ url_with_host() {
 
 web_lan_env_prefix() {
   if [[ -z "${CONVEX_LAN_URL}" ]]; then
+    web_provider_env_prefix
     return 0
   fi
 
-  echo "VITE_PUBLIC_CONVEX_URL=$(quote_shell "${CONVEX_LAN_URL}") VITE_PUBLIC_LOCAL_AUTH_URL=$(quote_shell "${LOCAL_AUTH_MOBILE_URL}") VITE_PUBLIC_TELEMETRY_COLLECTOR_URL=$(quote_shell "${TELEMETRY_LAN_URL}")"
+  combine_env_prefixes \
+    "VITE_PUBLIC_CONVEX_URL=$(quote_shell "${CONVEX_LAN_URL}") VITE_PUBLIC_LOCAL_AUTH_URL=$(quote_shell "${LOCAL_AUTH_MOBILE_URL}") VITE_PUBLIC_TELEMETRY_COLLECTOR_URL=$(quote_shell "${TELEMETRY_LAN_URL}")" \
+    "$(web_provider_env_prefix)"
+}
+
+web_provider_env_prefix() {
+  local env_prefix=""
+
+  if [[ -n "${VITE_PUBLIC_GEOCODING_URL:-}" ]]; then
+    env_prefix="VITE_PUBLIC_GEOCODING_URL=$(quote_shell "${VITE_PUBLIC_GEOCODING_URL}")"
+  fi
+
+  if [[ -n "${VITE_PUBLIC_ROUTE_GEOMETRY_URL:-}" ]]; then
+    env_prefix="${env_prefix:+${env_prefix} }VITE_PUBLIC_ROUTE_GEOMETRY_URL=$(quote_shell "${VITE_PUBLIC_ROUTE_GEOMETRY_URL}")"
+  fi
+
+  echo "${env_prefix}"
+}
+
+combine_env_prefixes() {
+  local first="$1"
+  local second="$2"
+
+  if [[ -z "${first}" ]]; then
+    echo "${second}"
+    return 0
+  fi
+
+  if [[ -z "${second}" ]]; then
+    echo "${first}"
+    return 0
+  fi
+
+  echo "${first} ${second}"
 }
 
 mobile_lan_env_prefix() {
@@ -557,6 +591,7 @@ ensure_web_app() {
     stop_owned_web_app
   else
     web_command="--filter @starter/web dev"
+    service_env_prefix="$(web_provider_env_prefix)"
 
     if previous_lan_mode_was_requested; then
       stop_owned_web_app

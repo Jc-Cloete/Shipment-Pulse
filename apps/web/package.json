@@ -11,7 +11,7 @@
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "test": "vitest run --exclude 'e2e/**'",
     "typecheck": "tsc -b",
-    "e2e": "../../scripts/start --fresh && playwright test",
+    "e2e": "VITE_PUBLIC_GEOCODING_URL=http://127.0.0.1:5173/__e2e-geocode VITE_PUBLIC_ROUTE_GEOMETRY_URL=http://127.0.0.1:5173/__e2e-route ../../scripts/start --fresh && playwright test",
     "lighthouse": "../../scripts/start && lhci autorun --config=./lighthouserc.cjs"
   },
   "dependencies": {
