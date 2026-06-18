@@ -27,6 +27,62 @@
   background: var(--ui-color-surface);
 }
 
+.mapRouteLine {
+  color: var(--ui-color-map-route-active, var(--ui-color-info));
+  filter: drop-shadow(0 0 8px color-mix(in srgb, currentColor 24%, transparent));
+}
+
+.mapCheckpointMarker {
+  color: var(--ui-color-map-route-pending, var(--ui-color-neutral));
+}
+
+.mapCheckpointMarker[data-status="arrived"] {
+  color: var(--ui-color-primary);
+}
+
+.mapCheckpointMarker[data-status="completed"] {
+  color: var(--ui-color-success);
+}
+
+.mapCheckpointMarker[data-status="missed"] {
+  color: var(--ui-color-map-route-exception, var(--ui-color-danger));
+}
+
+.mapDriverMarker {
+  color: var(--ui-color-primary);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--ui-color-primary) 36%, transparent));
+}
+
+.mapExceptionMarker {
+  color: var(--ui-color-map-route-exception, var(--ui-color-danger));
+  filter: drop-shadow(0 0 10px color-mix(in srgb, currentColor 34%, transparent));
+}
+
+.mapExceptionMarker path {
+  fill: currentColor;
+  stroke: var(--ui-color-surface);
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.mapExceptionGlyph {
+  fill: var(--ui-color-danger-text);
+  font-size: 7px;
+  font-weight: 800;
+  pointer-events: none;
+  text-anchor: middle;
+}
+
+.mapExceptionLabel {
+  fill: var(--ui-color-map-route-exception, var(--ui-color-danger));
+  font-size: 10px;
+  font-weight: 800;
+  paint-order: stroke;
+  stroke: var(--ui-color-surface);
+  stroke-linejoin: round;
+  stroke-width: 2px;
+}
+
 .realMapCanvas {
   position: relative;
   z-index: 1;

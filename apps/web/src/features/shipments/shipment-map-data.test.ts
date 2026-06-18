@@ -66,4 +66,31 @@ describe("buildShipmentMapData", () => {
       label: "Active driver",
     });
   });
+
+  it("keeps exceptions as point overlays instead of route progress averages", () => {
+    const data = buildShipmentMapData({
+      checkpoints: [
+        {
+          coordinates: { latitude: -33.9189, longitude: 18.4233 },
+          label: "Cape Town Depot",
+          status: "completed",
+        },
+        {
+          coordinates: { latitude: -33.925, longitude: 18.57 },
+          label: "Route checkpoint",
+          status: "pending",
+        },
+        {
+          coordinates: { latitude: -33.9321, longitude: 18.8602 },
+          label: "Stellenbosch Store",
+          status: "pending",
+        },
+      ],
+      exceptionMarkers: [{ latitude: -33.93, longitude: 18.74, label: "Vehicle issue" }],
+    });
+
+    expect(data.exceptions.features).toHaveLength(1);
+    expect(data.route.features[0]?.properties).toEqual({ kind: "route" });
+    expect(data).not.toHaveProperty("routeProgress");
+  });
 });

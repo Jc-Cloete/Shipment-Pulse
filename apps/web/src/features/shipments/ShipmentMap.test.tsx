@@ -67,6 +67,7 @@ describe("ShipmentMap", () => {
     expect(
       within(checkpointList).getByRole("listitem", { name: "Vehicle issue, Exception" }),
     ).toBeInTheDocument();
+    expect(map.querySelectorAll("[data-map-layer='exception-marker']")).toHaveLength(1);
     expect(
       within(checkpointList).getByRole("listitem", { name: "Active driver, Current" }),
     ).toBeInTheDocument();

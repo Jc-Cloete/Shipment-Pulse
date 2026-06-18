@@ -19,7 +19,11 @@ import {
   Timeline,
 } from "@starter/ui-web";
 import { useEffect, useState, type ReactNode } from "react";
-import { ShipmentMap, ShipmentTimeline } from "../shipments/index.js";
+import {
+  ShipmentMap,
+  ShipmentTimeline,
+  type ShipmentMapExceptionMarker,
+} from "../shipments/index.js";
 import styles from "./admin-operations.module.css";
 import type {
   AdminDriverOption,
@@ -181,6 +185,7 @@ export function AdminShipmentConsole({
           <Panel header={<SectionHeader title="Route map" />} variant="map">
             <ShipmentMap
               checkpoints={detail.routePreview}
+              exceptionMarkers={exceptionMarkersForDetail(detail)}
               label={`${detail.referenceCode} route map`}
             />
           </Panel>
@@ -389,6 +394,26 @@ export function AdminShipmentConsole({
       </div>
     </section>
   );
+}
+
+function exceptionMarkersForDetail(
+  detail: AdminShipmentDetailView,
+): readonly ShipmentMapExceptionMarker[] {
+  const targetCheckpoint =
+    detail.routePreview.find((checkpoint) => checkpoint.status === "missed") ??
+    detail.routePreview[detail.routePreview.length - 1];
+
+  if (targetCheckpoint === undefined) {
+    return [];
+  }
+
+  return detail.exceptions
+    .filter((exception) => exception.status !== "resolved")
+    .map((exception) => ({
+      label: exception.description,
+      latitude: targetCheckpoint.coordinates.latitude,
+      longitude: targetCheckpoint.coordinates.longitude,
+    }));
 }
 
 function formatStatus(status: AdminShipmentDetailView["status"]): string {

@@ -17,7 +17,6 @@ export type ShipmentMapData = {
   readonly driver: GeoJsonFeatureCollection<DriverProperties, PointGeometry>;
   readonly exceptions: GeoJsonFeatureCollection<ExceptionProperties, PointGeometry>;
   readonly route: GeoJsonFeatureCollection<RouteProperties, LineStringGeometry>;
-  readonly routeProgress: RouteProgress;
 };
 
 type GeoJsonFeatureCollection<TProperties, TGeometry> = {
@@ -43,11 +42,6 @@ type PointGeometry = {
 
 type RouteProperties = {
   readonly kind: "route";
-};
-
-type RouteProgress = {
-  readonly completedRatio: number;
-  readonly exceptionRatio?: number | undefined;
 };
 
 type CheckpointProperties = {
@@ -122,7 +116,6 @@ export function buildShipmentMapData({
         type: "Feature",
       },
     ]),
-    routeProgress: routeProgress(checkpoints, exceptionMarkers),
   };
 }
 
@@ -167,24 +160,4 @@ function mapBounds(
 
 function roundCoordinate(value: number): number {
   return Math.round(value * 10000) / 10000;
-}
-
-function routeProgress(
-  checkpoints: readonly ShipmentMapCheckpoint[],
-  exceptionMarkers: readonly ShipmentMapExceptionMarker[],
-): RouteProgress {
-  const segmentCount = Math.max(checkpoints.length - 1, 1);
-  const completedStopCount = checkpoints.filter(
-    (checkpoint) => checkpoint.status === "completed" || checkpoint.status === "arrived",
-  ).length;
-  const completedRatio = Math.min(completedStopCount / segmentCount, 1);
-
-  if (exceptionMarkers.length === 0) {
-    return { completedRatio };
-  }
-
-  return {
-    completedRatio,
-    exceptionRatio: Math.max(completedRatio, 0.68),
-  };
 }

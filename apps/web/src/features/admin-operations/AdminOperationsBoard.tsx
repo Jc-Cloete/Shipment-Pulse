@@ -28,6 +28,7 @@ import {
   ShipmentMap,
   ShipmentMetrics,
   type ShipmentChartDatum,
+  type ShipmentMapExceptionMarker,
   type ShipmentMetricSummary,
 } from "../shipments/index.js";
 import styles from "./admin-operations.module.css";
@@ -144,17 +145,10 @@ export function AdminOperationsBoard({
             ) : (
               <ShipmentMap
                 checkpoints={previewShipment.routePreview}
-                exceptionMarkers={operations.exceptions
-                  .filter((exception) => exception.shipmentId === previewShipment.id)
-                  .map((exception) => ({
-                    label: exception.description,
-                    latitude:
-                      previewShipment.routePreview[previewShipment.routePreview.length - 1]
-                        ?.coordinates.latitude ?? -33.92,
-                    longitude:
-                      previewShipment.routePreview[previewShipment.routePreview.length - 1]
-                        ?.coordinates.longitude ?? 18.42,
-                  }))}
+                exceptionMarkers={exceptionMarkersForShipment(
+                  previewShipment,
+                  operations.exceptions,
+                )}
                 label="Control-tower route map"
                 variant="operationsOverview"
               />
@@ -184,6 +178,27 @@ export function AdminOperationsBoard({
       </div>
     </section>
   );
+}
+
+function exceptionMarkersForShipment(
+  shipment: AdminShipmentSummary,
+  exceptions: readonly AdminOperationsView["exceptions"][number][],
+): readonly ShipmentMapExceptionMarker[] {
+  const targetCheckpoint =
+    shipment.routePreview.find((checkpoint) => checkpoint.status === "missed") ??
+    shipment.routePreview[shipment.routePreview.length - 1];
+
+  if (targetCheckpoint === undefined) {
+    return [];
+  }
+
+  return exceptions
+    .filter((exception) => exception.shipmentId === shipment.id)
+    .map((exception) => ({
+      label: exception.description,
+      latitude: targetCheckpoint.coordinates.latitude,
+      longitude: targetCheckpoint.coordinates.longitude,
+    }));
 }
 
 function RecentlyUpdatedList({

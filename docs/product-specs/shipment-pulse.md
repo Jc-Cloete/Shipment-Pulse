@@ -85,6 +85,9 @@ at an OSRM-compatible route endpoint, the route line follows roads instead of dr
 checkpoint-to-checkpoint segments. Shipment overlays remain product-owned GeoJSON data: route line,
 checkpoints, driver position, and exception markers.
 
+Exception and operational-event overlays should remain precise point markers tied to a checkpoint,
+driver position, or reported coordinate. Do not encode exceptions as an averaged route gradient.
+
 Graphs should be lightweight and purposeful. CSS/SVG charts are acceptable for v0 when they are easier to keep fast, deterministic, and dependency-light.
 
 ## Roles And Permissions

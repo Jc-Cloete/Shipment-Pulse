@@ -68,7 +68,7 @@ describe("AdminOperationsBoard", () => {
     const queueRows = within(queue).getAllByRole("row").slice(1);
 
     expect(queueRows.map((row) => within(row).getByRole("link").textContent)).toEqual([
-      "SP-HIGH-OLD",
+      "SP-RISK",
       "SP-HIGH-NEW",
       "SP-MEDIUM",
       "SP-LOW",
@@ -123,7 +123,12 @@ describe("AdminOperationsBoard", () => {
       "data-variant",
       "operationsOverview",
     );
-    expect(screen.getByRole("link", { name: "SP-HIGH-OLD" })).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId(testIds.shipments.map)).getByRole("listitem", {
+        name: "Older high severity issue, Exception",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "SP-RISK" })).toHaveLength(2);
   });
 
   it("assigns selected shipments to the selected driver", () => {
@@ -242,10 +247,10 @@ const operationsView: AdminOperationsView = {
       description: "Older high severity issue",
       id: "exception-high-old",
       kind: "vehicle_issue",
-      referenceCode: "SP-HIGH-OLD",
+      referenceCode: "SP-RISK",
       riskLevel: "high",
       severity: "high",
-      shipmentId: "shipment-high-old",
+      shipmentId: "shipment-risk",
       status: "open",
     },
     {

@@ -32,6 +32,11 @@ describe("AdminShipmentConsole", () => {
     expect(screen.getByRole("definition", { name: "Priority" })).toHaveTextContent("Critical");
     expect(screen.getByRole("region", { name: "Route map" })).toBeInTheDocument();
     expect(screen.getByTestId(testIds.shipments.map)).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId(testIds.shipments.map)).getByRole("listitem", {
+        name: "Vehicle issue before final delivery., Exception",
+      }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Admin audit waterfall" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Risk breakdown" })).toBeInTheDocument();
     expect(screen.getAllByText("Customer can see this update.")).toHaveLength(2);

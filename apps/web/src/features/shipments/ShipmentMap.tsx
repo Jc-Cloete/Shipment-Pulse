@@ -223,6 +223,7 @@ export function ShipmentMap({
         >
           <polyline
             aria-hidden="true"
+            className={styles["mapRouteLine"]}
             fill="none"
             points={routePoints}
             stroke="currentColor"
@@ -236,12 +237,14 @@ export function ShipmentMap({
               <g key={`${checkpoint.label}-${String(index)}`}>
                 <circle
                   aria-hidden="true"
+                  className={styles["mapCheckpointMarker"]}
                   cx={point.x}
                   cy={point.y}
                   fill={checkpoint.status === "completed" ? "currentColor" : "white"}
                   r="3"
                   stroke="currentColor"
                   strokeWidth="2"
+                  data-status={checkpoint.status}
                 />
                 {showLabels ? (
                   <text className={styles["mapLabel"]} x={point.x + 3} y={point.y - 4}>
@@ -254,32 +257,33 @@ export function ShipmentMap({
           {activeDriver === undefined ? null : (
             <circle
               aria-hidden="true"
+              className={styles["mapDriverMarker"]}
               cx={project(activeDriver).x}
               cy={project(activeDriver).y}
               fill="currentColor"
               r="2.5"
             />
           )}
-          {exceptionMarkers.map((marker) => {
+          {exceptionMarkers.map((marker, index) => {
             const point = project(marker);
             return (
-              <path
+              <g
                 aria-hidden="true"
-                d={[
-                  "M",
-                  String(point.x),
-                  String(point.y - 4),
-                  "L",
-                  String(point.x + 4),
-                  String(point.y + 4),
-                  "L",
-                  String(point.x - 4),
-                  String(point.y + 4),
-                  "Z",
-                ].join(" ")}
-                fill="currentColor"
-                key={marker.label}
-              />
+                className={styles["mapExceptionMarker"]}
+                data-map-layer="exception-marker"
+                key={`${marker.label}-${String(index)}`}
+                transform={`translate(${String(point.x)} ${String(point.y)})`}
+              >
+                <path d="M 0 -5 L 5 5 L -5 5 Z" />
+                <text className={styles["mapExceptionGlyph"]} x="0" y="3">
+                  !
+                </text>
+                {showLabels ? (
+                  <text className={styles["mapExceptionLabel"]} x="7" y="-7">
+                    {marker.label}
+                  </text>
+                ) : null}
+              </g>
             );
           })}
         </svg>

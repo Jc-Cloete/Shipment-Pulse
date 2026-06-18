@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
-import type { ExpressionSpecification } from "maplibre-gl";
 import type { WebMapProviderConfig } from "../../config/env.js";
 import { buildShipmentMapData } from "./shipment-map-data.js";
 import styles from "./shipment-components.module.css";
@@ -150,7 +149,7 @@ function addShipmentLayers(
   showLabels: boolean,
   theme: "dark" | "light",
 ): void {
-  map.addSource("shipment-route", { data: mapData.route, lineMetrics: true, type: "geojson" });
+  map.addSource("shipment-route", { data: mapData.route, type: "geojson" });
   map.addSource("shipment-checkpoints", { data: mapData.checkpoints, type: "geojson" });
   map.addSource("shipment-exceptions", { data: mapData.exceptions, type: "geojson" });
   map.addSource("shipment-driver", { data: mapData.driver, type: "geojson" });
@@ -178,9 +177,9 @@ function addShipmentLayers(
     type: "line",
   });
   map.addLayer({
-    id: "shipment-route-progress",
+    id: "shipment-route-line",
     paint: {
-      "line-gradient": routeGradient(mapData.routeProgress),
+      "line-color": theme === "dark" ? "#38bdf8" : "#0b7cff",
       "line-opacity": 0.9,
       "line-width": 4,
     },
@@ -239,12 +238,28 @@ function addShipmentLayers(
     id: "shipment-exception-circles",
     paint: {
       "circle-color": "#ef4444",
-      "circle-radius": 8,
+      "circle-radius": 9,
       "circle-stroke-color": "#ffffff",
       "circle-stroke-width": 2,
     },
     source: "shipment-exceptions",
     type: "circle",
+  });
+  map.addLayer({
+    id: "shipment-exception-glyphs",
+    layout: {
+      "text-allow-overlap": true,
+      "text-field": "!",
+      "text-ignore-placement": true,
+      "text-size": 14,
+    },
+    paint: {
+      "text-color": theme === "dark" ? "#02070d" : "#ffffff",
+      "text-halo-color": "#ef4444",
+      "text-halo-width": 0.5,
+    },
+    source: "shipment-exceptions",
+    type: "symbol",
   });
   map.addLayer({
     id: "shipment-driver-circle",
@@ -273,77 +288,22 @@ function addShipmentLayers(
     source: "shipment-checkpoints",
     type: "symbol",
   });
-}
-
-function routeGradient(progress: {
-  readonly completedRatio: number;
-  readonly exceptionRatio?: number | undefined;
-}): ExpressionSpecification {
-  const completedRatio = clamp(progress.completedRatio);
-
-  if (progress.exceptionRatio !== undefined) {
-    return [
-      "interpolate",
-      ["linear"],
-      ["line-progress"],
-      0,
-      "#22c55e",
-      0.36,
-      "#22c55e",
-      0.52,
-      "#0ea5e9",
-      0.68,
-      "#ef4444",
-      0.76,
-      "#0ea5e9",
-      1,
-      "#94a3b8",
-    ] as ExpressionSpecification;
-  }
-
-  if (completedRatio >= 0.95) {
-    return [
-      "interpolate",
-      ["linear"],
-      ["line-progress"],
-      0,
-      "#22c55e",
-      1,
-      "#22c55e",
-    ] as ExpressionSpecification;
-  }
-
-  if (completedRatio <= 0.05) {
-    return [
-      "interpolate",
-      ["linear"],
-      ["line-progress"],
-      0,
-      "#0ea5e9",
-      0.72,
-      "#0ea5e9",
-      1,
-      "#94a3b8",
-    ] as ExpressionSpecification;
-  }
-
-  return [
-    "interpolate",
-    ["linear"],
-    ["line-progress"],
-    0,
-    "#22c55e",
-    completedRatio,
-    "#22c55e",
-    Math.min(completedRatio + 0.04, 0.96),
-    "#0ea5e9",
-    1,
-    "#94a3b8",
-  ] as ExpressionSpecification;
-}
-
-function clamp(value: number): number {
-  return Math.max(0, Math.min(value, 1));
+  map.addLayer({
+    id: "shipment-exception-labels",
+    layout: {
+      "text-field": ["get", "label"],
+      "text-offset": [0, 1.6],
+      "text-size": 12,
+      visibility: showLabels ? "visible" : "none",
+    },
+    paint: {
+      "text-color": "#ef4444",
+      "text-halo-color": theme === "dark" ? "#02070d" : "#ffffff",
+      "text-halo-width": 1,
+    },
+    source: "shipment-exceptions",
+    type: "symbol",
+  });
 }
 
 function canInitializeMapLibre(): boolean {

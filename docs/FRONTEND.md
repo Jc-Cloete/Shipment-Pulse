@@ -177,6 +177,10 @@ basemap renderer enabled by `PUBLIC_MAP_STYLE_URL`, `PUBLIC_MAP_LIGHT_STYLE_URL`
 `PUBLIC_MAP_DARK_STYLE_URL`. Both renderers expose route checkpoints as an accessible list
 fallback.
 
+Exception and operational-event map signals must be point overlays, not route-line gradients or
+averaged route progress. Route lines show the path; checkpoint, driver, and exception markers carry
+the precise operational state, with matching accessible list entries for non-visual review.
+
 The MapLibre path uses GeoJSON route, checkpoint, exception, and driver overlays. It selects a
 theme-specific style URL when configured so dark mode does not render a bright basemap. Route
 geometry can come from `PUBLIC_ROUTE_GEOMETRY_URL`, an OSRM-compatible route endpoint that returns
