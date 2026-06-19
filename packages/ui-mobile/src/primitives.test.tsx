@@ -100,8 +100,17 @@ describe("mobile UI primitives", () => {
     const { getByTestId, getByText } = await render(
       <LoadingState title="Opening Shipment Pulse" description="Restoring your session." />,
     );
+    const frameStyle = StyleSheet.flatten(
+      getByTestId("mobile-loading-state").props["style"],
+    ) as ViewStyle;
+    const markStyle = StyleSheet.flatten(
+      getByTestId("mobile-loading-route-mark").props["style"],
+    ) as ViewStyle;
 
     expect(getByTestId("mobile-loading-route-mark")).toBeTruthy();
+    expect(frameStyle).toMatchObject({ alignItems: "center", flex: 1, justifyContent: "center" });
+    expect(markStyle).toMatchObject({ height: 148, width: 220 });
+    expect(markStyle.borderWidth).toBeUndefined();
     expect(getByText("Opening Shipment Pulse")).toBeTruthy();
     expect(getByText("Restoring your session.")).toBeTruthy();
   });
