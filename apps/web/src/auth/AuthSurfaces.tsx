@@ -14,7 +14,12 @@ export function SignInSurface(): ReactNode {
         <EmptyState
           title="Local sign in"
           description="Deterministic local auth is active for this environment."
-          action={<RouteActionLink to="/app/shipments">Continue to shipments</RouteActionLink>}
+          icon="user"
+          action={
+            <RouteActionLink leadingIcon="package" to="/app/shipments">
+              Continue to shipments
+            </RouteActionLink>
+          }
         />
         <LocalUserSwitcher />
       </Container>
@@ -49,7 +54,12 @@ export function SignUpSurface(): ReactNode {
         <EmptyState
           title="Local account"
           description="Local/test users are deterministic and do not require account creation."
-          action={<RouteActionLink to="/sign-in">Choose local user</RouteActionLink>}
+          icon="userCheck"
+          action={
+            <RouteActionLink leadingIcon="userCheck" to="/sign-in">
+              Choose local user
+            </RouteActionLink>
+          }
         />
       </Container>
     );
@@ -78,10 +88,17 @@ function SignedInAuthSurface({ children }: { readonly children: ReactNode }): Re
           <EmptyState
             title="You are already signed in"
             description="Continue to the Shipment Pulse workspace or sign out of this account."
-            action={<RouteActionLink to="/app/shipments">Continue to shipments</RouteActionLink>}
+            icon="shieldCheck"
+            action={
+              <RouteActionLink leadingIcon="package" to="/app/shipments">
+                Continue to shipments
+              </RouteActionLink>
+            }
           />
           <SignOutButton>
-            <Button variant="secondary">Sign out</Button>
+            <Button leadingIcon="logOut" variant="secondary">
+              Sign out
+            </Button>
           </SignOutButton>
         </Stack>
       </SignedIn>

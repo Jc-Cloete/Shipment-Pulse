@@ -26,10 +26,14 @@ export function AccessDeniedRouteFallback({
       description={accessDenied ? accessDeniedMessage : errorMessage(error)}
       action={
         <>
-          <Button onClick={onGoBack} variant="secondary">
+          <Button leadingIcon="arrowLeft" onClick={onGoBack} variant="secondary">
             Go back
           </Button>{" "}
-          <Link to="/app/shipments">Open shipments</Link>
+          <Link to="/app/shipments">
+            <Button leadingIcon="package" variant="secondary">
+              Open shipments
+            </Button>
+          </Link>
         </>
       }
     />

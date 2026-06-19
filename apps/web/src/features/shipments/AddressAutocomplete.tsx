@@ -94,6 +94,7 @@ export function AddressAutocomplete({
         disabled={disabled}
         id={id}
         label={label}
+        leadingIcon="mapPin"
         onChange={(event) => {
           onQueryChange(event.currentTarget.value);
         }}

@@ -124,7 +124,7 @@ export function CustomerShipmentPortal({
         description="The customer shipment list could not be loaded."
         action={
           onRetry === undefined ? undefined : (
-            <Button onClick={onRetry} variant="secondary">
+            <Button leadingIcon="refresh" onClick={onRetry} variant="secondary">
               Retry
             </Button>
           )
@@ -148,6 +148,7 @@ export function CustomerShipmentPortal({
             createWorkflowOpen ? "Create shipment form is open" : "Open create shipment form"
           }
           disabled={createWorkflowOpen}
+          leadingIcon="plus"
           onClick={() => {
             setCreateWorkflowOpen(true);
           }}
@@ -163,6 +164,7 @@ export function CustomerShipmentPortal({
               actions={
                 <Button
                   aria-label="Close create shipment form"
+                  leadingIcon="x"
                   onClick={() => {
                     setCreateWorkflowOpen(false);
                   }}
@@ -172,6 +174,7 @@ export function CustomerShipmentPortal({
                   Close
                 </Button>
               }
+              icon="package"
               title={copy.shipments.create}
             />
           }
@@ -187,12 +190,13 @@ export function CustomerShipmentPortal({
         </Panel>
       ) : null}
       {actionError === undefined ? null : (
-        <ErrorState title="Shipment action failed" description={actionError} />
+        <ErrorState title="Shipment action failed" description={actionError} icon="alert" />
       )}
       {state === "empty" ? (
         <EmptyState
           title={copy.shipments.empty}
           description="Create a shipment to start tracking customer-visible progress."
+          icon="package"
         />
       ) : (
         <Stack gap="lg">
@@ -243,6 +247,7 @@ function CustomerMetricStrip({ metrics }: { readonly metrics: CustomerPortalMetr
     <MetricStrip>
       <MetricCard
         aria-label={`Active shipments: ${String(metrics.activeCount)}`}
+        icon="package"
         label="Active"
         tone="primary"
         trend={{ direction: "up", label: `${String(metrics.activeCount)} visible` }}
@@ -250,6 +255,7 @@ function CustomerMetricStrip({ metrics }: { readonly metrics: CustomerPortalMetr
       />
       <MetricCard
         aria-label={`In transit shipments: ${String(metrics.inTransitCount)}`}
+        icon="navigation"
         label="In transit"
         tone="info"
         trend={{ direction: "up", label: `${String(metrics.inTransitCount)} moving` }}
@@ -257,6 +263,7 @@ function CustomerMetricStrip({ metrics }: { readonly metrics: CustomerPortalMetr
       />
       <MetricCard
         aria-label={`At risk shipments: ${String(metrics.atRiskCount)}`}
+        icon="alert"
         label="At risk"
         tone={metrics.atRiskCount > 0 ? "danger" : "success"}
         trend={{
@@ -267,6 +274,7 @@ function CustomerMetricStrip({ metrics }: { readonly metrics: CustomerPortalMetr
       />
       <MetricCard
         aria-label={`Delivered shipments: ${String(metrics.deliveredCount)}`}
+        icon="check"
         label="Delivered"
         tone="success"
         trend={{ direction: "up", label: `${String(metrics.deliveredCount)} complete` }}
@@ -384,6 +392,7 @@ function ShipmentFilters({
       <SelectField
         id="customer-shipment-risk-filter"
         label="Risk filter"
+        leadingIcon="filter"
         onValueChange={(value) => {
           setRiskFilter(value as RiskFilter);
         }}
@@ -453,6 +462,7 @@ function ShipmentList({
         <div className={styles["shipmentActions"]}>
           <Button
             aria-label={`Preview ${shipment.referenceCode}`}
+            leadingIcon="map"
             onClick={() => {
               onPreview(shipment.id);
             }}
@@ -464,6 +474,7 @@ function ShipmentList({
           {canCustomerArchiveOrCancel(shipment.status) ? (
             <Button
               aria-label={`Archive or cancel ${shipment.referenceCode}`}
+              leadingIcon="archive"
               loading={pendingArchiveOrCancelShipmentId === shipment.id}
               onClick={() => {
                 void onArchiveOrCancel(shipment.id);
@@ -528,6 +539,7 @@ function ShipmentList({
           <EmptyState
             title="No matching shipments"
             description="Adjust the status or risk filters to broaden the customer shipment list."
+            icon="filter"
           />
         }
         rows={rows}
@@ -564,6 +576,7 @@ function ShipmentPreview({
       <EmptyState
         title="No route preview"
         description="No shipment matches the selected filters."
+        icon="route"
       />
     );
   }
@@ -574,6 +587,7 @@ function ShipmentPreview({
       header={
         <SectionHeader
           description={`${shipment.referenceCode} · ${shipment.originName} to ${shipment.destinationName}`}
+          icon="route"
           title="Route preview"
         />
       }

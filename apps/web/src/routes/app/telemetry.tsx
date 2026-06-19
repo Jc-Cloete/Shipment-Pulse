@@ -84,6 +84,7 @@ export function TelemetryRoute(): ReactNode {
       <EmptyState
         title="No traces yet"
         description="Use the Shipment Pulse customer, operations, or driver journey to emit local telemetry."
+        icon="gauge"
       />
     );
   }
@@ -132,6 +133,7 @@ function TraceList({
         {traces.map((trace) => (
           <Button
             key={trace.traceId}
+            leadingIcon="route"
             onClick={() => {
               onSelectTrace(trace.traceId);
             }}

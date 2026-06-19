@@ -16,6 +16,7 @@ export function DemoAccessRoute(): ReactNode {
       <ErrorState
         title="Demo access is disabled"
         description="Enable PUBLIC_DEMO_MODE to expose the demo role assignment route."
+        icon="shieldCheck"
       />
     );
   }

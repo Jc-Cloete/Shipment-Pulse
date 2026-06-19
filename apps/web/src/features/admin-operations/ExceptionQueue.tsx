@@ -59,6 +59,7 @@ export function ExceptionQueue({ exceptions }: ExceptionQueueProps): ReactNode {
         <SectionHeader
           badge={<Badge tone="danger">{String(sortedExceptions.length)}</Badge>}
           description="Sorted by severity, SLA risk, then oldest report."
+          icon="alert"
           title="Exception queue"
         />
       }
@@ -70,6 +71,7 @@ export function ExceptionQueue({ exceptions }: ExceptionQueueProps): ReactNode {
           <EmptyState
             title="No open exceptions"
             description="No open exceptions require dispatcher action."
+            icon="shieldCheck"
           />
         }
         rows={rows}

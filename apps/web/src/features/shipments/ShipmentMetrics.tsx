@@ -4,6 +4,7 @@ import {
   type ChartLegendItem,
   type ChartSegment,
 } from "@starter/ui-web/charts";
+import { Icon, type IconName } from "@starter/ui-web";
 import type { ReactNode } from "react";
 import styles from "./shipment-components.module.css";
 import type { ShipmentChartDatum, ShipmentMetricSummary } from "./shipment-types.js";
@@ -24,10 +25,10 @@ export function ShipmentMetrics({
   return (
     <section className={styles["section"]}>
       <div className={styles["metricsGrid"]}>
-        <Metric label="Active" value={metrics.activeCount} />
-        <Metric label="In transit" value={metrics.inTransitCount} />
-        <Metric label="At risk" value={metrics.atRiskCount} />
-        <Metric label="Delivered this week" value={metrics.deliveredThisWeekCount} />
+        <Metric icon="package" label="Active" value={metrics.activeCount} />
+        <Metric icon="navigation" label="In transit" value={metrics.inTransitCount} />
+        <Metric icon="alert" label="At risk" value={metrics.atRiskCount} />
+        <Metric icon="check" label="Delivered this week" value={metrics.deliveredThisWeekCount} />
       </div>
       <div className={styles["chartGrid"]}>
         <ChartPanel
@@ -111,9 +112,18 @@ export function ShipmentMetrics({
   );
 }
 
-function Metric({ label, value }: { readonly label: string; readonly value: number }): ReactNode {
+function Metric({
+  icon,
+  label,
+  value,
+}: {
+  readonly icon: IconName;
+  readonly label: string;
+  readonly value: number;
+}): ReactNode {
   return (
     <div aria-label={`${label}: ${String(value)}`} className={styles["metric"]}>
+      <Icon aria-hidden="true" className={styles["metricIcon"]} name={icon} size={18} />
       <span className={styles["metricValue"]}>{value}</span>
       <span className={styles["metricLabel"]}>{label}</span>
     </div>

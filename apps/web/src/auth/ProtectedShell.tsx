@@ -38,7 +38,7 @@ export function ProtectedShell({ children }: { readonly children: ReactNode }): 
         description="Protected routes render only after authentication is ready."
         action={
           <Link to="/sign-in">
-            <Button>Sign in</Button>
+            <Button leadingIcon="user">Sign in</Button>
           </Link>
         }
       />
@@ -52,6 +52,7 @@ export function ProtectedShell({ children }: { readonly children: ReactNode }): 
         description="The internal Convex user row could not be prepared."
         action={
           <Button
+            leadingIcon="refresh"
             onClick={() => {
               setBootstrapState("idle");
             }}

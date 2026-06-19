@@ -1,5 +1,13 @@
 import { copy, testIds } from "@starter/core";
-import { Button, Container, EnvironmentBadge, Screen, ThemeControl } from "@starter/ui-web";
+import {
+  Button,
+  Container,
+  EnvironmentBadge,
+  Icon,
+  Screen,
+  ThemeControl,
+  type IconName,
+} from "@starter/ui-web";
 import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { Suspense, lazy, type ReactNode } from "react";
 import { webConfig } from "../config/env.js";
@@ -71,7 +79,8 @@ function PublicNavigation(): ReactNode {
 function SignedOutPublicLink(): ReactNode {
   return (
     <Link className={styles["navLink"]} to="/sign-in">
-      Sign in
+      <Icon aria-hidden="true" name="user" size={16} />
+      <span>Sign in</span>
     </Link>
   );
 }
@@ -80,10 +89,12 @@ function ProtectedPublicLinks(): ReactNode {
   return (
     <>
       <Link className={styles["navLink"]} to="/app/shipments">
-        Shipments
+        <Icon aria-hidden="true" name="package" size={16} />
+        <span>Shipments</span>
       </Link>
       <Link className={styles["navLink"]} to="/app/profile">
-        Profile
+        <Icon aria-hidden="true" name="user" size={16} />
+        <span>Profile</span>
       </Link>
     </>
   );
@@ -95,14 +106,16 @@ function isCssClassName(value: string | undefined): value is string {
 
 export function RouteActionLink({
   children,
+  leadingIcon,
   to,
 }: {
   readonly children: ReactNode;
+  readonly leadingIcon?: IconName | undefined;
   readonly to: string;
 }): ReactNode {
   return (
     <Link to={to}>
-      <Button>{children}</Button>
+      <Button leadingIcon={leadingIcon}>{children}</Button>
     </Link>
   );
 }

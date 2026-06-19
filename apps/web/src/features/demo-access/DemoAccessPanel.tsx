@@ -1,14 +1,18 @@
-import { Button, ErrorState, LoadingState, Stack } from "@starter/ui-web";
+import { Button, ErrorState, LoadingState, Stack, type IconName } from "@starter/ui-web";
 import type { ReactNode } from "react";
 import type { DemoRole } from "../../convex/api.js";
 import styles from "./demo-access.module.css";
 
 const demoRoleOptions = [
-  { label: "Customer", roles: ["customer"] },
-  { label: "Dispatcher", roles: ["admin"] },
-  { label: "Driver", roles: ["driver"] },
-  { label: "All demo roles", roles: ["customer", "admin", "driver"] },
-] as const satisfies readonly { readonly label: string; readonly roles: readonly DemoRole[] }[];
+  { icon: "user", label: "Customer", roles: ["customer"] },
+  { icon: "gauge", label: "Dispatcher", roles: ["admin"] },
+  { icon: "truck", label: "Driver", roles: ["driver"] },
+  { icon: "shieldCheck", label: "All demo roles", roles: ["customer", "admin", "driver"] },
+] as const satisfies readonly {
+  readonly icon: IconName;
+  readonly label: string;
+  readonly roles: readonly DemoRole[];
+}[];
 
 export type DemoAccessPanelProps = {
   readonly currentRoles: readonly DemoRole[] | undefined;
@@ -47,6 +51,7 @@ export function DemoAccessPanel({
           {demoRoleOptions.map((option) => (
             <Button
               key={option.label}
+              leadingIcon={option.icon}
               loading={isSaving}
               onClick={() => {
                 onSelectRoles(option.roles);

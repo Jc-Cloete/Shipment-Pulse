@@ -1,6 +1,7 @@
 import {
   AlertCircle,
   Archive,
+  ArrowLeft,
   Bell,
   Calendar,
   Camera,
@@ -8,26 +9,36 @@ import {
   ChevronRight,
   CircleHelp,
   Cloud,
+  ClipboardList,
+  Clock,
   Filter,
   Flag,
+  FileText,
   Gauge,
   Layers,
   LoaderCircle,
+  LogOut,
   Map,
+  MapPin,
   Menu,
   Maximize2,
   MoreHorizontal,
   Moon,
+  Navigation,
+  Package,
   Plus,
   RefreshCw,
   Route,
   Search,
   Settings,
+  ShieldCheck,
   Sun,
   Thermometer,
   Truck,
   User,
+  UserCheck,
   Users,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import type {
@@ -97,33 +108,44 @@ import styles from "./primitives.module.css";
 const iconMap = {
   alert: AlertCircle,
   archive: Archive,
+  arrowLeft: ArrowLeft,
   bell: Bell,
   calendar: Calendar,
   camera: Camera,
   check: Check,
   chevronRight: ChevronRight,
   cloud: Cloud,
+  clipboard: ClipboardList,
+  clock: Clock,
+  fileText: FileText,
   filter: Filter,
   flag: Flag,
   gauge: Gauge,
   help: CircleHelp,
   loader: LoaderCircle,
   layers: Layers,
+  logOut: LogOut,
   map: Map,
+  mapPin: MapPin,
   menu: Menu,
   maximize: Maximize2,
   more: MoreHorizontal,
   moon: Moon,
+  navigation: Navigation,
+  package: Package,
   plus: Plus,
   refresh: RefreshCw,
   route: Route,
   search: Search,
   settings: Settings,
+  shieldCheck: ShieldCheck,
   sun: Sun,
   thermometer: Thermometer,
   truck: Truck,
   user: User,
+  userCheck: UserCheck,
   users: Users,
+  x: X,
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof iconMap;
@@ -131,15 +153,19 @@ export type IconName = keyof typeof iconMap;
 export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "disabled"> &
   Partial<ButtonContract> & {
     readonly children: ReactNode;
+    readonly leadingIcon?: IconName | undefined;
+    readonly trailingIcon?: IconName | undefined;
   };
 
 export function Button({
   children,
   className,
   disabled = false,
+  leadingIcon,
   loading = false,
   size = "md",
   tone = "neutral",
+  trailingIcon,
   type = "button",
   variant = "primary",
   ...props
@@ -158,8 +184,30 @@ export function Button({
       type={type}
       {...props}
     >
-      {loading ? <Icon aria-hidden="true" className={css("spin")} name="loader" size={16} /> : null}
+      {loading ? (
+        <Icon
+          aria-hidden="true"
+          className={classNames(css("buttonIcon"), css("spin"))}
+          name="loader"
+          size={buttonIconSize(size)}
+        />
+      ) : leadingIcon === undefined ? null : (
+        <Icon
+          aria-hidden="true"
+          className={css("buttonIcon")}
+          name={leadingIcon}
+          size={buttonIconSize(size)}
+        />
+      )}
       <span className={css("buttonText")}>{children}</span>
+      {loading || trailingIcon === undefined ? null : (
+        <Icon
+          aria-hidden="true"
+          className={css("buttonIcon")}
+          name={trailingIcon}
+          size={buttonIconSize(size)}
+        />
+      )}
     </button>
   );
 }
@@ -603,13 +651,14 @@ export function Stack({ children, gap = "md" }: StackProps): ReactNode {
 export type StateProps = {
   readonly action?: ReactNode;
   readonly description?: ReactNode;
+  readonly icon?: IconName | undefined;
   readonly title: ReactNode;
 };
 
-export function EmptyState({ action, description, title }: StateProps): ReactNode {
+export function EmptyState({ action, description, icon = "help", title }: StateProps): ReactNode {
   return (
     <StateFrame
-      icon="help"
+      icon={icon}
       action={action}
       description={description}
       title={title}
@@ -618,21 +667,25 @@ export function EmptyState({ action, description, title }: StateProps): ReactNod
   );
 }
 
-export function ErrorState({ action, description, title }: StateProps): ReactNode {
+export function ErrorState({ action, description, icon = "alert", title }: StateProps): ReactNode {
   return (
-    <StateFrame
-      icon="alert"
-      action={action}
-      description={description}
-      title={title}
-      tone="danger"
-    />
+    <StateFrame icon={icon} action={action} description={description} title={title} tone="danger" />
   );
 }
 
-export function LoadingState({ description, title }: Omit<StateProps, "action">): ReactNode {
+export function LoadingState({
+  description,
+  icon = "loader",
+  title,
+}: Omit<StateProps, "action">): ReactNode {
   return (
-    <StateFrame icon="loader" description={description} title={title} tone="neutral" spinning />
+    <StateFrame
+      icon={icon}
+      description={description}
+      title={title}
+      tone="neutral"
+      spinning={icon === "loader"}
+    />
   );
 }
 
@@ -1205,6 +1258,7 @@ export type SectionHeaderProps = {
   readonly badge?: ReactNode | undefined;
   readonly description?: ReactNode | undefined;
   readonly expanded?: boolean | undefined;
+  readonly icon?: IconName | undefined;
   readonly id?: string | undefined;
   readonly state?: SectionHeaderState | undefined;
   readonly title: ReactNode;
@@ -1215,6 +1269,7 @@ export function SectionHeader({
   badge,
   description,
   expanded,
+  icon,
   id,
   state = "default",
   title,
@@ -1229,6 +1284,11 @@ export function SectionHeader({
     >
       <div className={css("sectionHeaderText")}>
         <div className={css("sectionHeaderTitleRow")}>
+          {icon === undefined ? null : (
+            <span aria-hidden="true" className={css("sectionIcon")}>
+              <Icon name={icon} size={18} />
+            </span>
+          )}
           <h2 className={css("sectionTitle")} id={id}>
             {title}
           </h2>
@@ -1290,10 +1350,13 @@ export function StatusDot({
 
 export type MetricCardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> &
   Omit<MetricCardContract, "tone"> &
-  Partial<Pick<MetricCardContract, "tone">>;
+  Partial<Pick<MetricCardContract, "tone">> & {
+    readonly icon?: IconName | undefined;
+  };
 
 export function MetricCard({
   className,
+  icon,
   label,
   state = "default",
   tone = "neutral",
@@ -1309,7 +1372,12 @@ export function MetricCard({
       data-state={state}
       {...props}
     >
-      <span className={css("metricLabel")}>{label}</span>
+      <span className={css("metricLabelRow")}>
+        {icon === undefined ? null : (
+          <Icon aria-hidden="true" className={css("metricIcon")} name={icon} size={16} />
+        )}
+        <span className={css("metricLabel")}>{label}</span>
+      </span>
       <span className={css("metricValue")}>{value}</span>
       {trend === undefined ? null : <MetricTrend trend={trend} />}
     </div>
@@ -1806,6 +1874,10 @@ export function Icon({ className, name, size = 20, ...props }: IconProps): React
   return (
     <Component className={className} focusable="false" size={size} strokeWidth={2} {...props} />
   );
+}
+
+function buttonIconSize(size: ButtonSize): number {
+  return size === "sm" ? 14 : 16;
 }
 
 function avatarAccessibleLabel(label: string, state: AvatarState): string {

@@ -130,6 +130,7 @@ function AppShellFrame({
         description={demoOnboardingError}
         action={
           <Button
+            leadingIcon="refresh"
             onClick={() => {
               setDemoOnboardingError(undefined);
               setDemoOnboardingAttempt((currentAttempt) => currentAttempt + 1);

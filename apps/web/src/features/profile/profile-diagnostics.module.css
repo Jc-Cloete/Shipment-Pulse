@@ -12,7 +12,10 @@
   padding: var(--ui-space-lg);
 }
 
-.panel h2 {
+.panelHeading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-xs);
   margin: 0;
 }
 

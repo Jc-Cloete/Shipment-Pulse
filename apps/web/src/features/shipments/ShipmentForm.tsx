@@ -5,7 +5,7 @@ import {
   shipmentPriorities,
   type ShipmentCreateFormValues,
 } from "@starter/domain";
-import { Button, Stack, TextInput, ValidationMessage } from "@starter/ui-web";
+import { Button, Icon, Stack, TextInput, ValidationMessage } from "@starter/ui-web";
 import { useEffect, useMemo, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import {
@@ -224,6 +224,7 @@ export function ShipmentForm({
           disabled={pending}
           id="shipment-delivery-window-start"
           label="Delivery window start"
+          leadingIcon="clock"
           required
           type="datetime-local"
           {...(errors.deliveryWindowStart?.message === undefined
@@ -235,6 +236,7 @@ export function ShipmentForm({
           disabled={pending}
           id="shipment-delivery-window-end"
           label="Delivery window end"
+          leadingIcon="calendar"
           required
           type="datetime-local"
           {...(errors.deliveryWindowEnd?.message === undefined
@@ -261,6 +263,7 @@ export function ShipmentForm({
           disabled={pending}
           id="shipment-contact-reference"
           label="Contact reference"
+          leadingIcon="fileText"
           {...(errors.contactReference?.message === undefined
             ? {}
             : { error: errors.contactReference.message })}
@@ -268,11 +271,22 @@ export function ShipmentForm({
         />
         <ValidationMessage id="shipment-form-error">{formError}</ValidationMessage>
         <div className={styles["formActions"]}>
-          <Button data-testid={testIds.shipments.submitButton} loading={pending} type="submit">
+          <Button
+            data-testid={testIds.shipments.submitButton}
+            leadingIcon="plus"
+            loading={pending}
+            type="submit"
+          >
             {submitLabel}
           </Button>
           {onCancel === undefined ? null : (
-            <Button disabled={pending} onClick={onCancel} type="button" variant="secondary">
+            <Button
+              disabled={pending}
+              leadingIcon="x"
+              onClick={onCancel}
+              type="button"
+              variant="secondary"
+            >
               Cancel
             </Button>
           )}
@@ -294,7 +308,10 @@ function RoutePlanStatus({
   if (routePlan.status === "unavailable") {
     return (
       <div className={styles["routePlanStatus"]} data-status="unavailable">
-        <strong>Route unavailable</strong>
+        <strong className={styles["routePlanTitle"]}>
+          <Icon aria-hidden="true" name="alert" size={16} />
+          <span>Route unavailable</span>
+        </strong>
         <span>{routePlan.reason}</span>
       </div>
     );
@@ -302,7 +319,10 @@ function RoutePlanStatus({
 
   return (
     <div className={styles["routePlanStatus"]} data-status="established">
-      <strong>Route established</strong>
+      <strong className={styles["routePlanTitle"]}>
+        <Icon aria-hidden="true" name="route" size={16} />
+        <span>Route established</span>
+      </strong>
       <span>
         {formatDistance(routePlan.distanceMeters)} · {formatDuration(routePlan.durationSeconds)}
       </span>

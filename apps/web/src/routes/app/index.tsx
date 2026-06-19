@@ -7,7 +7,12 @@ export function AppIndexRoute(): ReactNode {
     <EmptyState
       title="Workspace ready"
       description="The app shell is active. Shipment Pulse routes are ready for customer and operations workflows."
-      action={<RouteActionLink to="/app/shipments">Open shipments</RouteActionLink>}
+      icon="shieldCheck"
+      action={
+        <RouteActionLink leadingIcon="package" to="/app/shipments">
+          Open shipments
+        </RouteActionLink>
+      }
     />
   );
 }

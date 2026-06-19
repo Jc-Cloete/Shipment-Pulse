@@ -68,14 +68,20 @@ describe("web primitives", () => {
         <Button variant="secondary">Save project</Button>
         <Button variant="warning">Acknowledge delay</Button>
         <Button variant="destructive-outline">Arm cancellation</Button>
+        <Button leadingIcon="plus" trailingIcon="chevronRight">
+          Create project
+        </Button>
         <Button disabled>Disabled action</Button>
-        <Button loading>Saving project</Button>
+        <Button leadingIcon="plus" loading trailingIcon="chevronRight">
+          Saving project
+        </Button>
       </Screen>,
     );
 
     expect(screen.getByRole("button", { name: "Save project" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Acknowledge delay" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Arm cancellation" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Create project" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Disabled action" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Saving project" })).toBeDisabled();
   });

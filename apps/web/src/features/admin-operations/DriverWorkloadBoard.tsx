@@ -41,6 +41,7 @@ export function DriverWorkloadBoard({ workloads }: DriverWorkloadBoardProps): Re
       header={
         <SectionHeader
           description="Active driver load against the dispatch planning capacity."
+          icon="users"
           title="Driver workload"
         />
       }
@@ -52,6 +53,7 @@ export function DriverWorkloadBoard({ workloads }: DriverWorkloadBoardProps): Re
           <EmptyState
             title="No active driver workload"
             description="No active driver workload is available."
+            icon="users"
           />
         }
         rows={rows}

@@ -1,5 +1,5 @@
 import { testIds } from "@starter/core";
-import { EnvironmentBadge } from "@starter/ui-web";
+import { EnvironmentBadge, Icon, type IconName } from "@starter/ui-web";
 import type { ReactNode } from "react";
 import type { WebBuildInfo } from "../../config/build-info.js";
 import type { WebPublicConfig } from "../../config/env.js";
@@ -28,7 +28,7 @@ export function ProfileDiagnostics({
   return (
     <section className={styles["diagnostics"]} data-testid={testIds.profile.diagnosticsPanel}>
       <div className={styles["panel"]}>
-        <h2>Account</h2>
+        <PanelHeading icon="user" title="Account" />
         <dl className={styles["definitionList"]}>
           <dt>Provider</dt>
           <dd>{account.provider}</dd>
@@ -40,7 +40,7 @@ export function ProfileDiagnostics({
       </div>
 
       <div className={styles["panel"]}>
-        <h2>Internal user</h2>
+        <PanelHeading icon="shieldCheck" title="Internal user" />
         {internalUser === undefined ? (
           <p className={styles["muted"]}>Loading internal user state.</p>
         ) : internalUser === null ? (
@@ -58,7 +58,7 @@ export function ProfileDiagnostics({
       </div>
 
       <div className={styles["panel"]}>
-        <h2>Environment</h2>
+        <PanelHeading icon="settings" title="Environment" />
         <dl className={styles["definitionList"]}>
           <dt>Mode</dt>
           <dd>
@@ -76,5 +76,20 @@ export function ProfileDiagnostics({
         </dl>
       </div>
     </section>
+  );
+}
+
+function PanelHeading({
+  icon,
+  title,
+}: {
+  readonly icon: IconName;
+  readonly title: string;
+}): ReactNode {
+  return (
+    <h2 className={styles["panelHeading"]}>
+      <Icon aria-hidden="true" name={icon} size={18} />
+      <span>{title}</span>
+    </h2>
   );
 }

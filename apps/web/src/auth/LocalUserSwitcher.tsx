@@ -14,6 +14,7 @@ export function LocalUserSwitcher(): ReactNode {
           <Button
             aria-pressed={selectedUserId === userId}
             key={userId}
+            leadingIcon={selectedUserId === userId ? "userCheck" : "user"}
             onClick={() => {
               setSelectedUserId(userId);
             }}

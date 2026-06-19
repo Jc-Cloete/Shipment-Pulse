@@ -175,6 +175,10 @@
   padding: var(--ui-space-md);
 }
 
+.metricIcon {
+  color: var(--ui-color-text-muted);
+}
+
 .metricValue {
   font-size: 1.75rem;
   font-weight: 800;
@@ -260,6 +264,12 @@
   background: var(--ui-color-surface-raised);
   color: var(--ui-color-text);
   padding: var(--ui-space-sm);
+}
+
+.routePlanTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-xs);
 }
 
 .routePlanStatus strong {

@@ -66,6 +66,7 @@ export function CustomerShipmentDetail({
       <EmptyState
         title="Shipment not found"
         description="This shipment is unavailable from the customer view."
+        icon="package"
       />
     );
   }
@@ -79,11 +80,12 @@ export function CustomerShipmentDetail({
       <HeroHeader
         actions={
           <FormActions align="start" label="Shipment detail actions">
-            <Button onClick={onBack} variant="secondary">
+            <Button leadingIcon="arrowLeft" onClick={onBack} variant="secondary">
               Back to shipments
             </Button>
             {canCustomerArchiveOrCancel(detail.status) ? (
               <Button
+                leadingIcon="archive"
                 loading={pendingArchiveOrCancel}
                 onClick={() => {
                   void onArchiveOrCancel(detail.id);
@@ -152,7 +154,11 @@ export function CustomerShipmentDetail({
           variant="danger"
         />
       )}
-      <Panel aria-label="Route map" header={<SectionHeader title="Route map" />} variant="map">
+      <Panel
+        aria-label="Route map"
+        header={<SectionHeader icon="route" title="Route map" />}
+        variant="map"
+      >
         <ShipmentMap
           checkpoints={detail.routePreview}
           exceptionMarkers={detail.exceptionMarkers ?? []}
@@ -163,7 +169,9 @@ export function CustomerShipmentDetail({
       </Panel>
       <Panel
         aria-label="Delivery window"
-        header={<SectionHeader description={detail.riskReason} title="Delivery window" />}
+        header={
+          <SectionHeader description={detail.riskReason} icon="calendar" title="Delivery window" />
+        }
       >
         <MetadataStrip
           items={[
@@ -185,7 +193,7 @@ export function CustomerShipmentDetail({
       {detail.proofOfDelivery === null ? (
         <Panel
           aria-label="Proof of delivery"
-          header={<SectionHeader title="Proof of delivery" />}
+          header={<SectionHeader icon="camera" title="Proof of delivery" />}
           variant="workflow"
         >
           <p className={styles["timelineMeta"]}>Proof of delivery has not been submitted yet.</p>
@@ -193,7 +201,7 @@ export function CustomerShipmentDetail({
       ) : (
         <Panel
           aria-label="Proof of delivery"
-          header={<SectionHeader title="Proof of delivery" />}
+          header={<SectionHeader icon="camera" title="Proof of delivery" />}
           variant="workflow"
         >
           <MetadataStrip

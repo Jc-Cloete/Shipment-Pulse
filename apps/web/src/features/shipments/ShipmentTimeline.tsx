@@ -21,12 +21,14 @@ export function ShipmentTimeline({
       <TimelineSection
         events={customerEvents}
         label="Customer-visible timeline"
+        icon="user"
         title="Customer-visible"
       />
       {showInternalEvents ? (
         <TimelineSection
           events={internalEvents}
           label="Internal operations timeline"
+          icon="clipboard"
           title="Internal operations"
         />
       ) : null}
@@ -37,14 +39,16 @@ export function ShipmentTimeline({
 function TimelineSection({
   events,
   label,
+  icon,
   title,
 }: {
   readonly events: readonly ShipmentTimelineEvent[];
   readonly label: string;
+  readonly icon: "clipboard" | "user";
   readonly title: string;
 }): ReactNode {
   return (
-    <Panel aria-label={label} header={<SectionHeader title={title} />}>
+    <Panel aria-label={label} header={<SectionHeader icon={icon} title={title} />}>
       <Timeline
         events={events.map((event, index) => ({
           id: `${event.label}-${event.visibility}-${String(event.createdAt)}-${String(index)}`,

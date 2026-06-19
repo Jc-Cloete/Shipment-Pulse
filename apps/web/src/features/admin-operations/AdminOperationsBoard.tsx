@@ -105,6 +105,7 @@ export function AdminOperationsBoard({
       <EmptyState
         title="No active operations"
         description="No shipments are currently visible to the admin board."
+        icon="gauge"
       />
     );
   }
@@ -140,7 +141,7 @@ export function AdminOperationsBoard({
           <ExceptionQueue exceptions={operations.exceptions} />
         </Stack>
         <Stack gap="lg">
-          <Panel header={<SectionHeader title="Control-tower map" />} variant="map">
+          <Panel header={<SectionHeader icon="map" title="Control-tower map" />} variant="map">
             {previewShipment === undefined ? (
               <p className={styles["muted"]}>No shipment route is available.</p>
             ) : (
@@ -219,6 +220,7 @@ function RecentlyUpdatedList({
         <SectionHeader
           badge={<Badge tone="info">{recentShipments.length}</Badge>}
           description="Latest shipment state changes from the live operations feed."
+          icon="clock"
           title="Recently updated"
         />
       }
@@ -272,6 +274,7 @@ function AssignmentBoard({
         <FormActions label={`Assignment actions for ${shipment.referenceCode}`}>
           <Button
             disabled={selectedDriverUserId.length === 0}
+            leadingIcon="userCheck"
             loading={pendingAssignmentShipmentId === shipment.id}
             onClick={() => {
               void onAssignShipment(shipment.id, selectedDriverUserId);
@@ -310,6 +313,7 @@ function AssignmentBoard({
       header={
         <SectionHeader
           description="Assign active shipments to the selected driver without leaving the board."
+          icon="truck"
           title="Driver assignment"
         />
       }
@@ -319,6 +323,7 @@ function AssignmentBoard({
         disabled={driverOptions.length === 0}
         id="admin-driver-select"
         label="Driver"
+        leadingIcon="user"
         onValueChange={setSelectedDriverUserId}
         options={driverOptions.map((driver) => ({
           label: driver.displayName,
@@ -333,6 +338,7 @@ function AssignmentBoard({
           <EmptyState
             title="No assignable shipments"
             description="Delivered shipments are removed from the assignment queue."
+            icon="truck"
           />
         }
         rows={rows}

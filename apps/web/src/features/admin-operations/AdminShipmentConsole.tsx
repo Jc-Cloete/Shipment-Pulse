@@ -150,7 +150,13 @@ export function AdminShipmentConsole({
   }
 
   if (state === "empty" || detail === null) {
-    return <EmptyState title="Shipment not found" description="No admin shipment detail exists." />;
+    return (
+      <EmptyState
+        title="Shipment not found"
+        description="No admin shipment detail exists."
+        icon="package"
+      />
+    );
   }
 
   const actionableException = detail.exceptions.find(
@@ -161,7 +167,7 @@ export function AdminShipmentConsole({
     <section className={styles["section"]}>
       <HeroHeader
         actions={
-          <Button onClick={onBack} variant="secondary">
+          <Button leadingIcon="arrowLeft" onClick={onBack} variant="secondary">
             Back to operations
           </Button>
         }
@@ -195,6 +201,7 @@ export function AdminShipmentConsole({
             header={
               <SectionHeader
                 description="Internal and customer-visible events ordered by occurrence."
+                icon="clipboard"
                 title="Audit waterfall"
               />
             }
@@ -216,7 +223,11 @@ export function AdminShipmentConsole({
           <ShipmentTimeline events={detail.events} />
         </Stack>
         <Stack gap="lg">
-          <Panel header={<SectionHeader description={detail.riskReason} title="Risk breakdown" />}>
+          <Panel
+            header={
+              <SectionHeader description={detail.riskReason} icon="alert" title="Risk breakdown" />
+            }
+          >
             <MetadataStrip
               items={[
                 {
@@ -242,11 +253,15 @@ export function AdminShipmentConsole({
               variant="grid"
             />
           </Panel>
-          <Panel header={<SectionHeader title="Shipment assignment" />} variant="workflow">
+          <Panel
+            header={<SectionHeader icon="truck" title="Shipment assignment" />}
+            variant="workflow"
+          >
             <SelectField
               disabled={pendingAction === "assign" || driverOptions.length === 0}
               id="admin-console-driver"
               label="Driver"
+              leadingIcon="user"
               onValueChange={setSelectedDriverUserId}
               options={driverOptions.map((driver) => ({
                 label: driver.displayName,
@@ -257,6 +272,7 @@ export function AdminShipmentConsole({
             <FormActions label="Assignment actions">
               <Button
                 disabled={selectedDriverUserId.length === 0}
+                leadingIcon="userCheck"
                 loading={pendingAction === "assign"}
                 onClick={() => {
                   void onAssignDriver(selectedDriverUserId);
@@ -266,7 +282,10 @@ export function AdminShipmentConsole({
               </Button>
             </FormActions>
           </Panel>
-          <Panel header={<SectionHeader title="Internal note" />} variant="workflow">
+          <Panel
+            header={<SectionHeader icon="fileText" title="Internal note" />}
+            variant="workflow"
+          >
             <TextArea
               id="admin-internal-note"
               label="Internal note"
@@ -279,6 +298,7 @@ export function AdminShipmentConsole({
             <FormActions label="Internal note actions">
               <Button
                 disabled={internalNote.trim().length === 0}
+                leadingIcon="fileText"
                 loading={pendingAction === "note"}
                 onClick={() => {
                   void onAddInternalNote(internalNote.trim());
@@ -289,10 +309,14 @@ export function AdminShipmentConsole({
               </Button>
             </FormActions>
           </Panel>
-          <Panel header={<SectionHeader title="ETA and customer status" />} variant="workflow">
+          <Panel
+            header={<SectionHeader icon="clock" title="ETA and customer status" />}
+            variant="workflow"
+          >
             <TextInput
               id="admin-current-eta"
               label="Current ETA"
+              leadingIcon="clock"
               onChange={(event) => {
                 setCurrentEta(event.target.value);
               }}
@@ -301,6 +325,7 @@ export function AdminShipmentConsole({
             <SelectField
               id="admin-status"
               label="Status"
+              leadingIcon="filter"
               onValueChange={(value) => {
                 setStatus(value as AdminShipmentDetailView["status"]);
               }}
@@ -312,6 +337,7 @@ export function AdminShipmentConsole({
             />
             <FormActions label="ETA status actions">
               <Button
+                leadingIcon="refresh"
                 loading={pendingAction === "eta"}
                 onClick={() => {
                   void onAdjustEtaAndStatus({
@@ -328,7 +354,10 @@ export function AdminShipmentConsole({
               </Button>
             </FormActions>
           </Panel>
-          <Panel header={<SectionHeader title="Resolve exception" />} variant="workflow">
+          <Panel
+            header={<SectionHeader icon="alert" title="Resolve exception" />}
+            variant="workflow"
+          >
             {actionableException === undefined ? (
               <p className={styles["muted"]}>No open exception is available.</p>
             ) : (
@@ -336,6 +365,7 @@ export function AdminShipmentConsole({
                 <p>{actionableException.description}</p>
                 <FormActions align="start" label="Acknowledge exception actions">
                   <Button
+                    leadingIcon="shieldCheck"
                     loading={pendingAction === "acknowledge"}
                     onClick={() => {
                       void onAcknowledgeException(actionableException.id);
@@ -375,6 +405,7 @@ export function AdminShipmentConsole({
                 <FormActions label="Resolve exception actions">
                   <Button
                     disabled={resolutionNote.trim().length === 0}
+                    leadingIcon="check"
                     loading={pendingAction === "resolve"}
                     onClick={() => {
                       void onResolveException(actionableException.id, {
@@ -405,7 +436,7 @@ const AdminShipmentRouteMap = memo(function AdminShipmentRouteMap({
   const exceptionMarkers = useMemo(() => exceptionMarkersForDetail(detail), [detail]);
 
   return (
-    <Panel header={<SectionHeader title="Route map" />} variant="map">
+    <Panel header={<SectionHeader icon="route" title="Route map" />} variant="map">
       <ShipmentMap
         checkpoints={detail.routePreview}
         exceptionMarkers={exceptionMarkers}
