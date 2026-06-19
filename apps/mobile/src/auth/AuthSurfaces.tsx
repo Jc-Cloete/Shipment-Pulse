@@ -1,3 +1,4 @@
+import { useAuth } from "@clerk/expo";
 import { AuthView } from "@clerk/expo/native";
 import { copy } from "@starter/core";
 import { Button, Container, Screen, Stack } from "@starter/ui-mobile";
@@ -47,9 +48,14 @@ function ClerkAuthScreen({
 }: {
   readonly mode: "signIn" | "signUp" | "signInOrUp";
 }): ReactNode {
+  const { isLoaded, isSignedIn } = useAuth();
   const { resolvedMode } = useTheme();
   const { height } = useWindowDimensions();
   const authFrameHeight = Math.max(520, height - 128);
+
+  if (isLoaded && isSignedIn) {
+    return <Redirect href="/(app)/home" />;
+  }
 
   return (
     <Screen mode={resolvedMode}>

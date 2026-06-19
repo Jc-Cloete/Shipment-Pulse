@@ -3,20 +3,30 @@ import { StyleSheet } from "react-native";
 import { SignInScreen, SignUpScreen } from "./AuthSurfaces";
 import { ThemeProvider } from "../theme/ThemeProvider";
 
+const mockUseAuth = jest.fn(() => ({
+  isLoaded: true,
+  isSignedIn: false,
+}));
+
 jest.mock("../config/mobile-env", () => ({
   mobileConfig: {
     appEnv: "staging",
   },
 }));
 
+jest.mock("@clerk/expo", () => ({
+  useAuth: () => mockUseAuth(),
+}));
+
 jest.mock("expo-router", () => {
   const React = jest.requireActual<typeof import("react")>("react");
+  const { Text } = jest.requireActual<typeof import("react-native")>("react-native");
 
   return {
     Link: ({ children }: { readonly children: React.ReactNode }) =>
       React.createElement(React.Fragment, null, children),
     Redirect: ({ href }: { readonly href: string }) =>
-      React.createElement(React.Fragment, null, `Redirect to ${href}`),
+      React.createElement(Text, { testID: "auth-redirect" }, `Redirect to ${href}`),
   };
 });
 
@@ -47,6 +57,13 @@ jest.mock(
 );
 
 describe("AuthSurfaces", () => {
+  beforeEach(() => {
+    mockUseAuth.mockReturnValue({
+      isLoaded: true,
+      isSignedIn: false,
+    });
+  });
+
   it("renders Clerk native sign-in instead of the old placeholder outside local/test", async () => {
     const { getByTestId, queryByText } = await render(
       <ThemeProvider>
@@ -60,6 +77,22 @@ describe("AuthSurfaces", () => {
     };
     expect(authFrameStyle.height).toBeGreaterThan(0);
     expect(queryByText("Clerk Expo auth is active for this environment.")).toBeNull();
+  });
+
+  it("redirects signed-in Clerk users out of the sign-in route", async () => {
+    mockUseAuth.mockReturnValue({
+      isLoaded: true,
+      isSignedIn: true,
+    });
+
+    const { getByText, queryByTestId } = await render(
+      <ThemeProvider>
+        <SignInScreen />
+      </ThemeProvider>,
+    );
+
+    expect(getByText("Redirect to /(app)/home")).toBeTruthy();
+    expect(queryByTestId("clerk-auth-view-signIn")).toBeNull();
   });
 
   it("renders Clerk native sign-up instead of a custom local form outside local/test", async () => {
