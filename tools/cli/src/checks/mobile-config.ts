@@ -14,7 +14,12 @@ const sensitivePermissionMarkers = [
   "NSLocationAlwaysAndWhenInUseUsageDescription",
   "android.permission.CAMERA",
   "android.permission.RECORD_AUDIO",
+] as const;
+
+const requiredBlockedAndroidPermissions = [
+  "android.permission.ACCESS_COARSE_LOCATION",
   "android.permission.ACCESS_FINE_LOCATION",
+  "android.permission.ACCESS_WIFI_STATE",
 ] as const;
 
 export function checkMobileConfig(root: string): readonly CheckResult[] {
@@ -43,6 +48,20 @@ export function checkMobileConfig(root: string): readonly CheckResult[] {
       sensitivePermissionMarkers.some((marker) => appConfig.includes(marker))
         ? failingCheck("mobile-config", "mobile app config contains a sensitive permission marker")
         : passingCheck("mobile-config", "mobile app config has no sensitive permission markers"),
+    );
+    const missingBlockedPermissions = requiredBlockedAndroidPermissions.filter(
+      (permission) => !appConfig.includes(`"${permission}"`),
+    );
+    checks.push(
+      missingBlockedPermissions.length === 0
+        ? passingCheck(
+            "mobile-config",
+            "mobile app blocks transitive Android location/Wi-Fi permissions",
+          )
+        : failingCheck(
+            "mobile-config",
+            `mobile app must block transitive Android location/Wi-Fi permissions: ${missingBlockedPermissions.join(", ")}`,
+          ),
     );
   }
 

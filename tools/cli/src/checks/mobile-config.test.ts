@@ -11,7 +11,10 @@ describe("checkMobileConfig", () => {
     writeFixtureFile(
       root,
       "apps/mobile/app.config.ts",
-      'const config = { readMobilePublicConfig, permissions: [], jsEngine: "hermes", plugins: ["expo-secure-store"] };\n',
+      [
+        'const productionBlockedAndroidPermissions = ["android.permission.ACCESS_COARSE_LOCATION", "android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_WIFI_STATE"];',
+        'const config = { readMobilePublicConfig, permissions: [], jsEngine: "hermes", plugins: ["expo-secure-store"] };',
+      ].join("\n"),
     );
     writeFixtureFile(
       root,

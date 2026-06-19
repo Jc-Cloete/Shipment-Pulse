@@ -55,7 +55,8 @@ Standalone native builds embed the validated public mobile config in Expo Consta
 runtime code reads that embedded config before falling back to raw env so release APKs do not fall
 back to local defaults after Metro/Gradle bundling.
 Staging and production native builds also block unneeded Android permissions merged by development
-libraries, while local/test builds keep the dev-client manifest intact for local simulator work.
+and map libraries, including transitive device-location permissions, while local/test builds keep
+the dev-client manifest intact for local simulator work.
 
 Local/test defaults:
 

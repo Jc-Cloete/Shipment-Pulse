@@ -14,6 +14,9 @@ const mobileEnv = require("./src/config/mobile-env.ts") as typeof import("./src/
 const configPlugins = require("expo/config-plugins") as typeof import("expo/config-plugins");
 
 const productionBlockedAndroidPermissions = [
+  "android.permission.ACCESS_COARSE_LOCATION",
+  "android.permission.ACCESS_FINE_LOCATION",
+  "android.permission.ACCESS_WIFI_STATE",
   "android.permission.READ_EXTERNAL_STORAGE",
   "android.permission.SYSTEM_ALERT_WINDOW",
   "android.permission.USE_BIOMETRIC",
