@@ -8,6 +8,16 @@ type ExpoConfigWithRuntimeEngine = ExpoConfig & {
 const mobileEnv = require("./src/config/mobile-env.ts") as typeof import("./src/config/mobile-env");
 const configPlugins = require("expo/config-plugins") as typeof import("expo/config-plugins");
 
+const productionBlockedAndroidPermissions = [
+  "android.permission.READ_EXTERNAL_STORAGE",
+  "android.permission.SYSTEM_ALERT_WINDOW",
+  "android.permission.USE_BIOMETRIC",
+  "android.permission.USE_FINGERPRINT",
+  "android.permission.VIBRATE",
+  "android.permission.WRITE_EXTERNAL_STORAGE",
+  "android.permission.REORDER_TASKS",
+] as const;
+
 function appConfig(context: ConfigContext): ExpoConfig {
   const config = mobileEnv.readMobilePublicConfig();
 
@@ -30,6 +40,9 @@ function appConfig(context: ConfigContext): ExpoConfig {
       ...context.config.android,
       package: config.androidPackage,
       permissions: [],
+      ...(config.appEnv === "local" || config.appEnv === "test"
+        ? {}
+        : { blockedPermissions: [...productionBlockedAndroidPermissions] }),
     },
     plugins: ["expo-router", "expo-secure-store", ["@clerk/expo", { appleSignIn: false }]],
     extra: {
@@ -37,6 +50,7 @@ function appConfig(context: ConfigContext): ExpoConfig {
       appEnv: config.appEnv,
       convexUrl: config.convexUrl,
       localAuthUrl: config.localAuthUrl,
+      mobileConfig: config,
       telemetryCollectorUrl: config.telemetryCollectorUrl,
       eas: config.easProjectId === undefined ? undefined : { projectId: config.easProjectId },
     },

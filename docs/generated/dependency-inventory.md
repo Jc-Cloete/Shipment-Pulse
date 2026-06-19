@@ -38,6 +38,7 @@
 | `@types/react-dom`                  | `19.2.3`      | root                                                                     | devDependencies | dev     | MIT            | none         |
 | `@vitejs/plugin-react`              | `6.0.2`       | root                                                                     | devDependencies | dev     | MIT            | none         |
 | `axe-core`                          | `4.11.4`      | root                                                                     | devDependencies | dev     | MPL-2.0        | none         |
+| `babel-preset-expo`                 | `56.0.15`     | @starter/mobile                                                          | devDependencies | dev     | MIT            | none         |
 | `better-sqlite3`                    | `12.10.0`     | @starter/telemetry-collector, root                                       | dependencies    | runtime | MIT            | approved     |
 | `convex`                            | `1.41.0`      | @starter/mobile, @starter/web, root                                      | dependencies    | runtime | Apache-2.0     | none         |
 | `convex-test`                       | `0.0.53`      | root                                                                     | devDependencies | dev     | Apache-2.0     | none         |
@@ -49,6 +50,7 @@
 | `eslint-plugin-import-x`            | `4.16.2`      | root                                                                     | devDependencies | dev     | MIT            | none         |
 | `expo`                              | `56.0.11`     | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
 | `expo-auth-session`                 | `56.0.14`     | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
+| `expo-constants`                    | `56.0.18`     | @starter/mobile                                                          | dependencies    | runtime | MIT            | none         |
 | `expo-dev-client`                   | `56.0.20`     | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
 | `expo-linking`                      | `56.0.14`     | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
 | `expo-router`                       | `56.2.10`     | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |

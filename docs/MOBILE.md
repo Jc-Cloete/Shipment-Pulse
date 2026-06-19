@@ -51,6 +51,11 @@ EAS local builds are not the same as local EAS Workflow execution. `eas build --
 ## Configuration
 
 `apps/mobile/app.config.ts` is typed and delegates public runtime config to `apps/mobile/src/config/mobile-env.ts`.
+Standalone native builds embed the validated public mobile config in Expo Constants `extra.mobileConfig`;
+runtime code reads that embedded config before falling back to raw env so release APKs do not fall
+back to local defaults after Metro/Gradle bundling.
+Staging and production native builds also block unneeded Android permissions merged by development
+libraries, while local/test builds keep the dev-client manifest intact for local simulator work.
 
 Local/test defaults:
 

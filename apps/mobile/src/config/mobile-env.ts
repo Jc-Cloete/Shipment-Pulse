@@ -36,7 +36,95 @@ export type MobileFeatureFlagSet = {
 export const mobileConfig = readMobilePublicConfig();
 
 export function readMobilePublicConfig(): MobilePublicConfig {
-  return readMobilePublicConfigFromRawEnv(process.env);
+  return (
+    readMobilePublicConfigFromExpoExtra(readExpoConstantsExtra()) ??
+    readMobilePublicConfigFromRawEnv(process.env)
+  );
+}
+
+export function readMobilePublicConfigFromExpoExtra(
+  extra: unknown,
+): MobilePublicConfig | undefined {
+  const extraRecord = recordFromUnknown(extra);
+  const embeddedConfig = recordFromUnknown(extraRecord?.["mobileConfig"]);
+
+  if (embeddedConfig === undefined) {
+    return undefined;
+  }
+
+  return readMobilePublicConfigFromEmbeddedConfig(embeddedConfig);
+}
+
+export function readMobilePublicConfigFromEmbeddedConfig(
+  embeddedConfig: Record<string, unknown>,
+): MobilePublicConfig {
+  const appEnv = parseAppEnv(requiredEmbeddedString(embeddedConfig, "appEnv"));
+  const androidPackage = requiredEmbeddedString(embeddedConfig, "androidPackage");
+  const appName = requiredEmbeddedString(embeddedConfig, "appName");
+  const build = requiredRecord(embeddedConfig, "build");
+  const clerkPublishableKey = optionalEmbeddedString(embeddedConfig, "clerkPublishableKey");
+  const convexUrl = requiredEmbeddedString(embeddedConfig, "convexUrl");
+  const easProjectId = optionalEmbeddedString(embeddedConfig, "easProjectId");
+  const featureFlags = requiredRecord(embeddedConfig, "featureFlags");
+  const iosBundleIdentifier = requiredEmbeddedString(embeddedConfig, "iosBundleIdentifier");
+  const localAuthUrl = optionalEmbeddedString(embeddedConfig, "localAuthUrl");
+  const scheme = requiredEmbeddedString(embeddedConfig, "scheme");
+  const slug = requiredEmbeddedString(embeddedConfig, "slug");
+  const telemetryCollectorUrl = optionalEmbeddedString(embeddedConfig, "telemetryCollectorUrl");
+
+  if ((appEnv === "staging" || appEnv === "production") && clerkPublishableKey === undefined) {
+    throw new Error("extra.mobileConfig.clerkPublishableKey is required outside local/test");
+  }
+
+  validateSlug(slug);
+  validateScheme(scheme);
+  validateBundleIdentifier(iosBundleIdentifier, "iOS bundle identifier");
+  validateBundleIdentifier(androidPackage, "Android package");
+
+  return {
+    androidPackage,
+    appEnv,
+    appName,
+    build: {
+      builtAt: requiredEmbeddedString(build, "builtAt"),
+      commit: requiredEmbeddedString(build, "commit"),
+      version: requiredEmbeddedString(build, "version"),
+    },
+    ...(clerkPublishableKey === undefined ? {} : { clerkPublishableKey }),
+    convexUrl,
+    ...(easProjectId === undefined ? {} : { easProjectId }),
+    featureFlags: {
+      componentGallery: requiredEmbeddedBoolean(featureFlags, "componentGallery"),
+      demoMode: requiredEmbeddedBoolean(featureFlags, "demoMode"),
+      localTraceViewerLink: requiredEmbeddedBoolean(featureFlags, "localTraceViewerLink"),
+    },
+    iosBundleIdentifier,
+    ...(localAuthUrl === undefined ? {} : { localAuthUrl }),
+    scheme,
+    slug,
+    ...(telemetryCollectorUrl === undefined ? {} : { telemetryCollectorUrl }),
+    usesDevelopmentClerkKey:
+      optionalEmbeddedBoolean(embeddedConfig, "usesDevelopmentClerkKey") ??
+      clerkPublishableKey?.startsWith("pk_test_") === true,
+  };
+}
+
+function readExpoConstantsExtra(): unknown {
+  try {
+    // Expo config evaluation runs this file in Node, where expo-constants cannot be statically imported.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const constantsModule = require("expo-constants") as {
+      readonly default?: {
+        readonly expoConfig?: { readonly extra?: unknown } | null;
+      };
+      readonly expoConfig?: { readonly extra?: unknown } | null;
+    };
+    const constants = constantsModule.default ?? constantsModule;
+
+    return constants.expoConfig?.extra;
+  } catch {
+    return undefined;
+  }
 }
 
 export function readMobilePublicConfigFromRawEnv(
@@ -167,6 +255,67 @@ function resolveBooleanOverride(value: string | undefined, defaultValue: boolean
 function resolveTelemetryCollectorUrl(value: string | undefined): string | undefined {
   if (value === undefined || value === "disabled") {
     return undefined;
+  }
+
+  return value;
+}
+
+function recordFromUnknown(value: unknown): Record<string, unknown> | undefined {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return undefined;
+  }
+
+  return value as Record<string, unknown>;
+}
+
+function requiredRecord(record: Record<string, unknown>, name: string): Record<string, unknown> {
+  const value = recordFromUnknown(record[name]);
+
+  if (value === undefined) {
+    throw new Error(`extra.mobileConfig.${name} is required`);
+  }
+
+  return value;
+}
+
+function optionalEmbeddedString(record: Record<string, unknown>, name: string): string | undefined {
+  const value = record[name];
+
+  if (typeof value !== "string" || value.length === 0) {
+    return undefined;
+  }
+
+  return value;
+}
+
+function requiredEmbeddedString(record: Record<string, unknown>, name: string): string {
+  const value = optionalEmbeddedString(record, name);
+
+  if (value === undefined) {
+    throw new Error(`extra.mobileConfig.${name} is required`);
+  }
+
+  return value;
+}
+
+function optionalEmbeddedBoolean(
+  record: Record<string, unknown>,
+  name: string,
+): boolean | undefined {
+  const value = record[name];
+
+  if (typeof value !== "boolean") {
+    return undefined;
+  }
+
+  return value;
+}
+
+function requiredEmbeddedBoolean(record: Record<string, unknown>, name: string): boolean {
+  const value = optionalEmbeddedBoolean(record, name);
+
+  if (value === undefined) {
+    throw new Error(`extra.mobileConfig.${name} is required`);
   }
 
   return value;
