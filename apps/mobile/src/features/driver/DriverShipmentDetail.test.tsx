@@ -1,6 +1,7 @@
 import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { testIds } from "@starter/core";
 import type { ComponentProps } from "react";
+import { StyleSheet, type ViewStyle } from "react-native";
 import { DriverShipmentDetail } from "./DriverShipmentDetail";
 import type {
   DriverShipmentDetailView,
@@ -62,6 +63,10 @@ describe("DriverShipmentDetail", () => {
     expect(detail.getByText("Road route")).toBeTruthy();
     expect(detail.getByText(/4\.2 km/u)).toBeTruthy();
     expect(detail.getByText(/OSRM/u)).toBeTruthy();
+    const mapSurfaceStyle = StyleSheet.flatten(
+      detail.getByTestId("driver-shipment-map-surface").props["style"],
+    ) as ViewStyle;
+    expect(mapSurfaceStyle.height).toBe(240);
     expect(detail.getByLabelText(/Next action, Complete Stellenbosch Store/u)).toBeTruthy();
     expect(detail.getByLabelText("Driver stop list")).toBeTruthy();
     expect(
@@ -71,6 +76,30 @@ describe("DriverShipmentDetail", () => {
     ).toMatchObject({
       selected: true,
     });
+  });
+
+  it("reports native map touch activity so the parent page can stop fighting map gestures", async () => {
+    const onRouteMapTouchActiveChange = jest.fn();
+    const detail = await render(
+      <DriverShipmentDetail
+        {...defaultProps({ onRouteMapTouchActiveChange })}
+        detail={shipmentDetail}
+        state="ready"
+      />,
+    );
+    const mapSurface = detail.getByTestId("driver-shipment-map-surface");
+
+    await act(async () => {
+      await fireEvent(mapSurface, "touchStart");
+      await fireEvent(mapSurface, "touchEnd");
+      await fireEvent(mapSurface, "touchStart");
+      await fireEvent(mapSurface, "touchCancel");
+    });
+
+    expect(onRouteMapTouchActiveChange).toHaveBeenNthCalledWith(1, true);
+    expect(onRouteMapTouchActiveChange).toHaveBeenNthCalledWith(2, false);
+    expect(onRouteMapTouchActiveChange).toHaveBeenNthCalledWith(3, true);
+    expect(onRouteMapTouchActiveChange).toHaveBeenNthCalledWith(4, false);
   });
 
   it("submits checkpoint completion and shows pending/success states", async () => {

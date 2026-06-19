@@ -635,15 +635,22 @@ export function ValidationMessage({ children }: ValidationMessageProps): ReactNo
 export type ScreenProps = {
   readonly children: ReactNode;
   readonly mode?: Exclude<ThemeMode, "system"> | undefined;
+  readonly scrollEnabled?: boolean | undefined;
   readonly testID?: string | undefined;
 };
 
-export function Screen({ children, mode = "light", testID }: ScreenProps): ReactNode {
+export function Screen({
+  children,
+  mode = "light",
+  scrollEnabled = true,
+  testID,
+}: ScreenProps): ReactNode {
   const theme = mode === "dark" ? darkMobileTheme : lightMobileTheme;
   return (
     <ScrollView
       contentContainerStyle={styles.screenContent}
       keyboardShouldPersistTaps="handled"
+      scrollEnabled={scrollEnabled}
       style={[styles.screen, themedSurface(theme)]}
       testID={testID}
     >
@@ -1235,7 +1242,16 @@ export function RouteMapFrame({
       ]}
       testID={testID}
     >
-      <View style={[styles.routeMapViewport, routeMapViewportThemeStyle(theme)]}>{children}</View>
+      <View
+        style={[
+          styles.routeMapViewport,
+          routeMapViewportThemeStyle(theme),
+          routeMapViewportVariantStyle(variant),
+        ]}
+        testID={testID === undefined ? undefined : `${testID}.viewport`}
+      >
+        {children}
+      </View>
       {controls === undefined ? null : <View style={styles.routeMapControls}>{controls}</View>}
       {legend === undefined ? null : <View style={styles.routeMapLegendSlot}>{legend}</View>}
     </View>
@@ -2315,6 +2331,15 @@ function routeMapVariantStyle(
   }
   if (variant === "shipmentDetail") {
     return styles.routeMapShipmentDetail;
+  }
+  return undefined;
+}
+
+function routeMapViewportVariantStyle(
+  variant: NonNullable<RouteMapFrameContract["variant"]>,
+): StyleProp<ViewStyle> {
+  if (variant === "shipmentDetail") {
+    return styles.routeMapViewportShipmentDetail;
   }
   return undefined;
 }
@@ -3774,7 +3799,7 @@ const styles = StyleSheet.create({
     minHeight: 260,
   },
   routeMapShipmentDetail: {
-    minHeight: 240,
+    minHeight: 0,
   },
   routeMapStale: {
     opacity: 0.86,
@@ -3786,6 +3811,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     minHeight: "100%",
     padding: lightMobileTheme.space.xl,
+  },
+  routeMapViewportShipmentDetail: {
+    alignItems: "stretch",
+    justifyContent: "flex-start",
+    minHeight: 0,
+    padding: 0,
   },
   pagination: {
     alignItems: "center",

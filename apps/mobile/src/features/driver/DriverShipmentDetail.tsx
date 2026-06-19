@@ -43,6 +43,7 @@ export type DriverShipmentDetailProps = {
   readonly detail: DriverShipmentDetailView | null;
   readonly onCompleteCheckpoint: (checkpointId: string) => Promise<void>;
   readonly onReportIssue: (values: IssueReportValues) => Promise<void>;
+  readonly onRouteMapTouchActiveChange?: ((active: boolean) => void) | undefined;
   readonly onSubmitProofOfDelivery: (values: ProofOfDeliveryValues) => Promise<void>;
   readonly pendingAction?: DriverPendingAction | undefined;
   readonly state: DriverShipmentState;
@@ -53,6 +54,7 @@ export function DriverShipmentDetail({
   detail,
   onCompleteCheckpoint,
   onReportIssue,
+  onRouteMapTouchActiveChange,
   onSubmitProofOfDelivery,
   pendingAction,
   state,
@@ -109,6 +111,7 @@ export function DriverShipmentDetail({
         routeGeometry={detail.routeGeometry}
         routeProvider={detail.routeProvider}
         routeStatus={detail.routeStatus}
+        onRouteMapTouchActiveChange={onRouteMapTouchActiveChange}
       />
       <ActionCard
         action={
@@ -208,9 +211,11 @@ function DriverRouteStrip({
   routeGeometry,
   routeProvider,
   routeStatus,
+  onRouteMapTouchActiveChange,
 }: {
   readonly checkpoints: readonly DriverCheckpoint[];
   readonly currentCheckpointId: string | undefined;
+  readonly onRouteMapTouchActiveChange?: ((active: boolean) => void) | undefined;
   readonly routeDistanceMeters: number | undefined;
   readonly routeDurationSeconds: number | undefined;
   readonly routeFailureReason: string | undefined;
@@ -383,6 +388,7 @@ function DriverRouteStrip({
         label="Driver route map"
         mapProvider={mobileConfig.mapProvider}
         mapViewCommand={mapViewCommand}
+        onTouchActiveChange={onRouteMapTouchActiveChange}
         resolvedTheme={resolvedMode}
         routeGeometry={effectiveRouteGeometry}
         routeSummary={routeSummary}

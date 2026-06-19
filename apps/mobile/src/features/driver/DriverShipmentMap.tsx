@@ -8,7 +8,7 @@ import {
   type MapRef,
 } from "@maplibre/maplibre-react-native";
 import { Badge, useMobileTheme } from "@starter/ui-mobile";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { MobileMapProviderConfig } from "../../config/mobile-env";
 import { buildDriverShipmentMapData } from "./driver-shipment-map-data";
@@ -25,6 +25,7 @@ export type DriverShipmentMapProps = {
   readonly label: string;
   readonly mapProvider: MobileMapProviderConfig;
   readonly mapViewCommand?: MapViewCommand | undefined;
+  readonly onTouchActiveChange?: ((active: boolean) => void) | undefined;
   readonly resolvedTheme: "dark" | "light";
   readonly routeGeometry?: readonly DriverCheckpoint["coordinates"][] | undefined;
   readonly routeSummary: string;
@@ -41,6 +42,7 @@ export function DriverShipmentMap({
   label,
   mapProvider,
   mapViewCommand,
+  onTouchActiveChange,
   resolvedTheme,
   routeGeometry,
   routeSummary,
@@ -94,6 +96,14 @@ export function DriverShipmentMap({
     });
   }, [bounds, canRenderNativeMap, mapViewCommand]);
 
+  const handleTouchStart = useCallback(() => {
+    onTouchActiveChange?.(true);
+  }, [onTouchActiveChange]);
+
+  const handleTouchEnd = useCallback(() => {
+    onTouchActiveChange?.(false);
+  }, [onTouchActiveChange]);
+
   if (!canRenderNativeMap) {
     return (
       <View
@@ -119,7 +129,13 @@ export function DriverShipmentMap({
   }
 
   return (
-    <View style={styles.mapSurface}>
+    <View
+      onTouchCancel={handleTouchEnd}
+      onTouchEnd={handleTouchEnd}
+      onTouchStart={handleTouchStart}
+      style={styles.mapSurface}
+      testID="driver-shipment-map-surface"
+    >
       <MapLibreMap
         accessibilityLabel={label}
         androidView="texture"
@@ -127,6 +143,7 @@ export function DriverShipmentMap({
         attributionPosition={{ bottom: 8, right: 8 }}
         compass
         compassPosition={{ top: 10, right: 10 }}
+        dragPan
         logo={false}
         mapStyle={styleUrl}
         onDidFailLoadingMap={() => {
@@ -136,6 +153,9 @@ export function DriverShipmentMap({
         scaleBar={false}
         style={styles.map}
         testID="driver-shipment-native-map"
+        touchPitch={false}
+        touchRotate={false}
+        touchZoom
         tintColor={theme.color.primary}
       >
         <Camera
@@ -322,7 +342,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderWidth: StyleSheet.hairlineWidth,
     gap: 8,
-    height: 320,
+    height: 240,
     justifyContent: "center",
     padding: 20,
     width: "100%",
@@ -338,7 +358,7 @@ const styles = StyleSheet.create({
   },
   mapSurface: {
     alignSelf: "stretch",
-    height: 320,
+    height: 240,
     overflow: "hidden",
     position: "relative",
     width: "100%",
@@ -348,7 +368,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     gap: 2,
     left: 12,
-    maxWidth: "62%",
+    maxWidth: "54%",
     paddingHorizontal: 10,
     paddingVertical: 8,
     position: "absolute",

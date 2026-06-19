@@ -43,7 +43,7 @@ import {
 
 describe("mobile UI primitives", () => {
   it("renders screen content inside a keyboard-friendly scroll container", async () => {
-    const { getByTestId, getByText } = await render(
+    const { getByTestId, getByText, rerender } = await render(
       <Screen testID="mobile-screen">
         <Text>Driver route actions</Text>
       </Screen>,
@@ -56,7 +56,16 @@ describe("mobile UI primitives", () => {
 
     expect(getByText("Driver route actions")).toBeTruthy();
     expect(screen.props["keyboardShouldPersistTaps"]).toBe("handled");
+    expect(screen.props["scrollEnabled"]).toBe(true);
     expect(screenContentStyle.paddingBottom).toBe(lightMobileTheme.space.xxl * 2);
+
+    await rerender(
+      <Screen scrollEnabled={false} testID="mobile-screen">
+        <Text>Driver route actions</Text>
+      </Screen>,
+    );
+
+    expect(getByTestId("mobile-screen").props["scrollEnabled"]).toBe(false);
   });
 
   it("renders button role, label, disabled, and loading state", async () => {
@@ -696,6 +705,29 @@ describe("mobile UI primitives", () => {
     });
 
     expect(onFullscreen).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps shipment detail route maps compact around the native viewport", async () => {
+    const { getByTestId } = await render(
+      <RouteMapFrame
+        label="Shipment detail route map"
+        testID="shipment-route-map"
+        variant="shipmentDetail"
+      >
+        <Text>Native map preview</Text>
+      </RouteMapFrame>,
+    );
+
+    const routeFrameStyle = StyleSheet.flatten(
+      getByTestId("shipment-route-map").props["style"],
+    ) as ViewStyle;
+    const viewportStyle = StyleSheet.flatten(
+      getByTestId("shipment-route-map.viewport").props["style"],
+    ) as ViewStyle;
+
+    expect(routeFrameStyle.minHeight).toBe(0);
+    expect(viewportStyle.minHeight).toBe(0);
+    expect(viewportStyle.padding).toBe(0);
   });
 
   it("themes route map surfaces for dark mode", async () => {

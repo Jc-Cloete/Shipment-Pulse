@@ -131,7 +131,9 @@ Customer shipment tracking is intentionally out of scope for mobile v0. Checkpoi
   geometry is treated as checkpoint metadata and triggers the configured OSRM route fetch instead of
   being drawn as final route geometry. It does not draw checkpoint-derived route lines when route
   geometry is absent or route fetching fails; it shows route unavailable over the known markers
-  instead.
+  instead. The shipment-detail map uses a compact native viewport and temporarily disables the
+  parent page scroll while the map is being touched so MapLibre pan gestures do not fight the
+  surrounding route page.
 - The driver issue form defaults to `traffic_delay` / `medium` and validates safe note text before submitting.
 - The proof-of-delivery form captures a recipient name and signature-on-file confirmation only. v0 does not request camera, location, microphone, or photo-library permissions.
 - Mobile local/test auth defaults to `test-driver`, keeping the driver app focused on field workflows. Customer tracking remains web-only for v0.

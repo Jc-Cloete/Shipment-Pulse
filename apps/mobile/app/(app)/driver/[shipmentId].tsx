@@ -34,6 +34,7 @@ export default function DriverShipmentDetailRoute(): ReactNode {
   const submitProofOfDelivery = useMutation(mobileApi.shipments.submitProofOfDelivery);
   const [pendingAction, setPendingAction] = useState<DriverPendingAction>();
   const [actionMessage, setActionMessage] = useState<DriverActionMessage>();
+  const [scrollEnabled, setScrollEnabled] = useState(true);
   const driverDetail = useMemo(() => {
     return detail === undefined || detail === null ? detail : shipmentDetailToDriverDetail(detail);
   }, [detail]);
@@ -53,7 +54,7 @@ export default function DriverShipmentDetailRoute(): ReactNode {
   }, [driverDetail, routeOrScreen, shipmentId, telemetry]);
 
   return (
-    <Screen mode={resolvedMode}>
+    <Screen mode={resolvedMode} scrollEnabled={scrollEnabled}>
       <Container>
         <DriverShipmentDetail
           actionMessage={actionMessage}
@@ -99,6 +100,9 @@ export default function DriverShipmentDetailRoute(): ReactNode {
               });
               setActionMessage({ source: "issue", text: "Issue reported.", tone: "success" });
             });
+          }}
+          onRouteMapTouchActiveChange={(active) => {
+            setScrollEnabled(!active);
           }}
           onSubmitProofOfDelivery={async (values: ProofOfDeliveryValues) => {
             await runAction("pod", async () => {
