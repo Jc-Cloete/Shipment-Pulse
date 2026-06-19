@@ -387,6 +387,22 @@ Acceptance criteria:
 
 These are valid future extensions, but they should not dilute the demo baseline.
 
+## Public Case Study Page
+
+The public web app exposes `/docs` as the first case-study surface. It is available without sign-in
+and should read as a portfolio documentation page, not a direct pitch to a specific company or
+private contact.
+
+The page should make these boundaries clear:
+
+- the 8-10 hour hands-on window applies to the Shipment Pulse product layer, not the personal
+  rapid-development template underneath it
+- the template is a work-in-progress free-time experiment that Shipment Pulse field-tested
+- the demo is not static mockup data: it has backend state, role boundaries, live product routes,
+  driver mobile workflows, route behavior, telemetry, and verification around it
+- exact scale claims require separate load/provider evidence, so public copy should frame scale as
+  production-shaped architecture and operational next work rather than a benchmark
+
 ## Portfolio Demo Script
 
 Recommended demo path:

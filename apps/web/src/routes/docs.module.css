@@ -1,0 +1,280 @@
+.docsRoute {
+  display: grid;
+  gap: var(--ui-space-xl);
+  padding-block-end: var(--ui-space-xl);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(360px, 1.05fr);
+  gap: var(--ui-space-xl);
+  align-items: center;
+  min-height: min(720px, calc(100vh - 112px));
+}
+
+.heroCopy {
+  display: grid;
+  gap: var(--ui-space-lg);
+  align-content: center;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-eyebrow);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  max-width: 920px;
+  margin: 0;
+  font-size: 4rem;
+  line-height: 0.96;
+}
+
+.heroLead {
+  max-width: 760px;
+  margin: 0;
+  color: var(--ui-color-text-secondary, var(--ui-color-text));
+  font-size: 1.1875rem;
+  line-height: 1.6;
+}
+
+.heroNote,
+.twoColumn p,
+.architectureGrid p,
+.proofCard p,
+.workflowSurface p,
+.evidenceGroup li,
+.productLink span span {
+  color: var(--ui-color-text-muted);
+  line-height: 1.65;
+}
+
+.heroNote {
+  max-width: 760px;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-sm);
+  align-items: center;
+}
+
+.primaryAction,
+.secondaryAction {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--ui-radius-md);
+  font-weight: 800;
+  padding: 0 var(--ui-space-md);
+  text-decoration: none;
+}
+
+.primaryAction {
+  background: var(--ui-color-primary);
+  color: var(--ui-color-primary-text);
+}
+
+.secondaryAction {
+  border: 1px solid var(--ui-color-border);
+  background: var(--ui-color-surface-panel-raised, var(--ui-color-surface-raised));
+  color: var(--ui-color-text);
+}
+
+.primaryAction:focus-visible,
+.secondaryAction:focus-visible,
+.productLink:focus-visible {
+  outline: 2px solid var(--ui-color-focus);
+  outline-offset: 3px;
+}
+
+.workflowVisual {
+  display: grid;
+  gap: var(--ui-space-lg);
+  min-width: 0;
+}
+
+.markFrame {
+  display: grid;
+  place-items: center;
+  min-height: 176px;
+  border: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
+  border-radius: var(--ui-radius-md);
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ui-color-primary-soft) 55%, transparent),
+      transparent
+    ),
+    var(--ui-color-surface-panel, var(--ui-color-surface-raised));
+}
+
+.routeMark {
+  width: min(520px, 88%);
+  height: auto;
+}
+
+.workflowSurfaceGrid,
+.proofGrid,
+.architectureGrid,
+.evidenceGrid,
+.linkGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--ui-space-md);
+}
+
+.workflowSurface,
+.proofCard,
+.evidenceGroup,
+.productLink {
+  display: grid;
+  gap: var(--ui-space-sm);
+  align-content: start;
+  min-width: 0;
+  border: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-panel, var(--ui-color-surface-raised));
+  padding: var(--ui-space-lg);
+}
+
+.workflowSurface h2,
+.proofCard h3,
+.architectureGrid h3,
+.evidenceGroup h3 {
+  margin: 0;
+  color: var(--ui-color-text);
+  font-size: 1.0625rem;
+  line-height: 1.25;
+}
+
+.workflowSurface p,
+.proofCard p,
+.architectureGrid p {
+  margin: 0;
+}
+
+.workflowMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-eyebrow);
+  font-weight: 800;
+}
+
+.workflowIcon,
+.proofIcon,
+.productLinkIcon {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-primary-soft);
+  color: var(--ui-color-text);
+}
+
+.section,
+.architectureBand {
+  display: grid;
+  gap: var(--ui-space-lg);
+  scroll-margin-top: 88px;
+}
+
+.sectionHeader {
+  display: grid;
+  gap: var(--ui-space-sm);
+}
+
+.sectionHeader h2 {
+  max-width: 920px;
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.twoColumn {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-lg);
+  max-width: 1040px;
+}
+
+.twoColumn p {
+  margin: 0;
+}
+
+.architectureBand {
+  border-top: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
+  border-bottom: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
+  padding-block: var(--ui-space-xl);
+}
+
+.architectureGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.evidenceGroup ul {
+  display: grid;
+  gap: var(--ui-space-sm);
+  margin: 0;
+  padding-inline-start: 1.1rem;
+}
+
+.productLink {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.productLink:hover {
+  border-color: var(--ui-color-border-strong, var(--ui-color-border));
+}
+
+.productLink strong,
+.productLink span span {
+  display: block;
+}
+
+.productLink strong {
+  margin-bottom: 2px;
+}
+
+@media (max-width: 900px) {
+  .hero,
+  .twoColumn,
+  .architectureGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero h1 {
+    font-size: 2.5rem;
+  }
+
+  .sectionHeader h2 {
+    font-size: 1.625rem;
+  }
+
+  .workflowSurface,
+  .proofCard,
+  .evidenceGroup,
+  .productLink {
+    padding: var(--ui-space-md);
+  }
+}

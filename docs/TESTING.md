@@ -166,6 +166,10 @@ The current web slice includes focused component tests for:
 
 Shipment Pulse web component coverage includes customer portal/detail and admin operations/console states: loading, empty, error, populated, delayed, exception, delivered with proof of delivery, exception resolution, and assignment workflows.
 
+The public docs case-study route is covered by `DocsRoute`. Its focused test asserts that `/docs`
+renders without protected app state, explains the personal rapid-development template boundary, shows
+workflow proof sections, and links to the protected customer/admin/demo entry points.
+
 Checkpoint 8 adds focused customer shipment component tests:
 
 - `CustomerShipmentPortal` covers loading, empty, error, populated segmented status filtering,

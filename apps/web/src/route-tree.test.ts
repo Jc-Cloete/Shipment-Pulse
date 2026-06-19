@@ -20,6 +20,19 @@ function matchesFor(pathname: string): Array<RouteMatchSummary> {
 }
 
 describe("web route tree", () => {
+  it("routes the public docs case study outside the protected app shell", () => {
+    const matches = matchesFor("/docs");
+
+    expect(matches).toContainEqual(
+      expect.objectContaining({
+        globalNotFound: false,
+        routeId: "/docs",
+      }),
+    );
+    expect(matches.some((match) => match.routeId.startsWith("/app"))).toBe(false);
+    expect(matches.some((match) => match.globalNotFound)).toBe(false);
+  });
+
   it("routes Clerk sign-in callback paths through the sign-in surface", () => {
     const matches = matchesFor("/sign-in/sso-callback");
 

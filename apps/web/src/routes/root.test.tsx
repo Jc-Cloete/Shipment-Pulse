@@ -63,6 +63,7 @@ describe("RootLayout", () => {
   it("hides protected links from unauthenticated public pages", () => {
     render(<RootLayout />);
 
+    expect(screen.getByRole("link", { name: "Docs" })).toHaveAttribute("href", "/docs");
     expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/sign-in");
     expect(screen.queryByRole("link", { name: "Shipments" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Profile" })).toBeNull();
@@ -74,6 +75,7 @@ describe("RootLayout", () => {
 
     render(<RootLayout />);
 
+    expect(await screen.findByRole("link", { name: "Docs" })).toHaveAttribute("href", "/docs");
     expect(await screen.findByRole("link", { name: "Shipments" })).toHaveAttribute(
       "href",
       "/app/shipments",

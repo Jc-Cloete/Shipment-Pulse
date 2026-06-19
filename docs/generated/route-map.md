@@ -7,6 +7,7 @@ Edit policy: Do not edit manually after generators are implemented.
 | Route                              | Surface | Screen key                  | Notes                               |
 | ---------------------------------- | ------- | --------------------------- | ----------------------------------- |
 | `/`                                | web     | `app.home`                  | Local-first shell entry             |
+| `/docs`                            | web     | `public.docs`               | Public case-study surface           |
 | `/sign-in`                         | web     | `auth.signIn`               | Clerk default sign-in or local auth |
 | `/sign-in/$`                       | web     | `auth.signIn`               | Clerk sign-in callback paths        |
 | `/sign-up`                         | web     | `auth.signUp`               | Clerk default sign-up or local note |

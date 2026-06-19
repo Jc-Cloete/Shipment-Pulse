@@ -13,6 +13,12 @@ const homeRoute = createRoute({
   component: HomeRoute,
 });
 
+const docsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "docs",
+  component: lazyRouteComponent(() => import("./routes/docs.js"), "DocsRoute"),
+});
+
 const signInRouteComponent = lazyRouteComponent(() => import("./routes/sign-in.js"), "SignInRoute");
 const signUpRouteComponent = lazyRouteComponent(() => import("./routes/sign-up.js"), "SignUpRoute");
 
@@ -127,6 +133,7 @@ const demoRoutes = webConfig.featureFlags.demoMode ? [demoAccessRoute] : [];
 
 export const routeTree = rootRoute.addChildren([
   homeRoute,
+  docsRoute,
   signInRoute,
   signInCallbackRoute,
   signUpRoute,

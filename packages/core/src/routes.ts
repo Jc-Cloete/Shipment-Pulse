@@ -1,4 +1,5 @@
 export const screenKeys = {
+  publicDocs: "public.docs",
   authSignIn: "auth.signIn",
   authSignUp: "auth.signUp",
   appHome: "app.home",

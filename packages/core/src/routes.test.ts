@@ -4,6 +4,7 @@ import { testIds } from "./test-ids.js";
 
 describe("core route and test id contracts", () => {
   it("uses stable route keys", () => {
+    expect(screenKeys.publicDocs).toBe("public.docs");
     expect(screenKeys.appShipmentsIndex).toBe("app.shipments.index");
     expect(screenKeys.appShipmentsDetail).toBe("app.shipments.detail");
     expect(screenKeys.appAdminOperations).toBe("app.admin.operations");

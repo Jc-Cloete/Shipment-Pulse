@@ -79,16 +79,26 @@ function PublicNavigation(): ReactNode {
 
 function SignedOutPublicLink(): ReactNode {
   return (
-    <Link className={styles["navLink"]} to="/sign-in">
-      <Icon aria-hidden="true" name="user" size={16} />
-      <span>Sign in</span>
-    </Link>
+    <>
+      <Link className={styles["navLink"]} to="/docs">
+        <Icon aria-hidden="true" name="fileText" size={16} />
+        <span>Docs</span>
+      </Link>
+      <Link className={styles["navLink"]} to="/sign-in">
+        <Icon aria-hidden="true" name="user" size={16} />
+        <span>Sign in</span>
+      </Link>
+    </>
   );
 }
 
 function ProtectedPublicLinks(): ReactNode {
   return (
     <>
+      <Link className={styles["navLink"]} to="/docs">
+        <Icon aria-hidden="true" name="fileText" size={16} />
+        <span>Docs</span>
+      </Link>
       <Link className={styles["navLink"]} to="/app/shipments">
         <Icon aria-hidden="true" name="package" size={16} />
         <span>Shipments</span>

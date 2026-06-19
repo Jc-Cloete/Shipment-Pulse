@@ -7,6 +7,7 @@ const failIfLoaded = vi.hoisted(() => (moduleName: string): never => {
 vi.mock("@clerk/clerk-react", () => failIfLoaded("@clerk/clerk-react"));
 vi.mock("convex/react", () => failIfLoaded("convex/react"));
 vi.mock("convex/react-clerk", () => failIfLoaded("convex/react-clerk"));
+vi.mock("./routes/docs.js", () => failIfLoaded("./routes/docs.js"));
 vi.mock("./routes/sign-in.js", () => failIfLoaded("./routes/sign-in.js"));
 vi.mock("./routes/sign-up.js", () => failIfLoaded("./routes/sign-up.js"));
 vi.mock("./routes/app/layout.js", () => failIfLoaded("./routes/app/layout.js"));

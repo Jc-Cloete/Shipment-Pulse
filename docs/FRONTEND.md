@@ -118,6 +118,19 @@ deterministic user switcher instead of the automatic Clerk demo grant.
 
 The protected app route tree also owns the route error boundary in `apps/web/src/routes/app/AccessDeniedRouteFallback.tsx`. Known Convex auth and membership failures render an `Access denied` state with a `Go back` action and an `/app/shipments` fallback link instead of TanStack Router's raw error page. Unrecognized route failures remain generic so product bugs are still visible during development.
 
+## Public Case Study Surface
+
+`/docs` is a public, no-sign-in route for the Shipment Pulse portfolio case study. It renders through
+the public shell, stays outside the protected `/app` route tree, and does not depend on Clerk,
+Convex, local/test auth, or seeded data to load.
+
+The first pass is one strong index page with room for later child docs. It explains the logistics
+demo, the personal rapid-development template used as the starting point, what was built in the
+Shipment Pulse product window, why the demo is not static mockup data, and what evidence a reviewer
+can inspect next. Links into `/app/shipments`, `/app/admin/operations`, and `/sign-in` are real
+navigation targets, but protected app routes still require auth/demo access before product data
+renders.
+
 ## Shipment Pulse Product Surface
 
 Shipment Pulse is planned around exactly four portfolio-facing web routes:
