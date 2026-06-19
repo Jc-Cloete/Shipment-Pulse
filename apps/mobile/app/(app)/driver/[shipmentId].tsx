@@ -13,6 +13,7 @@ import {
 } from "../../../src/convex/api";
 import { DriverShipmentDetail } from "../../../src/features/driver/DriverShipmentDetail";
 import type {
+  DriverActionMessage,
   DriverPendingAction,
   DriverShipmentDetailView,
   IssueReportValues,
@@ -32,7 +33,7 @@ export default function DriverShipmentDetailRoute(): ReactNode {
   const reportException = useMutation(mobileApi.shipments.reportException);
   const submitProofOfDelivery = useMutation(mobileApi.shipments.submitProofOfDelivery);
   const [pendingAction, setPendingAction] = useState<DriverPendingAction>();
-  const [actionMessage, setActionMessage] = useState<string>();
+  const [actionMessage, setActionMessage] = useState<DriverActionMessage>();
   const driverDetail = useMemo(() => {
     return detail === undefined || detail === null ? detail : shipmentDetailToDriverDetail(detail);
   }, [detail]);
@@ -69,7 +70,7 @@ export default function DriverShipmentDetailRoute(): ReactNode {
                 operationName: "shipments.completeCheckpoint",
                 routeOrScreen,
               });
-              setActionMessage("Checkpoint completed.");
+              setActionMessage({ text: "Checkpoint completed.", tone: "success" });
             });
           }}
           onReportIssue={async (values: IssueReportValues) => {
@@ -92,7 +93,7 @@ export default function DriverShipmentDetailRoute(): ReactNode {
                 operationName: "shipments.reportException",
                 routeOrScreen,
               });
-              setActionMessage("Issue reported.");
+              setActionMessage({ text: "Issue reported.", tone: "success" });
             });
           }}
           onSubmitProofOfDelivery={async (values: ProofOfDeliveryValues) => {
@@ -113,7 +114,7 @@ export default function DriverShipmentDetailRoute(): ReactNode {
                 operationName: "shipments.submitProofOfDelivery",
                 routeOrScreen,
               });
-              setActionMessage("Proof submitted.");
+              setActionMessage({ text: "Proof submitted.", tone: "success" });
             });
           }}
           pendingAction={pendingAction}
@@ -133,7 +134,7 @@ export default function DriverShipmentDetailRoute(): ReactNode {
     try {
       await callback();
     } catch (error) {
-      setActionMessage(toSafeErrorMessage(error));
+      setActionMessage({ text: toSafeErrorMessage(error), tone: "danger" });
     } finally {
       setPendingAction(undefined);
     }

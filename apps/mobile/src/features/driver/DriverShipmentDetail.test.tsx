@@ -61,7 +61,7 @@ describe("DriverShipmentDetail", () => {
     await rerender(
       <DriverShipmentDetail
         {...props}
-        actionMessage="Checkpoint completed."
+        actionMessage={{ text: "Checkpoint completed.", tone: "success" }}
         detail={shipmentDetail}
         pendingAction="checkpoint"
         state="ready"
@@ -71,6 +71,17 @@ describe("DriverShipmentDetail", () => {
       getByTestId(testIds.driver.completeCheckpointButton).props["accessibilityState"],
     ).toMatchObject({ busy: true });
     expect(getByText("Checkpoint completed.")).toBeTruthy();
+    expect(getByText("Checkpoint completed.").props["accessibilityRole"]).toBeUndefined();
+
+    await rerender(
+      <DriverShipmentDetail
+        {...props}
+        actionMessage={{ text: "Shipment is no longer assigned.", tone: "danger" }}
+        detail={shipmentDetail}
+        state="ready"
+      />,
+    );
+    expect(getByText("Shipment is no longer assigned.").props["accessibilityRole"]).toBe("alert");
   });
 
   it("validates and submits issue reports with safe note text", async () => {

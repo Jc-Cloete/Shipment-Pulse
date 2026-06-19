@@ -23,6 +23,7 @@ import type { ReactNode } from "react";
 import { IssueReportForm } from "./IssueReportForm";
 import { ProofOfDeliveryForm } from "./ProofOfDeliveryForm";
 import type {
+  DriverActionMessage,
   DriverCheckpoint,
   DriverPendingAction,
   DriverShipmentDetailView,
@@ -32,7 +33,7 @@ import type {
 } from "./driver-types";
 
 export type DriverShipmentDetailProps = {
-  readonly actionMessage?: string | undefined;
+  readonly actionMessage?: DriverActionMessage | undefined;
   readonly detail: DriverShipmentDetailView | null;
   readonly onCompleteCheckpoint: (checkpointId: string) => Promise<void>;
   readonly onReportIssue: (values: IssueReportValues) => Promise<void>;
@@ -94,7 +95,17 @@ export function DriverShipmentDetail({
         variant="mobile"
       />
       <DriverRouteStrip checkpoints={detail.checkpoints} currentCheckpointId={nextCheckpoint?.id} />
-      {actionMessage === undefined ? null : <Badge tone="success">{actionMessage}</Badge>}
+      {actionMessage === undefined ? null : (
+        <Panel
+          state={actionMessage.tone === "danger" ? "error" : "success"}
+          stateMessage={actionMessage.text}
+          variant="raised"
+        >
+          <Badge tone={actionMessage.tone}>
+            {actionMessage.tone === "danger" ? "Action blocked" : "Action saved"}
+          </Badge>
+        </Panel>
+      )}
       <ActionCard
         action={
           <Button
