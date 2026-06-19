@@ -303,6 +303,9 @@ describe("web primitives", () => {
     expect(screen.getByRole("heading", { name: "No shipments" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Shipment failed" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Loading shipments" })).toBeInTheDocument();
+    expect(screen.getByTestId("web-loading-state")).toHaveAttribute("role", "status");
+    expect(screen.getByTestId("web-loading-route-mark").tagName.toLowerCase()).toBe("svg");
+    expect(screen.getByTestId("web-loading-route-mark").querySelectorAll("circle")).toHaveLength(9);
   });
 
   it("renders composable dashboard panels, badges, metrics, and record lists", () => {
@@ -648,6 +651,7 @@ describe("web primitives", () => {
     expect(avatar).toHaveAttribute("data-state", "impersonating");
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(screen.getByText("Shipment Pulse")).toBeInTheDocument();
+    expect(screen.getByTestId("web-brand-route-mark").tagName.toLowerCase()).toBe("svg");
     expect(screen.getByText("Cmd K")).toBeInTheDocument();
     expect(avatar).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Workspace" })).toBeInTheDocument();

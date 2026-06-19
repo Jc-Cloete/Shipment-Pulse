@@ -101,6 +101,7 @@ import {
   type ReactElement,
   type ReactNode,
   type SelectHTMLAttributes,
+  type SVGProps,
   type TextareaHTMLAttributes,
 } from "react";
 import styles from "./primitives.module.css";
@@ -149,6 +150,14 @@ const iconMap = {
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof iconMap;
+
+const loadingRoutePath = "M32 76C58 42 84 42 110 76C136 110 162 110 188 76";
+const loadingRouteFlowOffsets = [0, 0.18, 0.36] as const;
+const loadingRouteNodes = [
+  { color: "success", x: 32, y: 76 },
+  { color: "primary", x: 110, y: 76 },
+  { color: "pending", x: 188, y: 76 },
+] as const;
 
 export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "disabled"> &
   Partial<ButtonContract> & {
@@ -675,17 +684,28 @@ export function ErrorState({ action, description, icon = "alert", title }: State
 
 export function LoadingState({
   description,
-  icon = "loader",
   title,
-}: Omit<StateProps, "action">): ReactNode {
+}: Omit<StateProps, "action" | "icon">): ReactNode {
   return (
-    <StateFrame
-      icon={icon}
-      description={description}
-      title={title}
-      tone="neutral"
-      spinning={icon === "loader"}
-    />
+    <section
+      aria-label={nodeText(title)}
+      aria-live="polite"
+      className={css("loadingStateFrame")}
+      data-testid="web-loading-state"
+      role="status"
+    >
+      <ShipmentPulseMark
+        animated
+        className={css("loadingRouteMark")}
+        data-testid="web-loading-route-mark"
+      />
+      <div className={css("loadingStateTextBlock")}>
+        <h2 className={css("loadingStateTitle")}>{title}</h2>
+        {description === undefined ? null : (
+          <p className={css("loadingStateDescription")}>{description}</p>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -744,7 +764,7 @@ export function BrandLockup({
       {...props}
     >
       <span aria-hidden="true" className={css("brandMark")}>
-        SP
+        <ShipmentPulseMark className={css("brandRouteMark")} data-testid="web-brand-route-mark" />
       </span>
       {variant === "mark" ? null : <span className={css("brandName")}>{name}</span>}
     </span>
@@ -1873,6 +1893,65 @@ export function Icon({ className, name, size = 20, ...props }: IconProps): React
   const Component = iconMap[name];
   return (
     <Component className={className} focusable="false" size={size} strokeWidth={2} {...props} />
+  );
+}
+
+export type ShipmentPulseMarkProps = Omit<SVGProps<SVGSVGElement>, "children"> & {
+  readonly animated?: boolean | undefined;
+};
+
+export function ShipmentPulseMark({
+  animated = false,
+  className,
+  ...props
+}: ShipmentPulseMarkProps): ReactNode {
+  return (
+    <svg
+      aria-hidden="true"
+      className={classNames(
+        css("shipmentPulseMark"),
+        animated ? css("shipmentPulseMark-animated") : undefined,
+        className,
+      )}
+      focusable="false"
+      viewBox="0 0 220 140"
+      {...props}
+    >
+      <path className={css("shipmentPulseRoutePath")} d={loadingRoutePath} fill="none" />
+      {animated
+        ? loadingRouteFlowOffsets.map((offset) => (
+            <circle
+              className={css("loadingRouteFlowDot")}
+              cx="0"
+              cy="0"
+              key={`flow-${String(offset)}`}
+              r="5"
+              style={{ "--route-flow-delay": `${String(offset * -1500)}ms` } as CSSProperties}
+            />
+          ))
+        : null}
+      {animated
+        ? loadingRouteNodes.map((node, index) => (
+            <circle
+              className={classNames(css("loadingRouteNodePulse"), css(`routeNode-${node.color}`))}
+              cx={node.x}
+              cy={node.y}
+              key={`${node.color}-pulse`}
+              r="22"
+              style={{ "--route-pulse-delay": `${String(index * 180)}ms` } as CSSProperties}
+            />
+          ))
+        : null}
+      {loadingRouteNodes.map((node) => (
+        <circle
+          className={css(`routeNode-${node.color}`)}
+          cx={node.x}
+          cy={node.y}
+          key={`${node.color}-${String(node.x)}`}
+          r="18"
+        />
+      ))}
+    </svg>
   );
 }
 

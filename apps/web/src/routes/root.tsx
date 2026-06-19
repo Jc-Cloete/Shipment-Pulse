@@ -1,5 +1,6 @@
 import { copy, testIds } from "@starter/core";
 import {
+  BrandLockup,
   Button,
   Container,
   EnvironmentBadge,
@@ -34,7 +35,7 @@ export function RootLayout(): ReactNode {
           <Container>
             <div className={styles["shellHeaderInner"]}>
               <Link className={styles["brand"]} to="/">
-                {copy.appName}
+                <BrandLockup name={copy.appName} />
               </Link>
               <PublicNavigation />
               <div className={styles["toolbar"]}>
