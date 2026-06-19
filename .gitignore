@@ -16,6 +16,7 @@ build/
 node_modules/
 playwright-report/
 test-results/
+output/
 apps/mobile/ios/
 apps/mobile/android/
 .vercel/
