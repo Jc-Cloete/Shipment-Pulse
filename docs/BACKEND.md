@@ -53,6 +53,9 @@ The generated table/index summary is committed at `docs/generated/schema-summary
 - Admin shipment operations require an `admin` membership and return shipment summaries with the same
   ordered checkpoint route-preview data. Admins can assign drivers, acknowledge/resolve exceptions,
   adjust ETAs/status, and write internal notes.
+- Seed route geometries identify deterministic demo checkpoint paths and must not be treated as
+  authoritative road-following geometry by frontend detail maps. Provider-backed route geometries
+  remain authoritative when present.
 - Driver shipment actions require a `driver` membership and the shipment `assignedDriverUserId` to match the internal driver user ID.
 - Shipment checkpoint completion writes a checkpoint update, shipment status update, and customer/internal event.
 - Public detail projections return shipment, checkpoints, customer-safe events, exceptions, and proof-of-delivery state.

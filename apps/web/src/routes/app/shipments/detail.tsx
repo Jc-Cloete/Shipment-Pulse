@@ -15,6 +15,7 @@ import {
   type ShipmentTimelineEvent,
 } from "../../../features/shipments/index.js";
 import { useWebTelemetry } from "../../../telemetry/web-telemetry.js";
+import { shipmentRouteGeometryForMap } from "../shipment-route-map-geometry.js";
 import { checkpointDocsToRoutePreview } from "../shipment-route-preview.js";
 
 export function ShipmentDetailRoute(): ReactNode {
@@ -109,6 +110,7 @@ export function ShipmentDetailRoute(): ReactNode {
 
 function shipmentDetailToCustomerDetail(detail: ShipmentDetail): CustomerShipmentDetailView {
   const customerVisibleException = customerVisibleExceptionMessage(detail);
+  const routeGeometry = shipmentRouteGeometryForMap(detail.routeGeometry);
 
   return {
     ...(customerVisibleException === undefined ? {} : { customerVisibleException }),
@@ -139,7 +141,7 @@ function shipmentDetailToCustomerDetail(detail: ShipmentDetail): CustomerShipmen
     referenceCode: detail.shipment.referenceCode,
     riskLevel: detail.shipment.riskLevel,
     riskReason: detail.shipment.riskReason,
-    ...(detail.routeGeometry === null ? {} : { routeGeometry: detail.routeGeometry.coordinates }),
+    ...(routeGeometry === undefined ? {} : { routeGeometry }),
     routePreview: checkpointDocsToRoutePreview(detail.checkpoints),
     routeStatus: detail.shipment.routeStatus,
     routeUnavailableReason: detail.shipment.routeFailureReason,

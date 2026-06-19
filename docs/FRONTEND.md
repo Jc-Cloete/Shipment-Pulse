@@ -140,7 +140,10 @@ Checkpoint 8 replaces the customer route fixtures with live customer route conta
 - `/app/shipments/$shipmentId` calls `webApi.shipments.customerGet`, renders `CustomerShipmentDetail`, shows customer-safe route, ETA, risk, proof-of-delivery, and customer-visible timeline data, and archives/cancels through `webApi.shipments.archiveOrCancel`.
 - The customer detail route composes shared web primitives for its shipment hero, summary metadata,
   route map panel, delivery window, exception card, POD summary, and customer-visible timeline
-  while product code owns visibility filtering and mutation payloads.
+  while product code owns visibility filtering and mutation payloads. Seed-backed checkpoint
+  geometry is not passed to detail maps as road-following geometry; detail maps use the same
+  configured route provider path as list previews unless Convex returns provider-backed route
+  geometry.
 - Customer telemetry emits `shipment.list.viewed`, `shipment.detail.viewed`, `shipment.created`, and `shipment.updated` with safe attributes and shipment snapshots only. Raw origin/destination/contact values are never sent as telemetry attributes.
 
 Checkpoint 9 replaces the admin route fixtures with live admin operations route containers:

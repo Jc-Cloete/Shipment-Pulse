@@ -18,6 +18,7 @@ import {
   type AdminShipmentDetailView,
 } from "../../../../features/admin-operations/index.js";
 import { useWebTelemetry } from "../../../../telemetry/web-telemetry.js";
+import { shipmentRouteGeometryForMap } from "../../shipment-route-map-geometry.js";
 import { checkpointDocsToRoutePreview } from "../../shipment-route-preview.js";
 
 export function AdminShipmentDetailRoute(): ReactNode {
@@ -217,6 +218,8 @@ export function AdminShipmentDetailRoute(): ReactNode {
 }
 
 function shipmentDetailToAdminDetail(detail: ShipmentDetail): AdminShipmentDetailView {
+  const routeGeometry = shipmentRouteGeometryForMap(detail.routeGeometry);
+
   return {
     ...(detail.shipment.assignedDriverUserId === undefined
       ? {}
@@ -234,7 +237,7 @@ function shipmentDetailToAdminDetail(detail: ShipmentDetail): AdminShipmentDetai
     referenceCode: detail.shipment.referenceCode,
     riskLevel: detail.shipment.riskLevel,
     riskReason: detail.shipment.riskReason,
-    ...(detail.routeGeometry === null ? {} : { routeGeometry: detail.routeGeometry.coordinates }),
+    ...(routeGeometry === undefined ? {} : { routeGeometry }),
     routePreview: checkpointDocsToRoutePreview(detail.checkpoints),
     routeStatus: detail.shipment.routeStatus,
     routeUnavailableReason: detail.shipment.routeFailureReason,
