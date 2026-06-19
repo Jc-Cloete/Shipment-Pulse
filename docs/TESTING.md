@@ -200,6 +200,20 @@ pnpm --filter @starter/mobile test
 pnpm --filter @starter/ui-mobile test
 ```
 
+Mobile focused verification:
+
+```bash
+mise exec -- pnpm --filter @starter/mobile exec jest --config package.json --runInBand
+mise exec -- pnpm --filter @starter/mobile typecheck
+mise exec -- pnpm --filter @starter/ui-mobile exec jest --runInBand src/primitives.test.tsx
+pnpm test:e2e:mobile:android
+pnpm test:e2e:mobile:ios
+```
+
+Android is the primary demo target. The local AVD used during development is
+`agent-starter-api36`. iOS simulator smoke testing should use an available iPhone simulator after
+the development build is installed.
+
 Coverage includes:
 
 - mobile UI button accessibility, disabled, and loading state
@@ -210,13 +224,17 @@ Coverage includes:
 
 Checkpoint 10 adds focused driver mobile component tests:
 
-- `DriverShipmentList` covers today's assigned shipment list loading, empty, error, populated, and open-shipment states.
-- `DriverShipmentDetail` covers loading, empty, error, current/next action rendering, checkpoint completion pending/success, issue report validation/submission, and proof-of-delivery recipient validation/submission.
+- `DriverHomeDashboard` covers the live driver command surface and its open-driver-work action.
+- `DriverShipmentList` covers today's assigned shipment list loading, empty, retryable error,
+  operational metrics, shipment cards, and open-shipment states.
+- `DriverShipmentDetail` covers loading, empty, error, current/next action rendering, checkpoint
+  completion pending/success, structured action error messages, issue report
+  validation/submission, and proof-of-delivery recipient validation/submission.
 
 Run the driver mobile component slice with:
 
 ```bash
-mise exec -- pnpm --filter @starter/mobile test -- DriverShipmentList DriverShipmentDetail
+mise exec -- pnpm --filter @starter/mobile exec jest --config package.json --runInBand DriverHomeDashboard DriverShipmentList DriverShipmentDetail
 ```
 
 ## Mobile Prebuild And Smokes
@@ -236,15 +254,15 @@ pnpm test:e2e:mobile:ios
 pnpm test:e2e:mobile:android
 ```
 
-The project scripts start the local loop in LAN mode, read the generated Expo dev-client URL from `.local/generated/local-services.json`, pin Maestro to the requested platform, set `MAESTRO_CLI_NO_ANALYTICS=1`, and run the platform driver smoke file.
+The project scripts start the local loop in LAN mode, read the generated Expo dev-client URL from `.local/generated/local-services.json`, pin Maestro to the requested platform, set `MAESTRO_CLI_NO_ANALYTICS=1`, and run the platform driver smoke file. Android clears app state and opens the Expo dev-client URL through `adb am start` before Maestro begins because Maestro's Android custom-scheme `openLink` path is not reliable for the generated `exp+shipment-pulse://` URL.
 
 The startup smoke threshold for mobile is five minutes to reach the first stable app UI from a clean development-client launch. Individual in-app assertions should use shorter waits, usually 30-60 seconds, once the app shell is visible.
 
 Android development builds show Expo dev-client first-run sheets from a clean app state. The Android smoke flow owns those dismissals before asserting application UI so local runs and future CI jobs do not depend on prior emulator state.
 
-Checkpoint 12 expands the Shipment Pulse driver smoke files to open the driver tab, open a seeded shipment, complete a checkpoint, report a safe `traffic_delay` issue, submit proof of delivery for `Casey Receiver`, and assert the updated detail state. They need a fresh simulator/emulator run when an installed development build is available.
+Checkpoint 12 expands the Shipment Pulse driver smoke files to open the driver tab, open a seeded shipment, complete a checkpoint, report a safe `traffic_delay` issue, submit proof of delivery for `Casey Receiver`, and assert the updated detail state.
 
-Current local caveat: `mise exec -- pnpm test:e2e:mobile:ios` and `mise exec -- pnpm test:e2e:mobile:android` both pass the shared startup harness and then stop at Maestro because this machine has 0 connected devices: `Not enough devices connected (0) to run the requested number of shards (1).` Run them again with a booted simulator/emulator or device that has an installed Expo development build.
+Current local verification: `mise exec -- pnpm test:e2e:mobile:android` passes against the `agent-starter-api36` Android emulator with an installed development build. `mise exec -- pnpm test:e2e:mobile:ios` passes against the iPhone 17 iOS 26.1 simulator with an installed development build.
 
 ## Web E2E And Accessibility
 

@@ -77,16 +77,18 @@ Recommended baseline visual modules:
 - shipment timeline/waterfall showing customer events, admin actions, driver updates, and system-derived risk changes
 - compact graphs for exception mix, on-time rate, and active shipments by status
 
-The default map uses a deterministic local renderer with seeded coordinates so the demo works
-without API keys, network tile dependencies, or privacy surprises. The web map can also render a
-real MapLibre basemap when a public map style URL is configured, including separate light and dark
-styles so dark-mode operators do not get a bright basemap. When `PUBLIC_ROUTE_GEOMETRY_URL` points
-at an OSRM-compatible route endpoint, the route line follows roads instead of drawing straight
-checkpoint-to-checkpoint segments. Customer-created shipments require selected provider-backed
-origin and destination places when `PUBLIC_GEOCODING_URL` is configured. If geocoding or routing
-cannot establish a real route, the UI must show route unavailable instead of fabricating a path.
-Shipment overlays remain product-owned GeoJSON data: route line, checkpoints, driver position, and
-exception markers.
+The default web map uses a deterministic local renderer with seeded coordinates so the demo works
+without API keys, network tile dependencies, or privacy surprises. Web and mobile driver maps can
+also render a real MapLibre basemap when a public map style URL is configured, including separate
+light and dark styles so dark-mode operators do not get a bright basemap. When persisted Convex
+route geometry or `PUBLIC_ROUTE_GEOMETRY_URL` provides an OSRM-compatible route, the route line
+follows roads instead of drawing straight checkpoint-to-checkpoint segments. Customer-created
+shipments require selected provider-backed origin and destination places when
+`PUBLIC_GEOCODING_URL` is configured. If geocoding or routing cannot establish a real route, the UI
+must show route unavailable instead of fabricating a path. Seeded or mobile-demo route points are
+not authoritative road geometry; mobile must fetch full route geometry from the configured route
+provider before drawing them as a final route line. Shipment overlays remain product-owned GeoJSON
+data: route line, checkpoints, driver position, and exception markers.
 
 Exception and operational-event overlays should remain precise point markers tied to a checkpoint,
 driver position, or reported coordinate. Do not encode exceptions as an averaged route gradient.

@@ -3,7 +3,7 @@ import { createShipmentStateSnapshot } from "@starter/telemetry";
 import { Container, Screen } from "@starter/ui-mobile";
 import { useMutation, useQuery } from "convex/react";
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   mobileApi,
   type ShipmentCheckpointDoc,
@@ -13,6 +13,7 @@ import {
 } from "../../../src/convex/api";
 import { DriverShipmentDetail } from "../../../src/features/driver/DriverShipmentDetail";
 import type {
+  DriverActionMessage,
   DriverPendingAction,
   DriverShipmentDetailView,
   IssueReportValues,
@@ -21,22 +22,39 @@ import type {
 import { useMobileTelemetry } from "../../../src/telemetry/mobile-telemetry";
 import { useTheme } from "../../../src/theme/ThemeProvider";
 
+export const driverActionSuccessMessageDismissMs = 4000;
+
+type ScopedDriverActionMessage = DriverActionMessage & {
+  readonly shipmentId: ShipmentId;
+};
+
+type ScopedDriverPendingAction = {
+  readonly action: DriverPendingAction;
+  readonly shipmentId: ShipmentId;
+};
+
 export default function DriverShipmentDetailRoute(): ReactNode {
   const telemetry = useMobileTelemetry();
   const params = useLocalSearchParams<{ readonly shipmentId: string }>();
   const shipmentId = params.shipmentId as ShipmentId;
   const routeOrScreen = `/driver/${shipmentId}`;
   const { resolvedMode } = useTheme();
+  const activeShipmentIdRef = useRef<ShipmentId>(shipmentId);
   const detail = useQuery(mobileApi.shipments.driverGet, { shipmentId });
   const completeCheckpoint = useMutation(mobileApi.shipments.completeCheckpoint);
   const reportException = useMutation(mobileApi.shipments.reportException);
   const submitProofOfDelivery = useMutation(mobileApi.shipments.submitProofOfDelivery);
-  const [pendingAction, setPendingAction] = useState<DriverPendingAction>();
-  const [actionMessage, setActionMessage] = useState<string>();
+  const [pendingAction, setPendingAction] = useState<ScopedDriverPendingAction>();
+  const [actionMessage, setActionMessage] = useState<ScopedDriverActionMessage>();
+  const [scrollEnabled, setScrollEnabled] = useState(true);
   const driverDetail = useMemo(() => {
     return detail === undefined || detail === null ? detail : shipmentDetailToDriverDetail(detail);
   }, [detail]);
   const state = detail === undefined ? "loading" : driverDetail === null ? "empty" : "ready";
+  const visibleActionMessage = actionMessage?.shipmentId === shipmentId ? actionMessage : undefined;
+  const visiblePendingAction =
+    pendingAction?.shipmentId === shipmentId ? pendingAction.action : undefined;
+  activeShipmentIdRef.current = shipmentId;
 
   useEffect(() => {
     telemetry.recordEvent({
@@ -51,11 +69,33 @@ export default function DriverShipmentDetailRoute(): ReactNode {
     });
   }, [driverDetail, routeOrScreen, shipmentId, telemetry]);
 
+  useEffect(() => {
+    setActionMessage(undefined);
+    setPendingAction(undefined);
+    setScrollEnabled(true);
+  }, [shipmentId]);
+
+  useEffect(() => {
+    if (visibleActionMessage?.tone !== "success") {
+      return undefined;
+    }
+
+    const timeout = setTimeout(() => {
+      setActionMessage((currentActionMessage) =>
+        currentActionMessage === visibleActionMessage ? undefined : currentActionMessage,
+      );
+    }, driverActionSuccessMessageDismissMs);
+
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, [visibleActionMessage]);
+
   return (
-    <Screen mode={resolvedMode}>
+    <Screen mode={resolvedMode} scrollEnabled={scrollEnabled}>
       <Container>
         <DriverShipmentDetail
-          actionMessage={actionMessage}
+          actionMessage={visibleActionMessage}
           detail={driverDetail ?? null}
           onCompleteCheckpoint={async (checkpointId) => {
             await runAction("checkpoint", async () => {
@@ -69,7 +109,12 @@ export default function DriverShipmentDetailRoute(): ReactNode {
                 operationName: "shipments.completeCheckpoint",
                 routeOrScreen,
               });
-              setActionMessage("Checkpoint completed.");
+              setActionMessageForActiveShipment({
+                source: "checkpoint",
+                shipmentId,
+                text: "Checkpoint completed.",
+                tone: "success",
+              });
             });
           }}
           onReportIssue={async (values: IssueReportValues) => {
@@ -92,8 +137,16 @@ export default function DriverShipmentDetailRoute(): ReactNode {
                 operationName: "shipments.reportException",
                 routeOrScreen,
               });
-              setActionMessage("Issue reported.");
+              setActionMessageForActiveShipment({
+                source: "issue",
+                shipmentId,
+                text: "Issue reported.",
+                tone: "success",
+              });
             });
+          }}
+          onRouteMapTouchActiveChange={(active) => {
+            setScrollEnabled(!active);
           }}
           onSubmitProofOfDelivery={async (values: ProofOfDeliveryValues) => {
             await runAction("pod", async () => {
@@ -113,10 +166,15 @@ export default function DriverShipmentDetailRoute(): ReactNode {
                 operationName: "shipments.submitProofOfDelivery",
                 routeOrScreen,
               });
-              setActionMessage("Proof submitted.");
+              setActionMessageForActiveShipment({
+                source: "pod",
+                shipmentId,
+                text: "Proof submitted.",
+                tone: "success",
+              });
             });
           }}
-          pendingAction={pendingAction}
+          pendingAction={visiblePendingAction}
           state={state}
         />
       </Container>
@@ -127,15 +185,32 @@ export default function DriverShipmentDetailRoute(): ReactNode {
     action: DriverPendingAction,
     callback: () => Promise<void>,
   ): Promise<void> {
-    setPendingAction(action);
+    const actionShipmentId = shipmentId;
+    setPendingAction({ action, shipmentId: actionShipmentId });
     setActionMessage(undefined);
 
     try {
       await callback();
     } catch (error) {
-      setActionMessage(toSafeErrorMessage(error));
+      setActionMessageForActiveShipment({
+        shipmentId: actionShipmentId,
+        source: action,
+        text: toSafeErrorMessage(error),
+        tone: "danger",
+      });
     } finally {
-      setPendingAction(undefined);
+      setPendingAction((currentPendingAction) =>
+        currentPendingAction?.shipmentId === actionShipmentId &&
+        currentPendingAction.action === action
+          ? undefined
+          : currentPendingAction,
+      );
+    }
+  }
+
+  function setActionMessageForActiveShipment(message: ScopedDriverActionMessage): void {
+    if (activeShipmentIdRef.current === message.shipmentId) {
+      setActionMessage(message);
     }
   }
 }
@@ -150,6 +225,16 @@ function shipmentDetailToDriverDetail(detail: ShipmentDetail): DriverShipmentDet
     originName: detail.shipment.originName,
     referenceCode: detail.shipment.referenceCode,
     riskLevel: detail.shipment.riskLevel,
+    routeDistanceMeters:
+      detail.routeGeometry?.distanceMeters ?? detail.shipment.routeDistanceMeters,
+    routeDurationSeconds:
+      detail.routeGeometry?.durationSeconds ?? detail.shipment.routeDurationSeconds,
+    routeFailureReason: detail.shipment.routeFailureReason,
+    routeGeometry: detail.routeGeometry?.coordinates,
+    routeProvider: detail.routeGeometry?.provider ?? detail.shipment.routeProvider,
+    routeStatus:
+      detail.shipment.routeStatus ??
+      (detail.routeGeometry === null ? "unavailable" : "established"),
     status: detail.shipment.status,
   };
 }
@@ -158,10 +243,11 @@ function checkpointDocToDriverCheckpoint(
   checkpoint: ShipmentCheckpointDoc,
 ): DriverShipmentDetailView["checkpoints"][number] {
   return {
+    coordinates: checkpoint.coordinates,
     id: checkpoint._id,
     label: checkpoint.label,
     plannedTime: checkpoint.plannedTime,
-    status: checkpoint.status === "arrived" ? "completed" : checkpoint.status,
+    status: checkpoint.status,
   };
 }
 

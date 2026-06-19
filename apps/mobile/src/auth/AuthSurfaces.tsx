@@ -1,9 +1,17 @@
+import { useAuth } from "@clerk/expo";
 import { AuthView } from "@clerk/expo/native";
 import { copy } from "@starter/core";
-import { Button, Container, Screen, Stack } from "@starter/ui-mobile";
+import {
+  Button,
+  Container,
+  Screen,
+  Stack,
+  darkMobileTheme,
+  lightMobileTheme,
+} from "@starter/ui-mobile";
 import { Link, Redirect } from "expo-router";
 import type { ReactNode } from "react";
-import { Text } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { mobileConfig } from "../config/mobile-env";
 import { useTheme } from "../theme/ThemeProvider";
 import { LocalUserSwitcher } from "./LocalUserSwitcher";
@@ -13,7 +21,7 @@ export function SignInScreen(): ReactNode {
     return <LocalAuthScreen actionLabel="Continue to app" />;
   }
 
-  return <ClerkAuthScreen mode="signIn" />;
+  return <ClerkAuthScreen mode="signInOrUp" />;
 }
 
 export function SignUpScreen(): ReactNode {
@@ -47,13 +55,27 @@ function ClerkAuthScreen({
 }: {
   readonly mode: "signIn" | "signUp" | "signInOrUp";
 }): ReactNode {
+  const { isLoaded, isSignedIn } = useAuth();
   const { resolvedMode } = useTheme();
+  const theme = resolvedMode === "dark" ? darkMobileTheme : lightMobileTheme;
+
+  if (isLoaded && isSignedIn) {
+    return <Redirect href="/(app)/home" />;
+  }
 
   return (
-    <Screen mode={resolvedMode}>
-      <Container>
-        <AuthView isDismissible={false} mode={mode} />
-      </Container>
-    </Screen>
+    <View
+      style={[styles.clerkAuthFrame, { backgroundColor: theme.color.surface }]}
+      testID="clerk-auth-frame"
+    >
+      <AuthView isDismissible={false} mode={mode} />
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  clerkAuthFrame: {
+    flex: 1,
+    width: "100%",
+  },
+});

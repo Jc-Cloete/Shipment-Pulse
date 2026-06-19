@@ -24,8 +24,8 @@ The web app uses Vite, React, TanStack Router, Clerk, Convex, and in-house UI pr
 - brand lockups, avatars, command hints, top bars, and side navigation
 - segmented controls, data tables, pagination, capacity bars, timeline/waterfall lists, and
   workflow lists for stops/checkpoints
-- route map frames, markers, legends, and controls; product routes still own map projection and
-  shipment route data
+- route map frames, markers, legends, and controls; product routes still own native/web map
+  renderers and shipment route data
 - chart panels and Recharts-backed chart wrappers through `@starter/ui-web/charts`
 - layout containers and stacks
 - loading, empty, and error states
@@ -56,6 +56,10 @@ The package uses shared semantic tokens from `@starter/tokens` and contracts fro
 - wrapped Lucide icons
 
 Apps import common controls from `@starter/ui-mobile`. Apps must not import `lucide-react-native` directly.
+
+`@starter/ui-mobile` exposes a mobile theme provider that receives the resolved app theme from the
+Expo app provider. Driver workflow primitives should use the active semantic theme instead of
+reading only the light token object, so the native theme control remains truthful on the demo path.
 
 ## Web Provider Boundary
 
@@ -206,11 +210,12 @@ Shipment Pulse visual modules should feel operational and deterministic:
   telemetry timelines.
 
 Route maps remain product-owned visualizations. Shared UI owns the frame, marker, legend, and
-control primitives; product routes own coordinate projection, route geometry, provider selection,
-and shipment-specific marker data. Web shipment maps compose shared `RouteMapFrame`, `MapLegend`,
-and `MapControls` around either the deterministic SVG route renderer or an optional MapLibre
-basemap renderer enabled by `PUBLIC_MAP_STYLE_URL`, `PUBLIC_MAP_LIGHT_STYLE_URL`, or
-`PUBLIC_MAP_DARK_STYLE_URL`. Both renderers expose route checkpoints as an accessible list
+control primitives; product routes own route geometry, provider selection, MapLibre layer
+configuration, and shipment-specific marker data. Web shipment maps compose shared `RouteMapFrame`,
+`MapLegend`, and `MapControls` around either the deterministic SVG route renderer or an optional
+MapLibre basemap renderer enabled by `PUBLIC_MAP_STYLE_URL`, `PUBLIC_MAP_LIGHT_STYLE_URL`, or
+`PUBLIC_MAP_DARK_STYLE_URL`. Mobile driver detail uses the native MapLibre renderer when those
+style URLs are configured. All map renderers expose route checkpoints as an accessible list
 fallback.
 
 Exception and operational-event map signals must be point overlays, not route-line gradients or
@@ -219,19 +224,22 @@ the precise operational state, with matching accessible list entries for non-vis
 
 The MapLibre path uses GeoJSON route, checkpoint, exception, and driver overlays. It selects a
 theme-specific style URL when configured so dark mode does not render a bright basemap. Route
-geometry can come from `PUBLIC_ROUTE_GEOMETRY_URL`, an OSRM-compatible route endpoint that returns
-full GeoJSON line strings for display. Shipment creation can use `PUBLIC_GEOCODING_URL`, a
-Photon-compatible geocoding endpoint, to require selected origin and destination places before a
-customer shipment is submitted. Maps do not fall back to checkpoint-derived route lines when route
-geometry is absent or a provider fails; they show a route unavailable state while still listing the
-known checkpoints. Dispatch optimization and carrier routing remain out of current scope.
+geometry can come from persisted Convex route geometry or `PUBLIC_ROUTE_GEOMETRY_URL`, an
+OSRM-compatible route endpoint that returns full GeoJSON line strings for display. Shipment
+creation can use `PUBLIC_GEOCODING_URL`, a Photon-compatible geocoding endpoint, to require
+selected origin and destination places before a customer shipment is submitted. Maps do not fall
+back to checkpoint-derived route lines when route geometry is absent or a provider fails; they show
+a route unavailable state while still listing the known checkpoints. Mobile treats sparse
+`seed`/`mobile-demo` geometry as checkpoint metadata and fetches full OSRM geometry when the public
+route provider is configured, so seeded demo shipments do not display straight checkpoint segments as
+final routes. Dispatch optimization and carrier routing remain out of current scope.
 
 `@starter/ui-web/charts` uses `recharts` for the first web chart wrappers and is exported as a
 separate subpath so chart imports can stay isolated to lazy product/tooling routes. Customer/admin
 shipment metrics and the admin throughput panel use those wrappers for status distribution,
 exception mix, on-time rate, SLA risk, throughput bars, and trend sparklines. Continue treating
-heavier charting, native charting, native mobile maps, geocoding, and route optimization providers
-as explicit design decisions.
+heavier charting, native charting, geocoding, and route optimization providers as explicit design
+decisions.
 Chart wrappers own tooltip theming and local stacking order so light/dark overlays, legends, and
 center labels remain consistent across product routes and the component gallery.
 

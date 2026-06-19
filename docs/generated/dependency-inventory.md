@@ -12,6 +12,7 @@
 | `@hono/node-server`                 | `2.0.4`       | @starter/telemetry-collector, root                                       | dependencies    | runtime | MIT            | none         |
 | `@hookform/resolvers`               | `5.4.0`       | @starter/mobile, @starter/web, root                                      | dependencies    | runtime | MIT            | none         |
 | `@lhci/cli`                         | `0.15.1`      | root                                                                     | devDependencies | dev     | Apache-2.0     | none         |
+| `@maplibre/maplibre-react-native`   | `11.3.4`      | @starter/mobile                                                          | dependencies    | runtime | MIT            | none         |
 | `@playwright/test`                  | `1.60.0`      | root                                                                     | devDependencies | dev     | Apache-2.0     | none         |
 | `@react-native/jest-preset`         | `0.85.3`      | root                                                                     | devDependencies | dev     | MIT            | none         |
 | `@starter/core`                     | `workspace:*` | @starter/mobile, @starter/test, @starter/web                             | dependencies    | runtime | Apache-2.0     | none         |
@@ -32,12 +33,14 @@
 | `@testing-library/react`            | `16.3.2`      | root                                                                     | devDependencies | dev     | MIT            | none         |
 | `@testing-library/react-native`     | `14.0.0`      | root                                                                     | devDependencies | dev     | MIT            | none         |
 | `@types/better-sqlite3`             | `7.6.13`      | @starter/telemetry-collector, root                                       | devDependencies | dev     | MIT            | none         |
+| `@types/geojson`                    | `7946.0.16`   | @starter/mobile                                                          | dependencies    | runtime | MIT            | none         |
 | `@types/jest`                       | `29.5.14`     | root                                                                     | devDependencies | dev     | MIT            | none         |
 | `@types/node`                       | `25.9.3`      | @starter/telemetry-collector, root                                       | devDependencies | dev     | MIT            | none         |
 | `@types/react`                      | `19.2.17`     | root                                                                     | devDependencies | dev     | MIT            | none         |
 | `@types/react-dom`                  | `19.2.3`      | root                                                                     | devDependencies | dev     | MIT            | none         |
 | `@vitejs/plugin-react`              | `6.0.2`       | root                                                                     | devDependencies | dev     | MIT            | none         |
 | `axe-core`                          | `4.11.4`      | root                                                                     | devDependencies | dev     | MPL-2.0        | none         |
+| `babel-preset-expo`                 | `56.0.15`     | @starter/mobile                                                          | devDependencies | dev     | MIT            | none         |
 | `better-sqlite3`                    | `12.10.0`     | @starter/telemetry-collector, root                                       | dependencies    | runtime | MIT            | approved     |
 | `convex`                            | `1.41.0`      | @starter/mobile, @starter/web, root                                      | dependencies    | runtime | Apache-2.0     | none         |
 | `convex-test`                       | `0.0.53`      | root                                                                     | devDependencies | dev     | Apache-2.0     | none         |
@@ -49,10 +52,12 @@
 | `eslint-plugin-import-x`            | `4.16.2`      | root                                                                     | devDependencies | dev     | MIT            | none         |
 | `expo`                              | `56.0.11`     | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
 | `expo-auth-session`                 | `56.0.14`     | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
+| `expo-constants`                    | `56.0.18`     | @starter/mobile                                                          | dependencies    | runtime | MIT            | none         |
 | `expo-dev-client`                   | `56.0.20`     | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
 | `expo-linking`                      | `56.0.14`     | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
 | `expo-router`                       | `56.2.10`     | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
 | `expo-secure-store`                 | `56.0.4`      | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
+| `expo-splash-screen`                | `~56.0.10`    | @starter/mobile                                                          | dependencies    | runtime | MIT            | none         |
 | `expo-web-browser`                  | `56.0.5`      | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
 | `hono`                              | `4.12.25`     | @starter/telemetry-collector, root                                       | dependencies    | runtime | MIT            | none         |
 | `jest`                              | `29.7.0`      | root                                                                     | devDependencies | dev     | MIT            | none         |
@@ -74,7 +79,7 @@
 | `react-native-reanimated`           | `4.3.1`       | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
 | `react-native-safe-area-context`    | `5.7.0`       | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
 | `react-native-screens`              | `4.25.2`      | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
-| `react-native-svg`                  | `15.15.4`     | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
+| `react-native-svg`                  | `15.15.4`     | @starter/mobile, @starter/ui-mobile, root                                | dependencies    | runtime | MIT            | none         |
 | `react-native-worklets`             | `0.8.3`       | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
 | `recharts`                          | `3.8.1`       | @starter/ui-web                                                          | dependencies    | runtime | MIT            | none         |
 | `test-renderer`                     | `1.2.0`       | root                                                                     | devDependencies | dev     | MIT            | none         |

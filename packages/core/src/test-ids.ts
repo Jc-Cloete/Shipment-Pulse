@@ -17,6 +17,9 @@ export const testIds = {
   },
   driver: {
     completeCheckpointButton: "driver.completeCheckpointButton",
+    homeDashboard: "driver.homeDashboard",
+    openDriverWorkButton: "driver.openDriverWorkButton",
+    openShipmentButton: "driver.openShipmentButton",
     podRecipientInput: "driver.podRecipientInput",
     reportIssueButton: "driver.reportIssueButton",
     submitPodButton: "driver.submitPodButton",
@@ -33,6 +36,7 @@ export const testIds = {
   },
   profile: {
     diagnosticsPanel: "profile.diagnosticsPanel",
+    signOutButton: "profile.signOutButton",
     useTestUserAButton: "profile.useTestUserAButton",
     useTestUserBButton: "profile.useTestUserBButton",
   },

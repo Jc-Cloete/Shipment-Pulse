@@ -18,6 +18,7 @@ describe("themes", () => {
     expect(darkTheme.color.info).toBe("#38bdf8");
     expect(darkTheme.color.mapRouteException).toBe("#ef4444");
     expect(darkTheme.color.chartBlue).toBe("#0b7cff");
+    expect(darkTheme.color.primaryText).toBe("#ffffff");
     expect(darkTheme.motion.duration.base).toBe(240);
     expect(darkTheme.motion.easing.standard).toBe("cubic-bezier(0.2, 0, 0, 1)");
     expect(darkTheme.size.controlMinMobile).toBe(44);

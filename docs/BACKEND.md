@@ -95,6 +95,8 @@ Every public shipment handler calls `requireCurrentUser(ctx)` and then delegates
 
 Demo mode is controlled by `PUBLIC_DEMO_MODE` through `convex/env.ts`; it defaults on outside production and defaults off in production. When enabled, `users.assignDemoRoles` lets the currently authenticated Clerk or local/test user select exactly `customer`, `admin`, `driver`, or all demo memberships. The mutation creates or reuses the `Northstar Retail Demo` customer organization and `Shipment Pulse Dispatch` internal organization, deletes omitted demo memberships for that user, then writes ordinary membership rows for the selected roles. Shipment APIs are unchanged and continue to enforce their normal membership and driver-assignment checks.
 
+`users.prepareMobileDriverDemo` is the mobile demo bootstrap path. It requires demo mode, creates or updates the authenticated user, preserves any existing demo roles while ensuring `driver`, and prepares assigned driver shipments for that exact user. It clones active seeded `test-driver` shipments when seed data is present and creates a fallback mobile demo route when seed data is unavailable, so `shipments.driverToday` has field work after sign-in without weakening driver-assignment authorization.
+
 The web protected app shell may call `users.assignDemoRoles` automatically for signed-in real Clerk
 accounts with no demo roles when demo mode is enabled. This is onboarding only: it creates ordinary
 demo memberships before route content renders and does not bypass any shipment query or mutation

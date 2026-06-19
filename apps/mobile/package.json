@@ -16,6 +16,7 @@
   "dependencies": {
     "@clerk/expo": "3.4.3",
     "@hookform/resolvers": "5.4.0",
+    "@maplibre/maplibre-react-native": "11.3.4",
     "@starter/core": "workspace:*",
     "@starter/dev-only": "workspace:*",
     "@starter/domain": "workspace:*",
@@ -25,13 +26,16 @@
     "@starter/test": "workspace:*",
     "@starter/tokens": "workspace:*",
     "@starter/ui-mobile": "workspace:*",
+    "@types/geojson": "7946.0.16",
     "convex": "1.41.0",
     "expo": "56.0.11",
     "expo-auth-session": "56.0.14",
+    "expo-constants": "56.0.18",
     "expo-dev-client": "56.0.20",
     "expo-linking": "56.0.14",
     "expo-router": "56.2.10",
     "expo-secure-store": "56.0.4",
+    "expo-splash-screen": "~56.0.10",
     "expo-web-browser": "56.0.5",
     "react": "19.2.3",
     "react-hook-form": "7.78.0",
@@ -55,5 +59,8 @@
       "<rootDir>/src/**/*.test.tsx"
     ],
     "watchman": false
+  },
+  "devDependencies": {
+    "babel-preset-expo": "56.0.15"
   }
 }

@@ -9,26 +9,40 @@ env:
     commands:
       - openLink: ${DEV_CLIENT_URL}
 - extendedWaitUntil:
-    visible: "Driver assignments, checkpoint updates, issue reports, and proof of delivery."
+    visible: "Shipment Pulse Driver"
     timeout: 60000
 - tapOn:
     id: "navigation.driverTab"
 - assertVisible:
     id: "driver.todayList"
-- tapOn: "SP-DEMO-1001"
-- assertVisible: "Next action:"
 - tapOn:
+    id: "driver.openShipmentButton"
+- assertVisible:
     id: "driver.completeCheckpointButton"
 - tapOn:
-    id: "driver.reportIssueButton"
-- tapOn: "Issue note"
+    id: "driver.completeCheckpointButton"
+- swipe:
+    direction: UP
+- swipe:
+    direction: UP
+- tapOn:
+    id: "driver-issue-note"
 - inputText: "Traffic delay near N2 checkpoint."
+- swipe:
+    direction: UP
 - tapOn:
     id: "driver.reportIssueButton"
 - assertVisible: "Issue reported."
+- swipe:
+    direction: UP
 - tapOn:
     id: "driver.podRecipientInput"
 - inputText: "Casey Receiver"
+- hideKeyboard
+- swipe:
+    direction: UP
 - tapOn:
     id: "driver.submitPodButton"
+- swipe:
+    direction: UP
 - assertVisible: "Proof submitted."
