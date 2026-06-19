@@ -282,6 +282,13 @@ describe("shipments public API", () => {
       proofOfDelivery: { recipientName: "Sam Receiver" },
       shipment: { status: "delivered", riskLevel: "none" },
     });
+    const driverTodayAfterProof = await driver.query(api.shipments.driverToday, {});
+    expect(driverTodayAfterProof.shipments).toContainEqual(
+      expect.objectContaining({
+        _id: shipmentId,
+        status: "delivered",
+      }),
+    );
     expect(customerDetail?.events.map((event) => event.eventKind)).toEqual(
       expect.arrayContaining([
         "checkpoint_completed",

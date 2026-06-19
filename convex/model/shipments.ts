@@ -157,6 +157,7 @@ const activeShipmentStatuses = new Set<ShipmentStatus>([
   "delayed",
   "exception",
 ]);
+const driverDeliveredShipmentVisibilityWindowMs = 24 * 60 * 60 * 1000;
 
 export function deriveShipmentOperationalState(
   input: ShipmentOperationalStateInput,
@@ -355,6 +356,7 @@ export async function listDriverTodayShipments(
   driverUserId: Id<"users">,
 ): Promise<readonly ShipmentDoc[]> {
   await requireMembership(ctx, driverUserId, "driver");
+  const nowMs = Date.now();
   const shipments = await ctx.db
     .query("shipments")
     .withIndex("by_assignedDriver_status_eta", (query) =>
@@ -363,8 +365,25 @@ export async function listDriverTodayShipments(
     .collect();
 
   return shipments
-    .filter((shipment) => activeShipmentStatuses.has(shipment.status) && !shipment.archived)
+    .filter((shipment) => isDriverTodayShipment(shipment, nowMs))
     .sort((left, right) => left.currentEta - right.currentEta);
+}
+
+function isDriverTodayShipment(shipment: ShipmentDoc, nowMs: number): boolean {
+  if (shipment.archived) {
+    return false;
+  }
+
+  if (activeShipmentStatuses.has(shipment.status)) {
+    return true;
+  }
+
+  if (shipment.status !== "delivered") {
+    return false;
+  }
+
+  const completedAt = shipment.latestEventAt ?? shipment.updatedAt;
+  return nowMs - completedAt <= driverDeliveredShipmentVisibilityWindowMs;
 }
 
 export async function getDriverShipmentDetail(
