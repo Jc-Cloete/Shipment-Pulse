@@ -1,7 +1,26 @@
 import { formatDateTime, testIds } from "@starter/core";
-import { EmptyState, ErrorState, LoadingState, Stack } from "@starter/ui-mobile";
+import {
+  Badge,
+  Button,
+  EmptyState,
+  ErrorState,
+  HeroHeader,
+  LoadingState,
+  MetricCard,
+  MetricStrip,
+  Panel,
+  RecordList,
+  SectionHeader,
+  Stack,
+  StatusDot,
+} from "@starter/ui-mobile";
 import type { ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import {
+  createDriverShiftMetrics,
+  formatDriverLabel,
+  shipmentRiskTone,
+  shipmentStatusTone,
+} from "./driver-summary";
 import type { DriverShipmentState, DriverShipmentSummary } from "./driver-types";
 
 export type DriverShipmentListProps = {
@@ -13,6 +32,7 @@ export type DriverShipmentListProps = {
 
 export function DriverShipmentList({
   onOpenShipment,
+  onRetry,
   shipments,
   state,
 }: DriverShipmentListProps): ReactNode {
@@ -25,6 +45,17 @@ export function DriverShipmentList({
   if (state === "error") {
     return (
       <ErrorState
+        action={
+          onRetry === undefined ? undefined : (
+            <Button
+              accessibilityLabel="Retry driver shipments"
+              onPress={onRetry}
+              variant="secondary"
+            >
+              Retry
+            </Button>
+          )
+        }
         title="Driver shipments unavailable"
         description="The assigned shipment list could not be loaded."
       />
@@ -40,28 +71,65 @@ export function DriverShipmentList({
     );
   }
 
+  const metrics = createDriverShiftMetrics(shipments);
+
   return (
-    <Stack gap="md">
-      <Text>Today's shipments</Text>
-      <View testID={testIds.driver.todayList}>
-        {shipments.map((shipment) => (
-          <Pressable
-            accessibilityRole="button"
-            key={shipment.id}
-            onPress={() => {
-              onOpenShipment(shipment.id);
-            }}
-          >
-            <Text>{shipment.referenceCode}</Text>
-            <Text>{shipment.laneLabel}</Text>
-            <Text>Next: {shipment.nextStopLabel}</Text>
-            <Text>ETA {formatDateTime(shipment.currentEta)}</Text>
-            <Text>
-              {shipment.status} · Risk {shipment.riskLevel}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+    <Stack gap="lg">
+      <HeroHeader
+        badges={<Badge tone="primary">{shipments.length} assigned</Badge>}
+        eyebrow="Driver work"
+        subtitle={`Next stop: ${metrics.nextStopLabel}`}
+        title="Today's driver work"
+        variant="mobile"
+      />
+      <MetricStrip accessibilityLabel="Driver shift metrics">
+        <MetricCard label="Assigned" tone="primary" value={String(metrics.assigned)} />
+        <MetricCard label="In transit" tone="info" value={String(metrics.inTransit)} />
+        <MetricCard label="At risk" tone="danger" value={String(metrics.atRisk)} />
+        <MetricCard label="Delivered" tone="success" value={String(metrics.delivered)} />
+      </MetricStrip>
+      <Panel
+        header={<SectionHeader title="Assigned shipments" />}
+        testID={testIds.driver.todayList}
+        variant="raised"
+      >
+        <RecordList
+          accessibilityLabel="Driver shipment cards"
+          items={shipments.map((shipment) => ({
+            action: (
+              <Button
+                accessibilityLabel={`Open ${shipment.referenceCode}`}
+                onPress={() => {
+                  onOpenShipment(shipment.id);
+                }}
+                size="sm"
+                testID={testIds.driver.openShipmentButton}
+                variant="secondary"
+              >
+                Open
+              </Button>
+            ),
+            id: shipment.id,
+            meta: `Next stop: ${shipment.nextStopLabel} - ETA ${formatDateTime(
+              shipment.currentEta,
+            )}`,
+            status: (
+              <StatusDot
+                label={`${formatDriverLabel(shipment.status)} / Risk ${formatDriverLabel(
+                  shipment.riskLevel,
+                )}`}
+                tone={
+                  shipment.status === "exception" || shipment.status === "delayed"
+                    ? shipmentStatusTone(shipment.status)
+                    : shipmentRiskTone(shipment.riskLevel)
+                }
+              />
+            ),
+            title: shipment.referenceCode,
+          }))}
+          label="Driver shipment cards"
+        />
+      </Panel>
     </Stack>
   );
 }

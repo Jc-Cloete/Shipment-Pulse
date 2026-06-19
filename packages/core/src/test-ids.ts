@@ -17,6 +17,9 @@ export const testIds = {
   },
   driver: {
     completeCheckpointButton: "driver.completeCheckpointButton",
+    homeDashboard: "driver.homeDashboard",
+    openDriverWorkButton: "driver.openDriverWorkButton",
+    openShipmentButton: "driver.openShipmentButton",
     podRecipientInput: "driver.podRecipientInput",
     reportIssueButton: "driver.reportIssueButton",
     submitPodButton: "driver.submitPodButton",

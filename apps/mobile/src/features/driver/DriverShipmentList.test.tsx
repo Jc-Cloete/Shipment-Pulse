@@ -21,21 +21,41 @@ describe("DriverShipmentList", () => {
     );
     expect(loading.getByText("Driver shipments unavailable")).toBeTruthy();
 
+    const onRetry = jest.fn();
     await loading.rerender(
       <DriverShipmentList
         onOpenShipment={onOpenShipment}
-        shipments={[driverShipment]}
+        onRetry={onRetry}
+        shipments={[]}
+        state="error"
+      />,
+    );
+    await act(async () => {
+      await fireEvent.press(loading.getByRole("button", { name: "Retry driver shipments" }));
+    });
+    expect(onRetry).toHaveBeenCalledTimes(1);
+
+    await loading.rerender(
+      <DriverShipmentList
+        onOpenShipment={onOpenShipment}
+        shipments={[driverShipment, highRiskShipment]}
         state="ready"
       />,
     );
     expect(loading.getByTestId(testIds.driver.todayList)).toBeTruthy();
+    expect(loading.getByText("Today's driver work")).toBeTruthy();
+    expect(loading.getByText("Assigned")).toBeTruthy();
+    expect(loading.getByText("2")).toBeTruthy();
+    expect(loading.getByText("At risk")).toBeTruthy();
+    expect(loading.getAllByText("1").length).toBeGreaterThan(0);
     expect(loading.getByText("SP-DRIVER-1")).toBeTruthy();
-    expect(loading.getByText("Next: Stellenbosch Store")).toBeTruthy();
+    expect(loading.getByText("Next stop: Stellenbosch Store")).toBeTruthy();
+    expect(loading.getByRole("button", { name: "Open SP-DRIVER-1" })).toBeTruthy();
   });
 
   it("opens a shipment from today's assigned list", async () => {
     const onOpenShipment = jest.fn();
-    const { getByText } = await render(
+    const { getByTestId } = await render(
       <DriverShipmentList
         onOpenShipment={onOpenShipment}
         shipments={[driverShipment]}
@@ -44,7 +64,7 @@ describe("DriverShipmentList", () => {
     );
 
     await act(async () => {
-      await fireEvent.press(getByText("SP-DRIVER-1"));
+      await fireEvent.press(getByTestId(testIds.driver.openShipmentButton));
     });
 
     expect(onOpenShipment).toHaveBeenCalledWith("shipment-driver-1");
@@ -59,4 +79,14 @@ const driverShipment: DriverShipmentSummary = {
   referenceCode: "SP-DRIVER-1",
   riskLevel: "low",
   status: "in_transit",
+};
+
+const highRiskShipment: DriverShipmentSummary = {
+  currentEta: Date.UTC(2026, 0, 15, 16),
+  id: "shipment-driver-2",
+  laneLabel: "Cape Town Depot to Paarl DC",
+  nextStopLabel: "Paarl DC",
+  referenceCode: "SP-DRIVER-2",
+  riskLevel: "high",
+  status: "exception",
 };
