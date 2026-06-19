@@ -1,6 +1,14 @@
-import { Button, LoadingState, Stack } from "@starter/ui-mobile";
+import {
+  Badge,
+  Button,
+  LoadingState,
+  Panel,
+  SectionHeader,
+  Stack,
+  useMobileTheme,
+} from "@starter/ui-mobile";
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import type { DemoRole } from "../../convex/api";
 
 const demoRoleOptions = [
@@ -23,23 +31,29 @@ export function DemoAccessChoices({
   isSaving,
   onSelectRoles,
 }: DemoAccessChoicesProps): ReactNode {
+  const theme = useMobileTheme();
+
   if (currentRoles === undefined) {
     return <LoadingState title="Loading demo access" description="Checking your current roles." />;
   }
 
   return (
-    <Stack gap="lg">
-      <View>
-        <Text>Demo access</Text>
-        <Text>
-          Select the role set for the signed-in Clerk account across customer, dispatcher, and
-          driver demo workflows.
-        </Text>
-      </View>
-
-      {error === undefined ? null : <Text accessibilityRole="alert">{error}</Text>}
-
+    <Panel
+      header={
+        <SectionHeader
+          description="Select the role set for the signed-in Clerk account across customer, dispatcher, and driver demo workflows."
+          title="Demo access"
+        />
+      }
+      variant="raised"
+    >
       <Stack gap="sm">
+        {error === undefined ? null : (
+          <Text accessibilityRole="alert" style={[styles.errorText, { color: theme.color.danger }]}>
+            {error}
+          </Text>
+        )}
+
         {demoRoleOptions.map((option) => (
           <Button
             key={option.label}
@@ -54,11 +68,65 @@ export function DemoAccessChoices({
             {option.label}
           </Button>
         ))}
-      </Stack>
 
-      <Text>
-        Current demo roles: {currentRoles.length === 0 ? "none" : currentRoles.join(", ")}
-      </Text>
-    </Stack>
+        <View style={styles.currentRoles}>
+          <Text style={[styles.currentRolesLabel, { color: theme.color.textMuted }]}>
+            Current demo roles
+          </Text>
+          <View style={styles.currentRolesBadges}>
+            {currentRoles.length === 0 ? (
+              <Badge>None</Badge>
+            ) : (
+              currentRoles.map((role) => (
+                <Badge key={role} tone={roleTone(role)}>
+                  {roleLabel(role)}
+                </Badge>
+              ))
+            )}
+          </View>
+        </View>
+      </Stack>
+    </Panel>
   );
 }
+
+function roleLabel(role: DemoRole): string {
+  if (role === "admin") {
+    return "Dispatcher";
+  }
+  if (role === "driver") {
+    return "Driver";
+  }
+  return "Customer";
+}
+
+function roleTone(role: DemoRole): "info" | "primary" | "success" {
+  if (role === "admin") {
+    return "info";
+  }
+  if (role === "driver") {
+    return "success";
+  }
+  return "primary";
+}
+
+const styles = StyleSheet.create({
+  currentRoles: {
+    gap: 8,
+    paddingTop: 8,
+  },
+  currentRolesBadges: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  currentRolesLabel: {
+    fontSize: 12,
+    fontWeight: "800",
+    textTransform: "uppercase",
+  },
+  errorText: {
+    fontSize: 14,
+    fontWeight: "700",
+  },
+});

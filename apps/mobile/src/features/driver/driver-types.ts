@@ -5,6 +5,7 @@ import type {
   ShipmentRiskLevel,
   ShipmentStatus,
 } from "@starter/domain";
+import type { ShipmentCoordinate, ShipmentRouteStatus } from "../../convex/api";
 
 export type DriverShipmentState = "empty" | "error" | "loading" | "ready";
 
@@ -27,6 +28,7 @@ export type DriverShipmentSummary = {
 };
 
 export type DriverCheckpoint = {
+  readonly coordinates: ShipmentCoordinate;
   readonly id: string;
   readonly label: string;
   readonly plannedTime: number;
@@ -37,6 +39,12 @@ export type DriverShipmentDetailView = Omit<DriverShipmentSummary, "nextStopLabe
   readonly checkpoints: readonly DriverCheckpoint[];
   readonly destinationName: string;
   readonly originName: string;
+  readonly routeDistanceMeters?: number | undefined;
+  readonly routeDurationSeconds?: number | undefined;
+  readonly routeFailureReason?: string | undefined;
+  readonly routeGeometry?: readonly ShipmentCoordinate[] | undefined;
+  readonly routeProvider?: string | undefined;
+  readonly routeStatus?: ShipmentRouteStatus | undefined;
 };
 
 export type IssueReportValues = {

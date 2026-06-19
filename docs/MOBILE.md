@@ -1,7 +1,7 @@
 # Mobile
 
 Status: Shipment Pulse mobile Clerk auth and demo access
-Last reviewed: 2026-06-18
+Last reviewed: 2026-06-19
 
 The mobile app lives in `apps/mobile` and uses Expo development builds, Expo Router, Clerk Expo, Convex, React Native, and `@starter/ui-mobile`. Expo Go is out of scope.
 
@@ -90,7 +90,7 @@ Apps import common controls from `@starter/ui-mobile` and must not import `lucid
 - text inputs, text areas, selects, checkboxes, form action rows, and form field wrappers
 - hero headers, metadata strips, and action cards for driver workflow summaries
 - workflow lists for driver stops, checkpoints, and queued step states
-- route map frames, markers, legends, and controls for driver route strips
+- route map frames, markers, legends, and controls for native driver route maps
 - layout containers and stacks
 - loading, empty, and error states
 - environment badge
@@ -120,19 +120,29 @@ Customer shipment tracking is intentionally out of scope for mobile v0. Checkpoi
   mobile workflows out of scope.
 - `/(app)/driver` calls `mobileApi.shipments.driverToday`, renders today's assigned stops, and opens driver detail routes.
 - The Driver tab renders today's assignments as operational native cards with shift metrics,
-  next-stop context, ETA, risk/status signals, and explicit open actions.
+  next-stop context, ETA, risk/status signals, and explicit open actions. It intentionally avoids
+  table-style rows on phone-sized viewports.
 - `/(app)/driver/[shipmentId]` calls `mobileApi.shipments.driverGet` and exposes checkpoint completion, issue reporting, and proof-of-delivery actions through `mobileApi.shipments.completeCheckpoint`, `mobileApi.shipments.reportException`, and `mobileApi.shipments.submitProofOfDelivery`.
+- Driver shipment detail consumes persisted Convex route geometry, distance, duration, provider,
+  route status, and checkpoint coordinates. The native route surface uses
+  `@maplibre/maplibre-react-native` with the same public MapLibre style URLs as web, renders
+  authoritative persisted or OSRM-fetched route GeoJSON as road-following layers, and exposes zoom,
+  center-route, label-toggle controls, and accessible checkpoint state. Sparse `seed`/`mobile-demo`
+  geometry is treated as checkpoint metadata and triggers the configured OSRM route fetch instead of
+  being drawn as final route geometry. It does not draw checkpoint-derived route lines when route
+  geometry is absent or route fetching fails; it shows route unavailable over the known markers
+  instead.
 - The driver issue form defaults to `traffic_delay` / `medium` and validates safe note text before submitting.
 - The proof-of-delivery form captures a recipient name and signature-on-file confirmation only. v0 does not request camera, location, microphone, or photo-library permissions.
 - Mobile local/test auth defaults to `test-driver`, keeping the driver app focused on field workflows. Customer tracking remains web-only for v0.
 - The driver detail surface composes shared primitives for the shipment hero, next action,
-  route-strip markers/legend/controls, stop/checkpoint workflow list, issue report, and
-  proof-of-delivery workflows.
+  route preview/legend/controls, stop/checkpoint workflow list, issue report, and proof-of-delivery
+  workflows.
 
 The mobile app exposes the driver companion, Settings tab with theme selection and sign-out, profile diagnostics, home screen, demo access tab when enabled, and local/test component gallery under the protected app shell.
 
 Shared native UI now includes driver-friendly segmented controls, compact pagination, capacity
-bars, timeline/stop-progress rows, workflow stop/checkpoint lists, route-strip map shell
+bars, timeline/stop-progress rows, workflow stop/checkpoint lists, route-map shell
 primitives, hero/action summary primitives, and form primitives for issue/POD-style workflows.
 Dense analytical charts remain web-only until a real native driver workflow needs them; mobile
 should keep route progress and stop status as native view primitives for now.
@@ -142,6 +152,10 @@ should keep route progress and stop status as native view primitives for now.
 Generated `apps/mobile/ios` and `apps/mobile/android` folders must not be committed.
 
 The iOS prebuild config inserts `use_modular_headers!` into the generated Podfile so Clerk's Google/AppCheck Swift dependency chain can install cleanly through CocoaPods.
+
+The Expo config registers `@maplibre/maplibre-react-native` for native map support. Adding or
+changing that dependency requires a rebuilt development client; Metro can hot-reload route and
+style code after the rebuilt client is installed.
 
 The deterministic prebuild check copies `apps/mobile` into `.local/generated/mobile-prebuild-check/`, links root dependencies, runs Expo prebuild there, verifies `ios/` and `android/`, then removes the copy unless `--keep-output` is passed:
 

@@ -698,6 +698,45 @@ describe("mobile UI primitives", () => {
     expect(onFullscreen).toHaveBeenCalledTimes(1);
   });
 
+  it("themes route map surfaces for dark mode", async () => {
+    const { getByLabelText, getByTestId, getByText } = await render(
+      <MobileThemeProvider mode="dark">
+        <RouteMapFrame
+          controls={
+            <MapControls
+              controls={[{ active: true, icon: "layers", label: "Toggle labels" }]}
+              label="Mobile map controls"
+            />
+          }
+          label="Driver route strip"
+          legend={
+            <MapLegend
+              items={[{ id: "current", label: "Current stop", marker: "current" }]}
+              label="Mobile route legend"
+              variant="mobileCompact"
+            />
+          }
+          testID="dark-route-frame"
+          variant="mobileRouteStrip"
+        >
+          <MapMarker label="Temperature checkpoint" meta="Current" selected variant="current" />
+        </RouteMapFrame>
+      </MobileThemeProvider>,
+    );
+
+    expect(StyleSheet.flatten(getByTestId("dark-route-frame").props["style"])).toMatchObject({
+      backgroundColor: darkMobileTheme.color.surfacePanel,
+      borderColor: darkMobileTheme.color.border,
+    });
+    expect(StyleSheet.flatten(getByLabelText("Mobile route legend").props["style"])).toMatchObject({
+      backgroundColor: darkMobileTheme.color.surfacePanelGlass,
+      borderColor: darkMobileTheme.color.border,
+    });
+    expect(StyleSheet.flatten(getByText("Current").props["style"])).toMatchObject({
+      color: darkMobileTheme.color.textMuted,
+    });
+  });
+
   it("renders mobile hero headers, metadata strips, and action cards", async () => {
     const onComplete = jest.fn();
 

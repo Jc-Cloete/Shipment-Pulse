@@ -9,12 +9,13 @@ import {
   MetricCard,
   MetricStrip,
   Panel,
-  RecordList,
   SectionHeader,
   Stack,
   StatusDot,
+  useMobileTheme,
 } from "@starter/ui-mobile";
 import type { ReactNode } from "react";
+import { StyleSheet, Text, View } from "react-native";
 import {
   createDriverShiftMetrics,
   formatDriverLabel,
@@ -98,47 +99,146 @@ export function DriverShipmentList({
         <MetricCard label="Delivered" tone="success" value={String(metrics.delivered)} />
       </MetricStrip>
       <Panel
-        header={<SectionHeader title="Assigned shipments" />}
+        header={
+          <SectionHeader
+            description="Tap into a shipment to review the route, stops, and proof workflow."
+            title="Assigned shipments"
+          />
+        }
         testID={testIds.driver.todayList}
         variant="raised"
       >
-        <RecordList
-          accessibilityLabel="Driver shipment cards"
-          items={shipments.map((shipment) => ({
-            action: (
-              <Button
-                accessibilityLabel={`Open ${shipment.referenceCode}`}
-                onPress={() => {
-                  onOpenShipment(shipment.id);
-                }}
-                size="sm"
-                testID={testIds.driver.openShipmentButton}
-                variant="secondary"
-              >
-                Open
-              </Button>
-            ),
-            id: shipment.id,
-            meta: `Next stop: ${shipment.nextStopLabel} - ETA ${formatDateTime(
-              shipment.currentEta,
-            )}`,
-            status: (
-              <StatusDot
-                label={`${formatDriverLabel(shipment.status)} / Risk ${formatDriverLabel(
-                  shipment.riskLevel,
-                )}`}
-                tone={
-                  shipment.status === "exception" || shipment.status === "delayed"
-                    ? shipmentStatusTone(shipment.status)
-                    : shipmentRiskTone(shipment.riskLevel)
-                }
-              />
-            ),
-            title: shipment.referenceCode,
-          }))}
-          label="Driver shipment cards"
-        />
+        <Stack gap="sm">
+          {shipments.map((shipment) => (
+            <DriverShipmentCard
+              key={shipment.id}
+              onOpenShipment={onOpenShipment}
+              shipment={shipment}
+            />
+          ))}
+        </Stack>
       </Panel>
     </Stack>
   );
 }
+
+function DriverShipmentCard({
+  onOpenShipment,
+  shipment,
+}: {
+  readonly onOpenShipment: DriverShipmentListProps["onOpenShipment"];
+  readonly shipment: DriverShipmentSummary;
+}): ReactNode {
+  const theme = useMobileTheme();
+  const statusTone = shipmentStatusTone(shipment.status);
+  const riskTone = shipmentRiskTone(shipment.riskLevel);
+  const statusLabel = formatDriverLabel(shipment.status);
+  const riskLabel = formatDriverLabel(shipment.riskLevel);
+
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${shipment.referenceCode}, ${shipment.laneLabel}, ${statusLabel}, risk ${riskLabel}, next stop ${shipment.nextStopLabel}`}
+      accessibilityRole="summary"
+      style={[
+        styles.shipmentCard,
+        {
+          backgroundColor: theme.color.surfaceRaised,
+          borderColor: shipment.riskLevel === "high" ? theme.color.danger : theme.color.border,
+        },
+      ]}
+    >
+      <View style={styles.shipmentHeader}>
+        <View style={styles.shipmentTitleGroup}>
+          <Text numberOfLines={2} style={[styles.shipmentReference, { color: theme.color.text }]}>
+            {shipment.referenceCode}
+          </Text>
+          <Text numberOfLines={2} style={[styles.shipmentLane, { color: theme.color.textMuted }]}>
+            {shipment.laneLabel}
+          </Text>
+        </View>
+        <View style={styles.shipmentBadges}>
+          <Badge tone={statusTone}>{statusLabel}</Badge>
+          <Badge tone={riskTone}>Risk {riskLabel}</Badge>
+        </View>
+      </View>
+
+      <View style={styles.shipmentDetails}>
+        <Text style={[styles.shipmentDetailText, { color: theme.color.textSecondary }]}>
+          Next stop: {shipment.nextStopLabel}
+        </Text>
+        <Text style={[styles.shipmentDetailText, { color: theme.color.textMuted }]}>
+          ETA {formatDateTime(shipment.currentEta)}
+        </Text>
+      </View>
+
+      <View style={styles.shipmentFooter}>
+        <StatusDot
+          label={`${statusLabel} / Risk ${riskLabel}`}
+          tone={
+            shipment.status === "exception" || shipment.status === "delayed" ? statusTone : riskTone
+          }
+        />
+        <Button
+          accessibilityLabel={`Open ${shipment.referenceCode}`}
+          onPress={() => {
+            onOpenShipment(shipment.id);
+          }}
+          size="sm"
+          testID={testIds.driver.openShipmentButton}
+          variant="secondary"
+        >
+          Open shipment
+        </Button>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  shipmentBadges: {
+    alignItems: "flex-start",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    justifyContent: "flex-start",
+  },
+  shipmentCard: {
+    borderRadius: 10,
+    borderWidth: StyleSheet.hairlineWidth,
+    gap: 14,
+    padding: 14,
+  },
+  shipmentDetailText: {
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  shipmentDetails: {
+    gap: 6,
+  },
+  shipmentFooter: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 12,
+    justifyContent: "space-between",
+  },
+  shipmentHeader: {
+    alignItems: "flex-start",
+    gap: 10,
+  },
+  shipmentLane: {
+    fontSize: 13,
+    fontWeight: "700",
+    lineHeight: 18,
+  },
+  shipmentReference: {
+    fontSize: 18,
+    fontWeight: "900",
+    lineHeight: 22,
+  },
+  shipmentTitleGroup: {
+    flex: 1,
+    gap: 4,
+    minWidth: 0,
+  },
+});

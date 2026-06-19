@@ -1185,11 +1185,15 @@ export function ActionCard({
 }
 
 function MetadataItem({ item }: { readonly item: MetadataItemContract }): ReactNode {
+  const theme = useMobileTheme();
+
   return (
-    <View style={[styles.metadataItem, toneSurfaceStyle(item.tone ?? "neutral")]}>
-      <Text style={styles.metadataLabel}>{item.label}</Text>
-      <Text style={styles.metadataValue}>{item.value}</Text>
-      {item.meta === undefined ? null : <Text style={styles.metadataMeta}>{item.meta}</Text>}
+    <View style={[styles.metadataItem, toneSurfaceStyle(item.tone ?? "neutral", theme)]}>
+      <Text style={[styles.metadataLabel, { color: theme.color.textMuted }]}>{item.label}</Text>
+      <Text style={[styles.metadataValue, { color: theme.color.text }]}>{item.value}</Text>
+      {item.meta === undefined ? null : (
+        <Text style={[styles.metadataMeta, { color: theme.color.textMuted }]}>{item.meta}</Text>
+      )}
     </View>
   );
 }
@@ -1211,6 +1215,8 @@ export function RouteMapFrame({
   testID,
   variant = "customerPreview",
 }: RouteMapFrameProps): ReactNode {
+  const theme = useMobileTheme();
+
   return (
     <View
       accessible
@@ -1221,10 +1227,15 @@ export function RouteMapFrame({
         disabled: state === "disabled",
         selected: state === "selected",
       }}
-      style={[styles.routeMapFrame, routeMapVariantStyle(variant), stateRouteMapStyle(state)]}
+      style={[
+        styles.routeMapFrame,
+        routeMapFrameThemeStyle(theme),
+        routeMapVariantStyle(variant),
+        stateRouteMapStyle(state, theme),
+      ]}
       testID={testID}
     >
-      <View style={styles.routeMapViewport}>{children}</View>
+      <View style={[styles.routeMapViewport, routeMapViewportThemeStyle(theme)]}>{children}</View>
       {controls === undefined ? null : <View style={styles.routeMapControls}>{controls}</View>}
       {legend === undefined ? null : <View style={styles.routeMapLegendSlot}>{legend}</View>}
     </View>
@@ -1245,7 +1256,8 @@ export function MapMarker({
   variant,
 }: MapMarkerProps): ReactNode {
   const markerTone = tone ?? mapMarkerTone(variant);
-  const color = toneColor(lightMobileTheme, markerTone);
+  const theme = useMobileTheme();
+  const color = toneColor(theme, markerTone);
 
   return (
     <View
@@ -1260,13 +1272,15 @@ export function MapMarker({
         style={[
           styles.mapMarkerGlyph,
           variant === "exception" ? styles.mapMarkerException : undefined,
-          { borderColor: color, shadowColor: color },
+          { backgroundColor: theme.color.surface, borderColor: color, shadowColor: color },
           selected ? styles.mapMarkerSelected : undefined,
         ]}
       >
         <View style={[styles.mapMarkerDot, { backgroundColor: color }]} />
       </View>
-      {meta === undefined ? null : <Text style={styles.mapMarkerMeta}>{meta}</Text>}
+      {meta === undefined ? null : (
+        <Text style={[styles.mapMarkerMeta, { color: theme.color.textMuted }]}>{meta}</Text>
+      )}
     </View>
   );
 }
@@ -1282,11 +1296,13 @@ export function MapLegend({
   testID,
   variant = "customer",
 }: MapLegendProps): ReactNode {
+  const theme = useMobileTheme();
+
   return (
     <View
       accessible
       accessibilityLabel={label}
-      style={[styles.mapLegend, mapLegendVariantStyle(variant)]}
+      style={[styles.mapLegend, mapLegendThemeStyle(theme), mapLegendVariantStyle(variant)]}
       testID={testID}
     >
       {items.map((item) => {
@@ -1296,13 +1312,17 @@ export function MapLegend({
             <View
               style={[
                 styles.mapLegendSwatch,
-                { backgroundColor: toneColor(lightMobileTheme, markerTone) },
+                { backgroundColor: toneColor(theme, markerTone) },
                 item.marker === "exception" ? styles.mapLegendSwatchException : undefined,
               ]}
             />
-            <Text style={styles.mapLegendLabel}>{item.label}</Text>
+            <Text style={[styles.mapLegendLabel, { color: theme.color.textSecondary }]}>
+              {item.label}
+            </Text>
             {item.value === undefined ? null : (
-              <Text style={styles.mapLegendValue}>{item.value}</Text>
+              <Text style={[styles.mapLegendValue, { color: theme.color.textMuted }]}>
+                {item.value}
+              </Text>
             )}
           </View>
         );
@@ -1323,8 +1343,15 @@ export type MapControlsProps = {
 };
 
 export function MapControls({ controls, label, testID }: MapControlsProps): ReactNode {
+  const theme = useMobileTheme();
+
   return (
-    <View accessible accessibilityLabel={label} style={styles.mapControls} testID={testID}>
+    <View
+      accessible
+      accessibilityLabel={label}
+      style={[styles.mapControls, mapControlsThemeStyle(theme)]}
+      testID={testID}
+    >
       {controls.map((control) => (
         <Pressable
           accessibilityLabel={control.label}
@@ -1335,12 +1362,17 @@ export function MapControls({ controls, label, testID }: MapControlsProps): Reac
           onPress={control.onPress}
           style={({ pressed }) => [
             styles.mapControlButton,
-            control.active === true ? styles.mapControlButtonActive : undefined,
+            mapControlButtonThemeStyle(theme),
+            control.active === true ? mapControlButtonActiveStyle(theme) : undefined,
             pressed && control.disabled !== true ? styles.pressed : undefined,
             control.disabled === true ? styles.disabled : undefined,
           ]}
         >
-          <Icon color={lightMobileTheme.color.text} name={control.icon} size={18} />
+          <Icon
+            color={control.active === true ? theme.color.primary : theme.color.text}
+            name={control.icon}
+            size={18}
+          />
         </Pressable>
       ))}
     </View>
@@ -2289,9 +2321,10 @@ function routeMapVariantStyle(
 
 function stateRouteMapStyle(
   state: NonNullable<RouteMapFrameContract["state"]>,
+  theme: SemanticTheme = lightMobileTheme,
 ): StyleProp<ViewStyle> {
   if (state === "live") {
-    return styles.routeMapLive;
+    return [styles.routeMapLive, { borderColor: theme.color.info }];
   }
   if (state === "stale") {
     return styles.routeMapStale;
@@ -2309,6 +2342,47 @@ function mapLegendVariantStyle(
     return styles.mapLegendCompact;
   }
   return undefined;
+}
+
+function routeMapFrameThemeStyle(theme: SemanticTheme): StyleProp<ViewStyle> {
+  return {
+    backgroundColor: theme.color.surfacePanel,
+    borderColor: theme.color.border,
+  };
+}
+
+function routeMapViewportThemeStyle(theme: SemanticTheme): StyleProp<ViewStyle> {
+  return {
+    backgroundColor: theme.color.surfaceRaised,
+  };
+}
+
+function mapControlsThemeStyle(theme: SemanticTheme): StyleProp<ViewStyle> {
+  return {
+    backgroundColor: theme.color.surfacePanelGlass,
+    borderColor: theme.color.border,
+  };
+}
+
+function mapControlButtonThemeStyle(theme: SemanticTheme): StyleProp<ViewStyle> {
+  return {
+    backgroundColor: theme.color.surfacePanelRaised,
+    borderColor: theme.color.borderStrong,
+  };
+}
+
+function mapControlButtonActiveStyle(theme: SemanticTheme): StyleProp<ViewStyle> {
+  return {
+    backgroundColor: theme.color.primarySoft,
+    borderColor: theme.color.primary,
+  };
+}
+
+function mapLegendThemeStyle(theme: SemanticTheme): StyleProp<ViewStyle> {
+  return {
+    backgroundColor: theme.color.surfacePanelGlass,
+    borderColor: theme.color.border,
+  };
 }
 
 function mapMarkerTone(variant: MapMarkerContract["variant"]): ComponentTone {

@@ -49,7 +49,7 @@ describe("DriverShipmentList", () => {
     expect(loading.getByText("At risk")).toBeTruthy();
     expect(loading.getAllByText("1").length).toBeGreaterThan(0);
     expect(loading.getByText("SP-DRIVER-1")).toBeTruthy();
-    expect(loading.getByText("Next stop: Stellenbosch Store")).toBeTruthy();
+    expect(loading.getAllByText("Next stop: Stellenbosch Store").length).toBeGreaterThan(0);
     expect(loading.getByRole("button", { name: "Open SP-DRIVER-1" })).toBeTruthy();
   });
 

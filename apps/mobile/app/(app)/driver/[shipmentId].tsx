@@ -155,6 +155,16 @@ function shipmentDetailToDriverDetail(detail: ShipmentDetail): DriverShipmentDet
     originName: detail.shipment.originName,
     referenceCode: detail.shipment.referenceCode,
     riskLevel: detail.shipment.riskLevel,
+    routeDistanceMeters:
+      detail.routeGeometry?.distanceMeters ?? detail.shipment.routeDistanceMeters,
+    routeDurationSeconds:
+      detail.routeGeometry?.durationSeconds ?? detail.shipment.routeDurationSeconds,
+    routeFailureReason: detail.shipment.routeFailureReason,
+    routeGeometry: detail.routeGeometry?.coordinates,
+    routeProvider: detail.routeGeometry?.provider ?? detail.shipment.routeProvider,
+    routeStatus:
+      detail.shipment.routeStatus ??
+      (detail.routeGeometry === null ? "unavailable" : "established"),
     status: detail.shipment.status,
   };
 }
@@ -163,10 +173,11 @@ function checkpointDocToDriverCheckpoint(
   checkpoint: ShipmentCheckpointDoc,
 ): DriverShipmentDetailView["checkpoints"][number] {
   return {
+    coordinates: checkpoint.coordinates,
     id: checkpoint._id,
     label: checkpoint.label,
     plannedTime: checkpoint.plannedTime,
-    status: checkpoint.status === "arrived" ? "completed" : checkpoint.status,
+    status: checkpoint.status,
   };
 }
 

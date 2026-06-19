@@ -41,6 +41,7 @@ export type ShipmentStatus =
 
 export type ShipmentPriority = "standard" | "expedited" | "critical";
 export type ShipmentRiskLevel = "none" | "low" | "medium" | "high";
+export type ShipmentRouteStatus = "established" | "unavailable";
 export type ShipmentCheckpointStatus = "pending" | "arrived" | "completed" | "missed";
 export type ShipmentExceptionSeverity = "low" | "medium" | "high";
 export type ShipmentExceptionStatus = "open" | "acknowledged" | "resolved";
@@ -74,9 +75,11 @@ export type ShipmentDoc = {
   readonly currentEta: number;
   readonly deliveryWindowEnd: number;
   readonly deliveryWindowStart: number;
+  readonly destinationPlace?: ShipmentGeocodedPlace | undefined;
   readonly destinationName: string;
   readonly laneLabel: string;
   readonly latestEventAt?: number | undefined;
+  readonly originPlace?: ShipmentGeocodedPlace | undefined;
   readonly originName: string;
   readonly ownerOrganizationId: GenericId<"organizations">;
   readonly plannedPickupWindowEnd: number;
@@ -85,24 +88,50 @@ export type ShipmentDoc = {
   readonly referenceCode: string;
   readonly riskLevel: ShipmentRiskLevel;
   readonly riskReason: string;
+  readonly routeDistanceMeters?: number | undefined;
+  readonly routeDurationSeconds?: number | undefined;
+  readonly routeFailureReason?: string | undefined;
+  readonly routeProvider?: string | undefined;
+  readonly routeStatus?: ShipmentRouteStatus | undefined;
   readonly status: ShipmentStatus;
   readonly updatedAt: number;
+};
+
+export type ShipmentCoordinate = {
+  readonly latitude: number;
+  readonly longitude: number;
+};
+
+export type ShipmentGeocodedPlace = {
+  readonly coordinates: ShipmentCoordinate;
+  readonly label: string;
+  readonly provider: string;
+  readonly providerPlaceId?: string | undefined;
 };
 
 export type ShipmentCheckpointDoc = {
   readonly _creationTime: number;
   readonly _id: ShipmentCheckpointId;
   readonly completedAt?: number | undefined;
-  readonly coordinates: {
-    readonly latitude: number;
-    readonly longitude: number;
-  };
+  readonly coordinates: ShipmentCoordinate;
   readonly createdAt: number;
   readonly label: string;
   readonly plannedTime: number;
   readonly sequence: number;
   readonly shipmentId: ShipmentId;
   readonly status: ShipmentCheckpointStatus;
+  readonly updatedAt: number;
+};
+
+export type ShipmentRouteGeometryDoc = {
+  readonly _creationTime: number;
+  readonly _id: GenericId<"shipmentRouteGeometries">;
+  readonly coordinates: readonly ShipmentCoordinate[];
+  readonly createdAt: number;
+  readonly distanceMeters: number;
+  readonly durationSeconds: number;
+  readonly provider: string;
+  readonly shipmentId: ShipmentId;
   readonly updatedAt: number;
 };
 
@@ -149,6 +178,7 @@ export type ShipmentDetail = {
   readonly events: readonly ShipmentEventDoc[];
   readonly exceptions: readonly ShipmentExceptionDoc[];
   readonly proofOfDelivery: ProofOfDeliveryDoc | null;
+  readonly routeGeometry: ShipmentRouteGeometryDoc | null;
   readonly shipment: ShipmentDoc;
 };
 

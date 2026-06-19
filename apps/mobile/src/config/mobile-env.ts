@@ -21,11 +21,27 @@ export type MobilePublicConfig = {
   readonly featureFlags: MobileFeatureFlagSet;
   readonly iosBundleIdentifier: string;
   readonly localAuthUrl?: string | undefined;
+  readonly mapProvider: MobileMapProviderConfig;
+  readonly routeGeometryProvider: MobileRouteGeometryProviderConfig;
   readonly scheme: string;
   readonly slug: string;
   readonly telemetryCollectorUrl?: string | undefined;
   readonly usesDevelopmentClerkKey: boolean;
 };
+
+export type MobileMapProviderConfig =
+  | { readonly kind: "deterministic" }
+  | {
+      readonly kind: "maplibre";
+      readonly styleUrls: {
+        readonly dark: string;
+        readonly light: string;
+      };
+    };
+
+export type MobileRouteGeometryProviderConfig =
+  | { readonly kind: "none" }
+  | { readonly baseUrl: string; readonly kind: "osrm" };
 
 export type MobileFeatureFlagSet = {
   readonly componentGallery: boolean;
@@ -68,6 +84,8 @@ export function readMobilePublicConfigFromEmbeddedConfig(
   const featureFlags = requiredRecord(embeddedConfig, "featureFlags");
   const iosBundleIdentifier = requiredEmbeddedString(embeddedConfig, "iosBundleIdentifier");
   const localAuthUrl = optionalEmbeddedString(embeddedConfig, "localAuthUrl");
+  const mapProvider = optionalRecord(embeddedConfig, "mapProvider");
+  const routeGeometryProvider = optionalRecord(embeddedConfig, "routeGeometryProvider");
   const scheme = requiredEmbeddedString(embeddedConfig, "scheme");
   const slug = requiredEmbeddedString(embeddedConfig, "slug");
   const telemetryCollectorUrl = optionalEmbeddedString(embeddedConfig, "telemetryCollectorUrl");
@@ -100,6 +118,8 @@ export function readMobilePublicConfigFromEmbeddedConfig(
     },
     iosBundleIdentifier,
     ...(localAuthUrl === undefined ? {} : { localAuthUrl }),
+    mapProvider: parseEmbeddedMapProvider(mapProvider),
+    routeGeometryProvider: parseEmbeddedRouteGeometryProvider(routeGeometryProvider),
     scheme,
     slug,
     ...(telemetryCollectorUrl === undefined ? {} : { telemetryCollectorUrl }),
@@ -152,6 +172,28 @@ export function readMobilePublicConfigFromRawEnv(
     "EXPO_PUBLIC_TELEMETRY_COLLECTOR_URL",
     "PUBLIC_TELEMETRY_COLLECTOR_URL",
   ]);
+  const mapStyleUrl = firstString(rawEnv, [
+    "EXPO_PUBLIC_MAP_STYLE_URL",
+    "PUBLIC_MAP_STYLE_URL",
+    "VITE_PUBLIC_MAP_STYLE_URL",
+  ]);
+  const mapLightStyleUrl =
+    firstString(rawEnv, [
+      "EXPO_PUBLIC_MAP_LIGHT_STYLE_URL",
+      "PUBLIC_MAP_LIGHT_STYLE_URL",
+      "VITE_PUBLIC_MAP_LIGHT_STYLE_URL",
+    ]) ?? mapStyleUrl;
+  const mapDarkStyleUrl =
+    firstString(rawEnv, [
+      "EXPO_PUBLIC_MAP_DARK_STYLE_URL",
+      "PUBLIC_MAP_DARK_STYLE_URL",
+      "VITE_PUBLIC_MAP_DARK_STYLE_URL",
+    ]) ?? mapStyleUrl;
+  const routeGeometryUrl = firstString(rawEnv, [
+    "EXPO_PUBLIC_ROUTE_GEOMETRY_URL",
+    "PUBLIC_ROUTE_GEOMETRY_URL",
+    "VITE_PUBLIC_ROUTE_GEOMETRY_URL",
+  ]);
   const telemetryDisabled = rawTelemetryCollectorUrl === "disabled";
   const telemetryCollectorUrl =
     resolveTelemetryCollectorUrl(rawTelemetryCollectorUrl) ??
@@ -196,6 +238,11 @@ export function readMobilePublicConfigFromRawEnv(
     featureFlags,
     iosBundleIdentifier,
     ...(localAuthUrl === undefined ? {} : { localAuthUrl }),
+    mapProvider: resolveMapProvider(mapLightStyleUrl, mapDarkStyleUrl),
+    routeGeometryProvider:
+      routeGeometryUrl === undefined
+        ? { kind: "none" }
+        : { baseUrl: routeGeometryUrl, kind: "osrm" },
     scheme,
     slug,
     ...(telemetryCollectorUrl === undefined ? {} : { telemetryCollectorUrl }),
@@ -260,6 +307,25 @@ function resolveTelemetryCollectorUrl(value: string | undefined): string | undef
   return value;
 }
 
+function resolveMapProvider(
+  lightStyleUrl: string | undefined,
+  darkStyleUrl: string | undefined,
+): MobileMapProviderConfig {
+  const fallbackStyleUrl = lightStyleUrl ?? darkStyleUrl;
+
+  if (fallbackStyleUrl === undefined) {
+    return { kind: "deterministic" };
+  }
+
+  return {
+    kind: "maplibre",
+    styleUrls: {
+      dark: darkStyleUrl ?? fallbackStyleUrl,
+      light: lightStyleUrl ?? fallbackStyleUrl,
+    },
+  };
+}
+
 function recordFromUnknown(value: unknown): Record<string, unknown> | undefined {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return undefined;
@@ -276,6 +342,61 @@ function requiredRecord(record: Record<string, unknown>, name: string): Record<s
   }
 
   return value;
+}
+
+function optionalRecord(
+  record: Record<string, unknown>,
+  name: string,
+): Record<string, unknown> | undefined {
+  return recordFromUnknown(record[name]);
+}
+
+function parseEmbeddedMapProvider(
+  provider: Record<string, unknown> | undefined,
+): MobileMapProviderConfig {
+  if (provider === undefined) {
+    return { kind: "deterministic" };
+  }
+
+  const kind = requiredEmbeddedString(provider, "kind");
+
+  if (kind === "deterministic") {
+    return { kind };
+  }
+
+  if (kind !== "maplibre") {
+    throw new Error(`extra.mobileConfig.mapProvider.kind is invalid: ${kind}`);
+  }
+
+  const styleUrls = requiredRecord(provider, "styleUrls");
+
+  return {
+    kind,
+    styleUrls: {
+      dark: requiredEmbeddedString(styleUrls, "dark"),
+      light: requiredEmbeddedString(styleUrls, "light"),
+    },
+  };
+}
+
+function parseEmbeddedRouteGeometryProvider(
+  provider: Record<string, unknown> | undefined,
+): MobileRouteGeometryProviderConfig {
+  if (provider === undefined) {
+    return { kind: "none" };
+  }
+
+  const kind = requiredEmbeddedString(provider, "kind");
+
+  if (kind === "none") {
+    return { kind };
+  }
+
+  if (kind !== "osrm") {
+    throw new Error(`extra.mobileConfig.routeGeometryProvider.kind is invalid: ${kind}`);
+  }
+
+  return { baseUrl: requiredEmbeddedString(provider, "baseUrl"), kind };
 }
 
 function optionalEmbeddedString(record: Record<string, unknown>, name: string): string | undefined {

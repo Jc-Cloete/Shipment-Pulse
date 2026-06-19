@@ -1,4 +1,7 @@
-import { readMobilePublicConfigFromExpoExtra } from "./mobile-env";
+import {
+  readMobilePublicConfigFromExpoExtra,
+  readMobilePublicConfigFromRawEnv,
+} from "./mobile-env";
 
 const runtimeMobileConfig = {
   androidPackage: "com.shipmentpulse.mobile",
@@ -17,6 +20,17 @@ const runtimeMobileConfig = {
     localTraceViewerLink: false,
   },
   iosBundleIdentifier: "com.shipmentpulse.mobile",
+  mapProvider: {
+    kind: "maplibre",
+    styleUrls: {
+      dark: "https://maps.example.invalid/dark.json",
+      light: "https://maps.example.invalid/light.json",
+    },
+  },
+  routeGeometryProvider: {
+    baseUrl: "https://router.example.invalid/route/v1/driving",
+    kind: "osrm",
+  },
   scheme: "shipmentpulse",
   slug: "shipment-pulse",
   usesDevelopmentClerkKey: true,
@@ -33,6 +47,38 @@ describe("mobile runtime config", () => {
     expect(mobileConfig?.clerkPublishableKey).toBe("pk_test_runtime");
     expect(mobileConfig?.featureFlags.demoMode).toBe(true);
     expect(mobileConfig?.localAuthUrl).toBeUndefined();
+    expect(mobileConfig?.mapProvider).toEqual({
+      kind: "maplibre",
+      styleUrls: {
+        dark: "https://maps.example.invalid/dark.json",
+        light: "https://maps.example.invalid/light.json",
+      },
+    });
+    expect(mobileConfig?.routeGeometryProvider).toEqual({
+      baseUrl: "https://router.example.invalid/route/v1/driving",
+      kind: "osrm",
+    });
     expect(mobileConfig?.telemetryCollectorUrl).toBeUndefined();
+  });
+
+  it("maps shared public map and route env values into mobile config", () => {
+    const mobileConfig = readMobilePublicConfigFromRawEnv({
+      APP_ENV: "local",
+      PUBLIC_MAP_DARK_STYLE_URL: "https://maps.example.invalid/dark.json",
+      PUBLIC_MAP_LIGHT_STYLE_URL: "https://maps.example.invalid/light.json",
+      PUBLIC_ROUTE_GEOMETRY_URL: "https://router.example.invalid/route/v1/driving",
+    });
+
+    expect(mobileConfig.mapProvider).toEqual({
+      kind: "maplibre",
+      styleUrls: {
+        dark: "https://maps.example.invalid/dark.json",
+        light: "https://maps.example.invalid/light.json",
+      },
+    });
+    expect(mobileConfig.routeGeometryProvider).toEqual({
+      baseUrl: "https://router.example.invalid/route/v1/driving",
+      kind: "osrm",
+    });
   });
 });

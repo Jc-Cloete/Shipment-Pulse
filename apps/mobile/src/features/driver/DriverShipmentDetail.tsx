@@ -9,7 +9,6 @@ import {
   LoadingState,
   MapControls,
   MapLegend,
-  MapMarker,
   type MapLegendProps,
   type MapMarkerProps,
   MetadataStrip,
@@ -19,7 +18,14 @@ import {
   Stack,
   WorkflowList,
 } from "@starter/ui-mobile";
-import type { ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { mobileConfig } from "../../config/mobile-env";
+import { useTheme } from "../../theme/ThemeProvider";
+import { DriverShipmentMap } from "./DriverShipmentMap";
+import {
+  fetchDriverShipmentRouteGeometry,
+  type DriverShipmentFetchedRouteGeometry,
+} from "./driver-shipment-route-geometry";
 import { IssueReportForm } from "./IssueReportForm";
 import { ProofOfDeliveryForm } from "./ProofOfDeliveryForm";
 import type {
@@ -94,7 +100,16 @@ export function DriverShipmentDetail({
         title={detail.referenceCode}
         variant="mobile"
       />
-      <DriverRouteStrip checkpoints={detail.checkpoints} currentCheckpointId={nextCheckpoint?.id} />
+      <DriverRouteStrip
+        checkpoints={detail.checkpoints}
+        currentCheckpointId={nextCheckpoint?.id}
+        routeDistanceMeters={detail.routeDistanceMeters}
+        routeDurationSeconds={detail.routeDurationSeconds}
+        routeFailureReason={detail.routeFailureReason}
+        routeGeometry={detail.routeGeometry}
+        routeProvider={detail.routeProvider}
+        routeStatus={detail.routeStatus}
+      />
       <ActionCard
         action={
           <Button
@@ -179,23 +194,174 @@ type DriverRouteMarkerVariant = Extract<
   "completed" | "current" | "exception" | "pending"
 >;
 
+type DriverMapViewCommand = {
+  readonly id: number;
+  readonly kind: "centerRoute" | "zoomIn";
+};
+
 function DriverRouteStrip({
   checkpoints,
   currentCheckpointId,
+  routeDistanceMeters,
+  routeDurationSeconds,
+  routeFailureReason,
+  routeGeometry,
+  routeProvider,
+  routeStatus,
 }: {
   readonly checkpoints: readonly DriverCheckpoint[];
   readonly currentCheckpointId: string | undefined;
+  readonly routeDistanceMeters: number | undefined;
+  readonly routeDurationSeconds: number | undefined;
+  readonly routeFailureReason: string | undefined;
+  readonly routeGeometry: DriverShipmentDetailView["routeGeometry"];
+  readonly routeProvider: string | undefined;
+  readonly routeStatus: DriverShipmentDetailView["routeStatus"];
 }): ReactNode {
+  const { resolvedMode } = useTheme();
+  const [showLabels, setShowLabels] = useState(true);
+  const [zoomed, setZoomed] = useState(false);
+  const [mapViewCommand, setMapViewCommand] = useState<DriverMapViewCommand>();
+  const [routeFetchUnavailable, setRouteFetchUnavailable] = useState(false);
+  const [fetchedRouteGeometry, setFetchedRouteGeometry] =
+    useState<DriverShipmentFetchedRouteGeometry>();
+  const checkpointGeometryKey = useMemo(
+    () =>
+      checkpoints
+        .map(
+          (checkpoint) =>
+            `${checkpoint.id}:${String(checkpoint.coordinates.longitude)},${String(
+              checkpoint.coordinates.latitude,
+            )}:${checkpoint.status}`,
+        )
+        .join("|"),
+    [checkpoints],
+  );
+  const routeGeometryProvider = mobileConfig.routeGeometryProvider;
+  const routeGeometryProviderKey =
+    routeGeometryProvider.kind === "osrm"
+      ? `${routeGeometryProvider.kind}:${routeGeometryProvider.baseUrl}`
+      : routeGeometryProvider.kind;
+  const persistedRouteGeometry = authoritativeDriverRouteGeometry(
+    routeGeometry,
+    routeProvider,
+    checkpoints,
+  );
+  const shouldFetchRouteGeometry =
+    routeStatus !== "unavailable" &&
+    routeGeometryProvider.kind === "osrm" &&
+    persistedRouteGeometry === undefined;
+  const effectiveRouteGeometry = fetchedRouteGeometry?.coordinates ?? persistedRouteGeometry;
+  const routeUnavailable =
+    routeStatus === "unavailable" ||
+    routeFetchUnavailable ||
+    effectiveRouteGeometry === undefined ||
+    effectiveRouteGeometry.length < 2;
+  const routeUnavailableReason =
+    routeStatus === "unavailable"
+      ? (routeFailureReason ?? "Route provider did not return a drivable route.")
+      : routeFetchUnavailable
+        ? "Route provider did not return a drivable route."
+        : shouldFetchRouteGeometry && fetchedRouteGeometry === undefined
+          ? "Fetching road-following route geometry."
+          : "Route geometry is unavailable for this shipment.";
+  const routeSummaryDistanceMeters = fetchedRouteGeometry?.distanceMeters ?? routeDistanceMeters;
+  const routeSummaryDurationSeconds = fetchedRouteGeometry?.durationSeconds ?? routeDurationSeconds;
+  const routeSummaryProvider = fetchedRouteGeometry?.provider ?? routeProvider;
+  const routeSummary =
+    routeStatus === "unavailable"
+      ? (routeFailureReason ?? "Route geometry unavailable")
+      : [
+          routeSummaryDistanceMeters === undefined
+            ? undefined
+            : formatRouteDistance(routeSummaryDistanceMeters),
+          routeSummaryDurationSeconds === undefined
+            ? undefined
+            : formatRouteDuration(routeSummaryDurationSeconds),
+          routeSummaryProvider === undefined
+            ? undefined
+            : formatRouteProvider(routeSummaryProvider),
+        ]
+          .filter((value): value is string => value !== undefined)
+          .join(" / ");
+
+  useEffect(() => {
+    setRouteFetchUnavailable(false);
+
+    if (!shouldFetchRouteGeometry) {
+      setFetchedRouteGeometry(undefined);
+      return undefined;
+    }
+
+    const abortController = new AbortController();
+
+    void fetchDriverShipmentRouteGeometry({
+      checkpoints,
+      provider: routeGeometryProvider,
+      signal: abortController.signal,
+    })
+      .then((geometry) => {
+        if (!abortController.signal.aborted) {
+          setFetchedRouteGeometry(geometry);
+          setRouteFetchUnavailable(geometry === undefined || geometry.coordinates.length < 2);
+        }
+      })
+      .catch(() => {
+        if (!abortController.signal.aborted) {
+          setFetchedRouteGeometry(undefined);
+          setRouteFetchUnavailable(true);
+        }
+      });
+
+    return () => {
+      abortController.abort();
+    };
+  }, [
+    checkpointGeometryKey,
+    checkpoints,
+    routeGeometryProvider,
+    routeGeometryProviderKey,
+    shouldFetchRouteGeometry,
+  ]);
+
   return (
     <RouteMapFrame
       controls={
         <MapControls
           controls={[
             {
-              disabled: true,
-              icon: "maximize",
-              label: "Open fullscreen map",
-              variant: "fullscreen",
+              active: zoomed,
+              icon: "plus",
+              label: "Zoom route",
+              onPress: () => {
+                setZoomed(true);
+                setMapViewCommand((command) => ({
+                  id: (command?.id ?? 0) + 1,
+                  kind: "zoomIn",
+                }));
+              },
+              variant: "zoom",
+            },
+            {
+              icon: "route",
+              label: "Center route",
+              onPress: () => {
+                setZoomed(false);
+                setMapViewCommand((command) => ({
+                  id: (command?.id ?? 0) + 1,
+                  kind: "centerRoute",
+                }));
+              },
+              variant: "currentLocation",
+            },
+            {
+              active: showLabels,
+              icon: "layers",
+              label: "Toggle stop labels",
+              onPress: () => {
+                setShowLabels((value) => !value);
+              },
+              variant: "layers",
             },
           ]}
           label="Mobile route controls"
@@ -209,25 +375,72 @@ function DriverRouteStrip({
           variant="mobileCompact"
         />
       }
-      variant="mobileRouteStrip"
+      variant="shipmentDetail"
     >
-      {checkpoints.map((checkpoint) => {
-        const selected = checkpoint.id === currentCheckpointId || checkpoint.status === "arrived";
-        const visual = driverRouteMarkerVisual(checkpoint, selected);
-
-        return (
-          <MapMarker
-            key={checkpoint.id}
-            label={checkpoint.label}
-            meta={visual.meta}
-            selected={selected}
-            tone={visual.tone}
-            variant={visual.variant}
-          />
-        );
-      })}
+      <DriverShipmentMap
+        checkpoints={checkpoints}
+        currentCheckpointId={currentCheckpointId}
+        label="Driver route map"
+        mapProvider={mobileConfig.mapProvider}
+        mapViewCommand={mapViewCommand}
+        resolvedTheme={resolvedMode}
+        routeGeometry={effectiveRouteGeometry}
+        routeSummary={routeSummary}
+        routeUnavailable={routeUnavailable}
+        routeUnavailableReason={routeUnavailableReason}
+        showLabels={showLabels}
+      />
     </RouteMapFrame>
   );
+}
+
+function authoritativeDriverRouteGeometry(
+  routeGeometry: DriverShipmentDetailView["routeGeometry"],
+  routeProvider: string | undefined,
+  checkpoints: readonly DriverCheckpoint[],
+): readonly DriverCheckpoint["coordinates"][] | undefined {
+  if (routeGeometry === undefined || routeGeometry.length < 2) {
+    return undefined;
+  }
+
+  const provider = routeProvider?.trim().toLowerCase();
+
+  if (provider === "seed" || provider === "mobile-demo") {
+    return undefined;
+  }
+
+  if (provider === undefined && routeGeometry.length <= checkpoints.length + 1) {
+    return undefined;
+  }
+
+  return routeGeometry;
+}
+
+function formatRouteDistance(distanceMeters: number): string {
+  if (distanceMeters >= 1000) {
+    const distanceKilometers = distanceMeters / 1000;
+    return `${distanceKilometers >= 10 ? distanceKilometers.toFixed(0) : distanceKilometers.toFixed(1)} km`;
+  }
+
+  return `${String(Math.round(distanceMeters))} m`;
+}
+
+function formatRouteDuration(durationSeconds: number): string {
+  const minutes = Math.max(1, Math.round(durationSeconds / 60));
+
+  if (minutes < 60) {
+    return `${String(minutes)} min`;
+  }
+
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+  return remainingMinutes === 0
+    ? `${String(hours)} hr`
+    : `${String(hours)} hr ${String(remainingMinutes)} min`;
+}
+
+function formatRouteProvider(provider: string): string {
+  return provider.toUpperCase();
 }
 
 function driverRouteLegendItems(

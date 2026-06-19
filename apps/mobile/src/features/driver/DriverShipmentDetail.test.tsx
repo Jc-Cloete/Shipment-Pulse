@@ -1,4 +1,4 @@
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { testIds } from "@starter/core";
 import type { ComponentProps } from "react";
 import { DriverShipmentDetail } from "./DriverShipmentDetail";
@@ -7,6 +7,30 @@ import type {
   IssueReportValues,
   ProofOfDeliveryValues,
 } from "./driver-types";
+
+jest.mock("../../config/mobile-env", () => ({
+  mobileConfig: {
+    mapProvider: {
+      kind: "maplibre",
+      styleUrls: {
+        dark: "https://maps.example.invalid/dark.json",
+        light: "https://maps.example.invalid/light.json",
+      },
+    },
+    routeGeometryProvider: {
+      baseUrl: "https://routes.example.invalid/route/v1/driving",
+      kind: "osrm",
+    },
+  },
+}));
+
+jest.mock("../../theme/ThemeProvider", () => ({
+  useTheme: () => ({
+    mode: "light",
+    resolvedMode: "light",
+    setMode: () => undefined,
+  }),
+}));
 
 describe("DriverShipmentDetail", () => {
   it("renders loading, empty, error, and current next-action states", async () => {
@@ -27,6 +51,7 @@ describe("DriverShipmentDetail", () => {
     expect(detail.getByLabelText("Driver shipment metadata")).toBeTruthy();
     expect(detail.getByLabelText("Driver route strip")).toBeTruthy();
     expect(detail.getByLabelText("Mobile route controls")).toBeTruthy();
+    expect(detail.getByLabelText("Driver route map")).toBeTruthy();
     expect(detail.getByLabelText("Driver route legend")).toBeTruthy();
     expect(detail.getByLabelText("Cape Town Depot, Completed")).toBeTruthy();
     expect(
@@ -34,6 +59,9 @@ describe("DriverShipmentDetail", () => {
     ).toMatchObject({
       selected: true,
     });
+    expect(detail.getByText("Road route")).toBeTruthy();
+    expect(detail.getByText(/4\.2 km/u)).toBeTruthy();
+    expect(detail.getByText(/OSRM/u)).toBeTruthy();
     expect(detail.getByLabelText(/Next action, Complete Stellenbosch Store/u)).toBeTruthy();
     expect(detail.getByLabelText("Driver stop list")).toBeTruthy();
     expect(
@@ -86,6 +114,62 @@ describe("DriverShipmentDetail", () => {
       />,
     );
     expect(getByText("Shipment is no longer assigned.").props["accessibilityRole"]).toBe("alert");
+  });
+
+  it("fetches full road geometry instead of drawing sparse seeded route segments", async () => {
+    const previousFetch = globalThis.fetch;
+    const fetchResponse = {
+      json: jest.fn().mockResolvedValue({
+        routes: [
+          {
+            distance: 8800,
+            duration: 1560,
+            geometry: {
+              coordinates: [
+                [18.4233, -33.9189],
+                [18.455, -33.918],
+                [18.59, -33.91],
+                [18.74, -33.926],
+                [18.8602, -33.9321],
+              ],
+            },
+          },
+        ],
+      }),
+      ok: true,
+    } as unknown as Response;
+    const fetchMock = jest
+      .fn<Promise<Response>, Parameters<typeof fetch>>()
+      .mockResolvedValue(fetchResponse);
+    globalThis.fetch = fetchMock;
+
+    try {
+      const seededDetail: DriverShipmentDetailView = {
+        ...shipmentDetail,
+        routeDistanceMeters: 92000,
+        routeDurationSeconds: 5700,
+        routeGeometry: shipmentDetail.checkpoints.map((checkpoint) => checkpoint.coordinates),
+        routeProvider: "seed",
+      };
+      const detail = await render(
+        <DriverShipmentDetail {...defaultProps()} detail={seededDetail} state="ready" />,
+      );
+
+      await waitFor(() => {
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+      });
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining("overview=full&geometries=geojson&steps=false"),
+        expect.anything(),
+      );
+      await waitFor(() => {
+        expect(detail.getByText(/8\.8 km/u)).toBeTruthy();
+      });
+      expect(detail.getByText(/26 min/u)).toBeTruthy();
+      expect(detail.getByText(/OSRM/u)).toBeTruthy();
+    } finally {
+      globalThis.fetch = previousFetch;
+    }
   });
 
   it("validates and submits issue reports with safe note text", async () => {
@@ -179,12 +263,14 @@ function defaultProps(
 const shipmentDetail: DriverShipmentDetailView = {
   checkpoints: [
     {
+      coordinates: { latitude: -33.9189, longitude: 18.4233 },
       id: "checkpoint-1",
       label: "Cape Town Depot",
       plannedTime: Date.UTC(2026, 0, 15, 8),
       status: "completed",
     },
     {
+      coordinates: { latitude: -33.9321, longitude: 18.8602 },
       id: "checkpoint-2",
       label: "Stellenbosch Store",
       plannedTime: Date.UTC(2026, 0, 15, 12),
@@ -198,5 +284,15 @@ const shipmentDetail: DriverShipmentDetailView = {
   originName: "Cape Town Depot",
   referenceCode: "SP-DRIVER-1",
   riskLevel: "low",
+  routeDistanceMeters: 4200,
+  routeDurationSeconds: 1440,
+  routeGeometry: [
+    { latitude: -33.9189, longitude: 18.4233 },
+    { latitude: -33.922, longitude: 18.55 },
+    { latitude: -33.928, longitude: 18.73 },
+    { latitude: -33.9321, longitude: 18.8602 },
+  ],
+  routeProvider: "osrm",
+  routeStatus: "established",
   status: "in_transit",
 };

@@ -86,13 +86,14 @@ routes must import typed config, not raw Vite env.
 
 `PUBLIC_GEOCODING_URL`, `PUBLIC_MAP_STYLE_URL`, `PUBLIC_MAP_LIGHT_STYLE_URL`,
 `PUBLIC_MAP_DARK_STYLE_URL`, and `PUBLIC_ROUTE_GEOMETRY_URL` are optional in every environment.
-When present for web, they are exposed to the client bundle as `VITE_PUBLIC_*` values and enable
-address autocomplete, MapLibre basemap rendering, and road-following route geometry inside the
-shipment map component. Provider keys embedded in public style, geocoding, or route URLs are
-client-visible and must be restricted in the provider console; no private map or geocoding keys
-belong in committed env files. Route geometry is display-only and does not perform dispatch
-optimization or carrier integration. When a route cannot be established, maps show a clear route
-unavailable state instead of drawing checkpoint-derived fake geometry.
+When present for web, they are exposed to the client bundle as `VITE_PUBLIC_*` values. Mobile reads
+the same shared names, plus `EXPO_PUBLIC_MAP_*` and `EXPO_PUBLIC_ROUTE_GEOMETRY_URL`, through
+`MobilePublicConfig`. These values enable address autocomplete, MapLibre basemap rendering, and
+road-following route geometry inside shipment map components. Provider keys embedded in public
+style, geocoding, or route URLs are client-visible and must be restricted in the provider console;
+no private map or geocoding keys belong in committed env files. Route geometry is display-only and
+does not perform dispatch optimization or carrier integration. When a route cannot be established,
+maps show a clear route unavailable state instead of drawing checkpoint-derived fake geometry.
 
 ## Mobile Runtime Config
 
@@ -104,6 +105,9 @@ Local/test defaults:
 - `PUBLIC_CONVEX_URL` defaults to `http://127.0.0.1:3210` through `EXPO_PUBLIC_CONVEX_URL`.
 - deterministic local auth uses `http://127.0.0.1:4522`, or `EXPO_PUBLIC_LOCAL_AUTH_URL` when `./scripts/start --lan` supplies it.
 - local/test telemetry uses `http://127.0.0.1:4510`, or `EXPO_PUBLIC_TELEMETRY_COLLECTOR_URL` when `./scripts/start --lan` supplies it.
+- native route maps use MapLibre when `PUBLIC_MAP_STYLE_URL`,
+  `PUBLIC_MAP_LIGHT_STYLE_URL`, or `PUBLIC_MAP_DARK_STYLE_URL` is available to Expo config; route
+  geometry comes from Convex first and may fall back to `PUBLIC_ROUTE_GEOMETRY_URL` when configured.
 - the Expo dev-client server binds to `http://localhost:8081`, or LAN mode through `expo start --dev-client --host lan --port 8081`.
 
 Staging and production require a Clerk publishable key through

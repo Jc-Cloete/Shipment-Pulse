@@ -12,6 +12,7 @@
 | `@hono/node-server`                 | `2.0.4`       | @starter/telemetry-collector, root                                       | dependencies    | runtime | MIT            | none         |
 | `@hookform/resolvers`               | `5.4.0`       | @starter/mobile, @starter/web, root                                      | dependencies    | runtime | MIT            | none         |
 | `@lhci/cli`                         | `0.15.1`      | root                                                                     | devDependencies | dev     | Apache-2.0     | none         |
+| `@maplibre/maplibre-react-native`   | `11.3.4`      | @starter/mobile                                                          | dependencies    | runtime | MIT            | none         |
 | `@playwright/test`                  | `1.60.0`      | root                                                                     | devDependencies | dev     | Apache-2.0     | none         |
 | `@react-native/jest-preset`         | `0.85.3`      | root                                                                     | devDependencies | dev     | MIT            | none         |
 | `@starter/core`                     | `workspace:*` | @starter/mobile, @starter/test, @starter/web                             | dependencies    | runtime | Apache-2.0     | none         |
@@ -32,6 +33,7 @@
 | `@testing-library/react`            | `16.3.2`      | root                                                                     | devDependencies | dev     | MIT            | none         |
 | `@testing-library/react-native`     | `14.0.0`      | root                                                                     | devDependencies | dev     | MIT            | none         |
 | `@types/better-sqlite3`             | `7.6.13`      | @starter/telemetry-collector, root                                       | devDependencies | dev     | MIT            | none         |
+| `@types/geojson`                    | `7946.0.16`   | @starter/mobile                                                          | dependencies    | runtime | MIT            | none         |
 | `@types/jest`                       | `29.5.14`     | root                                                                     | devDependencies | dev     | MIT            | none         |
 | `@types/node`                       | `25.9.3`      | @starter/telemetry-collector, root                                       | devDependencies | dev     | MIT            | none         |
 | `@types/react`                      | `19.2.17`     | root                                                                     | devDependencies | dev     | MIT            | none         |

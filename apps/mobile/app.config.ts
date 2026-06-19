@@ -44,7 +44,12 @@ function appConfig(context: ConfigContext): ExpoConfig {
         ? {}
         : { blockedPermissions: [...productionBlockedAndroidPermissions] }),
     },
-    plugins: ["expo-router", "expo-secure-store", ["@clerk/expo", { appleSignIn: false }]],
+    plugins: [
+      "expo-router",
+      "expo-secure-store",
+      "@maplibre/maplibre-react-native",
+      ["@clerk/expo", { appleSignIn: false }],
+    ],
     extra: {
       ...context.config.extra,
       appEnv: config.appEnv,
