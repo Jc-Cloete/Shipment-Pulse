@@ -200,6 +200,20 @@ pnpm --filter @starter/mobile test
 pnpm --filter @starter/ui-mobile test
 ```
 
+Mobile focused verification:
+
+```bash
+mise exec -- pnpm --filter @starter/mobile exec jest --config package.json --runInBand
+mise exec -- pnpm --filter @starter/mobile typecheck
+mise exec -- pnpm --filter @starter/ui-mobile exec jest --runInBand src/primitives.test.tsx
+pnpm test:e2e:mobile:android
+pnpm test:e2e:mobile:ios
+```
+
+Android is the primary demo target. The local AVD used during development is
+`agent-starter-api36`. iOS simulator smoke testing should use an available iPhone simulator after
+the development build is installed.
+
 Coverage includes:
 
 - mobile UI button accessibility, disabled, and loading state
@@ -210,13 +224,17 @@ Coverage includes:
 
 Checkpoint 10 adds focused driver mobile component tests:
 
-- `DriverShipmentList` covers today's assigned shipment list loading, empty, error, populated, and open-shipment states.
-- `DriverShipmentDetail` covers loading, empty, error, current/next action rendering, checkpoint completion pending/success, issue report validation/submission, and proof-of-delivery recipient validation/submission.
+- `DriverHomeDashboard` covers the live driver command surface and its open-driver-work action.
+- `DriverShipmentList` covers today's assigned shipment list loading, empty, retryable error,
+  operational metrics, shipment cards, and open-shipment states.
+- `DriverShipmentDetail` covers loading, empty, error, current/next action rendering, checkpoint
+  completion pending/success, structured action error messages, issue report
+  validation/submission, and proof-of-delivery recipient validation/submission.
 
 Run the driver mobile component slice with:
 
 ```bash
-mise exec -- pnpm --filter @starter/mobile test -- DriverShipmentList DriverShipmentDetail
+mise exec -- pnpm --filter @starter/mobile exec jest --config package.json --runInBand DriverHomeDashboard DriverShipmentList DriverShipmentDetail
 ```
 
 ## Mobile Prebuild And Smokes

@@ -28,6 +28,10 @@ Quality is enforced through strict TypeScript, linting, tests, boundary checks, 
 - Expo config is typed through `app.config.ts` and `mobile-env.ts`.
 - `tools/cli` verifies the mobile route manifest, shared controls, driver workflow test IDs, shipment/admin/driver shared test IDs, state components, shell controls, telemetry declarations, SecureStore wrapper, Lucide wrapper, driver Maestro smoke flows, and absence of committed native folders.
 - Jest Expo and React Native Testing Library cover mobile component behavior, including the Shipment Pulse driver list/detail, checkpoint completion, issue reporting, and proof-of-delivery forms.
+- Mobile visual QA must cover Android first: home dashboard, Driver work list, shipment detail,
+  issue reporting, proof of delivery, profile diagnostics, access-denied recovery, loading, empty,
+  error, pending, success, and safe error states. The same driver path should be spot-checked on
+  iOS simulator for layout and smoke parity.
 - Expo prebuild runs in ignored generated output and verifies `ios/` and `android/` generation without committing those folders.
 
 ## Phase 6 Telemetry Baseline

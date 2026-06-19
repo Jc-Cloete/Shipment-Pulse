@@ -26,14 +26,14 @@ env:
 - tapOn:
     point: "90%,46%"
 - extendedWaitUntil:
-    visible: "Driver assignments, checkpoint updates, issue reports, and proof of delivery."
+    visible: "Shipment Pulse Driver"
     timeout: 300000
 - tapOn:
     id: "navigation.driverTab"
 - assertVisible:
     id: "driver.todayList"
 - tapOn: "SP-DEMO-1001"
-- assertVisible: "Next action:"
+- assertVisible: "Next action"
 - tapOn:
     id: "driver.completeCheckpointButton"
 - tapOn:

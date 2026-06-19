@@ -57,6 +57,10 @@ The package uses shared semantic tokens from `@starter/tokens` and contracts fro
 
 Apps import common controls from `@starter/ui-mobile`. Apps must not import `lucide-react-native` directly.
 
+`@starter/ui-mobile` exposes a mobile theme provider that receives the resolved app theme from the
+Expo app provider. Driver workflow primitives should use the active semantic theme instead of
+reading only the light token object, so the native theme control remains truthful on the demo path.
+
 ## Web Provider Boundary
 
 `apps/web/src/app/AppProviders.tsx` owns web provider composition:

@@ -9,14 +9,14 @@ env:
     commands:
       - openLink: ${DEV_CLIENT_URL}
 - extendedWaitUntil:
-    visible: "Driver assignments, checkpoint updates, issue reports, and proof of delivery."
+    visible: "Shipment Pulse Driver"
     timeout: 60000
 - tapOn:
     id: "navigation.driverTab"
 - assertVisible:
     id: "driver.todayList"
 - tapOn: "SP-DEMO-1001"
-- assertVisible: "Next action:"
+- assertVisible: "Next action"
 - tapOn:
     id: "driver.completeCheckpointButton"
 - tapOn:

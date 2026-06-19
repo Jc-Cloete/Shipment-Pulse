@@ -109,7 +109,12 @@ Mobile is scoped to drivers and field operators only. The v0 target is:
 
 Customer shipment tracking is intentionally out of scope for mobile v0. Checkpoint 10 replaces the driver placeholders with live Convex-backed driver routes:
 
+- The native home screen now opens as a driver command surface. It shows live driver assignment
+  metrics from `shipments.driverToday`, links directly into Driver work, and keeps customer/admin
+  mobile workflows out of scope.
 - `/(app)/driver` calls `mobileApi.shipments.driverToday`, renders today's assigned stops, and opens driver detail routes.
+- The Driver tab renders today's assignments as operational native cards with shift metrics,
+  next-stop context, ETA, risk/status signals, and explicit open actions.
 - `/(app)/driver/[shipmentId]` calls `mobileApi.shipments.driverGet` and exposes checkpoint completion, issue reporting, and proof-of-delivery actions through `mobileApi.shipments.completeCheckpoint`, `mobileApi.shipments.reportException`, and `mobileApi.shipments.submitProofOfDelivery`.
 - The driver issue form defaults to `traffic_delay` / `medium` and validates safe note text before submitting.
 - The proof-of-delivery form captures a recipient name and signature-on-file confirmation only. v0 does not request camera, location, microphone, or photo-library permissions.
