@@ -14,7 +14,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
-    "@clerk/expo": "3.4.3",
+    "@clerk/expo": "3.4.7",
     "@hookform/resolvers": "5.4.0",
     "@maplibre/maplibre-react-native": "11.3.4",
     "@starter/core": "workspace:*",
