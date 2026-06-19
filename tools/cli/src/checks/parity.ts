@@ -121,8 +121,20 @@ export function checkParity(root: string): readonly CheckResult[] {
   );
 
   const mobileLayout = readExistingFile(root, "apps/mobile/app/(app)/_layout.tsx");
+  const mobileProfileScreen = readExistingFile(
+    root,
+    "apps/mobile/src/features/profile/ProfileScreen.tsx",
+  );
+  const mobileProfileDiagnostics = readExistingFile(
+    root,
+    "apps/mobile/src/features/profile/ProfileDiagnostics.tsx",
+  );
+  const mobileSettingsSurface = [mobileLayout, mobileProfileScreen, mobileProfileDiagnostics].join(
+    "\n",
+  );
   checks.push(
-    mobileLayout.includes("EnvironmentBadge") && mobileLayout.includes("ThemeControl")
+    mobileSettingsSurface.includes("EnvironmentBadge") &&
+      mobileSettingsSurface.includes("ThemeControl")
       ? passingCheck("parity", "mobile shell exposes environment badge and theme control")
       : failingCheck("parity", "mobile shell must expose environment badge and theme control"),
   );

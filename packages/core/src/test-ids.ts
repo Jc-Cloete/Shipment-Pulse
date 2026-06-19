@@ -36,6 +36,7 @@ export const testIds = {
   },
   profile: {
     diagnosticsPanel: "profile.diagnosticsPanel",
+    signOutButton: "profile.signOutButton",
     useTestUserAButton: "profile.useTestUserAButton",
     useTestUserBButton: "profile.useTestUserBButton",
   },

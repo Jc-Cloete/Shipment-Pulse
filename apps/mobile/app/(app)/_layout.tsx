@@ -1,15 +1,15 @@
 import { testIds } from "@starter/core";
-import { EnvironmentBadge, Icon, ThemeControl } from "@starter/ui-mobile";
+import { Icon, darkMobileTheme, lightMobileTheme } from "@starter/ui-mobile";
 import { Tabs } from "expo-router";
 import type { ReactNode } from "react";
 import type { ColorValue } from "react-native";
-import { View } from "react-native";
 import { ProtectedShell } from "../../src/auth/ProtectedShell";
 import { mobileConfig } from "../../src/config/mobile-env";
 import { useTheme } from "../../src/theme/ThemeProvider";
 
 export default function AppLayout(): ReactNode {
-  const theme = useTheme();
+  const { resolvedMode } = useTheme();
+  const theme = resolvedMode === "dark" ? darkMobileTheme : lightMobileTheme;
   const demoTabOptions = {
     ...(mobileConfig.featureFlags.demoMode ? {} : { href: null }),
     tabBarAccessibilityLabel: "Demo access",
@@ -21,13 +21,33 @@ export default function AppLayout(): ReactNode {
 
   return (
     <ProtectedShell>
-      <View>
-        <EnvironmentBadge appEnv={mobileConfig.appEnv} />
-        <View testID={testIds.shell.themeControl}>
-          <ThemeControl mode={theme.mode} onModeChange={theme.setMode} />
-        </View>
-      </View>
-      <Tabs screenOptions={{ headerShown: true }}>
+      <Tabs
+        screenOptions={{
+          headerShadowVisible: false,
+          headerShown: true,
+          headerStyle: {
+            backgroundColor: theme.color.surface,
+          },
+          headerTintColor: theme.color.text,
+          headerTitleStyle: {
+            color: theme.color.text,
+            fontWeight: "700",
+          },
+          sceneStyle: {
+            backgroundColor: theme.color.surface,
+          },
+          tabBarActiveTintColor: theme.color.primary,
+          tabBarInactiveTintColor: theme.color.textMuted,
+          tabBarLabelStyle: {
+            fontSize: 12,
+            fontWeight: "700",
+          },
+          tabBarStyle: {
+            backgroundColor: theme.color.surfaceShell,
+            borderTopColor: theme.color.borderSubtle,
+          },
+        }}
+      >
         <Tabs.Screen
           name="home"
           options={{
@@ -53,12 +73,12 @@ export default function AppLayout(): ReactNode {
         <Tabs.Screen
           name="profile"
           options={{
-            tabBarAccessibilityLabel: "Profile",
+            tabBarAccessibilityLabel: "Settings",
             tabBarButtonTestID: testIds.navigation.profileTab,
             tabBarIcon: ({ color, size }) => (
-              <Icon color={iconColor(color)} name="user" size={size} />
+              <Icon color={iconColor(color)} name="settings" size={size} />
             ),
-            title: "Profile",
+            title: "Settings",
           }}
         />
         <Tabs.Screen name="demo" options={demoTabOptions} />

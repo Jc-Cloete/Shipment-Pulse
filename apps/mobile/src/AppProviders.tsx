@@ -1,9 +1,9 @@
 import { ClerkProvider, useAuth } from "@clerk/expo";
-import { MobileThemeProvider } from "@starter/ui-mobile";
+import { MobileThemeProvider, darkMobileTheme, lightMobileTheme } from "@starter/ui-mobile";
 import { ConvexProviderWithAuth, ConvexReactClient } from "convex/react";
 import { ConvexProviderWithClerk } from "convex/react-clerk";
 import { useMemo, type ReactNode } from "react";
-import { StyleSheet } from "react-native";
+import { StatusBar, StyleSheet } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { LocalAuthProvider, useLocalConvexAuth } from "./auth/local-auth";
 import { mobileConfig } from "./config/mobile-env";
@@ -16,7 +16,7 @@ export function AppProviders({ children }: { readonly children: ReactNode }): Re
     <SafeAreaProvider>
       <ThemeProvider>
         <MobileUiThemeBridge>
-          <SafeAreaView edges={["top", "right", "bottom", "left"]} style={styles.safeArea}>
+          <MobileSafeAreaFrame>
             <MobileTelemetryProvider>
               {mobileConfig.appEnv === "local" || mobileConfig.appEnv === "test" ? (
                 <LocalAuthProvider>
@@ -31,7 +31,7 @@ export function AppProviders({ children }: { readonly children: ReactNode }): Re
                 </ClerkProvider>
               )}
             </MobileTelemetryProvider>
-          </SafeAreaView>
+          </MobileSafeAreaFrame>
         </MobileUiThemeBridge>
       </ThemeProvider>
     </SafeAreaProvider>
@@ -42,6 +42,27 @@ function MobileUiThemeBridge({ children }: { readonly children: ReactNode }): Re
   const { resolvedMode } = useTheme();
 
   return <MobileThemeProvider mode={resolvedMode}>{children}</MobileThemeProvider>;
+}
+
+function MobileSafeAreaFrame({ children }: { readonly children: ReactNode }): ReactNode {
+  const { resolvedMode } = useTheme();
+  const theme = resolvedMode === "dark" ? darkMobileTheme : lightMobileTheme;
+
+  return (
+    <>
+      <StatusBar
+        backgroundColor={theme.color.surface}
+        barStyle={resolvedMode === "dark" ? "light-content" : "dark-content"}
+        translucent={false}
+      />
+      <SafeAreaView
+        edges={["top", "right", "bottom", "left"]}
+        style={[styles.safeArea, { backgroundColor: theme.color.surface }]}
+      >
+        {children}
+      </SafeAreaView>
+    </>
+  );
 }
 
 export function AppConvexProvider({ children }: { readonly children: ReactNode }): ReactNode {

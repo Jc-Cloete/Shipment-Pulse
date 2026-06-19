@@ -24,6 +24,7 @@ import {
 import type { DriverShipmentState, DriverShipmentSummary } from "./driver-types";
 
 export type DriverShipmentListProps = {
+  readonly onOpenDemoAccess?: (() => void) | undefined;
   readonly onOpenShipment: (shipmentId: DriverShipmentSummary["id"]) => void;
   readonly onRetry?: (() => void) | undefined;
   readonly shipments: readonly DriverShipmentSummary[];
@@ -31,6 +32,7 @@ export type DriverShipmentListProps = {
 };
 
 export function DriverShipmentList({
+  onOpenDemoAccess,
   onOpenShipment,
   onRetry,
   shipments,
@@ -65,8 +67,15 @@ export function DriverShipmentList({
   if (state === "empty") {
     return (
       <EmptyState
+        action={
+          onOpenDemoAccess === undefined ? undefined : (
+            <Button accessibilityLabel="Open demo access" onPress={onOpenDemoAccess}>
+              Open demo access
+            </Button>
+          )
+        }
         title="No assigned shipments"
-        description="No driver shipments are assigned for today."
+        description="Driver demo work is prepared automatically after sign-in. Use Demo access if this account still has no field work."
       />
     );
   }

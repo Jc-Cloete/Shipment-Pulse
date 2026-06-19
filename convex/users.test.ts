@@ -48,9 +48,20 @@ type AssignDemoRolesReference = FunctionReference<
     readonly userId: Id<"users">;
   }
 >;
+type PrepareMobileDriverDemoReference = FunctionReference<
+  "mutation",
+  "public",
+  Record<string, never>,
+  {
+    readonly membershipIds: readonly Id<"memberships">[];
+    readonly roles: readonly DemoRole[];
+    readonly userId: Id<"users">;
+  }
+>;
 
 const usersApi = api.users as typeof api.users & {
   readonly assignDemoRoles: AssignDemoRolesReference;
+  readonly prepareMobileDriverDemo: PrepareMobileDriverDemoReference;
 };
 
 describe("users API", () => {
@@ -156,5 +167,48 @@ describe("users API", () => {
     expect(result.roles).toEqual(["customer"]);
     expect(currentAccess?.roles).toEqual(["customer"]);
     expect(memberships.map((membership) => membership.role)).toEqual(["customer"]);
+  });
+
+  it("prepares idempotent mobile driver demo shipments for a signed-in Clerk account", async () => {
+    const t = convexTest({ schema, modules });
+    const authed = t.withIdentity(clerkIdentity);
+
+    await t.mutation(internal.internal.seed.seedLocalData);
+    const result = await authed.mutation(usersApi.prepareMobileDriverDemo, {});
+    const firstDriverToday = await authed.query(api.shipments.driverToday, {});
+    await authed.mutation(usersApi.prepareMobileDriverDemo, {});
+    const secondDriverToday = await authed.query(api.shipments.driverToday, {});
+
+    expect(result.roles).toEqual(["driver"]);
+    expect(firstDriverToday.shipments.length).toBeGreaterThan(0);
+    expect(secondDriverToday.shipments.map((shipment) => shipment._id)).toEqual(
+      firstDriverToday.shipments.map((shipment) => shipment._id),
+    );
+    expect(
+      firstDriverToday.shipments.every(
+        (shipment) => shipment.assignedDriverUserId === result.userId,
+      ),
+    ).toBe(true);
+  });
+
+  it("prepares fallback mobile driver work when seeded shipments are unavailable", async () => {
+    const t = convexTest({ schema, modules });
+    const authed = t.withIdentity(clerkIdentity);
+
+    const result = await authed.mutation(usersApi.prepareMobileDriverDemo, {});
+    const driverToday = await authed.query(api.shipments.driverToday, {});
+    const firstShipment = driverToday.shipments[0];
+
+    if (firstShipment === undefined) {
+      throw new Error("Expected fallback mobile driver shipment");
+    }
+
+    expect(result.roles).toEqual(["driver"]);
+    expect(driverToday.shipments).toHaveLength(1);
+    expect(firstShipment).toMatchObject({
+      assignedDriverUserId: result.userId,
+      status: "assigned",
+    });
+    expect(firstShipment.referenceCode.startsWith("SP-MOBILE-")).toBe(true);
   });
 });

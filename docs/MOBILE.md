@@ -71,10 +71,10 @@ Staging and production require `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` and `EXPO_PUB
 
 ## Auth And Storage
 
-Local/test auth uses deterministic users and the local JWT issuer. Staging/production use `ClerkProvider` from `@clerk/expo` and render Clerk's native `AuthView` from `@clerk/expo/native` for sign-in and sign-up. `apps/mobile/app.config.ts` registers the `@clerk/expo`, `expo-secure-store`, and iOS modular-header config plugins for native builds.
-The app provider tree owns the native safe-area boundary, and Clerk auth routes render as full-flex surfaces inside that boundary so the hosted auth screen fills the usable viewport without fixed-height gaps or system UI overlap.
+Local/test auth uses deterministic users and the local JWT issuer. Staging/production use `ClerkProvider` from `@clerk/expo` and render Clerk's native `AuthView` from `@clerk/expo/native`; the sign-in route uses Clerk's combined sign-in/sign-up mode so new Google accounts can complete onboarding without leaving the native flow. `apps/mobile/app.config.ts` registers the `@clerk/expo`, `expo-secure-store`, and iOS modular-header config plugins for native builds.
+The app provider tree owns the native safe-area boundary, status bar style, and safe-area background. Clerk auth routes render as full-flex surfaces inside that boundary so the hosted auth screen fills the usable viewport without fixed-height gaps, exposed black bars, or system UI overlap.
 
-Demo mode exposes the protected `/(app)/demo` tab. The tab selects exactly customer, dispatcher/admin, driver, or all demo memberships for the currently signed-in Clerk account through `users.assignDemoRoles`; shipment APIs still enforce the normal Convex membership checks.
+Demo mode exposes the protected `/(app)/demo` tab. The tab selects exactly customer, dispatcher/admin, driver, or all demo memberships for the currently signed-in Clerk account through `users.assignDemoRoles`; shipment APIs still enforce the normal Convex membership checks. In demo mode the protected mobile shell also calls `users.prepareMobileDriverDemo` after Convex auth is ready, preserving any existing demo roles, ensuring the driver role exists, and preparing assigned driver work for that signed-in account from seeded shipments or a fallback mobile route.
 
 Authenticated mobile routes are wrapped by `MobileProtectedRouteBoundary` inside `ProtectedShell`. Known Convex auth and membership errors render a native `Access denied` state with `Go back` and `Open driver work` actions instead of a raw route error. Unrelated route failures render a generic `Route unavailable` state.
 
@@ -94,7 +94,7 @@ Apps import common controls from `@starter/ui-mobile` and must not import `lucid
 - layout containers and stacks
 - loading, empty, and error states
 - environment badge
-- theme segmented control
+- theme segmented control for the Settings tab
 - wrapped Lucide icons
 
 Controls consume shared tokens from `@starter/tokens` and contracts from `@starter/ui-contracts`.
@@ -129,7 +129,7 @@ Customer shipment tracking is intentionally out of scope for mobile v0. Checkpoi
   route-strip markers/legend/controls, stop/checkpoint workflow list, issue report, and
   proof-of-delivery workflows.
 
-The mobile app exposes the driver companion, profile diagnostics, home screen, demo access tab when enabled, and local/test component gallery under the protected app shell.
+The mobile app exposes the driver companion, Settings tab with theme selection and sign-out, profile diagnostics, home screen, demo access tab when enabled, and local/test component gallery under the protected app shell.
 
 Shared native UI now includes driver-friendly segmented controls, compact pagination, capacity
 bars, timeline/stop-progress rows, workflow stop/checkpoint lists, route-strip map shell

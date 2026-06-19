@@ -19,6 +19,7 @@ import { createDriverShiftMetrics } from "./driver-summary";
 import type { DriverShipmentState, DriverShipmentSummary } from "./driver-types";
 
 export type DriverHomeDashboardProps = {
+  readonly onOpenDemoAccess?: (() => void) | undefined;
   readonly onOpenDriverWork: () => void;
   readonly onRetry?: (() => void) | undefined;
   readonly shipments: readonly DriverShipmentSummary[];
@@ -26,6 +27,7 @@ export type DriverHomeDashboardProps = {
 };
 
 export function DriverHomeDashboard({
+  onOpenDemoAccess,
   onOpenDriverWork,
   onRetry,
   shipments,
@@ -64,17 +66,24 @@ export function DriverHomeDashboard({
         />
         <EmptyState
           action={
-            <Button
-              accessibilityLabel="Open driver work"
-              onPress={onOpenDriverWork}
-              testID={testIds.driver.openDriverWorkButton}
-              variant="secondary"
-            >
-              Open driver work
-            </Button>
+            <Stack gap="sm">
+              <Button
+                accessibilityLabel="Open driver work"
+                onPress={onOpenDriverWork}
+                testID={testIds.driver.openDriverWorkButton}
+                variant="secondary"
+              >
+                Open driver work
+              </Button>
+              {onOpenDemoAccess === undefined ? null : (
+                <Button accessibilityLabel="Open demo access" onPress={onOpenDemoAccess}>
+                  Open demo access
+                </Button>
+              )}
+            </Stack>
           }
           title="No assigned shipments"
-          description="Driver work will appear here when dispatch assigns a shipment."
+          description="Driver demo work is prepared automatically after sign-in. Use Demo access if this account still has no field work."
         />
       </Stack>
     );

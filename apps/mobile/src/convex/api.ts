@@ -326,5 +326,11 @@ export const mobileApi = {
       Record<string, never>,
       UserId
     >,
+    prepareMobileDriverDemo: api.users.prepareMobileDriverDemo as FunctionReference<
+      "mutation",
+      "public",
+      Record<string, never>,
+      DemoAccessSummary
+    >,
   },
 } as const;

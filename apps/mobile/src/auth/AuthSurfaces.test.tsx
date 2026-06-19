@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react-native";
+import { lightMobileTheme } from "@starter/ui-mobile";
 import { StyleSheet } from "react-native";
 import { SignInScreen, SignUpScreen } from "./AuthSurfaces";
 import { ThemeProvider } from "../theme/ThemeProvider";
@@ -71,11 +72,13 @@ describe("AuthSurfaces", () => {
       </ThemeProvider>,
     );
 
-    expect(getByTestId("clerk-auth-view-signIn")).toBeTruthy();
+    expect(getByTestId("clerk-auth-view-signInOrUp")).toBeTruthy();
     const authFrameStyle = StyleSheet.flatten(getByTestId("clerk-auth-frame").props["style"]) as {
+      readonly backgroundColor?: string;
       readonly flex?: number;
     };
     expect(authFrameStyle.flex).toBe(1);
+    expect(authFrameStyle.backgroundColor).toBe(lightMobileTheme.color.surface);
     expect(queryByText("Clerk Expo auth is active for this environment.")).toBeNull();
   });
 
@@ -92,7 +95,7 @@ describe("AuthSurfaces", () => {
     );
 
     expect(getByText("Redirect to /(app)/home")).toBeTruthy();
-    expect(queryByTestId("clerk-auth-view-signIn")).toBeNull();
+    expect(queryByTestId("clerk-auth-view-signInOrUp")).toBeNull();
   });
 
   it("renders Clerk native sign-up instead of a custom local form outside local/test", async () => {

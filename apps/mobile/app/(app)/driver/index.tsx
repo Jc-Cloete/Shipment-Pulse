@@ -53,6 +53,9 @@ export default function DriverIndexRoute(): ReactNode {
     <Screen mode={resolvedMode}>
       <Container>
         <DriverShipmentList
+          onOpenDemoAccess={() => {
+            router.push("/(app)/demo");
+          }}
           onOpenShipment={(shipmentId) => {
             router.push(`/(app)/driver/${shipmentId}`);
           }}

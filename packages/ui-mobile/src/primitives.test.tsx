@@ -248,12 +248,23 @@ describe("mobile UI primitives", () => {
   });
 
   it("applies the shared mobile theme provider to representative primitives", async () => {
-    const { getByText } = await render(
+    const { getByLabelText, getByText } = await render(
       <MobileThemeProvider mode="dark">
         <Button>Open driver work</Button>
         <Badge tone="primary">Live</Badge>
-        <Panel>
-          <Text>Panel content</Text>
+        <TextInput id="dark-project" label="Dark project" value="Shipment Pulse" />
+        <ThemeControl mode="system" onModeChange={jest.fn()} />
+        <Panel header={<SectionHeader title="Operational proof" />}>
+          <RecordList
+            items={[
+              {
+                id: "checkpoint",
+                meta: "Complete route stops from the field app.",
+                title: "Checkpoint updates",
+              },
+            ]}
+            label="Driver workflow proof"
+          />
         </Panel>
       </MobileThemeProvider>,
     );
@@ -266,7 +277,25 @@ describe("mobile UI primitives", () => {
     expect(getByText("Live").props["style"]).toEqual(
       expect.arrayContaining([expect.objectContaining({ color: darkMobileTheme.color.primary })]),
     );
-    expect(getByText("Panel content")).toBeTruthy();
+    expect(getByLabelText("Dark project").props["placeholderTextColor"]).toBe(
+      darkMobileTheme.color.textMuted,
+    );
+    expect(getByLabelText("Dark project").props["selectionColor"]).toBe(
+      darkMobileTheme.color.primary,
+    );
+    expect(StyleSheet.flatten(getByLabelText("Dark project").props["style"])).toMatchObject({
+      backgroundColor: darkMobileTheme.color.surface,
+      color: darkMobileTheme.color.text,
+    });
+    expect(getByText("system").props["style"]).toEqual(
+      expect.arrayContaining([expect.objectContaining({ color: darkMobileTheme.color.primary })]),
+    );
+    expect(getByText("Operational proof").props["style"]).toEqual(
+      expect.arrayContaining([expect.objectContaining({ color: darkMobileTheme.color.text })]),
+    );
+    expect(getByText("Checkpoint updates").props["style"]).toEqual(
+      expect.arrayContaining([expect.objectContaining({ color: darkMobileTheme.color.text })]),
+    );
   });
 
   it("renders disabled mobile command hints as unavailable", async () => {
