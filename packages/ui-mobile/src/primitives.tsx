@@ -75,7 +75,13 @@ import {
   type SemanticTheme,
   type ThemeMode,
 } from "@starter/tokens";
-import { isValidElement, type ReactElement, type ReactNode } from "react";
+import {
+  createContext,
+  isValidElement,
+  useContext,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -127,6 +133,26 @@ export type IconName = keyof typeof iconMap;
 export const lightMobileTheme = lightTheme;
 export const darkMobileTheme = darkTheme;
 
+const MobileThemeContext = createContext<SemanticTheme>(lightMobileTheme);
+
+export type MobileThemeProviderProps = {
+  readonly children: ReactNode;
+  readonly mode?: Exclude<ThemeMode, "system"> | undefined;
+};
+
+export function MobileThemeProvider({
+  children,
+  mode = "light",
+}: MobileThemeProviderProps): ReactNode {
+  const theme = mode === "dark" ? darkMobileTheme : lightMobileTheme;
+
+  return <MobileThemeContext.Provider value={theme}>{children}</MobileThemeContext.Provider>;
+}
+
+export function useMobileTheme(): SemanticTheme {
+  return useContext(MobileThemeContext);
+}
+
 export type ButtonProps = Partial<ButtonContract> & {
   readonly accessibilityLabel?: string | undefined;
   readonly children: ReactNode;
@@ -146,7 +172,7 @@ export function Button({
   variant = "primary",
 }: ButtonProps): ReactNode {
   const isDisabled = disabled || loading;
-  const theme = lightMobileTheme;
+  const theme = useMobileTheme();
 
   return (
     <Pressable
@@ -194,6 +220,8 @@ export function IconButton({
   variant = "primary",
   ...props
 }: IconButtonProps): ReactNode {
+  const theme = useMobileTheme();
+
   return (
     <Button
       accessibilityLabel={iconButtonAccessibleLabel(label, badge, badgeLabel)}
@@ -202,7 +230,7 @@ export function IconButton({
       {...props}
     >
       <View style={styles.iconButtonContent}>
-        <Icon color={buttonTextColor(lightMobileTheme, variant, tone)} name={icon} size={18} />
+        <Icon color={buttonTextColor(theme, variant, tone)} name={icon} size={18} />
         {badge === undefined ? null : (
           <View style={styles.iconButtonBadge}>
             <Text style={styles.iconButtonBadgeText}>{badge}</Text>
@@ -647,6 +675,8 @@ export type ThemeControlProps = {
 };
 
 export function ThemeControl({ mode, onModeChange }: ThemeControlProps): ReactNode {
+  const theme = useMobileTheme();
+
   return (
     <View accessibilityLabel="Theme" accessibilityRole="radiogroup" style={styles.segmentedControl}>
       {themeModes.map((themeMode) => (
@@ -660,8 +690,8 @@ export function ThemeControl({ mode, onModeChange }: ThemeControlProps): ReactNo
           }}
           style={[styles.segment, mode === themeMode ? styles.segmentSelected : undefined]}
         >
-          <Icon color={lightMobileTheme.color.text} name={themeModeIcon(themeMode)} size={14} />
-          <Text style={styles.segmentText}>{themeMode}</Text>
+          <Icon color={theme.color.text} name={themeModeIcon(themeMode)} size={14} />
+          <Text style={[styles.segmentText, { color: theme.color.text }]}>{themeMode}</Text>
         </Pressable>
       ))}
     </View>
@@ -879,6 +909,8 @@ export function Panel({
   testID,
   variant = "standard",
 }: PanelProps): ReactNode {
+  const theme = useMobileTheme();
+
   return (
     <View
       accessibilityLabel={accessibilityLabel ?? panelAccessibilityLabel(header)}
@@ -891,6 +923,7 @@ export function Panel({
       style={[
         styles.panel,
         panelVariantStyle(variant),
+        { backgroundColor: theme.color.surfacePanel, borderColor: theme.color.borderSubtle },
         state === "disabled" ? styles.disabled : undefined,
       ]}
       testID={testID}
@@ -900,7 +933,14 @@ export function Panel({
         <Text
           accessibilityLiveRegion={panelStateMessageLiveRegion(state)}
           accessibilityRole={panelStateMessageRole(state)}
-          style={[styles.panelStateMessage, panelStateMessageStyle(state)]}
+          style={[
+            styles.panelStateMessage,
+            {
+              color:
+                state === "error" || state === "danger" ? theme.color.danger : theme.color.text,
+            },
+            panelStateMessageStyle(state),
+          ]}
         >
           {stateMessage}
         </Text>
@@ -960,23 +1000,34 @@ export function HeroHeader({
   variant = "page",
 }: HeroHeaderProps): ReactNode {
   const titleText = nodeText(title);
+  const theme = useMobileTheme();
 
   return (
     <View
       accessible
       accessibilityLabel={titleText}
       accessibilityRole="header"
-      style={[styles.heroHeader, heroHeaderVariantStyle(variant)]}
+      style={[
+        styles.heroHeader,
+        heroHeaderVariantStyle(variant),
+        { backgroundColor: theme.color.surfacePanel, borderColor: theme.color.borderSubtle },
+      ]}
       testID={testID}
     >
       <View style={styles.heroHeaderMain}>
         <View style={styles.heroHeaderText}>
-          {eyebrow === undefined ? null : <Text style={styles.heroEyebrow}>{eyebrow}</Text>}
+          {eyebrow === undefined ? null : (
+            <Text style={[styles.heroEyebrow, { color: theme.color.textMuted }]}>{eyebrow}</Text>
+          )}
           <View style={styles.heroTitleRow}>
-            <Text style={styles.heroTitle}>{title}</Text>
+            <Text style={[styles.heroTitle, { color: theme.color.text }]}>{title}</Text>
             {badges === undefined ? null : <View style={styles.heroBadges}>{badges}</View>}
           </View>
-          {subtitle === undefined ? null : <Text style={styles.heroSubtitle}>{subtitle}</Text>}
+          {subtitle === undefined ? null : (
+            <Text style={[styles.heroSubtitle, { color: theme.color.textSecondary }]}>
+              {subtitle}
+            </Text>
+          )}
         </View>
         {actions === undefined ? null : <View style={styles.heroActions}>{actions}</View>}
       </View>
@@ -1032,6 +1083,7 @@ export function ActionCard({
 }: ActionCardProps): ReactNode {
   const titleText = nodeText(title);
   const accessibilityLabel = [titleText, description, meta].filter(Boolean).join(", ");
+  const theme = useMobileTheme();
 
   return (
     <View
@@ -1046,22 +1098,26 @@ export function ActionCard({
       style={[
         styles.actionCard,
         actionCardVariantStyle(variant),
-        toneSurfaceStyle(tone),
-        actionCardStateStyle(state, tone),
+        toneSurfaceStyle(tone, theme),
+        actionCardStateStyle(state, tone, theme),
       ]}
       testID={testID}
     >
       {icon === undefined ? null : (
-        <View style={[styles.actionCardIcon, { borderColor: toneColor(lightMobileTheme, tone) }]}>
-          <Icon color={toneColor(lightMobileTheme, tone)} name={icon} size={20} />
+        <View style={[styles.actionCardIcon, { borderColor: toneColor(theme, tone) }]}>
+          <Icon color={toneColor(theme, tone)} name={icon} size={20} />
         </View>
       )}
       <View style={styles.actionCardBody}>
-        <Text style={styles.actionCardTitle}>{title}</Text>
+        <Text style={[styles.actionCardTitle, { color: theme.color.text }]}>{title}</Text>
         {description === undefined ? null : (
-          <Text style={styles.actionCardDescription}>{description}</Text>
+          <Text style={[styles.actionCardDescription, { color: theme.color.textSecondary }]}>
+            {description}
+          </Text>
         )}
-        {meta === undefined ? null : <Text style={styles.actionCardMeta}>{meta}</Text>}
+        {meta === undefined ? null : (
+          <Text style={[styles.actionCardMeta, { color: theme.color.textMuted }]}>{meta}</Text>
+        )}
       </View>
       {action === undefined ? null : <View style={styles.actionCardAction}>{action}</View>}
     </View>
@@ -1286,6 +1342,8 @@ export function Badge({
   variant = "status",
 }: BadgeProps): ReactNode {
   const label = nodeText(children);
+  const theme = useMobileTheme();
+
   return (
     <View
       accessibilityLabel={label}
@@ -1298,19 +1356,17 @@ export function Badge({
       style={[
         styles.badge,
         badgeVariantStyle(variant),
-        toneSurfaceStyle(tone),
+        toneSurfaceStyle(tone, theme),
         badgeStateStyle(state),
       ]}
       testID={testID}
     >
       {state === "live" ? (
-        <View
-          style={[styles.badgeLiveDot, { backgroundColor: toneColor(lightMobileTheme, tone) }]}
-        />
+        <View style={[styles.badgeLiveDot, { backgroundColor: toneColor(theme, tone) }]} />
       ) : null}
       <Text
         accessibilityLiveRegion={state === "live" ? "polite" : undefined}
-        style={[styles.badgeText, { color: toneColor(lightMobileTheme, tone) }]}
+        style={[styles.badgeText, { color: toneColor(theme, tone) }]}
       >
         {children}
       </Text>
@@ -1324,12 +1380,12 @@ export type StatusDotProps = {
 };
 
 export function StatusDot({ label, tone = "neutral" }: StatusDotProps): ReactNode {
+  const theme = useMobileTheme();
+
   return (
     <View accessible accessibilityLabel={nodeText(label)} style={styles.statusDot}>
-      <View
-        style={[styles.statusDotGlyph, { backgroundColor: toneColor(lightMobileTheme, tone) }]}
-      />
-      <Text style={styles.statusDotLabel}>{label}</Text>
+      <View style={[styles.statusDotGlyph, { backgroundColor: toneColor(theme, tone) }]} />
+      <Text style={[styles.statusDotLabel, { color: theme.color.text }]}>{label}</Text>
     </View>
   );
 }
@@ -1344,6 +1400,8 @@ export function MetricCard({
   trend,
   value,
 }: MetricCardProps): ReactNode {
+  const theme = useMobileTheme();
+
   return (
     <View
       accessibilityLabel={`${label} ${value}`}
@@ -1354,10 +1412,14 @@ export function MetricCard({
         disabled: state === "disabled",
         selected: state === "selected",
       }}
-      style={[styles.metricCard, toneSurfaceStyle(tone), metricCardStateStyle(state, tone)]}
+      style={[
+        styles.metricCard,
+        toneSurfaceStyle(tone, theme),
+        metricCardStateStyle(state, tone, theme),
+      ]}
     >
-      <Text style={styles.metricLabel}>{label}</Text>
-      <Text style={styles.metricValue}>{value}</Text>
+      <Text style={[styles.metricLabel, { color: theme.color.textMuted }]}>{label}</Text>
+      <Text style={[styles.metricValue, { color: theme.color.text }]}>{value}</Text>
       {trend === undefined ? null : <MetricTrend trend={trend} />}
     </View>
   );
@@ -1366,9 +1428,10 @@ export function MetricCard({
 function metricCardStateStyle(
   state: NonNullable<MetricCardContract["state"]>,
   tone: ComponentTone,
+  theme: SemanticTheme = lightMobileTheme,
 ): StyleProp<ViewStyle> {
   if (state === "selected") {
-    return [styles.metricCardSelected, { borderColor: toneColor(lightMobileTheme, tone) }];
+    return [styles.metricCardSelected, { borderColor: toneColor(theme, tone) }];
   }
   if (state === "loading" || state === "pending") {
     return styles.metricCardLoading;
@@ -1396,6 +1459,8 @@ export function MetricStrip({
   stateMessage,
   testID,
 }: MetricStripProps): ReactNode {
+  const theme = useMobileTheme();
+
   return (
     <View
       accessibilityLabel={accessibilityLabel}
@@ -1406,14 +1471,25 @@ export function MetricStrip({
         disabled: state === "disabled",
         selected: state === "selected",
       }}
-      style={[styles.metricStrip, metricStripStateStyle(state)]}
+      style={[
+        styles.metricStrip,
+        { backgroundColor: theme.color.surfacePanel, borderColor: theme.color.borderSubtle },
+        metricStripStateStyle(state),
+      ]}
       testID={testID}
     >
       {stateMessage === undefined ? null : (
         <Text
           accessibilityLiveRegion={panelStateMessageLiveRegion(state)}
           accessibilityRole={panelStateMessageRole(state)}
-          style={[styles.metricStripStateMessage, panelStateMessageStyle(state)]}
+          style={[
+            styles.metricStripStateMessage,
+            {
+              color:
+                state === "error" || state === "danger" ? theme.color.danger : theme.color.text,
+            },
+            panelStateMessageStyle(state),
+          ]}
         >
           {stateMessage}
         </Text>
@@ -1463,6 +1539,8 @@ export function RecordList({
   stateMessage,
   testID,
 }: RecordListProps): ReactNode {
+  const theme = useMobileTheme();
+
   return (
     <View
       accessibilityLabel={accessibilityLabel ?? label}
@@ -1473,14 +1551,25 @@ export function RecordList({
         disabled: state === "disabled",
         selected: state === "selected",
       }}
-      style={[styles.recordList, recordListStateStyle(state)]}
+      style={[
+        styles.recordList,
+        { backgroundColor: theme.color.surfacePanel, borderColor: theme.color.borderSubtle },
+        recordListStateStyle(state),
+      ]}
       testID={testID}
     >
       {stateMessage === undefined ? null : (
         <Text
           accessibilityLiveRegion={panelStateMessageLiveRegion(state)}
           accessibilityRole={panelStateMessageRole(state)}
-          style={[styles.recordListStateMessage, panelStateMessageStyle(state)]}
+          style={[
+            styles.recordListStateMessage,
+            {
+              color:
+                state === "error" || state === "danger" ? theme.color.danger : theme.color.text,
+            },
+            panelStateMessageStyle(state),
+          ]}
         >
           {stateMessage}
         </Text>
@@ -1491,14 +1580,19 @@ export function RecordList({
       {items.length === 0
         ? null
         : items.map((item) => (
-            <View key={item.id} style={styles.recordItem}>
+            <View
+              key={item.id}
+              style={[styles.recordItem, { borderColor: theme.color.borderSubtle }]}
+            >
               {item.status === undefined ? null : (
                 <View style={styles.recordStatus}>{item.status}</View>
               )}
               <View style={styles.recordBody}>
-                <Text style={styles.recordTitle}>{item.title}</Text>
+                <Text style={[styles.recordTitle, { color: theme.color.text }]}>{item.title}</Text>
                 {item.meta === undefined ? null : (
-                  <Text style={styles.recordMeta}>{item.meta}</Text>
+                  <Text style={[styles.recordMeta, { color: theme.color.textMuted }]}>
+                    {item.meta}
+                  </Text>
                 )}
               </View>
               {item.action === undefined ? null : (
@@ -1778,6 +1872,8 @@ export function WorkflowList({
   testID,
   variant = "checkpointList",
 }: WorkflowListProps): ReactNode {
+  const theme = useMobileTheme();
+
   return (
     <View
       accessibilityLabel={label}
@@ -1792,7 +1888,7 @@ export function WorkflowList({
         const labelText = workflowStepLabel(step);
         const rowStyles: StyleProp<ViewStyle> = [
           styles.workflowStep,
-          toneSurfaceStyle(tone),
+          toneSurfaceStyle(tone, theme),
           selected ? styles.workflowStepSelected : undefined,
           disabled ? styles.disabled : undefined,
         ];
@@ -1804,36 +1900,38 @@ export function WorkflowList({
                   styles.workflowMarker,
                   {
                     backgroundColor:
-                      status === "pending"
-                        ? lightMobileTheme.color.surfaceRaised
-                        : toneColor(lightMobileTheme, tone),
-                    borderColor: lightMobileTheme.color.surfacePanel,
+                      status === "pending" ? theme.color.surfaceRaised : toneColor(theme, tone),
+                    borderColor: theme.color.surfacePanel,
                   },
                 ]}
               >
                 {status === "completed" ? (
-                  <Icon color={toneTextColor(lightMobileTheme, tone)} name="check" size={11} />
+                  <Icon color={toneTextColor(theme, tone)} name="check" size={11} />
                 ) : status === "exception" ? (
-                  <Icon color={toneTextColor(lightMobileTheme, tone)} name="alert" size={11} />
+                  <Icon color={toneTextColor(theme, tone)} name="alert" size={11} />
                 ) : null}
               </View>
             </View>
             <View style={styles.workflowBody}>
-              <Text style={styles.workflowTitle}>{step.title}</Text>
+              <Text style={[styles.workflowTitle, { color: theme.color.text }]}>{step.title}</Text>
               {step.meta === undefined ? null : (
-                <Text style={styles.workflowMeta}>{step.meta}</Text>
+                <Text style={[styles.workflowMeta, { color: theme.color.textMuted }]}>
+                  {step.meta}
+                </Text>
               )}
             </View>
             <View style={styles.workflowAside}>
-              <Text style={[styles.workflowStatus, { color: toneColor(lightMobileTheme, tone) }]}>
+              <Text style={[styles.workflowStatus, { color: toneColor(theme, tone) }]}>
                 {workflowStatusLabel(status)}
               </Text>
               {step.trailing === undefined ? null : (
-                <Text style={styles.workflowTrailing}>{step.trailing}</Text>
+                <Text style={[styles.workflowTrailing, { color: theme.color.textMuted }]}>
+                  {step.trailing}
+                </Text>
               )}
             </View>
             {onStepSelect === undefined ? null : (
-              <Icon color={lightMobileTheme.color.textMuted} name="chevronRight" size={16} />
+              <Icon color={theme.color.textMuted} name="chevronRight" size={16} />
             )}
           </>
         );
@@ -2078,9 +2176,10 @@ function actionCardVariantStyle(
 function actionCardStateStyle(
   state: NonNullable<ActionCardContract["state"]>,
   tone: ComponentTone,
+  theme: SemanticTheme = lightMobileTheme,
 ): StyleProp<ViewStyle> {
   if (state === "selected") {
-    return [styles.actionCardSelected, { borderColor: toneColor(lightMobileTheme, tone) }];
+    return [styles.actionCardSelected, { borderColor: toneColor(theme, tone) }];
   }
   if (state === "loading" || state === "pending") {
     return styles.actionCardLoading;
@@ -2515,8 +2614,11 @@ function toneTextColor(theme: SemanticTheme, tone: ComponentTone): string {
   return theme.color.primaryText;
 }
 
-function toneSurfaceStyle(tone: ComponentTone): StyleProp<ViewStyle> {
-  const color = toneColor(lightMobileTheme, tone);
+function toneSurfaceStyle(
+  tone: ComponentTone,
+  theme: SemanticTheme = lightMobileTheme,
+): StyleProp<ViewStyle> {
+  const color = toneColor(theme, tone);
   return {
     backgroundColor: `${color}1f`,
     borderColor: color,

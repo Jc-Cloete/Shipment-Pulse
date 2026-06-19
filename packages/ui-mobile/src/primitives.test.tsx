@@ -1,4 +1,5 @@
 import { act, fireEvent, render } from "@testing-library/react-native";
+import { Text } from "react-native";
 import {
   ActionCard,
   Avatar,
@@ -21,6 +22,7 @@ import {
   MetricCard,
   MetricStrip,
   MobileAppHeader,
+  MobileThemeProvider,
   Pagination,
   Panel,
   RecordList,
@@ -34,6 +36,7 @@ import {
   ThemeControl,
   Timeline,
   WorkflowList,
+  darkMobileTheme,
   lightMobileTheme,
 } from "./index";
 
@@ -224,6 +227,28 @@ describe("mobile UI primitives", () => {
 
   it("exports theme objects instead of raw component color constants", () => {
     expect(lightMobileTheme.color.surface).toBe("#ffffff");
+  });
+
+  it("applies the shared mobile theme provider to representative primitives", async () => {
+    const { getByText } = await render(
+      <MobileThemeProvider mode="dark">
+        <Button>Open driver work</Button>
+        <Badge tone="primary">Live</Badge>
+        <Panel>
+          <Text>Panel content</Text>
+        </Panel>
+      </MobileThemeProvider>,
+    );
+
+    expect(getByText("Open driver work").props["style"]).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ color: darkMobileTheme.color.primaryText }),
+      ]),
+    );
+    expect(getByText("Live").props["style"]).toEqual(
+      expect.arrayContaining([expect.objectContaining({ color: darkMobileTheme.color.primary })]),
+    );
+    expect(getByText("Panel content")).toBeTruthy();
   });
 
   it("renders disabled mobile command hints as unavailable", async () => {

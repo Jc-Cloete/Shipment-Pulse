@@ -47,7 +47,7 @@ export default function AppLayout(): ReactNode {
             tabBarIcon: ({ color, size }) => (
               <Icon color={iconColor(color)} name="check" size={size} />
             ),
-            title: "Driver",
+            title: "Driver work",
           }}
         />
         <Tabs.Screen
@@ -62,10 +62,7 @@ export default function AppLayout(): ReactNode {
           }}
         />
         <Tabs.Screen name="demo" options={demoTabOptions} />
-        <Tabs.Screen
-          name="driver/[shipmentId]"
-          options={{ href: null, title: "Driver shipment" }}
-        />
+        <Tabs.Screen name="driver/[shipmentId]" options={{ href: null, title: "Shipment" }} />
         <Tabs.Screen name="dev/components" options={{ href: null, title: "Components" }} />
       </Tabs>
     </ProtectedShell>
