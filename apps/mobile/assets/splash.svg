@@ -1,0 +1,23 @@
+<svg width="1200" height="1200" viewBox="0 0 1200 1200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="1200" fill="none"/>
+  <g filter="url(#shadow)">
+    <rect x="450" y="226" width="300" height="300" rx="72" fill="#07111d"/>
+    <rect x="451" y="227" width="298" height="298" rx="71" stroke="#2563eb" stroke-width="2"/>
+  </g>
+  <path d="M500 384C536 348 572 348 608 384C644 420 680 420 716 384" stroke="#0B7CFF" stroke-width="21" stroke-linecap="round"/>
+  <path d="M500 384C536 348 572 348 608 384C644 420 680 420 716 384" stroke="#38BDF8" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 28"/>
+  <circle cx="500" cy="384" r="26" fill="#22C55E" stroke="#F8FAFC" stroke-width="9"/>
+  <circle cx="608" cy="384" r="26" fill="#0B7CFF" stroke="#F8FAFC" stroke-width="9"/>
+  <circle cx="716" cy="384" r="26" fill="#94A3B8" stroke="#F8FAFC" stroke-width="9"/>
+  <text x="600" y="680" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Arial, sans-serif" font-size="88" font-weight="800" letter-spacing="0">Shipment Pulse</text>
+  <text x="600" y="764" text-anchor="middle" fill="#94A3B8" font-family="Inter, Arial, sans-serif" font-size="42" font-weight="700" letter-spacing="0">Preparing driver workspace</text>
+  <g transform="translate(515 836)">
+    <rect x="0" y="0" width="170" height="10" rx="5" fill="#1E293B"/>
+    <rect x="0" y="0" width="92" height="10" rx="5" fill="#38BDF8"/>
+  </g>
+  <defs>
+    <filter id="shadow" x="402" y="194" width="396" height="396" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="18" stdDeviation="30" flood-color="#000000" flood-opacity="0.34"/>
+    </filter>
+  </defs>
+</svg>

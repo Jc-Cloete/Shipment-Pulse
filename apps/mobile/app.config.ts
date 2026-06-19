@@ -3,6 +3,11 @@ type ExpoConfig = import("expo/config").ExpoConfig;
 type ConfigPlugin = import("expo/config-plugins").ConfigPlugin;
 type ExpoConfigWithRuntimeEngine = ExpoConfig & {
   readonly jsEngine: "hermes";
+  readonly splash?: {
+    readonly backgroundColor: string;
+    readonly image: string;
+    readonly resizeMode: "contain" | "cover" | "native";
+  };
 };
 
 const mobileEnv = require("./src/config/mobile-env.ts") as typeof import("./src/config/mobile-env");
@@ -17,6 +22,9 @@ const productionBlockedAndroidPermissions = [
   "android.permission.WRITE_EXTERNAL_STORAGE",
   "android.permission.REORDER_TASKS",
 ] as const;
+const startupSurfaceColor = "#02070d";
+const splashImage = "./assets/splash.png";
+const splashImageWidth = 320;
 
 function appConfig(context: ConfigContext): ExpoConfig {
   const config = mobileEnv.readMobilePublicConfig();
@@ -31,6 +39,12 @@ function appConfig(context: ConfigContext): ExpoConfig {
     platforms: ["ios", "android"],
     jsEngine: "hermes",
     assetBundlePatterns: ["**/*"],
+    icon: "./assets/icon.png",
+    splash: {
+      backgroundColor: startupSurfaceColor,
+      image: splashImage,
+      resizeMode: "contain",
+    },
     ios: {
       ...context.config.ios,
       bundleIdentifier: config.iosBundleIdentifier,
@@ -39,15 +53,36 @@ function appConfig(context: ConfigContext): ExpoConfig {
     android: {
       ...context.config.android,
       package: config.androidPackage,
+      adaptiveIcon: {
+        backgroundColor: startupSurfaceColor,
+        foregroundImage: "./assets/adaptive-icon-foreground.png",
+      },
       permissions: [],
       ...(config.appEnv === "local" || config.appEnv === "test"
         ? {}
         : { blockedPermissions: [...productionBlockedAndroidPermissions] }),
     },
+    web: {
+      ...context.config.web,
+      favicon: "./assets/favicon.png",
+    },
     plugins: [
       "expo-router",
       "expo-secure-store",
       "@maplibre/maplibre-react-native",
+      [
+        "expo-splash-screen",
+        {
+          backgroundColor: startupSurfaceColor,
+          image: splashImage,
+          imageWidth: splashImageWidth,
+          resizeMode: "contain",
+          dark: {
+            backgroundColor: startupSurfaceColor,
+            image: splashImage,
+          },
+        },
+      ],
       ["@clerk/expo", { appleSignIn: false }],
     ],
     extra: {

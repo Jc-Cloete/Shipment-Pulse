@@ -57,6 +57,7 @@
 | `expo-linking`                      | `56.0.14`     | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
 | `expo-router`                       | `56.2.10`     | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
 | `expo-secure-store`                 | `56.0.4`      | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
+| `expo-splash-screen`                | `~56.0.10`    | @starter/mobile                                                          | dependencies    | runtime | MIT            | none         |
 | `expo-web-browser`                  | `56.0.5`      | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
 | `hono`                              | `4.12.25`     | @starter/telemetry-collector, root                                       | dependencies    | runtime | MIT            | none         |
 | `jest`                              | `29.7.0`      | root                                                                     | devDependencies | dev     | MIT            | none         |
@@ -78,7 +79,7 @@
 | `react-native-reanimated`           | `4.3.1`       | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
 | `react-native-safe-area-context`    | `5.7.0`       | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
 | `react-native-screens`              | `4.25.2`      | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
-| `react-native-svg`                  | `15.15.4`     | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
+| `react-native-svg`                  | `15.15.4`     | @starter/mobile, @starter/ui-mobile, root                                | dependencies    | runtime | MIT            | none         |
 | `react-native-worklets`             | `0.8.3`       | @starter/mobile, root                                                    | dependencies    | runtime | MIT            | none         |
 | `recharts`                          | `3.8.1`       | @starter/ui-web                                                          | dependencies    | runtime | MIT            | none         |
 | `test-renderer`                     | `1.2.0`       | root                                                                     | devDependencies | dev     | MIT            | none         |

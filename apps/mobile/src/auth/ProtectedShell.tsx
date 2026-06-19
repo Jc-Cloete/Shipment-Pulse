@@ -1,47 +1,94 @@
-import { copy } from "@starter/core";
 import { Button, ErrorState, LoadingState } from "@starter/ui-mobile";
 import { Redirect } from "expo-router";
-import { useConvexAuth, useMutation } from "convex/react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { mobileConfig } from "../config/mobile-env";
 import { mobileApi } from "../convex/api";
 import { MobileProtectedRouteBoundary } from "./AccessDeniedFallback";
 
-type BootstrapState = "idle" | "loading" | "ready" | "error";
+type BootstrapState = "error" | "idle" | "loading" | "ready";
 
 export function ProtectedShell({ children }: { readonly children: ReactNode }): ReactNode {
   const convexAuth = useConvexAuth();
   const ensureCurrentUser = useMutation(mobileApi.users.ensureCurrentUser);
   const prepareMobileDriverDemo = useMutation(mobileApi.users.prepareMobileDriverDemo);
+  const isDemoMode = mobileConfig.featureFlags.demoMode;
+  const currentUser = useQuery(
+    mobileApi.users.current,
+    convexAuth.isAuthenticated && !isDemoMode ? {} : "skip",
+  );
+  const demoAccess = useQuery(
+    mobileApi.users.currentDemoAccess,
+    convexAuth.isAuthenticated && isDemoMode ? {} : "skip",
+  );
   const [bootstrapState, setBootstrapState] = useState<BootstrapState>("idle");
+  const bootstrapStartedRef = useRef(false);
+  const bootstrapRequirement = useMemo<BootstrapRequirement>(() => {
+    if (!convexAuth.isAuthenticated) {
+      return "blocked";
+    }
+
+    if (isDemoMode) {
+      if (demoAccess === undefined) {
+        return "unknown";
+      }
+
+      return demoAccess === null || !demoAccess.roles.includes("driver") ? "required" : "ready";
+    }
+
+    if (currentUser === undefined) {
+      return "unknown";
+    }
+
+    return currentUser === null ? "required" : "ready";
+  }, [convexAuth.isAuthenticated, currentUser, demoAccess, isDemoMode]);
 
   useEffect(() => {
     if (!convexAuth.isAuthenticated && bootstrapState !== "idle") {
       setBootstrapState("idle");
+      bootstrapStartedRef.current = false;
     }
   }, [bootstrapState, convexAuth.isAuthenticated]);
 
   useEffect(() => {
-    if (!convexAuth.isAuthenticated || bootstrapState !== "idle") {
+    if (bootstrapRequirement === "ready" && bootstrapState !== "ready") {
+      setBootstrapState("ready");
+      bootstrapStartedRef.current = false;
+    }
+  }, [bootstrapRequirement, bootstrapState]);
+
+  useEffect(() => {
+    if (
+      bootstrapRequirement !== "required" ||
+      bootstrapState !== "idle" ||
+      bootstrapStartedRef.current
+    ) {
       return;
     }
 
+    bootstrapStartedRef.current = true;
     setBootstrapState("loading");
-    const prepareUser = mobileConfig.featureFlags.demoMode
-      ? prepareMobileDriverDemo({})
-      : ensureCurrentUser({});
+    const prepareUser = isDemoMode ? prepareMobileDriverDemo({}) : ensureCurrentUser({});
 
     void prepareUser
       .then(() => {
         setBootstrapState("ready");
+        bootstrapStartedRef.current = false;
       })
       .catch(() => {
         setBootstrapState("error");
+        bootstrapStartedRef.current = false;
       });
-  }, [bootstrapState, convexAuth.isAuthenticated, ensureCurrentUser, prepareMobileDriverDemo]);
+  }, [
+    bootstrapRequirement,
+    bootstrapState,
+    ensureCurrentUser,
+    isDemoMode,
+    prepareMobileDriverDemo,
+  ]);
 
-  if (convexAuth.isLoading || convexAuth.isRefreshing || bootstrapState === "loading") {
-    return <LoadingState title="Preparing workspace" description="Checking auth and user state." />;
+  if (convexAuth.isLoading && !convexAuth.isAuthenticated) {
+    return <LoadingState title="Opening Shipment Pulse" description="Restoring your session." />;
   }
 
   if (!convexAuth.isAuthenticated) {
@@ -57,6 +104,7 @@ export function ProtectedShell({ children }: { readonly children: ReactNode }): 
           <Button
             onPress={() => {
               setBootstrapState("idle");
+              bootstrapStartedRef.current = false;
             }}
             variant="secondary"
           >
@@ -67,9 +115,13 @@ export function ProtectedShell({ children }: { readonly children: ReactNode }): 
     );
   }
 
-  if (bootstrapState !== "ready") {
-    return <LoadingState title={copy.errors.authRequired} description="Preparing user state." />;
+  if (bootstrapRequirement === "unknown" || bootstrapState === "loading") {
+    return (
+      <LoadingState title="Preparing driver workspace" description="Checking demo access once." />
+    );
   }
 
   return <MobileProtectedRouteBoundary>{children}</MobileProtectedRouteBoundary>;
 }
+
+type BootstrapRequirement = "blocked" | "ready" | "required" | "unknown";

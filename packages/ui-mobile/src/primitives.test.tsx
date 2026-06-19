@@ -15,6 +15,7 @@ import {
   FormActions,
   HeroHeader,
   IconButton,
+  LoadingState,
   MapControls,
   MapLegend,
   MapMarker,
@@ -93,6 +94,16 @@ describe("mobile UI primitives", () => {
     expect(getByRole("button", { name: "Arm cancellation" })).toBeTruthy();
     expect(getByRole("button", { name: "Notifications, 3 unread messages" })).toBeTruthy();
     expect(getByText("3")).toBeTruthy();
+  });
+
+  it("renders the branded mobile loading route mark", async () => {
+    const { getByTestId, getByText } = await render(
+      <LoadingState title="Opening Shipment Pulse" description="Restoring your session." />,
+    );
+
+    expect(getByTestId("mobile-loading-route-mark")).toBeTruthy();
+    expect(getByText("Opening Shipment Pulse")).toBeTruthy();
+    expect(getByText("Restoring your session.")).toBeTruthy();
   });
 
   it("connects text input label and error behavior", async () => {

@@ -78,12 +78,16 @@ import {
 import {
   createContext,
   isValidElement,
+  useEffect,
   useContext,
+  useRef,
   type ReactElement,
   type ReactNode,
 } from "react";
 import {
   ActivityIndicator,
+  Animated,
+  Easing,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -96,6 +100,7 @@ import {
   type TextStyle,
   type ViewStyle,
 } from "react-native";
+import Svg, { Circle, Path } from "react-native-svg";
 
 const iconMap = {
   alert: AlertCircle,
@@ -135,6 +140,13 @@ export const lightMobileTheme = lightTheme;
 export const darkMobileTheme = darkTheme;
 
 const MobileThemeContext = createContext<SemanticTheme>(lightMobileTheme);
+const loadingRoutePath = "M12 34C24 20 34 20 44 34C54 48 64 48 76 34";
+const loadingRouteNodes = [
+  { color: "success", x: 12, y: 34 },
+  { color: "primary", x: 44, y: 34 },
+  { color: "pending", x: 76, y: 34 },
+] as const;
+const loadingRouteFlowOffsets = [0, 0.18, 0.36] as const;
 
 export type MobileThemeProviderProps = {
   readonly children: ReactNode;
@@ -2126,7 +2138,7 @@ function StateFrame({
   return (
     <View style={[styles.stateFrame, stateFrameThemeStyle(theme), stateToneStyle(theme, tone)]}>
       {spinning ? (
-        <ActivityIndicator color={theme.color.textMuted} />
+        <LoadingRouteMark theme={theme} />
       ) : (
         <Icon color={stateIconColor(theme, tone)} name={icon} size={24} />
       )}
@@ -2139,6 +2151,157 @@ function StateFrame({
         )}
       </View>
       {action === undefined ? null : <View>{action}</View>}
+    </View>
+  );
+}
+
+function LoadingRouteMark({ theme }: { readonly theme: SemanticTheme }): ReactNode {
+  const flowProgress = useRef(new Animated.Value(0)).current;
+  const pulseValues = useRef(loadingRouteNodes.map(() => new Animated.Value(0))).current;
+
+  useEffect(() => {
+    const flowLoop = Animated.loop(
+      Animated.timing(flowProgress, {
+        duration: 1500,
+        easing: Easing.linear,
+        toValue: 1,
+        useNativeDriver: true,
+      }),
+    );
+    const pulseLoop = Animated.loop(
+      Animated.stagger(
+        180,
+        pulseValues.map((value) =>
+          Animated.sequence([
+            Animated.timing(value, {
+              duration: 260,
+              easing: Easing.out(Easing.quad),
+              toValue: 1,
+              useNativeDriver: true,
+            }),
+            Animated.timing(value, {
+              duration: 540,
+              easing: Easing.inOut(Easing.quad),
+              toValue: 0,
+              useNativeDriver: true,
+            }),
+          ]),
+        ),
+      ),
+    );
+
+    flowLoop.start();
+    pulseLoop.start();
+
+    return () => {
+      flowLoop.stop();
+      pulseLoop.stop();
+      flowProgress.setValue(0);
+      pulseValues.forEach((value) => {
+        value.setValue(0);
+      });
+    };
+  }, [flowProgress, pulseValues]);
+
+  return (
+    <View
+      accessible={false}
+      importantForAccessibility="no"
+      style={[styles.loadingRouteMark, loadingRouteMarkThemeStyle(theme)]}
+      testID="mobile-loading-route-mark"
+    >
+      <Svg height={64} style={styles.loadingRouteSvg} viewBox="0 0 88 64" width={88}>
+        <Path
+          d={loadingRoutePath}
+          fill="none"
+          stroke={theme.color.mapRouteActive}
+          strokeLinecap="round"
+          strokeWidth={10}
+        />
+        {loadingRouteNodes.map((node) => (
+          <Circle
+            cx={node.x}
+            cy={node.y}
+            fill={loadingRouteNodeFill(theme, node.color)}
+            key={`${node.color}-${String(node.x)}`}
+            r={8}
+            stroke={theme.color.surfacePanel}
+            strokeWidth={4}
+          />
+        ))}
+      </Svg>
+      {loadingRouteNodes.map((node, index) => {
+        const pulseValue = pulseValues[index];
+
+        if (pulseValue === undefined) {
+          return null;
+        }
+
+        return (
+          <Animated.View
+            key={`${node.color}-pulse`}
+            style={[
+              styles.loadingRouteNodePulse,
+              {
+                backgroundColor: loadingRouteNodeFill(theme, node.color),
+                left: loadingRouteNodeLeft(node.x),
+                opacity: pulseValue.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0.16, 0.3],
+                }),
+                top: loadingRouteNodeTop(node.y),
+                transform: [
+                  {
+                    scale: pulseValue.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [1, 1.55],
+                    }),
+                  },
+                ],
+              },
+            ]}
+          />
+        );
+      })}
+      {loadingRouteFlowOffsets.map((offset) => {
+        const phase = Animated.modulo(Animated.add(flowProgress, offset), 1);
+
+        return (
+          <Animated.View
+            key={`flow-${String(offset)}`}
+            style={[
+              styles.loadingRouteFlowDot,
+              {
+                backgroundColor: theme.color.info,
+                opacity: phase.interpolate({
+                  inputRange: [0, 0.12, 0.78, 1],
+                  outputRange: [0, 0.95, 0.95, 0],
+                }),
+                transform: [
+                  {
+                    translateX: phase.interpolate({
+                      inputRange: [0, 0.34, 0.67, 1],
+                      outputRange: [20, 52, 66, 84],
+                    }),
+                  },
+                  {
+                    translateY: phase.interpolate({
+                      inputRange: [0, 0.34, 0.67, 1],
+                      outputRange: [38, 26, 50, 38],
+                    }),
+                  },
+                  {
+                    scale: phase.interpolate({
+                      inputRange: [0, 0.12, 0.78, 1],
+                      outputRange: [0.72, 1, 1, 0.72],
+                    }),
+                  },
+                ],
+              },
+            ]}
+          />
+        );
+      })}
     </View>
   );
 }
@@ -2461,6 +2624,36 @@ function inputPendingStyle(theme: SemanticTheme): StyleProp<ViewStyle> {
     backgroundColor: theme.color.primarySoft,
     borderColor: theme.color.primary,
   };
+}
+
+function loadingRouteMarkThemeStyle(theme: SemanticTheme): StyleProp<ViewStyle> {
+  return {
+    backgroundColor: theme.color.surfacePanel,
+    borderColor: theme.color.primary,
+  };
+}
+
+function loadingRouteNodeFill(
+  theme: SemanticTheme,
+  color: (typeof loadingRouteNodes)[number]["color"],
+): string {
+  if (color === "success") {
+    return theme.color.success;
+  }
+
+  if (color === "pending") {
+    return theme.color.mapRoutePending;
+  }
+
+  return theme.color.primary;
+}
+
+function loadingRouteNodeLeft(x: number): number {
+  return 12 + x - 12;
+}
+
+function loadingRouteNodeTop(y: number): number {
+  return 8 + y - 12;
 }
 
 function inputThemeStyle(theme: SemanticTheme): StyleProp<TextStyle> {
@@ -3329,6 +3522,32 @@ const styles = StyleSheet.create({
     ...textBase,
     fontSize: 14,
     fontWeight: "700",
+  },
+  loadingRouteFlowDot: {
+    borderRadius: lightMobileTheme.radius.full,
+    height: 8,
+    position: "absolute",
+    width: 8,
+  },
+  loadingRouteMark: {
+    alignItems: "center",
+    borderRadius: Math.min(lightMobileTheme.radius.lg, 12),
+    borderWidth: StyleSheet.hairlineWidth,
+    height: 80,
+    justifyContent: "center",
+    overflow: "hidden",
+    width: 112,
+  },
+  loadingRouteNodePulse: {
+    borderRadius: lightMobileTheme.radius.full,
+    height: 24,
+    position: "absolute",
+    width: 24,
+  },
+  loadingRouteSvg: {
+    left: 12,
+    position: "absolute",
+    top: 8,
   },
   actionCard: {
     alignItems: "center",
