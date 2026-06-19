@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 import { SignInScreen, SignUpScreen } from "./AuthSurfaces";
 import { ThemeProvider } from "../theme/ThemeProvider";
 
@@ -54,6 +55,10 @@ describe("AuthSurfaces", () => {
     );
 
     expect(getByTestId("clerk-auth-view-signIn")).toBeTruthy();
+    const authFrameStyle = StyleSheet.flatten(getByTestId("clerk-auth-frame").props["style"]) as {
+      readonly height?: number;
+    };
+    expect(authFrameStyle.height).toBeGreaterThan(0);
     expect(queryByText("Clerk Expo auth is active for this environment.")).toBeNull();
   });
 
