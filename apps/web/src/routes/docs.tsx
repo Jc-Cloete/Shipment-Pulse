@@ -265,9 +265,10 @@ export function DocsRoute(): ReactNode {
             <div>
               <h3>Field-test result</h3>
               <p>
-                The baseline made the build fast enough to be useful. It also exposed the next
-                improvements: better case-study scaffolds, stronger proof capture, and clearer scale
-                evidence when exact capacity claims matter.
+                The baseline made the product build fast enough to be useful. It also showed what
+                should be folded back into the template: startup scripts that remove bootstrap-only
+                material once a product takes shape, a broader primitive set, sharper process docs,
+                and less ambiguity around local, staging, and production truth.
               </p>
             </div>
           </div>
