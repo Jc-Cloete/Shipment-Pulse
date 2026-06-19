@@ -145,6 +145,7 @@ export function ShipmentsIndexRoute(): ReactNode {
             routeOrScreen,
             status: "error",
           });
+          throw error;
         } finally {
           setCreatePending(false);
         }

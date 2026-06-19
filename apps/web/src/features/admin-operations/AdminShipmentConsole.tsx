@@ -37,6 +37,7 @@ export type AdminShipmentConsoleProps = {
   readonly actionMessage?: string | undefined;
   readonly detail: AdminShipmentDetailView | null;
   readonly driverOptions: readonly AdminDriverOption[];
+  readonly internalNoteSaved?: boolean | undefined;
   readonly onAcknowledgeException: (exceptionId: string) => Promise<void>;
   readonly onAddInternalNote: (internalNote: string) => Promise<void>;
   readonly onAdjustEtaAndStatus: (values: {
@@ -58,6 +59,7 @@ export function AdminShipmentConsole({
   actionMessage,
   detail,
   driverOptions,
+  internalNoteSaved = false,
   onAcknowledgeException,
   onAddInternalNote,
   onAdjustEtaAndStatus,
@@ -121,6 +123,12 @@ export function AdminShipmentConsole({
       setSelectedDriverUserId(preferredDriverUserId);
     }
   }, [detail, driverOptions, selectedDriverUserId]);
+
+  useEffect(() => {
+    if (internalNoteSaved) {
+      setInternalNote("");
+    }
+  }, [internalNoteSaved]);
 
   if (state === "loading") {
     return <LoadingState title="Loading admin shipment" description="Fetching shipment console." />;
@@ -274,7 +282,6 @@ export function AdminShipmentConsole({
                 loading={pendingAction === "note"}
                 onClick={() => {
                   void onAddInternalNote(internalNote.trim());
-                  setInternalNote("");
                 }}
                 variant="secondary"
               >

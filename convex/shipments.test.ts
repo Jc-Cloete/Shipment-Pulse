@@ -255,6 +255,15 @@ describe("shipments public API", () => {
       internalMessage: "Ops note: keep this shipment on dispatch watch.",
       shipmentId,
     });
+    const internalNoteDetail = await admin.query(api.shipments.adminGet, { shipmentId });
+
+    expect(internalNoteDetail?.events).toContainEqual(
+      expect.objectContaining({
+        eventKind: "internal_note_added",
+        internalMessage: "Ops note: keep this shipment on dispatch watch.",
+        shipmentId,
+      }),
+    );
     await admin.mutation(api.shipments.adjustEtaAndCustomerStatus, {
       customerVisibleMessage: "Updated ETA shared by dispatch.",
       currentEta: 1_704_157_200_000,

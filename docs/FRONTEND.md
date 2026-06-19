@@ -1,7 +1,7 @@
 # Frontend
 
 Status: Shipment Pulse checkpoint 11 route migration
-Last reviewed: 2026-06-18
+Last reviewed: 2026-06-19
 
 The web app uses Vite, React, TanStack Router, Clerk, Convex, and in-house UI primitives. The mobile app uses Expo development builds, Expo Router, Clerk Expo, Convex, React Native, and in-house mobile UI primitives.
 
@@ -137,6 +137,8 @@ Checkpoint 8 replaces the customer route fixtures with live customer route conta
   code must not synthesize map geometry from origin/destination names.
 - The create shipment form uses native `datetime-local` controls for delivery windows and converts
   those local input values to ISO datetimes before calling the shipment create mutation.
+  Route handlers must reject failed create submissions after setting safe form errors so
+  `resetOnSuccessfulSubmit` only clears fields after confirmed persistence.
 - `/app/shipments/$shipmentId` calls `webApi.shipments.customerGet`, renders `CustomerShipmentDetail`, shows customer-safe route, ETA, risk, proof-of-delivery, and customer-visible timeline data, and archives/cancels through `webApi.shipments.archiveOrCancel`.
 - The customer detail route composes shared web primitives for its shipment hero, summary metadata,
   route map panel, delivery window, exception card, POD summary, and customer-visible timeline
@@ -159,6 +161,8 @@ Checkpoint 9 replaces the admin route fixtures with live admin operations route 
 - The admin shipment console composes shared web primitives for its shipment hero, metadata, audit
   waterfall, risk breakdown, assignment, ETA/status, internal note, and exception-resolution
   workflows while product code owns mutation payloads and route projection data.
+  Internal note drafts remain in the textarea until the route reports a confirmed note save; failed
+  mutations must not clear typed operational context.
 
 The driver mobile routes are live Convex-backed workflows after checkpoint 10. Checkpoint 11 removed the previous demo routes, components, API wrappers, and mobile tab entries, so the active product navigation is customer shipments, admin operations, driver work, profile diagnostics, and local/test tooling.
 

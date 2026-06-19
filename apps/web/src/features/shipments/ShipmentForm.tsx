@@ -168,7 +168,11 @@ export function ShipmentForm({
             return;
           }
 
-          await onSubmit(values);
+          try {
+            await onSubmit(values);
+          } catch {
+            return;
+          }
 
           if (resetOnSuccessfulSubmit) {
             reset(defaultShipmentFormValues);

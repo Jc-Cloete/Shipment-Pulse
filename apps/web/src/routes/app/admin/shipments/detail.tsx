@@ -21,6 +21,8 @@ import { useWebTelemetry } from "../../../../telemetry/web-telemetry.js";
 import { shipmentRouteGeometryForMap } from "../../shipment-route-map-geometry.js";
 import { checkpointDocsToRoutePreview } from "../../shipment-route-preview.js";
 
+const internalNoteAddedMessage = "Internal note added.";
+
 export function AdminShipmentDetailRoute(): ReactNode {
   const telemetry = useWebTelemetry();
   const params = useParams({ strict: false });
@@ -83,6 +85,7 @@ export function AdminShipmentDetailRoute(): ReactNode {
       actionMessage={actionMessage}
       detail={adminDetail ?? null}
       driverOptions={driverOptions}
+      internalNoteSaved={actionMessage === internalNoteAddedMessage}
       onAcknowledgeException={async (exceptionId) => {
         await runAction("acknowledge", async () => {
           await acknowledgeException({
@@ -111,7 +114,7 @@ export function AdminShipmentDetailRoute(): ReactNode {
             operationName: "shipments.addInternalNote",
             routeOrScreen,
           });
-          setActionMessage("Internal note added.");
+          setActionMessage(internalNoteAddedMessage);
         });
       }}
       onAdjustEtaAndStatus={async (values) => {

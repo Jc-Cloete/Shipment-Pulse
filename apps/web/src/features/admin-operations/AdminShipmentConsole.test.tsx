@@ -187,6 +187,55 @@ describe("AdminShipmentConsole", () => {
       ]);
     });
   });
+
+  it("keeps the internal note until the save is confirmed", async () => {
+    const { rerender } = render(
+      <Screen>
+        <AdminShipmentConsole
+          detail={shipmentDetail}
+          driverOptions={driverOptions}
+          onAcknowledgeException={async () => {}}
+          onAddInternalNote={async () => {}}
+          onAdjustEtaAndStatus={async () => {}}
+          onAssignDriver={async () => {}}
+          onBack={() => {}}
+          onResolveException={async () => {}}
+          state="ready"
+        />
+      </Screen>,
+    );
+
+    const internalNoteInput = screen.getByRole("textbox", { name: "Internal note" });
+
+    fireEvent.change(internalNoteInput, {
+      target: { value: "Hold at checkpoint until supervisor clears release." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Add internal note" }));
+
+    expect(internalNoteInput).toHaveValue("Hold at checkpoint until supervisor clears release.");
+
+    rerender(
+      <Screen>
+        <AdminShipmentConsole
+          actionMessage="Internal note added."
+          detail={shipmentDetail}
+          driverOptions={driverOptions}
+          onAcknowledgeException={async () => {}}
+          onAddInternalNote={async () => {}}
+          onAdjustEtaAndStatus={async () => {}}
+          onAssignDriver={async () => {}}
+          onBack={() => {}}
+          onResolveException={async () => {}}
+          internalNoteSaved
+          state="ready"
+        />
+      </Screen>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("textbox", { name: "Internal note" })).toHaveValue("");
+    });
+  });
 });
 
 const driverOptions: readonly AdminDriverOption[] = [
