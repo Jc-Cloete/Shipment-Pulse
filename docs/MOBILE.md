@@ -72,6 +72,7 @@ Staging and production require `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` and `EXPO_PUB
 ## Auth And Storage
 
 Local/test auth uses deterministic users and the local JWT issuer. Staging/production use `ClerkProvider` from `@clerk/expo` and render Clerk's native `AuthView` from `@clerk/expo/native` for sign-in and sign-up. `apps/mobile/app.config.ts` registers the `@clerk/expo`, `expo-secure-store`, and iOS modular-header config plugins for native builds.
+The app provider tree owns the native safe-area boundary, and Clerk auth routes render as full-flex surfaces inside that boundary so the hosted auth screen fills the usable viewport without fixed-height gaps or system UI overlap.
 
 Demo mode exposes the protected `/(app)/demo` tab. The tab selects exactly customer, dispatcher/admin, driver, or all demo memberships for the currently signed-in Clerk account through `users.assignDemoRoles`; shipment APIs still enforce the normal Convex membership checks.
 

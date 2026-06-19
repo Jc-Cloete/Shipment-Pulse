@@ -3,6 +3,8 @@ import { MobileThemeProvider } from "@starter/ui-mobile";
 import { ConvexProviderWithAuth, ConvexReactClient } from "convex/react";
 import { ConvexProviderWithClerk } from "convex/react-clerk";
 import { useMemo, type ReactNode } from "react";
+import { StyleSheet } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { LocalAuthProvider, useLocalConvexAuth } from "./auth/local-auth";
 import { mobileConfig } from "./config/mobile-env";
 import { createClerkTokenCache } from "./storage/secure-storage";
@@ -11,24 +13,28 @@ import { ThemeProvider, useTheme } from "./theme/ThemeProvider";
 
 export function AppProviders({ children }: { readonly children: ReactNode }): ReactNode {
   return (
-    <ThemeProvider>
-      <MobileUiThemeBridge>
-        <MobileTelemetryProvider>
-          {mobileConfig.appEnv === "local" || mobileConfig.appEnv === "test" ? (
-            <LocalAuthProvider>
-              <AppConvexProvider>{children}</AppConvexProvider>
-            </LocalAuthProvider>
-          ) : (
-            <ClerkProvider
-              publishableKey={mobileConfig.clerkPublishableKey ?? ""}
-              tokenCache={createClerkTokenCache()}
-            >
-              <AppConvexProvider>{children}</AppConvexProvider>
-            </ClerkProvider>
-          )}
-        </MobileTelemetryProvider>
-      </MobileUiThemeBridge>
-    </ThemeProvider>
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <MobileUiThemeBridge>
+          <SafeAreaView edges={["top", "right", "bottom", "left"]} style={styles.safeArea}>
+            <MobileTelemetryProvider>
+              {mobileConfig.appEnv === "local" || mobileConfig.appEnv === "test" ? (
+                <LocalAuthProvider>
+                  <AppConvexProvider>{children}</AppConvexProvider>
+                </LocalAuthProvider>
+              ) : (
+                <ClerkProvider
+                  publishableKey={mobileConfig.clerkPublishableKey ?? ""}
+                  tokenCache={createClerkTokenCache()}
+                >
+                  <AppConvexProvider>{children}</AppConvexProvider>
+                </ClerkProvider>
+              )}
+            </MobileTelemetryProvider>
+          </SafeAreaView>
+        </MobileUiThemeBridge>
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
 }
 
@@ -55,3 +61,9 @@ export function AppConvexProvider({ children }: { readonly children: ReactNode }
     </ConvexProviderWithClerk>
   );
 }
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
+});

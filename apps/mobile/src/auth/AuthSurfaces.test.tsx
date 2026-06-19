@@ -73,9 +73,9 @@ describe("AuthSurfaces", () => {
 
     expect(getByTestId("clerk-auth-view-signIn")).toBeTruthy();
     const authFrameStyle = StyleSheet.flatten(getByTestId("clerk-auth-frame").props["style"]) as {
-      readonly height?: number;
+      readonly flex?: number;
     };
-    expect(authFrameStyle.height).toBeGreaterThan(0);
+    expect(authFrameStyle.flex).toBe(1);
     expect(queryByText("Clerk Expo auth is active for this environment.")).toBeNull();
   });
 

@@ -4,7 +4,7 @@ import { copy } from "@starter/core";
 import { Button, Container, Screen, Stack } from "@starter/ui-mobile";
 import { Link, Redirect } from "expo-router";
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { mobileConfig } from "../config/mobile-env";
 import { useTheme } from "../theme/ThemeProvider";
 import { LocalUserSwitcher } from "./LocalUserSwitcher";
@@ -49,20 +49,15 @@ function ClerkAuthScreen({
   readonly mode: "signIn" | "signUp" | "signInOrUp";
 }): ReactNode {
   const { isLoaded, isSignedIn } = useAuth();
-  const { resolvedMode } = useTheme();
-  const { height } = useWindowDimensions();
-  const authFrameHeight = Math.max(520, height - 128);
 
   if (isLoaded && isSignedIn) {
     return <Redirect href="/(app)/home" />;
   }
 
   return (
-    <Screen mode={resolvedMode}>
-      <View style={[styles.clerkAuthFrame, { height: authFrameHeight }]} testID="clerk-auth-frame">
-        <AuthView isDismissible={false} mode={mode} />
-      </View>
-    </Screen>
+    <View style={styles.clerkAuthFrame} testID="clerk-auth-frame">
+      <AuthView isDismissible={false} mode={mode} />
+    </View>
   );
 }
 
