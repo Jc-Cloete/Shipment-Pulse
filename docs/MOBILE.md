@@ -123,6 +123,7 @@ Customer shipment tracking is intentionally out of scope for mobile v0. Checkpoi
   next-stop context, ETA, risk/status signals, and explicit open actions. It intentionally avoids
   table-style rows on phone-sized viewports.
 - `/(app)/driver/[shipmentId]` calls `mobileApi.shipments.driverGet` and exposes checkpoint completion, issue reporting, and proof-of-delivery actions through `mobileApi.shipments.completeCheckpoint`, `mobileApi.shipments.reportException`, and `mobileApi.shipments.submitProofOfDelivery`.
+- Driver detail mutation feedback is scoped to the active shipment route. Success feedback auto-dismisses after the immediate acknowledgement window, and late mutation completions from a previous shipment do not render on the next shipment route.
 - Driver shipment detail consumes persisted Convex route geometry, distance, duration, provider,
   route status, and checkpoint coordinates. The native route surface uses
   `@maplibre/maplibre-react-native` with the same public MapLibre style URLs as web, renders
