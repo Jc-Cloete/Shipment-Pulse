@@ -12,7 +12,7 @@ fi
 cd "${ROOT_DIR}"
 ./scripts/start --lan
 
-DEV_CLIENT_URL="$(
+DEV_SERVER_URL="$(
   node <<'NODE'
 const { readFileSync } = require("node:fs");
 
@@ -23,10 +23,29 @@ if (typeof mobileUrl !== "string" || mobileUrl.length === 0) {
   process.exit(1);
 }
 
-console.log(`exp+shipmentpulse://expo-development-client/?url=${encodeURIComponent(mobileUrl)}`);
+console.log(mobileUrl);
 NODE
 )"
 
+DEV_CLIENT_URL="$(
+  DEV_SERVER_URL="${DEV_SERVER_URL}" node <<'NODE'
+const appSlug = process.env.EXPO_PUBLIC_APP_SLUG || process.env.APP_SLUG || "shipment-pulse";
+const devServerUrl = process.env.DEV_SERVER_URL;
+
+if (typeof devServerUrl !== "string" || devServerUrl.length === 0) {
+  process.exit(1);
+}
+
+console.log(`exp+${appSlug}://expo-development-client/?url=${encodeURIComponent(devServerUrl)}`);
+NODE
+)"
+
+if [[ "${PLATFORM}" == "android" ]]; then
+  adb shell pm clear com.shipmentpulse.mobile >/dev/null
+  adb shell am start -W -a android.intent.action.VIEW -d "${DEV_CLIENT_URL}" com.shipmentpulse.mobile >/dev/null
+fi
+
   MAESTRO_CLI_NO_ANALYTICS=1 \
   MAESTRO_DEV_CLIENT_URL="${DEV_CLIENT_URL}" \
+  MAESTRO_DEV_SERVER_URL="${DEV_SERVER_URL}" \
   maestro test --platform "${PLATFORM}" "apps/mobile/maestro/${PLATFORM}-driver-smoke.yaml"

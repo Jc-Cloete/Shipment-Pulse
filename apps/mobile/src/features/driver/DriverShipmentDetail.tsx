@@ -95,17 +95,6 @@ export function DriverShipmentDetail({
         variant="mobile"
       />
       <DriverRouteStrip checkpoints={detail.checkpoints} currentCheckpointId={nextCheckpoint?.id} />
-      {actionMessage === undefined ? null : (
-        <Panel
-          state={actionMessage.tone === "danger" ? "error" : "success"}
-          stateMessage={actionMessage.text}
-          variant="raised"
-        >
-          <Badge tone={actionMessage.tone}>
-            {actionMessage.tone === "danger" ? "Action blocked" : "Action saved"}
-          </Badge>
-        </Panel>
-      )}
       <ActionCard
         action={
           <Button
@@ -134,6 +123,7 @@ export function DriverShipmentDetail({
         tone={nextCheckpoint === undefined ? "success" : "primary"}
         variant="workflow"
       />
+      <DriverActionMessagePanel actionMessage={actionMessage} source="checkpoint" />
       <Panel
         header={<SectionHeader badge={<Badge>{detail.checkpoints.length}</Badge>} title="Stops" />}
       >
@@ -146,8 +136,34 @@ export function DriverShipmentDetail({
         />
       </Panel>
       <IssueReportForm onSubmit={onReportIssue} pending={pendingAction === "issue"} />
+      <DriverActionMessagePanel actionMessage={actionMessage} source="issue" />
       <ProofOfDeliveryForm onSubmit={onSubmitProofOfDelivery} pending={pendingAction === "pod"} />
+      <DriverActionMessagePanel actionMessage={actionMessage} source="pod" />
     </Stack>
+  );
+}
+
+function DriverActionMessagePanel({
+  actionMessage,
+  source,
+}: {
+  readonly actionMessage: DriverActionMessage | undefined;
+  readonly source: DriverPendingAction;
+}): ReactNode {
+  if (actionMessage === undefined || actionMessage.source !== source) {
+    return null;
+  }
+
+  return (
+    <Panel
+      state={actionMessage.tone === "danger" ? "error" : "success"}
+      stateMessage={actionMessage.text}
+      variant="raised"
+    >
+      <Badge tone={actionMessage.tone}>
+        {actionMessage.tone === "danger" ? "Action blocked" : "Action saved"}
+      </Badge>
+    </Panel>
   );
 }
 

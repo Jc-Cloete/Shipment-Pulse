@@ -61,7 +61,7 @@ describe("DriverShipmentDetail", () => {
     await rerender(
       <DriverShipmentDetail
         {...props}
-        actionMessage={{ text: "Checkpoint completed.", tone: "success" }}
+        actionMessage={{ source: "checkpoint", text: "Checkpoint completed.", tone: "success" }}
         detail={shipmentDetail}
         pendingAction="checkpoint"
         state="ready"
@@ -76,7 +76,11 @@ describe("DriverShipmentDetail", () => {
     await rerender(
       <DriverShipmentDetail
         {...props}
-        actionMessage={{ text: "Shipment is no longer assigned.", tone: "danger" }}
+        actionMessage={{
+          source: "checkpoint",
+          text: "Shipment is no longer assigned.",
+          tone: "danger",
+        }}
         detail={shipmentDetail}
         state="ready"
       />,

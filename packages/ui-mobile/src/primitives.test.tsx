@@ -1,5 +1,5 @@
 import { act, fireEvent, render } from "@testing-library/react-native";
-import { Text } from "react-native";
+import { StyleSheet, Text, type ViewStyle } from "react-native";
 import {
   ActionCard,
   Avatar,
@@ -27,6 +27,7 @@ import {
   Panel,
   RecordList,
   RouteMapFrame,
+  Screen,
   SectionHeader,
   SelectField,
   SegmentedControl,
@@ -41,6 +42,23 @@ import {
 } from "./index";
 
 describe("mobile UI primitives", () => {
+  it("renders screen content inside a keyboard-friendly scroll container", async () => {
+    const { getByTestId, getByText } = await render(
+      <Screen testID="mobile-screen">
+        <Text>Driver route actions</Text>
+      </Screen>,
+    );
+
+    const screen = getByTestId("mobile-screen");
+    const screenContentStyle = StyleSheet.flatten(
+      screen.props["contentContainerStyle"],
+    ) as ViewStyle;
+
+    expect(getByText("Driver route actions")).toBeTruthy();
+    expect(screen.props["keyboardShouldPersistTaps"]).toBe("handled");
+    expect(screenContentStyle.paddingBottom).toBe(lightMobileTheme.space.xxl * 2);
+  });
+
   it("renders button role, label, disabled, and loading state", async () => {
     const { getByRole, getByText } = await render(
       <>
@@ -632,7 +650,11 @@ describe("mobile UI primitives", () => {
       </RouteMapFrame>,
     );
 
-    expect(getByLabelText("Driver route strip")).toBeTruthy();
+    const routeStrip = getByLabelText("Driver route strip");
+    const routeStripStyle = StyleSheet.flatten(routeStrip.props["style"]) as ViewStyle;
+
+    expect(routeStrip).toBeTruthy();
+    expect(routeStripStyle.height).toBe(164);
     expect(getByLabelText("Cape Town depot")).toBeTruthy();
     expect(getByLabelText("Temperature checkpoint").props["accessibilityState"]).toMatchObject({
       selected: true,

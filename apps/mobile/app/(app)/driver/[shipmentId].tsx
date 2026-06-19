@@ -70,7 +70,11 @@ export default function DriverShipmentDetailRoute(): ReactNode {
                 operationName: "shipments.completeCheckpoint",
                 routeOrScreen,
               });
-              setActionMessage({ text: "Checkpoint completed.", tone: "success" });
+              setActionMessage({
+                source: "checkpoint",
+                text: "Checkpoint completed.",
+                tone: "success",
+              });
             });
           }}
           onReportIssue={async (values: IssueReportValues) => {
@@ -93,7 +97,7 @@ export default function DriverShipmentDetailRoute(): ReactNode {
                 operationName: "shipments.reportException",
                 routeOrScreen,
               });
-              setActionMessage({ text: "Issue reported.", tone: "success" });
+              setActionMessage({ source: "issue", text: "Issue reported.", tone: "success" });
             });
           }}
           onSubmitProofOfDelivery={async (values: ProofOfDeliveryValues) => {
@@ -114,7 +118,7 @@ export default function DriverShipmentDetailRoute(): ReactNode {
                 operationName: "shipments.submitProofOfDelivery",
                 routeOrScreen,
               });
-              setActionMessage({ text: "Proof submitted.", tone: "success" });
+              setActionMessage({ source: "pod", text: "Proof submitted.", tone: "success" });
             });
           }}
           pendingAction={pendingAction}
@@ -134,7 +138,7 @@ export default function DriverShipmentDetailRoute(): ReactNode {
     try {
       await callback();
     } catch (error) {
-      setActionMessage({ text: toSafeErrorMessage(error), tone: "danger" });
+      setActionMessage({ source: action, text: toSafeErrorMessage(error), tone: "danger" });
     } finally {
       setPendingAction(undefined);
     }

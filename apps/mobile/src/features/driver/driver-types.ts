@@ -11,6 +11,7 @@ export type DriverShipmentState = "empty" | "error" | "loading" | "ready";
 export type DriverPendingAction = "checkpoint" | "issue" | "pod";
 
 export type DriverActionMessage = {
+  readonly source: DriverPendingAction;
   readonly text: string;
   readonly tone: "danger" | "success";
 };

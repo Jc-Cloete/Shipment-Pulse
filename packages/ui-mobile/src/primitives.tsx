@@ -85,6 +85,7 @@ import {
 import {
   ActivityIndicator,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput as NativeTextInput,
@@ -596,11 +597,21 @@ export function ValidationMessage({ children }: ValidationMessageProps): ReactNo
 export type ScreenProps = {
   readonly children: ReactNode;
   readonly mode?: Exclude<ThemeMode, "system"> | undefined;
+  readonly testID?: string | undefined;
 };
 
-export function Screen({ children, mode = "light" }: ScreenProps): ReactNode {
+export function Screen({ children, mode = "light", testID }: ScreenProps): ReactNode {
   const theme = mode === "dark" ? darkMobileTheme : lightMobileTheme;
-  return <View style={[styles.screen, themedSurface(theme)]}>{children}</View>;
+  return (
+    <ScrollView
+      contentContainerStyle={styles.screenContent}
+      keyboardShouldPersistTaps="handled"
+      style={[styles.screen, themedSurface(theme)]}
+      testID={testID}
+    >
+      {children}
+    </ScrollView>
+  );
 }
 
 export type ContainerProps = {
@@ -3554,6 +3565,8 @@ const styles = StyleSheet.create({
     borderColor: lightMobileTheme.color.info,
   },
   routeMapMobileStrip: {
+    height: 164,
+    maxHeight: 164,
     minHeight: 164,
   },
   routeMapOperations: {
@@ -3678,6 +3691,9 @@ const styles = StyleSheet.create({
   },
   screen: {
     flex: 1,
+  },
+  screenContent: {
+    paddingBottom: lightMobileTheme.space.xxl * 2,
   },
   segment: {
     alignItems: "center",

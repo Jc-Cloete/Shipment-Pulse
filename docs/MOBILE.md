@@ -66,7 +66,7 @@ Staging and production require `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` and `EXPO_PUB
 
 ## Auth And Storage
 
-Local/test auth uses deterministic users and the local JWT issuer. Staging/production use `ClerkProvider` from `@clerk/expo` and render Clerk's native `AuthView` from `@clerk/expo/native` for sign-in and sign-up. `apps/mobile/app.config.ts` registers the `@clerk/expo` and `expo-secure-store` config plugins for native builds.
+Local/test auth uses deterministic users and the local JWT issuer. Staging/production use `ClerkProvider` from `@clerk/expo` and render Clerk's native `AuthView` from `@clerk/expo/native` for sign-in and sign-up. `apps/mobile/app.config.ts` registers the `@clerk/expo`, `expo-secure-store`, and iOS modular-header config plugins for native builds.
 
 Demo mode exposes the protected `/(app)/demo` tab. The tab selects exactly customer, dispatcher/admin, driver, or all demo memberships for the currently signed-in Clerk account through `users.assignDemoRoles`; shipment APIs still enforce the normal Convex membership checks.
 
@@ -135,6 +135,8 @@ should keep route progress and stop status as native view primitives for now.
 
 Generated `apps/mobile/ios` and `apps/mobile/android` folders must not be committed.
 
+The iOS prebuild config inserts `use_modular_headers!` into the generated Podfile so Clerk's Google/AppCheck Swift dependency chain can install cleanly through CocoaPods.
+
 The deterministic prebuild check copies `apps/mobile` into `.local/generated/mobile-prebuild-check/`, links root dependencies, runs Expo prebuild there, verifies `ios/` and `android/`, then removes the copy unless `--keep-output` is passed:
 
 ```bash
@@ -150,8 +152,8 @@ pnpm test:e2e:mobile:ios
 pnpm test:e2e:mobile:android
 ```
 
-The scripts start `./scripts/start --lan`, inject the generated Expo dev-client URL, pin Maestro to the requested platform, and disable Maestro CLI analytics for these local runs.
+The scripts start `./scripts/start --lan`, inject the generated Expo dev-client URL, pin Maestro to the requested platform, and disable Maestro CLI analytics for these local runs. Android clears app state and opens the dev-client deep link through `adb am start` before Maestro takes over because Maestro's Android `openLink` handling does not reliably deliver the generated `exp+shipment-pulse://` custom scheme.
 
-The Android smoke flow clears app state and handles Expo dev-client first-run sheets before entering the app. The iOS smoke flow keeps existing simulator state because it reliably opens the dev-client URL directly in the installed app.
+The Android smoke flow handles Expo dev-client first-run sheets before entering the app. The iOS smoke flow keeps existing simulator state because it reliably opens the dev-client URL directly in the installed app.
 
 Shipment Pulse driver smoke files now open the driver tab, open a seeded assigned shipment, complete a checkpoint, report a safe `traffic_delay` issue, and assert the updated detail state. They still require fresh simulator verification against an installed development build after Convex local/dev deployment is configured.
