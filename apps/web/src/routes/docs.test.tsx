@@ -34,25 +34,39 @@ describe("DocsRoute", () => {
 
     expect(screen.getByRole("heading", { name: "Shipment Pulse", level: 1 })).toBeInTheDocument();
     expect(
-      screen.getByText(/The timed work was the Shipment Pulse product layer/u),
+      screen.getByText(/8-10 hour product pass on top of my own rapid-development baseline/u),
     ).toBeInTheDocument();
-    expect(screen.getByText(/personal rapid-development template/u)).toBeInTheDocument();
+    expect(
+      screen.getByText(/The template was not part of the 8-10 hour product window/u),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "A small slice with real operational shape" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "The senior choice was scope, not volume" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "One shipment, four views, one source of truth" }),
+    ).toBeInTheDocument();
 
-    const workflow = screen.getByRole("complementary", { name: "Shipment Pulse workflow" });
-    expect(
-      within(workflow).getByRole("heading", { name: "Shipment visibility" }),
-    ).toBeInTheDocument();
-    expect(
-      within(workflow).getByRole("heading", { name: "Operations control" }),
-    ).toBeInTheDocument();
-    expect(within(workflow).getByRole("heading", { name: "Field workflow" })).toBeInTheDocument();
-    expect(
-      within(workflow).getByRole("heading", { name: "Operational proof" }),
-    ).toBeInTheDocument();
+    const workflow = screen.getByRole("complementary", { name: "Shipment Pulse demo journey" });
+    expect(within(workflow).getByText("SP-DEMO-1001")).toBeInTheDocument();
+    expect(within(workflow).getByText("Cape Town Depot to Stellenbosch Store")).toBeInTheDocument();
 
-    expect(screen.getByRole("heading", { name: "Real backend state" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Role boundaries" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Known limits" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Visibility without internal noise" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "A control surface for triage" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Field updates close the loop" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "The backend is the source of truth" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Real data model" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "What I am not claiming" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Customer portal/u })).toHaveAttribute(
       "href",
       "/app/shipments",

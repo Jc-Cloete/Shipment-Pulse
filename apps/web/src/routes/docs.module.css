@@ -1,21 +1,27 @@
 .docsRoute {
   display: grid;
-  gap: var(--ui-space-xl);
+  gap: calc(var(--ui-space-xl) * 1.25);
   padding-block-end: var(--ui-space-xl);
 }
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(360px, 1.05fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(420px, 1.1fr);
   gap: var(--ui-space-xl);
   align-items: center;
-  min-height: min(720px, calc(100vh - 112px));
+  min-height: min(620px, calc(100vh - 112px));
 }
 
-.heroCopy {
+.heroCopy,
+.storyCopy,
+.architectureCopy,
+.proofIntro,
+.sectionHeader,
+.evidenceColumn,
+.inspectSection {
   display: grid;
-  gap: var(--ui-space-lg);
-  align-content: center;
+  gap: var(--ui-space-md);
+  min-width: 0;
 }
 
 .eyebrow {
@@ -27,7 +33,6 @@
 }
 
 .hero h1 {
-  max-width: 920px;
   margin: 0;
   font-size: 4rem;
   line-height: 0.96;
@@ -36,18 +41,26 @@
 .heroLead {
   max-width: 760px;
   margin: 0;
-  color: var(--ui-color-text-secondary, var(--ui-color-text));
-  font-size: 1.1875rem;
-  line-height: 1.6;
+  color: var(--ui-color-text);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.5;
 }
 
 .heroNote,
-.twoColumn p,
-.architectureGrid p,
-.proofCard p,
-.workflowSurface p,
-.evidenceGroup li,
-.productLink span span {
+.caseOutcome p,
+.storyCopy p,
+.choicePanel li,
+.journeyMoment p,
+.proofIntro p,
+.proofRow p,
+.architectureCopy p,
+.buildSequence li,
+.evidenceColumn li,
+.productLink span span,
+.traceMock p,
+.phoneMock p,
+.mockRows span {
   color: var(--ui-color-text-muted);
   line-height: 1.65;
 }
@@ -55,6 +68,34 @@
 .heroNote {
   max-width: 760px;
   margin: 0;
+}
+
+.statStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ui-space-sm);
+  max-width: 760px;
+}
+
+.stat {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  border-left: 2px solid var(--ui-color-primary);
+  padding-inline-start: var(--ui-space-sm);
+}
+
+.stat strong {
+  color: var(--ui-color-text);
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+
+.stat span {
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-eyebrow);
+  font-weight: 800;
+  line-height: 1.35;
 }
 
 .actions {
@@ -95,145 +136,388 @@
   outline-offset: 3px;
 }
 
-.workflowVisual {
+.journeyComposite {
   display: grid;
-  gap: var(--ui-space-lg);
+  gap: var(--ui-space-md);
   min-width: 0;
-}
-
-.markFrame {
-  display: grid;
-  place-items: center;
-  min-height: 176px;
   border: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
   border-radius: var(--ui-radius-md);
   background:
     linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--ui-color-primary-soft) 55%, transparent),
-      transparent
+      135deg,
+      color-mix(in srgb, var(--ui-color-primary-soft) 72%, transparent),
+      transparent 42%
     ),
     var(--ui-color-surface-panel, var(--ui-color-surface-raised));
+  padding: var(--ui-space-lg);
 }
 
-.routeMark {
-  width: min(520px, 88%);
-  height: auto;
+.compositeHeader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-sm);
+  align-items: center;
+  justify-content: space-between;
 }
 
-.workflowSurfaceGrid,
-.proofGrid,
-.architectureGrid,
-.evidenceGrid,
-.linkGrid {
+.compositeHeader span {
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-primary-soft);
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-eyebrow);
+  font-weight: 900;
+  padding: 4px 8px;
+}
+
+.compositeHeader strong {
+  color: var(--ui-color-text);
+  font-size: 0.9375rem;
+}
+
+.browserMock,
+.phoneMock,
+.traceMock,
+.choicePanel,
+.buildSequence {
+  border: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
+  border-radius: var(--ui-radius-md);
+  background: color-mix(
+    in srgb,
+    var(--ui-color-surface-panel-raised, var(--ui-color-surface-raised)) 84%,
+    transparent
+  );
+}
+
+.browserMock {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: var(--ui-space-md);
+  min-width: 0;
+  padding: var(--ui-space-md);
 }
 
-.workflowSurface,
-.proofCard,
-.evidenceGroup,
-.productLink {
+.mockBar {
+  display: flex;
+  gap: 6px;
+}
+
+.mockBar span {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--ui-color-border-strong, var(--ui-color-border));
+}
+
+.mockToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-sm);
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
+  padding-bottom: var(--ui-space-sm);
+}
+
+.mockToolbar strong,
+.phoneMock strong,
+.traceMock strong {
+  color: var(--ui-color-text);
+}
+
+.mockToolbar span {
+  border-radius: var(--ui-radius-sm);
+  background: color-mix(in srgb, var(--ui-color-warning-soft, #facc15) 60%, transparent);
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-eyebrow);
+  font-weight: 900;
+  padding: 4px 8px;
+}
+
+.mockRoute {
+  display: grid;
+  grid-template-columns: 26px minmax(40px, 1fr) 26px minmax(40px, 1fr) 26px;
+  align-items: center;
+  min-height: 86px;
+  padding: 0 var(--ui-space-sm);
+}
+
+.routeLine {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ui-color-primary);
+}
+
+.routeNodeComplete,
+.routeNodeActive,
+.routeNodePending {
+  width: 26px;
+  height: 26px;
+  border: 4px solid var(--ui-color-surface-panel, var(--ui-color-surface));
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--ui-color-border);
+}
+
+.routeNodeComplete {
+  background: var(--ui-color-success, #15803d);
+}
+
+.routeNodeActive {
+  background: var(--ui-color-primary);
+}
+
+.routeNodePending {
+  background: var(--ui-color-text-muted);
+}
+
+.mockRows {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-space-sm);
+}
+
+.mockRows span {
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-surface-panel, var(--ui-color-surface));
+  font-size: 0.8125rem;
+  font-weight: 800;
+  padding: var(--ui-space-sm);
+}
+
+.compositeLower {
+  display: grid;
+  grid-template-columns: minmax(170px, 0.75fr) minmax(0, 1fr);
+  gap: var(--ui-space-md);
+  align-items: stretch;
+}
+
+.phoneMock,
+.traceMock {
   display: grid;
   gap: var(--ui-space-sm);
   align-content: start;
   min-width: 0;
-  border: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-color-surface-panel, var(--ui-color-surface-raised));
+  padding: var(--ui-space-md);
+}
+
+.phoneSpeaker {
+  width: 48px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--ui-color-border-strong, var(--ui-color-border));
+}
+
+.phoneMock p,
+.traceMock p {
+  margin: 0;
+}
+
+.mockButton {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-primary);
+  color: var(--ui-color-primary-text);
+  font-size: 0.8125rem;
+  font-weight: 900;
+  padding: 0 var(--ui-space-sm);
+}
+
+.traceMock span {
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-eyebrow);
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.caseOutcome {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.4fr) minmax(0, 1fr);
+  gap: var(--ui-space-xl);
+  align-items: start;
+  border-top: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
+  border-bottom: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
+  padding-block: var(--ui-space-xl);
+}
+
+.caseOutcome h2,
+.sectionHeader h2,
+.proofIntro h2,
+.architectureCopy h2,
+.evidenceColumn h2,
+.inspectSection h2 {
+  margin: 0;
+  color: var(--ui-color-text);
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.caseOutcome p {
+  max-width: 900px;
+  margin: 0;
+  color: var(--ui-color-text-secondary, var(--ui-color-text));
+  font-size: 1.0625rem;
+}
+
+.storySection,
+.journeySection,
+.proofSection,
+.architectureSection,
+.evidenceSection {
+  display: grid;
+  gap: var(--ui-space-lg);
+  scroll-margin-top: 88px;
+}
+
+.storyGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.7fr);
+  gap: var(--ui-space-xl);
+  align-items: start;
+}
+
+.storyCopy p,
+.architectureCopy p {
+  max-width: 760px;
+  margin: 0;
+}
+
+.choicePanel,
+.buildSequence {
+  display: grid;
+  gap: var(--ui-space-sm);
   padding: var(--ui-space-lg);
 }
 
-.workflowSurface h2,
-.proofCard h3,
-.architectureGrid h3,
-.evidenceGroup h3 {
+.choicePanel h3,
+.journeyMoment h3,
+.proofRow h3,
+.buildSequence h3 {
   margin: 0;
   color: var(--ui-color-text);
   font-size: 1.0625rem;
   line-height: 1.25;
 }
 
-.workflowSurface p,
-.proofCard p,
-.architectureGrid p {
-  margin: 0;
-}
-
-.workflowMeta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  color: var(--ui-color-text-muted);
-  font-size: var(--ui-font-size-eyebrow);
-  font-weight: 800;
-}
-
-.workflowIcon,
-.proofIcon,
-.productLinkIcon {
-  display: inline-grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-color-primary-soft);
-  color: var(--ui-color-text);
-}
-
-.section,
-.architectureBand {
-  display: grid;
-  gap: var(--ui-space-lg);
-  scroll-margin-top: 88px;
-}
-
-.sectionHeader {
-  display: grid;
-  gap: var(--ui-space-sm);
-}
-
-.sectionHeader h2 {
-  max-width: 920px;
-  margin: 0;
-  font-size: 2rem;
-  line-height: 1.1;
-}
-
-.twoColumn {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ui-space-lg);
-  max-width: 1040px;
-}
-
-.twoColumn p {
-  margin: 0;
-}
-
-.architectureBand {
-  border-top: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
-  border-bottom: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
-  padding-block: var(--ui-space-xl);
-}
-
-.architectureGrid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.evidenceGroup ul {
+.choicePanel ul,
+.buildSequence ol,
+.evidenceColumn ul {
   display: grid;
   gap: var(--ui-space-sm);
   margin: 0;
   padding-inline-start: 1.1rem;
 }
 
-.productLink {
+.journeyRail {
+  display: grid;
+  border-top: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
+}
+
+.journeyMoment {
+  display: grid;
   grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--ui-space-md);
+  align-items: start;
+  border-bottom: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
+  padding-block: var(--ui-space-lg);
+}
+
+.journeyMoment div,
+.proofRow div {
+  display: grid;
+  gap: var(--ui-space-xs, 0.5rem);
+  min-width: 0;
+}
+
+.journeyIcon,
+.proofIcon,
+.productLinkIcon {
+  display: inline-grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-primary-soft);
+  color: var(--ui-color-text);
+}
+
+.journeyLabel {
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-eyebrow);
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.journeyMoment p,
+.proofRow p {
+  max-width: 900px;
+  margin: 0;
+}
+
+.journeyMoment strong,
+.proofRow strong {
+  color: var(--ui-color-text-secondary, var(--ui-color-text));
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.proofSection {
+  grid-template-columns: minmax(280px, 0.45fr) minmax(0, 1fr);
+  gap: var(--ui-space-xl);
+  align-items: start;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-panel, var(--ui-color-surface-raised));
+  padding: var(--ui-space-xl);
+}
+
+.proofIntro p {
+  max-width: 420px;
+  margin: 0;
+}
+
+.proofList {
+  display: grid;
+  gap: var(--ui-space-md);
+}
+
+.proofRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--ui-space-md);
+  align-items: start;
+}
+
+.architectureSection {
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.72fr);
+  gap: var(--ui-space-xl);
+  align-items: start;
+}
+
+.evidenceSection {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-xl);
+  border-top: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
+  padding-top: var(--ui-space-xl);
+}
+
+.linkGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-space-md);
+}
+
+.productLink {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--ui-space-sm);
   align-items: center;
+  min-width: 0;
+  border: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-panel, var(--ui-color-surface-raised));
   color: inherit;
+  padding: var(--ui-space-lg);
   text-decoration: none;
 }
 
@@ -248,12 +532,17 @@
 
 .productLink strong {
   margin-bottom: 2px;
+  color: var(--ui-color-text);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 980px) {
   .hero,
-  .twoColumn,
-  .architectureGrid {
+  .caseOutcome,
+  .storyGrid,
+  .proofSection,
+  .architectureSection,
+  .evidenceSection,
+  .linkGrid {
     grid-template-columns: 1fr;
   }
 
@@ -264,17 +553,38 @@
 
 @media (max-width: 640px) {
   .hero h1 {
-    font-size: 2.5rem;
+    font-size: 2.625rem;
   }
 
-  .sectionHeader h2 {
+  .caseOutcome h2,
+  .sectionHeader h2,
+  .proofIntro h2,
+  .architectureCopy h2,
+  .evidenceColumn h2,
+  .inspectSection h2 {
     font-size: 1.625rem;
   }
 
-  .workflowSurface,
-  .proofCard,
-  .evidenceGroup,
+  .statStrip,
+  .mockRows,
+  .compositeLower {
+    grid-template-columns: 1fr;
+  }
+
+  .statStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .journeyComposite,
+  .proofSection,
+  .choicePanel,
+  .buildSequence,
   .productLink {
     padding: var(--ui-space-md);
+  }
+
+  .journeyMoment,
+  .proofRow {
+    grid-template-columns: 1fr;
   }
 }
