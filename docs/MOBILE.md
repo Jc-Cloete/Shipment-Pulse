@@ -42,6 +42,11 @@ eas build --local --platform ios --profile development
 eas build --local --platform android --profile development
 ```
 
+The `portfolio` EAS build profile is for public demo downloads. It uses the EAS `production`
+environment, internal distribution, and an Android APK artifact so reviewers can install the driver
+companion without going through an app store. iOS still depends on Apple signing and the selected EAS
+distribution path.
+
 Xcode and Android Studio/SDK are required for native builds. Bootstrap should detect and report those tools; this repository does not install them.
 
 EAS local builds are not the same as local EAS Workflow execution. `eas build --local` runs a native build locally after Expo authentication, while `eas workflow:run` packages/uploads the project for an EAS-hosted workflow run. Local mobile smoke testing uses the Maestro CLI directly against an installed development build.
