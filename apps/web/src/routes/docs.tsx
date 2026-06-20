@@ -82,12 +82,6 @@ const proofRows: readonly ProofRow[] = [
     title: "Role boundaries hold at the model layer",
   },
   {
-    body: "Route geometry is provider-backed when available. If a route cannot be established, the app says so instead of drawing a fake line.",
-    icon: "route",
-    proof: "Route establishment tests and map behavior",
-    title: "Truthful maps",
-  },
-  {
     body: "The default gate checks generated docs, source policy, package boundaries, formatting, lint, types, unit tests, and secret scanning.",
     icon: "check",
     proof: "./scripts/verify",
