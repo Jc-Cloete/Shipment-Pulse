@@ -4,6 +4,8 @@
   },
   "build": {
     "development": {
+      "node": "24.16.0",
+      "pnpm": "11.6.0",
       "environment": "development",
       "developmentClient": true,
       "distribution": "internal",
@@ -15,10 +17,14 @@
       }
     },
     "staging": {
+      "node": "24.16.0",
+      "pnpm": "11.6.0",
       "environment": "preview",
       "distribution": "internal"
     },
     "portfolio": {
+      "node": "24.16.0",
+      "pnpm": "11.6.0",
       "environment": "production",
       "distribution": "internal",
       "android": {
@@ -26,6 +32,8 @@
       }
     },
     "production": {
+      "node": "24.16.0",
+      "pnpm": "11.6.0",
       "environment": "production",
       "autoIncrement": true
     }
