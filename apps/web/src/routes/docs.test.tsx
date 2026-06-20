@@ -49,9 +49,19 @@ describe("DocsRoute", () => {
       screen.getByRole("heading", { name: "One shipment, four views, one source of truth" }),
     ).toBeInTheDocument();
 
-    const workflow = screen.getByRole("complementary", { name: "Shipment Pulse demo journey" });
-    expect(within(workflow).getByText("SP-DEMO-1001")).toBeInTheDocument();
-    expect(within(workflow).getByText("Cape Town Depot to Stellenbosch Store")).toBeInTheDocument();
+    const screenshots = screen.getByRole("complementary", {
+      name: "Shipment Pulse product screenshots",
+    });
+    expect(
+      within(screenshots).getByRole("img", {
+        name: /Customer shipment portal showing shipment metrics/u,
+      }),
+    ).toHaveAttribute("src", "/docs/screenshots/customer-portal-light.webp");
+    expect(
+      within(screenshots).getByRole("img", {
+        name: /Admin operations board showing active shipment metrics/u,
+      }),
+    ).toHaveAttribute("src", "/docs/screenshots/operations-board-dark.webp");
 
     expect(
       screen.getByRole("heading", { name: "Visibility without internal noise" }),

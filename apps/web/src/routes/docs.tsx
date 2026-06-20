@@ -155,7 +155,7 @@ export function DocsRoute(): ReactNode {
               </a>
             </div>
           </div>
-          <JourneyComposite />
+          <ScreenshotStack />
         </section>
 
         <section className={styles["caseOutcome"]} aria-label="Case study outcome summary">
@@ -331,49 +331,33 @@ export function DocsRoute(): ReactNode {
   );
 }
 
-function JourneyComposite(): ReactNode {
+function ScreenshotStack(): ReactNode {
   return (
-    <aside aria-label="Shipment Pulse demo journey" className={styles["journeyComposite"]}>
-      <div className={styles["compositeHeader"]}>
-        <span>SP-DEMO-1001</span>
-        <strong>Cape Town Depot to Stellenbosch Store</strong>
-      </div>
-      <div className={styles["browserMock"]}>
-        <div className={styles["mockBar"]}>
-          <span />
-          <span />
-          <span />
-        </div>
-        <div className={styles["mockToolbar"]}>
-          <strong>Customer shipment detail</strong>
-          <span>Risk: medium</span>
-        </div>
-        <div className={styles["mockRoute"]}>
-          <span className={styles["routeNodeComplete"]} />
-          <span className={styles["routeLine"]} />
-          <span className={styles["routeNodeActive"]} />
-          <span className={styles["routeLine"]} />
-          <span className={styles["routeNodePending"]} />
-        </div>
-        <div className={styles["mockRows"]}>
-          <span>Booked</span>
-          <span>Checkpoint completed</span>
-          <span>Exception acknowledged</span>
-        </div>
-      </div>
-      <div className={styles["compositeLower"]}>
-        <div className={styles["phoneMock"]}>
-          <span className={styles["phoneSpeaker"]} />
-          <strong>Driver</strong>
-          <p>Next stop: Stellenbosch Store</p>
-          <span className={styles["mockButton"]}>Complete checkpoint</span>
-        </div>
-        <div className={styles["traceMock"]}>
-          <span>Safe trace</span>
-          <strong>shipment.state.updated</strong>
-          <p>status, risk, checkpoint count, exception count</p>
-        </div>
-      </div>
+    <aside aria-label="Shipment Pulse product screenshots" className={styles["screenshotStack"]}>
+      <figure className={styles["screenshotFigure"]}>
+        <img
+          alt="Customer shipment portal showing shipment metrics, filters, shipment list, and route preview in light mode."
+          height="900"
+          loading="eager"
+          src="/docs/screenshots/customer-portal-light.webp"
+          width="1440"
+        />
+        <figcaption className={styles["screenshotLabel"]}>Light mode · customer portal</figcaption>
+      </figure>
+      <figure
+        className={[styles["screenshotFigure"], styles["screenshotFigureInset"]]
+          .filter((className) => className !== undefined)
+          .join(" ")}
+      >
+        <img
+          alt="Admin operations board showing active shipment metrics, status distribution, exception mix, and SLA risk in dark mode."
+          height="900"
+          loading="eager"
+          src="/docs/screenshots/operations-board-dark.webp"
+          width="1440"
+        />
+        <figcaption className={styles["screenshotLabel"]}>Dark mode · operations board</figcaption>
+      </figure>
     </aside>
   );
 }

@@ -131,6 +131,12 @@ can inspect next. Links into `/app/shipments`, `/app/admin/operations`, and `/si
 navigation targets, but protected app routes still require auth/demo access before product data
 renders.
 
+The docs hero uses optimized real product screenshots from `apps/web/public/docs/screenshots/`.
+Those assets are captured from the seeded customer portal in light mode and the operations board in
+dark mode at a 1440x900 desktop viewport, so they should be refreshed when the showcased product
+surfaces materially change. Before refreshing them locally, make sure `apps/web/.env.local` includes
+the public MapLibre style URLs and route geometry endpoint used by the deployed app.
+
 ## Shipment Pulse Product Surface
 
 Shipment Pulse is planned around exactly four portfolio-facing web routes:

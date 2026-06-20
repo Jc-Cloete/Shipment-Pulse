@@ -168,7 +168,8 @@ Shipment Pulse web component coverage includes customer portal/detail and admin 
 
 The public docs case-study route is covered by `DocsRoute`. Its focused test asserts that `/docs`
 renders without protected app state, explains the personal rapid-development template boundary, shows
-workflow proof sections, and links to the protected customer/admin/demo entry points.
+workflow proof sections, uses the optimized light/dark product screenshot assets, and links to the
+protected customer/admin/demo entry points.
 
 Checkpoint 8 adds focused customer shipment component tests:
 
