@@ -44,8 +44,9 @@ eas build --local --platform android --profile development
 
 The `portfolio` EAS build profile is for public demo downloads. It uses the EAS `production`
 environment, internal distribution, and an Android APK artifact so reviewers can install the driver
-companion without going through an app store. iOS still depends on Apple signing and the selected EAS
-distribution path.
+companion without going through an app store. Its iOS artifact is a simulator build so the companion
+can be run on macOS without Apple device provisioning; physical iPhone distribution requires
+TestFlight, App Store, or an ad hoc device list.
 
 Xcode and Android Studio/SDK are required for native builds. Bootstrap should detect and report those tools; this repository does not install them.
 
