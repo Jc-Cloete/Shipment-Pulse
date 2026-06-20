@@ -2,6 +2,19 @@
 
 Shipment Pulse is a local-first logistics control-tower demo built with Convex, Clerk, React, and Expo. The product spec lives at `docs/product-specs/shipment-pulse.md`, and implementation work is tracked under `docs/exec-plans/active/`.
 
+## Live Demo
+
+- Production site: <https://shipment-pulse.jcloete.dev>
+- Case study: <https://shipment-pulse.jcloete.dev/docs>
+- Sign in: <https://shipment-pulse.jcloete.dev/sign-in>
+- Driver mobile companion:
+  - [Android APK](https://github.com/Jc-Cloete/Shipment-Pulse/releases/download/mobile-demo-2026-06-20/shipment-pulse-driver-android.apk)
+  - [iOS simulator build](https://github.com/Jc-Cloete/Shipment-Pulse/releases/download/mobile-demo-2026-06-20/shipment-pulse-driver-ios-simulator.tar.gz)
+
+The mobile companion builds embed the same production Convex, Clerk, map, and routing configuration used by the live demo. The iOS artifact is for Apple's Simulator on macOS; physical-device iOS distribution requires TestFlight, App Store, or ad hoc provisioning.
+
+This repo was built from the agent-first [Cardinal Universal Template](https://github.com/Jc-Cloete/cardinal-universal-template).
+
 ## Quickstart
 
 ```bash
