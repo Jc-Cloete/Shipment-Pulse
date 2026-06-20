@@ -8,7 +8,7 @@ type OutcomeStat = {
   readonly value: string;
 };
 
-type JourneyMoment = {
+type JourneyBeat = {
   readonly body: string;
   readonly icon: IconName;
   readonly label: string;
@@ -16,7 +16,7 @@ type JourneyMoment = {
   readonly title: string;
 };
 
-type ProofRow = {
+type ProofPoint = {
   readonly body: string;
   readonly icon: IconName;
   readonly proof: string;
@@ -31,61 +31,61 @@ type ProductLink = {
 };
 
 const outcomeStats: readonly OutcomeStat[] = [
-  { label: "product-layer build", value: "8-10h" },
-  { label: "primary web routes", value: "4" },
+  { label: "hands-on product work", value: "8-10h" },
+  { label: "web routes", value: "4" },
   { label: "driver mobile flow", value: "1" },
-  { label: "backend authority", value: "Convex" },
+  { label: "backend state", value: "Convex" },
 ];
 
-const journeyMoments: readonly JourneyMoment[] = [
+const journeyBeats: readonly JourneyBeat[] = [
   {
-    body: "The customer sees the shipment, risk state, route, checkpoints, timeline, and proof-of-delivery status without internal dispatch notes leaking through.",
+    body: "A customer can see shipment status, risk, route progress, timeline, and proof-of-delivery state without internal dispatch detail leaking through.",
     icon: "package",
     label: "Customer",
     signal: "/app/shipments and customer detail",
-    title: "Visibility without internal noise",
+    title: "A clean shipment view",
   },
   {
-    body: "Dispatch sees the operational picture: exceptions, assignment state, ETA pressure, internal notes, and customer-visible status controls.",
+    body: "Dispatch gets a control surface for exceptions, assignment, ETA pressure, internal notes, and customer-visible updates.",
     icon: "clipboard",
-    label: "Dispatch",
+    label: "Operations",
     signal: "/app/admin/operations and admin console",
-    title: "A control surface for triage",
+    title: "Triage where the work happens",
   },
   {
-    body: "The driver flow handles assigned work, checkpoint completion, issue reporting, and demo-safe proof of delivery from mobile.",
+    body: "The mobile driver flow handles assigned work, checkpoint completion, issue reporting, and demo-safe proof of delivery.",
     icon: "truck",
     label: "Driver",
     signal: "Expo driver companion",
-    title: "Field updates close the loop",
+    title: "Field updates move real state",
   },
   {
-    body: "Convex owns the shipment state and membership checks. Typed contracts and safe telemetry make the journey inspectable without raw private payloads.",
+    body: "Convex owns persistence, derived shipment state, and membership checks. The screens read from the same shipment record.",
     icon: "shieldCheck",
-    label: "System",
-    signal: "Schema, route map, tests, verify gate",
-    title: "The backend is the source of truth",
+    label: "Backend",
+    signal: "Schema, model helpers, route map, tests",
+    title: "The record stays consistent",
   },
 ];
 
-const proofRows: readonly ProofRow[] = [
+const proofPoints: readonly ProofPoint[] = [
   {
-    body: "The demo uses logistics tables for shipments, checkpoints, events, exceptions, route geometries, memberships, and proofs of delivery.",
+    body: "Shipment rows, checkpoints, exceptions, proof of delivery, route data, memberships, and event records live behind the app.",
     icon: "layers",
     proof: "Generated schema summary and Convex model tests",
-    title: "Real data model",
+    title: "The data model is real",
   },
   {
-    body: "Customer, admin, and driver access is enforced through backend membership checks rather than route visibility alone.",
+    body: "Customer, admin, and driver access is checked at the model layer. Route visibility is not treated as authorization.",
     icon: "shieldCheck",
-    proof: "Convex model helpers and role-access tests",
-    title: "Role boundaries hold at the model layer",
+    proof: "Membership helpers and role-access coverage",
+    title: "Role boundaries are enforced",
   },
   {
-    body: "The default gate checks generated docs, source policy, package boundaries, formatting, lint, types, unit tests, and secret scanning.",
+    body: "The default check runs source policy, generated docs checks, formatting, linting, types, tests, dependency policy, and secret scanning.",
     icon: "check",
     proof: "./scripts/verify",
-    title: "Verification is part of the workflow",
+    title: "The checks run before shipping",
   },
 ];
 
@@ -119,12 +119,13 @@ export function DocsRoute(): ReactNode {
             <p className={styles["eyebrow"]}>Public case study</p>
             <h1>Shipment Pulse</h1>
             <p className={styles["heroLead"]}>
-              A working logistics control-tower slice built in an 8-10 hour product pass on top of
-              my own rapid-development baseline.
+              A logistics control-tower demo built in 8-10 hours of hands-on product work on top of
+              a starter system I had already built.
             </p>
             <p className={styles["heroNote"]}>
-              I wanted one believable shipment journey: customer visibility, dispatcher triage,
-              driver updates, backend rules, and proof that the pieces are wired together.
+              The starter system is not counted in that window. The point here is what could be
+              built once setup, typed boundaries, local startup, and automated checks were already
+              in place.
             </p>
             <div className={styles["statStrip"]} aria-label="Case study outcome">
               {outcomeStats.map((stat) => (
@@ -152,159 +153,124 @@ export function DocsRoute(): ReactNode {
           <ScreenshotStack />
         </section>
 
-        <section className={styles["caseOutcome"]} aria-label="Case study outcome summary">
-          <div>
-            <p className={styles["eyebrow"]}>Outcome</p>
-            <h2>A small slice with real operational shape</h2>
-          </div>
-          <p>
-            Shipment Pulse shows enough of a logistics product to judge the engineering behind it:
-            scoped roles, real state transitions, honest route behavior, mobile updates, and a
-            verification loop. It is deliberately not a full TMS or a capacity benchmark.
-          </p>
-        </section>
-
-        <section className={styles["storySection"]} id="story">
+        <section className={styles["narrativeSection"]} id="story">
           <div className={styles["sectionHeader"]}>
-            <p className={styles["eyebrow"]}>Why this slice</p>
-            <h2>The senior choice was scope, not volume</h2>
+            <p className={styles["eyebrow"]}>The short version</p>
+            <h2>A narrow logistics story, wired end to end.</h2>
           </div>
-          <div className={styles["storyGrid"]}>
-            <div className={styles["storyCopy"]}>
-              <p>
-                I built this while applying for full-stack roles and having current conversations in
-                South African logistics. The useful demo was not a huge list of screens. It was one
-                operational loop that had to hold together.
-              </p>
-              <p>
-                The baseline template already handled the slow setup work: strict TypeScript, web
-                and mobile apps, Convex and Clerk boundaries, local auth, generated docs, and the
-                verification gate. That let the product pass focus on decisions, not scaffolding.
-              </p>
-            </div>
-            <aside className={styles["choicePanel"]}>
-              <h3>What I chose to prove</h3>
-              <ul>
-                <li>A customer can understand shipment risk without seeing internal operations.</li>
-                <li>Dispatch can triage exceptions and update the customer-facing story.</li>
-                <li>
-                  A driver update can move state through the system instead of living in a mock.
-                </li>
-              </ul>
-            </aside>
+          <div className={styles["narrativeCopy"]}>
+            <p>
+              Shipment Pulse follows one believable operating loop: a customer wants to know what is
+              happening, dispatch needs to act on exceptions, and the driver has to move the journey
+              forward from the field.
+            </p>
+            <p>
+              That is the part I cared about proving. The product pass focused on the shape of the
+              work, the role boundaries, and the state changes behind the screens.
+            </p>
           </div>
         </section>
 
         <section className={styles["journeySection"]}>
           <div className={styles["sectionHeader"]}>
             <p className={styles["eyebrow"]}>Shipment journey</p>
-            <h2>One shipment, four views, one source of truth</h2>
+            <h2>One shipment record, different responsibilities.</h2>
           </div>
-          <div className={styles["journeyRail"]}>
-            {journeyMoments.map((moment) => (
-              <section className={styles["journeyMoment"]} key={moment.title}>
-                <span className={styles["journeyIcon"]}>
-                  <Icon aria-hidden="true" name={moment.icon} size={18} />
+          <div className={styles["journeyGrid"]}>
+            {journeyBeats.map((beat) => (
+              <section className={styles["journeyBeat"]} key={beat.title}>
+                <span className={styles["beatIcon"]}>
+                  <Icon aria-hidden="true" name={beat.icon} size={18} />
                 </span>
-                <div>
-                  <span className={styles["journeyLabel"]}>{moment.label}</span>
-                  <h3>{moment.title}</h3>
-                  <p>{moment.body}</p>
-                  <strong>{moment.signal}</strong>
-                </div>
+                <span className={styles["beatLabel"]}>{beat.label}</span>
+                <h3>{beat.title}</h3>
+                <p>{beat.body}</p>
+                <strong>{beat.signal}</strong>
               </section>
             ))}
+          </div>
+        </section>
+
+        <section className={styles["splitSection"]}>
+          <div className={styles["sectionHeader"]}>
+            <p className={styles["eyebrow"]}>How it moved quickly</p>
+            <h2>The starter system kept the build focused.</h2>
+          </div>
+          <div className={styles["splitCopy"]}>
+            <p>
+              The template was not part of the 8-10 hour product window. It already provided strict
+              TypeScript, web and mobile apps, Convex and Clerk boundaries, local startup, generated
+              docs, and automated checks.
+            </p>
+            <p>
+              That changed the kind of work left to do. The product work went into shipment
+              contracts, role behavior, customer and dispatch routes, mobile driver interactions,
+              and the evidence around them.
+            </p>
           </div>
         </section>
 
         <section className={styles["proofSection"]} id="proof">
-          <div className={styles["proofIntro"]}>
+          <div className={styles["sectionHeader"]}>
             <p className={styles["eyebrow"]}>Proof</p>
-            <h2>The demo runs on real roles, shipment state, and route rules</h2>
+            <h2>The screens are backed by rules.</h2>
             <p>
-              This is the part I would expect a senior reviewer to care about. The screen design is
-              useful only because the product has backend rules behind it.
+              The screenshots matter because there is a working product slice behind them. The
+              useful proof is in the state model, access rules, and repeatable checks.
             </p>
           </div>
-          <div className={styles["proofList"]}>
-            {proofRows.map((item) => (
-              <section className={styles["proofRow"]} key={item.title}>
-                <span className={styles["proofIcon"]}>
-                  <Icon aria-hidden="true" name={item.icon} size={18} />
+          <div className={styles["proofGrid"]}>
+            {proofPoints.map((point) => (
+              <section className={styles["proofPoint"]} key={point.title}>
+                <span className={styles["beatIcon"]}>
+                  <Icon aria-hidden="true" name={point.icon} size={18} />
                 </span>
-                <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.body}</p>
-                  <strong>{item.proof}</strong>
-                </div>
+                <h3>{point.title}</h3>
+                <p>{point.body}</p>
+                <strong>{point.proof}</strong>
               </section>
             ))}
           </div>
         </section>
 
-        <section className={styles["architectureSection"]} id="architecture">
-          <div className={styles["architectureCopy"]}>
-            <p className={styles["eyebrow"]}>How it moved quickly</p>
-            <h2>The template created room for product work</h2>
-            <p>
-              The template was not part of the 8-10 hour product window. It was a personal
-              experiment I had already been building to make coding-agent work safer: stronger
-              boundaries, explicit docs, typed contracts, repeatable startup, and mechanical checks.
-            </p>
-            <p>
-              Shipment Pulse was the field test. The result was useful, and it also showed clear
-              areas for large improvements.
-            </p>
+        <section className={styles["fieldTestSection"]}>
+          <div className={styles["sectionHeader"]}>
+            <p className={styles["eyebrow"]}>Field test</p>
+            <h2>It worked well enough to be useful.</h2>
           </div>
-          <div className={styles["buildSequence"]}>
-            <h3>Product time went here</h3>
-            <ol>
-              <li>Product spec and implementation plan.</li>
-              <li>Shared shipment contracts and Convex model rules.</li>
-              <li>Customer, admin, and driver workflows on the same state.</li>
-              <li>Verification, route maps, generated docs, and deployment fixes.</li>
-            </ol>
+          <div className={styles["narrativeCopy"]}>
+            <p>
+              Shipment Pulse was a practical test of whether the starter system could keep a small
+              product build moving quickly without losing the basics.
+            </p>
+            <p>It showed clear areas for large improvements.</p>
           </div>
         </section>
 
-        <section className={styles["evidenceSection"]} id="evidence">
-          <div className={styles["evidenceColumn"]}>
-            <p className={styles["eyebrow"]}>Evidence</p>
-            <h2>Receipts worth checking</h2>
-            <ul>
-              <li>
-                Generated route map includes the public docs page and protected product routes.
-              </li>
-              <li>Generated schema summary shows the logistics tables and indexes.</li>
-              <li>
-                Backend tests cover role access, state changes, assignment, exceptions, and proof of
-                delivery.
-              </li>
-              <li>
-                The default verification gate covers format, lint, types, tests, source policy,
-                dependency policy, and secret scanning.
-              </li>
-            </ul>
+        <section className={styles["boundarySection"]}>
+          <div className={styles["boundaryColumn"]}>
+            <p className={styles["eyebrow"]}>What I am claiming</p>
+            <h2>A working demo with real boundaries.</h2>
+            <p>
+              The app has real backend state, role-aware product routes, driver mobile workflow,
+              route behavior, telemetry boundaries, generated docs, and automated verification.
+            </p>
           </div>
-          <div className={styles["evidenceColumn"]}>
-            <p className={styles["eyebrow"]}>Limits</p>
-            <h2>What I am not claiming</h2>
-            <ul>
-              <li>This is not a complete logistics platform.</li>
-              <li>
-                Carrier integrations, billing, document storage, and production observability are
-                separate work.
-              </li>
-              <li>Exact capacity claims need load testing and provider-plan evidence.</li>
-              <li>The scaling story is architectural posture, not a published benchmark.</li>
-            </ul>
+          <div className={styles["boundaryColumn"]}>
+            <p className={styles["eyebrow"]}>What I am not claiming</p>
+            <h2>Not a finished logistics platform.</h2>
+            <p>
+              Carrier integrations, billing, document storage, production observability, and audited
+              capacity numbers are separate work. Exact scale claims need their own load and
+              provider-plan evidence.
+            </p>
           </div>
         </section>
 
         <section className={styles["inspectSection"]} id="inspect">
           <div className={styles["sectionHeader"]}>
             <p className={styles["eyebrow"]}>Inspect it</p>
-            <h2>Open the working surfaces</h2>
+            <h2>Try the demo routes.</h2>
           </div>
           <div className={styles["linkGrid"]}>
             {productLinks.map((item) => (

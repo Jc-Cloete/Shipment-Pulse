@@ -1,6 +1,6 @@
 .docsRoute {
   display: grid;
-  gap: calc(var(--ui-space-xl) * 1.25);
+  gap: calc(var(--ui-space-xl) * 1.2);
   padding-block-end: var(--ui-space-xl);
 }
 
@@ -13,11 +13,10 @@
 }
 
 .heroCopy,
-.storyCopy,
-.architectureCopy,
-.proofIntro,
 .sectionHeader,
-.evidenceColumn,
+.narrativeCopy,
+.splitCopy,
+.boundaryColumn,
 .inspectSection {
   display: grid;
   gap: var(--ui-space-md);
@@ -48,15 +47,12 @@
 }
 
 .heroNote,
-.caseOutcome p,
-.storyCopy p,
-.choicePanel li,
-.journeyMoment p,
-.proofIntro p,
-.proofRow p,
-.architectureCopy p,
-.buildSequence li,
-.evidenceColumn li,
+.sectionHeader p,
+.narrativeCopy p,
+.splitCopy p,
+.journeyBeat p,
+.proofPoint p,
+.boundaryColumn p,
 .productLink span span {
   color: var(--ui-color-text-muted);
   line-height: 1.65;
@@ -139,17 +135,6 @@
   min-width: 0;
 }
 
-.choicePanel,
-.buildSequence {
-  border: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
-  border-radius: var(--ui-radius-md);
-  background: color-mix(
-    in srgb,
-    var(--ui-color-surface-panel-raised, var(--ui-color-surface-raised)) 84%,
-    transparent
-  );
-}
-
 .screenshotFigure {
   position: relative;
   display: grid;
@@ -185,21 +170,28 @@
   text-transform: uppercase;
 }
 
-.caseOutcome {
+.narrativeSection,
+.splitSection,
+.fieldTestSection,
+.boundarySection {
   display: grid;
-  grid-template-columns: minmax(260px, 0.4fr) minmax(0, 1fr);
+  grid-template-columns: minmax(260px, 0.42fr) minmax(0, 1fr);
   gap: var(--ui-space-xl);
   align-items: start;
   border-top: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
-  border-bottom: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
-  padding-block: var(--ui-space-xl);
+  padding-top: var(--ui-space-xl);
+  scroll-margin-top: 88px;
 }
 
-.caseOutcome h2,
+.journeySection,
+.proofSection {
+  display: grid;
+  gap: var(--ui-space-lg);
+  scroll-margin-top: 88px;
+}
+
 .sectionHeader h2,
-.proofIntro h2,
-.architectureCopy h2,
-.evidenceColumn h2,
+.boundaryColumn h2,
 .inspectSection h2 {
   margin: 0;
   color: var(--ui-color-text);
@@ -207,85 +199,65 @@
   line-height: 1.1;
 }
 
-.caseOutcome p {
-  max-width: 900px;
-  margin: 0;
-  color: var(--ui-color-text-secondary, var(--ui-color-text));
-  font-size: 1.0625rem;
-}
-
-.storySection,
-.journeySection,
-.proofSection,
-.architectureSection,
-.evidenceSection {
-  display: grid;
-  gap: var(--ui-space-lg);
-  scroll-margin-top: 88px;
-}
-
-.storyGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.7fr);
-  gap: var(--ui-space-xl);
-  align-items: start;
-}
-
-.storyCopy p,
-.architectureCopy p {
+.sectionHeader p,
+.narrativeCopy p,
+.splitCopy p,
+.boundaryColumn p {
   max-width: 760px;
   margin: 0;
 }
 
-.choicePanel,
-.buildSequence {
+.proofGrid,
+.linkGrid {
   display: grid;
-  gap: var(--ui-space-sm);
-  padding: var(--ui-space-lg);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-space-md);
 }
 
-.choicePanel h3,
-.journeyMoment h3,
-.proofRow h3,
-.buildSequence h3 {
-  margin: 0;
-  color: var(--ui-color-text);
-  font-size: 1.0625rem;
-  line-height: 1.25;
-}
-
-.choicePanel ul,
-.buildSequence ol,
-.evidenceColumn ul {
-  display: grid;
-  gap: var(--ui-space-sm);
-  margin: 0;
-  padding-inline-start: 1.1rem;
-}
-
-.journeyRail {
+.journeyGrid {
   display: grid;
   border-top: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
 }
 
-.journeyMoment {
+.proofPoint,
+.productLink {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  min-width: 0;
+  border: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-panel, var(--ui-color-surface-raised));
+  padding: var(--ui-space-lg);
+}
+
+.journeyBeat {
+  display: grid;
+  grid-template-columns: auto minmax(84px, 0.16fr) minmax(0, 1fr);
   gap: var(--ui-space-md);
   align-items: start;
   border-bottom: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
   padding-block: var(--ui-space-lg);
 }
 
-.journeyMoment div,
-.proofRow div {
-  display: grid;
-  gap: var(--ui-space-xs, 0.5rem);
-  min-width: 0;
+.proofPoint {
+  gap: var(--ui-space-sm);
+  align-content: start;
 }
 
-.journeyIcon,
-.proofIcon,
+.journeyBeat > .beatIcon {
+  grid-row: 1 / span 3;
+}
+
+.journeyBeat > .beatLabel {
+  grid-column: 2;
+}
+
+.journeyBeat h3,
+.journeyBeat p,
+.journeyBeat strong {
+  grid-column: 3;
+}
+
+.beatIcon,
 .productLinkIcon {
   display: inline-grid;
   width: 40px;
@@ -296,82 +268,58 @@
   color: var(--ui-color-text);
 }
 
-.journeyLabel {
+.beatLabel {
   color: var(--ui-color-text-muted);
   font-size: var(--ui-font-size-eyebrow);
   font-weight: 900;
+  line-height: 1.35;
   text-transform: uppercase;
 }
 
-.journeyMoment p,
-.proofRow p {
-  max-width: 900px;
+.journeyBeat h3,
+.proofPoint h3 {
+  margin: 0;
+  color: var(--ui-color-text);
+  font-size: 1.0625rem;
+  line-height: 1.25;
+}
+
+.journeyBeat p,
+.proofPoint p {
   margin: 0;
 }
 
-.journeyMoment strong,
-.proofRow strong {
+.journeyBeat strong,
+.proofPoint strong {
   color: var(--ui-color-text-secondary, var(--ui-color-text));
   font-size: 0.875rem;
   line-height: 1.45;
 }
 
 .proofSection {
-  grid-template-columns: minmax(280px, 0.45fr) minmax(0, 1fr);
-  gap: var(--ui-space-xl);
-  align-items: start;
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-color-surface-panel, var(--ui-color-surface-raised));
-  padding: var(--ui-space-xl);
-}
-
-.proofIntro p {
-  max-width: 420px;
-  margin: 0;
-}
-
-.proofList {
-  display: grid;
-  gap: var(--ui-space-md);
-}
-
-.proofRow {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--ui-space-md);
-  align-items: start;
-}
-
-.architectureSection {
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.72fr);
-  gap: var(--ui-space-xl);
-  align-items: start;
-}
-
-.evidenceSection {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ui-space-xl);
   border-top: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
   padding-top: var(--ui-space-xl);
 }
 
-.linkGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--ui-space-md);
+.fieldTestSection {
+  border-bottom: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
+  padding-bottom: var(--ui-space-xl);
+}
+
+.boundarySection {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.boundaryColumn {
+  border-left: 2px solid var(--ui-color-primary);
+  padding-inline-start: var(--ui-space-md);
 }
 
 .productLink {
-  display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--ui-space-sm);
   align-items: center;
-  min-width: 0;
-  border: 1px solid var(--ui-color-border-subtle, var(--ui-color-border));
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-color-surface-panel, var(--ui-color-surface-raised));
   color: inherit;
-  padding: var(--ui-space-lg);
   text-decoration: none;
 }
 
@@ -391,11 +339,11 @@
 
 @media (max-width: 980px) {
   .hero,
-  .caseOutcome,
-  .storyGrid,
-  .proofSection,
-  .architectureSection,
-  .evidenceSection,
+  .narrativeSection,
+  .splitSection,
+  .fieldTestSection,
+  .boundarySection,
+  .proofGrid,
   .linkGrid {
     grid-template-columns: 1fr;
   }
@@ -431,11 +379,8 @@
     font-size: 2.625rem;
   }
 
-  .caseOutcome h2,
   .sectionHeader h2,
-  .proofIntro h2,
-  .architectureCopy h2,
-  .evidenceColumn h2,
+  .boundaryColumn h2,
   .inspectSection h2 {
     font-size: 1.625rem;
   }
@@ -444,15 +389,29 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .proofSection,
-  .choicePanel,
-  .buildSequence,
+  .proofPoint,
   .productLink {
     padding: var(--ui-space-md);
   }
 
-  .journeyMoment,
-  .proofRow {
+  .journeyBeat {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--ui-space-sm) var(--ui-space-md);
+  }
+
+  .journeyBeat > .beatLabel {
+    grid-column: 2;
+  }
+
+  .journeyBeat h3,
+  .journeyBeat p,
+  .journeyBeat strong {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 460px) {
+  .statStrip {
     grid-template-columns: 1fr;
   }
 }

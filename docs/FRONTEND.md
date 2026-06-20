@@ -124,12 +124,13 @@ The protected app route tree also owns the route error boundary in `apps/web/src
 the public shell, stays outside the protected `/app` route tree, and does not depend on Clerk,
 Convex, local/test auth, or seeded data to load.
 
-The first pass is one strong index page with room for later child docs. It explains the logistics
-demo, the personal rapid-development template used as the starting point, what was built in the
-Shipment Pulse product window, why the demo is not static mockup data, and what evidence a reviewer
-can inspect next. Links into `/app/shipments`, `/app/admin/operations`, and `/sign-in` are real
-navigation targets, but protected app routes still require auth/demo access before product data
-renders.
+The first pass is one strong index page with room for later child docs. It should read as a
+storyboard rather than a proof inventory: one shipment journey across customer visibility,
+operations triage, driver updates, backend authority, and repeatable verification. It also explains
+the starter-system boundary, what was built in the Shipment Pulse product window, why the demo is
+not static mockup data, and what evidence a reviewer can inspect next. Links into `/app/shipments`,
+`/app/admin/operations`, and `/sign-in` are real navigation targets, but protected app routes still
+require auth/demo access before product data renders.
 
 The docs hero uses optimized real product screenshots from `apps/web/public/docs/screenshots/`.
 Those assets are captured from the seeded customer portal in light mode and the operations board in

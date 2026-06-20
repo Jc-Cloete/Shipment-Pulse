@@ -34,19 +34,21 @@ describe("DocsRoute", () => {
 
     expect(screen.getByRole("heading", { name: "Shipment Pulse", level: 1 })).toBeInTheDocument();
     expect(
-      screen.getByText(/8-10 hour product pass on top of my own rapid-development baseline/u),
+      screen.getByText(/8-10 hours of hands-on product work on top of a starter system/u),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/The template was not part of the 8-10 hour product window/u),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "A small slice with real operational shape" }),
+      screen.getByRole("heading", { name: "A narrow logistics story, wired end to end." }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "The senior choice was scope, not volume" }),
+      screen.getByRole("heading", { name: "The starter system kept the build focused." }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "One shipment, four views, one source of truth" }),
+      screen.getByRole("heading", {
+        name: "One shipment record, different responsibilities.",
+      }),
     ).toBeInTheDocument();
 
     const screenshots = screen.getByRole("complementary", {
@@ -63,20 +65,21 @@ describe("DocsRoute", () => {
       }),
     ).toHaveAttribute("src", "/docs/screenshots/operations-board-dark.webp");
 
+    expect(screen.getByRole("heading", { name: "A clean shipment view" })).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Visibility without internal noise" }),
+      screen.getByRole("heading", { name: "Triage where the work happens" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "A control surface for triage" }),
+      screen.getByRole("heading", { name: "Field updates move real state" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Field updates close the loop" }),
+      screen.getByRole("heading", { name: "The record stays consistent" }),
     ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "The data model is real" })).toBeInTheDocument();
+    expect(screen.getByText("It showed clear areas for large improvements.")).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "The backend is the source of truth" }),
+      screen.getByRole("heading", { name: "A working demo with real boundaries." }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Real data model" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "What I am not claiming" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Customer portal/u })).toHaveAttribute(
       "href",
       "/app/shipments",
