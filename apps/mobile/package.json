@@ -14,7 +14,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
-    "@clerk/expo": "3.4.3",
+    "@clerk/expo": "3.6.4",
     "@hookform/resolvers": "5.4.0",
     "@maplibre/maplibre-react-native": "11.3.4",
     "@starter/core": "workspace:*",
@@ -27,7 +27,7 @@
     "@starter/tokens": "workspace:*",
     "@starter/ui-mobile": "workspace:*",
     "@types/geojson": "7946.0.16",
-    "convex": "1.41.0",
+    "convex": "1.42.1",
     "expo": "56.0.11",
     "expo-auth-session": "56.0.14",
     "expo-constants": "56.0.18",
