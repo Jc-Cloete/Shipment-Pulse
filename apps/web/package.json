@@ -26,11 +26,11 @@
     "@starter/test": "workspace:*",
     "@starter/tokens": "workspace:*",
     "@starter/ui-web": "workspace:*",
-    "@tanstack/react-router": "1.170.15",
+    "@tanstack/react-router": "1.170.17",
     "convex": "1.41.0",
     "maplibre-gl": "5.24.0",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
     "react-hook-form": "7.78.0"
   }
 }
