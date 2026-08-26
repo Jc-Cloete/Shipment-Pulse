@@ -10,7 +10,7 @@ jobs:
   structure:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: jdx/mise-action@v3
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
@@ -19,7 +19,7 @@ jobs:
   quality:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: jdx/mise-action@v3
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
@@ -30,7 +30,7 @@ jobs:
   test:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: jdx/mise-action@v3
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
@@ -41,7 +41,7 @@ jobs:
   e2e-web:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: jdx/mise-action@v3
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
@@ -52,7 +52,7 @@ jobs:
   security:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: jdx/mise-action@v3
       - run: brew install gitleaks
       - run: corepack enable
@@ -63,7 +63,7 @@ jobs:
   build:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: jdx/mise-action@v3
       - run: corepack enable
       - run: pnpm install --frozen-lockfile

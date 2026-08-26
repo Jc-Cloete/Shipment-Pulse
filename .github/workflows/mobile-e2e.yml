@@ -11,7 +11,7 @@ jobs:
   mobile-smoke-wiring:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: jdx/mise-action@v3
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
