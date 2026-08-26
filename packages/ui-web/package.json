@@ -16,7 +16,7 @@
     "@starter/tokens": "workspace:*",
     "@starter/ui-contracts": "workspace:*",
     "lucide-react": "1.18.0",
-    "react": "19.2.3",
+    "react": "19.2.8",
     "recharts": "3.8.1"
   }
 }
