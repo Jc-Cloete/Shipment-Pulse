@@ -15,7 +15,7 @@
     "@starter/tokens": "workspace:*",
     "@starter/ui-contracts": "workspace:*",
     "lucide-react-native": "1.18.0",
-    "react": "19.2.3",
+    "react": "19.2.8",
     "react-native": "0.85.3",
     "react-native-svg": "15.15.4"
   },
